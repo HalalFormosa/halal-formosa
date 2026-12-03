@@ -32,7 +32,9 @@ const getObserver = () => {
           },
         );
       });
-  }, { threshold: 0.1 });
+  // As soon as any part is 32px into view: a fraction-of-height threshold left
+  // the top of a tall section blank at the bottom of the screen.
+  }, { threshold: 0, rootMargin: '0px 0px -32px 0px' });
   return observer;
 };
 

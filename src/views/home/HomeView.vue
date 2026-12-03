@@ -6,7 +6,7 @@
 
     <ion-content class="ion-padding">
       <!-- === Prayer Times Horizontal === -->
-      <ion-card class="prayer-hero-card">
+      <ion-card v-reveal class="prayer-hero-card">
         <div class="prayer-hero-glow" aria-hidden="true"></div>
         <ion-card-header>
           <div class="prayer-header-row">
@@ -131,7 +131,7 @@
       <YearlySurveyCard v-if="isAuthenticated" />
 
       <!-- === Our Partner=== -->
-      <ion-card>
+      <ion-card v-reveal>
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title>
@@ -213,7 +213,7 @@
 
 
       <!-- === Main Feature: Scan === -->
-      <ion-card class="main-feature-section clear-card">
+      <ion-card v-reveal class="main-feature-section clear-card">
         <div class="main-features-grid">
           <button class="feature-card feature-primary" @click="goScan">
             <div class="feature-icon-wrapper">
@@ -250,7 +250,7 @@
 
 
       <!-- === Discover Products === -->
-      <ion-card>
+      <ion-card v-reveal>
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title>{{ $t('home.discoverProducts') }}</ion-card-title>
@@ -282,6 +282,7 @@
                  Discover Locations' featured-fade above. -->
             <div
                 v-if="featuredProduct"
+                v-reveal
                 :class="[
                   'featured-fade-wrapper',
                   'discover-item',
@@ -333,6 +334,7 @@
 
             <ion-card
                 v-for="p in otherProducts"
+                v-reveal
                 :key="p.barcode"
                 :class="[
                   'discover-item',
@@ -385,7 +387,7 @@
 
       <!-- === Discover Locations === -->
       <LazySection placeholderHeight="200px" @load="fetchRecentLocations">
-        <ion-card>
+        <ion-card v-reveal>
           <ion-card-header>
             <div class="card-header-row">
               <ion-card-title>{{ $t('home.discoverLocations') }}</ion-card-title>
@@ -416,6 +418,7 @@
                  v-for below so swapping it never reflows the rest of the grid. -->
             <div
                 v-if="featuredLocation"
+                v-reveal
                 :class="[
                   'featured-fade-wrapper',
                   'discover-item',
@@ -465,6 +468,7 @@
 
             <ion-card
                 v-for="loc in otherLocations"
+                v-reveal
                 :key="loc.id"
                 :class="[
                   'discover-item',
@@ -514,7 +518,7 @@
 
       <!-- === Discover Trips === -->
       <LazySection placeholderHeight="200px" @load="fetchTrips">
-      <ion-card>
+      <ion-card v-reveal>
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title>{{ $t('home.discoverTrips') }}</ion-card-title>
@@ -568,7 +572,7 @@
 
       <!-- === Store === -->
       <LazySection placeholderHeight="200px" @load="fetchMarketplaceProducts">
-      <ion-card style="position: relative;">
+      <ion-card v-reveal style="position: relative;">
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title>{{ $t('home.marketplace') }}</ion-card-title>
@@ -612,7 +616,7 @@
 
       <!-- === Community Buzz (Instagram & TikTok) === -->
       <LazySection placeholderHeight="250px" @load="fetchCommunityReels">
-      <ion-card class="reels-section">
+      <ion-card v-reveal class="reels-section">
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title class="section-title">{{ $t('home.whatsNew') || "What's New" }}</ion-card-title>
@@ -639,7 +643,7 @@
 
       <!-- === Latest News === -->
       <LazySection placeholderHeight="200px" @load="fetchRecentNews">
-      <ion-card>
+      <ion-card v-reveal>
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title>
@@ -705,7 +709,7 @@
       <!-- Lazy like the sections above: the phrase list (~60 KB) is only fetched when this card
            comes near the screen, not at launch. -->
       <LazySection placeholderHeight="300px" @load="initPhrases">
-      <ion-card>
+      <ion-card v-reveal>
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title>Halalify</ion-card-title>
@@ -817,7 +821,7 @@
 
       <!-- === Insights Horizontal Scroll === -->
       <LazySection placeholderHeight="120px" rootMargin="1000px" @load="() => { fetchStats(); fetchLocationCategoryStats(); }">
-      <div class="insights-container">
+      <div v-reveal class="insights-container">
         <div class="insights-scroll">
           <!-- Card 1: Total Products -->
           <div class="insight-card stat-card">
@@ -846,7 +850,7 @@
 
       <!-- === Leaderboard === -->
       <LazySection placeholderHeight="300px" rootMargin="1000px" @load="onLeaderboardSectionLoad">
-      <ion-card >
+      <ion-card v-reveal>
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title>{{ $t('home.leaderboard') }}</ion-card-title>
@@ -1195,6 +1199,7 @@ import { usePrayerSettings } from '@/composables/usePrayerSettings'
 import PrayerSettingsSheet from '@/components/PrayerSettingsSheet.vue'
 import LazySection from '@/components/LazySection.vue'
 import { visibleSrc as vVisibleSrc } from '@/directives/visibleSrc'
+import { vReveal } from '@/directives/reveal'
 import { productThumbUrl, onProductImageError } from '@/utils/imageHelpers'
 import DailyMissions from "@/components/DailyMissions.vue"
 import YearlySurveyCard from "@/components/survey/YearlySurveyCard.vue"

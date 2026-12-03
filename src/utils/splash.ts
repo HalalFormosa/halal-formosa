@@ -1,10 +1,11 @@
 /**
  * Animated launch splash (markup + CSS live in index.html so it paints before JS).
- * Shown at least MIN_VISIBLE_MS so the animation reads, then the logo expands and
- * dissolves while the white fades out to reveal the app.
+ * Leaves as soon as the first screen has painted underneath: the logo expands and
+ * dissolves while the white fades out, and Home's sections pop in behind it.
+ * (It used to stay at least 1.5 s, which hid a Home that was ready in ~0.3-0.6 s.)
  */
-const MIN_VISIBLE_MS = 1500
-const EXIT_MS = 640 // 140ms delay + 480ms fade in index.html, plus a little slack
+const MIN_VISIBLE_MS = 0
+const EXIT_MS = 380 // 60ms delay + 300ms fade in index.html, plus a little slack
 
 let dismissed = false
 
