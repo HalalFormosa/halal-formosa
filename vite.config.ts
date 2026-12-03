@@ -7,6 +7,7 @@ import { defineConfig } from 'vitest/config'
 
 
 import pkg from './package.json' with { type: 'json' }
+import splitIonic from './scripts/vite-plugin-split-ionic'
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -20,6 +21,7 @@ export default defineConfig({
                 },
             },
         }),
+        splitIonic(),
         legacy()
     ],
     css: {
@@ -93,9 +95,13 @@ export default defineConfig({
         },
         rollupOptions: {
             output: {
-                manualChunks: {
-                    // Isolate html5-qrcode in its own chunk to reduce minification impact
-                    'html5-qrcode': ['html5-qrcode'],
+                manualChunks(id) {
+                    // Isolate html5-qrcode in its own chunk to reduce minification impact.
+                    if (/[\\/]node_modules[\\/]html5-qrcode[\\/]/.test(id)) return 'html5-qrcode'
+                    // Rollup adds a manual chunk's dependencies to that chunk, so Rollup's
+                    // shared CommonJS helper (used by main code too) ended up inside
+                    // html5-qrcode, and every launch loaded all 340 KB of it just for that.
+                    if (id === '\0commonjsHelpers.js') return 'commonjs-helpers'
                 },
             },
         },
