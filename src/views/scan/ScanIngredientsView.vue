@@ -382,7 +382,51 @@
               :flagged-ingredients="flaggedForDecision"
               @answered="onDecisionAnswered"
           />
+
+          <ion-button
+              v-if="ingredientsTextZh && !overallNote && !errorSummary && !showAiTeaser"
+              expand="block"
+              color="carrot"
+              :disabled="loadingSummary"
+              @click="handleSummaryClick"
+              class="ai-button ai-button-top"
+          >
+            <ion-icon v-if="!isDonor && !loadingSummary" slot="start" :icon="lockClosedOutline" />
+            <ion-spinner v-if="loadingSummary" name="crescent" slot="start"></ion-spinner>
+            <ion-icon v-if="!loadingSummary" :icon="sparklesOutline" style="margin-right: 6px; font-size: 18px; vertical-align: middle;"></ion-icon>
+            <span style="vertical-align: middle;">
+              {{ loadingSummary ? $t('scanIngredients.aiSummary.thinking') : (isDonor ? $t('scanIngredients.aiSummary.explanation') : $t('scanIngredients.aiSummary.unlock')) }}
+            </span>
+            <span v-if="!isDonor && !loadingSummary" class="pro-pill">PRO</span>
+          </ion-button>
           </div>
+
+          <!-- AI Summary -->
+          <div v-if="isDonor && (loadingSummary || overallNote || errorSummary)" class="ai-summary-card animate__animated animate__fadeInUp">
+            <h3 class="ai-summary-title">🤖 {{ $t('scanIngredients.aiSummary.title') }}</h3>
+            
+            <!-- Initial Loader -->
+            <div v-if="loadingSummary && !overallNote && !errorSummary" class="ai-initial-loader">
+              <ion-spinner name="crescent" color="secondary"></ion-spinner>
+              <div class="ai-status-msg">{{ $t('scanIngredients.aiSummary.preparing') }}</div>
+            </div>
+
+            <div v-if="loadingSummary && !overallNote && tryingModel" class="ai-trying-text">
+              <ion-spinner name="dots" color="medium" style="zoom: 0.6; margin-right: 4px;"></ion-spinner>
+              <span>{{ $t('scanIngredients.aiSummary.connecting', { model: tryingModel.split('/')[0].toUpperCase() + ' ' + (tryingModel.split('/')[1]?.split('-')[0].replace('it', '').toUpperCase() || '') }) }}</span>
+            </div>
+            <div class="ai-summary-text" v-html="errorSummary || overallNote"></div>
+            <div v-if="activeModel" class="ai-summary-footer">
+              {{ $t('scanIngredients.aiSummary.footer', { model: activeModel.split('/')[0].toUpperCase() + ' ' + (activeModel.split('/')[1]?.split('-')[0].replace('it', '').toUpperCase() || '') }) }}
+            </div>
+          </div>
+
+          <!-- Free users with flagged ingredients see what the AI would explain; the rest keep the plain button. -->
+          <ai-explanation-teaser
+              v-if="showAiTeaser"
+              :ingredient="teaserIngredient"
+              @unlock="handleSummaryClick"
+          />
 
           <!-- Matched Product Preview -->
           <div v-if="productFoundInDb && matchedDbProduct">
@@ -472,12 +516,24 @@
                   <div class="highlights-title">{{ $t('scanIngredients.scan.highlights') || 'Detected Ingredients' }}</div>
                   <div class="chip-group">
                     <ion-chip
-                        v-for="(h, idx) in dangerousHighlights"
+                        v-for="(h, idx) in visibleFlagged"
                         :key="idx"
                         class="compact-chip"
                         :class="['chip-' + extractIonColor(h.color)]"
                     >
                       {{ formatHighlight(h) }}
+                    </ion-chip>
+                    <ion-chip
+                        v-if="hiddenFlaggedCount > 0"
+                        class="compact-chip chip-medium"
+                        role="button"
+                        tabindex="0"
+                        :aria-expanded="showAllFlagged"
+                        :aria-label="showAllFlagged ? $t('scanIngredients.scan.showLess') : $t('scanIngredients.scan.showMore', { count: hiddenFlaggedCount })"
+                        @click="showAllFlagged = !showAllFlagged"
+                        @keydown.enter="showAllFlagged = !showAllFlagged"
+                    >
+                      {{ showAllFlagged ? $t('scanIngredients.scan.showLess') : `+${hiddenFlaggedCount}` }}
                     </ion-chip>
                   </div>
 
@@ -500,50 +556,6 @@
               </div>
             </ion-card-content>
           </ion-card>
-
-          <!-- AI Summary -->
-          <div v-if="isDonor && (loadingSummary || overallNote || errorSummary)" class="ai-summary-card animate__animated animate__fadeInUp">
-            <h3 class="ai-summary-title">🤖 {{ $t('scanIngredients.aiSummary.title') }}</h3>
-            
-            <!-- Initial Loader -->
-            <div v-if="loadingSummary && !overallNote && !errorSummary" class="ai-initial-loader">
-              <ion-spinner name="crescent" color="secondary"></ion-spinner>
-              <div class="ai-status-msg">{{ $t('scanIngredients.aiSummary.preparing') }}</div>
-            </div>
-
-            <div v-if="loadingSummary && !overallNote && tryingModel" class="ai-trying-text">
-              <ion-spinner name="dots" color="medium" style="zoom: 0.6; margin-right: 4px;"></ion-spinner>
-              <span>{{ $t('scanIngredients.aiSummary.connecting', { model: tryingModel.split('/')[0].toUpperCase() + ' ' + (tryingModel.split('/')[1]?.split('-')[0].replace('it', '').toUpperCase() || '') }) }}</span>
-            </div>
-            <div class="ai-summary-text" v-html="errorSummary || overallNote"></div>
-            <div v-if="activeModel" class="ai-summary-footer">
-              {{ $t('scanIngredients.aiSummary.footer', { model: activeModel.split('/')[0].toUpperCase() + ' ' + (activeModel.split('/')[1]?.split('-')[0].replace('it', '').toUpperCase() || '') }) }}
-            </div>
-          </div>
-
-          <!-- Free users with flagged ingredients see what the AI would explain; the rest keep the plain button. -->
-          <ai-explanation-teaser
-              v-if="showAiTeaser"
-              :ingredient="teaserIngredient"
-              @unlock="handleSummaryClick"
-          />
-
-          <ion-button
-              v-if="ingredientsTextZh && !overallNote && !errorSummary && !showAiTeaser"
-              expand="block"
-              color="carrot"
-              :disabled="loadingSummary"
-              @click="handleSummaryClick"
-              class="ai-button ion-margin-top"
-          >
-            <ion-icon v-if="!isDonor && !loadingSummary" slot="start" :icon="lockClosedOutline" />
-            <ion-spinner v-if="loadingSummary" name="crescent" slot="start"></ion-spinner>
-            <ion-icon v-if="!loadingSummary" :icon="sparklesOutline" style="margin-right: 6px; font-size: 18px; vertical-align: middle;"></ion-icon>
-            <span style="vertical-align: middle;">
-              {{ loadingSummary ? $t('scanIngredients.aiSummary.thinking') : (isDonor ? $t('scanIngredients.aiSummary.explanation') : $t('scanIngredients.aiSummary.unlock')) }}
-            </span>
-            <span v-if="!isDonor && !loadingSummary" class="pro-pill">PRO</span>
-          </ion-button>
 
           <!-- Step 2 Actions -->
           <div class="actions-group ion-margin-top">
@@ -971,6 +983,7 @@ onUnmounted(() => peekObserver?.disconnect())
 watch(decisionPromptKey, () => {
   peekTouched.value = false
   showPhotoViewer.value = false
+  showAllFlagged.value = false
 })
 
 // Crop modal leaves by fading in place (instead of sliding down), so the scan
@@ -1409,11 +1422,22 @@ const dangerousHighlights = computed(() =>
 const friendlyHighlights = computed(() => 
   ingredientHighlights.value.filter((h: IngredientHighlight) => extractIonColor(h.color) === 'primary')
 )
+// Most serious first (Haram, then Syubhah, then the rest), keeping label order within each.
+const SEVERITY: Record<string, number> = { danger: 0, warning: 1 }
+const sortedFlagged = computed(() =>
+  [...dangerousHighlights.value].sort((a, b) =>
+    (SEVERITY[extractIonColor(a.color)] ?? 2) - (SEVERITY[extractIonColor(b.color)] ?? 2))
+)
+const FLAGGED_PREVIEW = 3
+const showAllFlagged = ref(false)
+const visibleFlagged = computed(() =>
+  showAllFlagged.value ? sortedFlagged.value : sortedFlagged.value.slice(0, FLAGGED_PREVIEW))
+const hiddenFlaggedCount = computed(() => Math.max(0, sortedFlagged.value.length - FLAGGED_PREVIEW))
 // Same flagged set the result screen highlights, as short English names for the decision event.
 const flaggedForDecision = computed(() => flaggedIngredientNames(dangerousHighlights.value))
 // Name of the main flagged ingredient, used to personalise the free-user AI teaser.
 const teaserIngredient = computed(() => {
-  const h = dangerousHighlights.value[0]
+  const h = sortedFlagged.value[0]
   return h ? (h.keyword || h.keyword_zh || '') : ''
 })
 const showAiTeaser = computed(() =>
@@ -2656,6 +2680,10 @@ onUnmounted(() => {
   height: 52px;
   font-weight: 700;
   --border-radius: 12px;
+}
+
+.ai-button-top {
+  margin: 0 0 16px;
 }
 
 /* ⚙️ Ratio Toolbar */

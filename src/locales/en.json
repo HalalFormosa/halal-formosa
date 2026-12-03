@@ -554,6 +554,8 @@
       "tapForFullscreen": "Tap for fullscreen, pinch or double-tap to zoom",
       "viewFullscreen": "View photo in fullscreen",
       "closeFullscreen": "Close fullscreen photo",
+      "showMore": "Show {count} more",
+      "showLess": "Show less",
       "share": "Share",
       "clear": "Scan Again",
       "cropTitle": "Crop Ingredients",

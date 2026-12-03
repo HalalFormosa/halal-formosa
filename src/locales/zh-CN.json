@@ -481,6 +481,8 @@
       "tapForFullscreen": "点一下全屏，以双指或双击放大",
       "viewFullscreen": "全屏查看照片",
       "closeFullscreen": "关闭全屏照片",
+      "showMore": "再显示 {count} 项",
+      "showLess": "显示较少",
       "addedAgo": "{time}新增",
       "nameMatch": "名称相符 {percent}%",
       "ingredientsMatch": "成分相符 {percent}%",

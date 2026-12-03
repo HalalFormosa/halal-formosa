@@ -482,6 +482,8 @@
       "tapForFullscreen": "點一下全螢幕，以雙指或雙擊放大",
       "viewFullscreen": "全螢幕查看照片",
       "closeFullscreen": "關閉全螢幕照片",
+      "showMore": "再顯示 {count} 項",
+      "showLess": "顯示較少",
       "share": "分享",
       "clear": "清除",
       "cropTitle": "裁剪成分",

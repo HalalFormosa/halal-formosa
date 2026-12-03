@@ -699,6 +699,8 @@
       "tapForFullscreen": "Ketuk untuk layar penuh, cubit atau ketuk dua kali untuk memperbesar",
       "viewFullscreen": "Lihat foto layar penuh",
       "closeFullscreen": "Tutup foto layar penuh",
+      "showMore": "Tampilkan {count} lagi",
+      "showLess": "Tampilkan lebih sedikit",
       "alreadyInDb": "Sudah ada di database kami",
       "nameMatch": "{percent}% nama cocok",
       "ingredientsMatch": "{percent}% bahan cocok",
