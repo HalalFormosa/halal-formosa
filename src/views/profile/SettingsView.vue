@@ -21,6 +21,25 @@
             {{ $t('settings.darkMode') }}
           </ion-toggle>
         </ion-item>
+        <ion-item lines="full" style="--border-radius: 12px;">
+          <div style="width: 100%; padding: 8px 0;">
+            <ion-select
+                :label="$t('settings.mapColor')"
+                label-placement="stacked"
+                interface="popover"
+                :value="mapColorMode"
+                @ionChange="(e) => onMapColorChange(e.detail.value)"
+            >
+              <ion-select-option value="auto">{{ $t('settings.mapColorAuto') }}</ion-select-option>
+              <ion-select-option value="app">{{ $t('settings.mapColorApp') }}</ion-select-option>
+              <ion-select-option value="light">{{ $t('settings.mapColorLight') }}</ion-select-option>
+              <ion-select-option value="dark">{{ $t('settings.mapColorDark') }}</ion-select-option>
+            </ion-select>
+            <ion-note style="display: block; margin-top: 8px; font-size: 0.85rem;">
+              {{ $t('settings.mapColorNote') }}
+            </ion-note>
+          </div>
+        </ion-item>
       </ion-list>
 
       <!-- 📷 Scanning -->
@@ -193,6 +212,7 @@ import {
 } from '@/composables/userProfile'
 import { useTheme } from '@/composables/useTheme'
 import { defaultScanMethod, setDefaultScanMethod, type DefaultScanMethod } from '@/composables/useDefaultScanMethod'
+import { mapColorMode, setMapColorMode, type MapColorMode } from '@/composables/useMapColorScheme'
 import { isLiveVerdictSupported } from '@/utils/liveScanPlatform'
 import { useProximityPrompt } from '@/composables/useProximityPrompt'
 import { useNotifier } from '@/composables/useNotifier'
@@ -206,6 +226,12 @@ const lang = ref(locale.value)
 
 // Default scan method (remembered choice for Scan Ingredients)
 const liveSupported = isLiveVerdictSupported()
+const onMapColorChange = (value: MapColorMode) => {
+  if (!value || value === mapColorMode.value) return
+  setMapColorMode(value)
+  void ActivityLogService.log('settings_map_color', { mode: value })
+}
+
 const onScanMethodChange = (value: DefaultScanMethod) => {
   if (!value || value === defaultScanMethod.value) return
   setDefaultScanMethod(value)

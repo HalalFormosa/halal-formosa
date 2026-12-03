@@ -1148,6 +1148,7 @@ import { Motion } from '@capacitor/motion'
 import useSharePlace from '@/composables/useSharePlace'
 import { useLocation } from '@/composables/useLocation'
 import { useNavigationMode } from '@/composables/useNavigationMode'
+import { wantsDarkMap } from '@/composables/useMapColorScheme'
 import { NAV_AVATAR_IDS, navAvatarPreview, type NavAvatarId } from '@/utils/navAvatars'
 import {ActivityLogService} from "@/services/ActivityLogService";
 import { OfferService } from "@/services/OfferService";
@@ -1494,6 +1495,8 @@ let isProgrammaticScroll = false
 /* Google Maps runtime objects */
 let mapInstance: google.maps.Map | null = null
 const mapReady = ref(false)
+/** The map was created dark ("Map color" setting; fixed for the map's lifetime). */
+const mapIsDark = ref(false)
 const mapLoadFailed = ref(false)
 const MAP_LOAD_TIMEOUT_MS = 10000
 let advancedMarkerLib: typeof google.maps.marker | null = null
@@ -3033,6 +3036,10 @@ const initMap = async () => {
   const initialCenter = exploreStartCenter(userLocation.value)
   const initialZoom = exploreStartZoom(userLocation.value)
 
+  // Light or dark map: Google only allows choosing this when the map is created
+  // (see useMapColorScheme), so it is decided once, here.
+  mapIsDark.value = wantsDarkMap(initialCenter, isDark.value)
+
   mapInstance = new Map(el, {
     center: initialCenter,
     zoom: initialZoom,
@@ -3049,9 +3056,11 @@ const initMap = async () => {
     // Google bills as an extra map load, so the type is chosen once, here.
     // Both types cost the same per load.
     ...(USE_VECTOR_MAP ? {} : { renderingType: google.maps.RenderingType.RASTER }),
+    colorScheme: mapIsDark.value ? 'DARK' : 'LIGHT', // google.maps.ColorScheme values
     clickableIcons: false,
     gestureHandling: 'greedy'
   })
+  if (mapIsDark.value) applyExploreStatusBar()
 
   // 🟦 IMMEDIATELY create user marker if loc is ready
   if (userLocation.value) {
@@ -4157,9 +4166,10 @@ let firstEnter = true
 async function applyExploreStatusBar() {
   if (!Capacitor.isNativePlatform()) return
   try {
-    // Map mode: the Google map is always light -> dark icons regardless of theme.
+    // Map mode: icons contrast with the map (light map -> dark icons; it can be
+    // dark at night, see the "Map color" setting).
     // List mode: the overlay uses the app background -> follow the theme.
-    const wantDarkIcons = viewMode.value === 'map' ? true : !isDark.value
+    const wantDarkIcons = viewMode.value === 'map' ? !mapIsDark.value : !isDark.value
     await StatusBar.setStyle({ style: wantDarkIcons ? Style.Light : Style.Dark })
   } catch (e) {
     console.warn('[Explore] status bar style failed', e)
