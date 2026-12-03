@@ -87,12 +87,29 @@
             android:contentDescription="@string/widget_action_scan">
 
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:src="@drawable/ic_widget_scan"
                 android:tint="#000000"
                 android:importantForAccessibility="no"
                 tools:ignore="UseAppTint" />
+            <TextView
+                android:id="@+id/widget_scan_label"
+                android:layout_width="match_parent"
+                android:layout_height="14dp"
+                android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:textSize="10sp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="7sp"
+                android:autoSizeMaxTextSize="10sp"
+                android:autoSizeStepGranularity="0.5sp"
+                android:includeFontPadding="false"
+                android:text="@string/widget_action_scan"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="#000000" />
         </LinearLayout>
 
         <LinearLayout
@@ -110,12 +127,28 @@
             android:contentDescription="@string/widget_action_barcode">
 
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:src="@drawable/ic_widget_barcode"
                 android:tint="@color/widget_light_text"
                 android:importantForAccessibility="no"
                 tools:ignore="UseAppTint" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="14dp"
+                android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:textSize="10sp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="7sp"
+                android:autoSizeMaxTextSize="10sp"
+                android:autoSizeStepGranularity="0.5sp"
+                android:includeFontPadding="false"
+                android:text="@string/widget_action_barcode"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="@color/widget_light_text" />
         </LinearLayout>
 
         <LinearLayout
@@ -133,12 +166,28 @@
             android:contentDescription="@string/widget_action_explore">
 
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:src="@drawable/ic_widget_map"
                 android:tint="@color/widget_light_text"
                 android:importantForAccessibility="no"
                 tools:ignore="UseAppTint" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="14dp"
+                android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:textSize="10sp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="7sp"
+                android:autoSizeMaxTextSize="10sp"
+                android:autoSizeStepGranularity="0.5sp"
+                android:includeFontPadding="false"
+                android:text="@string/widget_action_explore"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="@color/widget_light_text" />
         </LinearLayout>
 
         <LinearLayout
@@ -156,12 +205,28 @@
             android:contentDescription="@string/widget_action_qibla">
 
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:src="@drawable/ic_widget_qibla"
                 android:tint="@color/widget_light_text"
                 android:importantForAccessibility="no"
                 tools:ignore="UseAppTint" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="14dp"
+                android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:textSize="10sp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="7sp"
+                android:autoSizeMaxTextSize="10sp"
+                android:autoSizeStepGranularity="0.5sp"
+                android:includeFontPadding="false"
+                android:text="@string/widget_action_qibla"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="@color/widget_light_text" />
         </LinearLayout>
     </LinearLayout>
     </LinearLayout>
