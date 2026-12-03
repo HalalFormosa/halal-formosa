@@ -70,6 +70,7 @@ import {
 } from '@ionic/vue';
 import { checkmarkOutline } from 'ionicons/icons';
 import { useI18n } from 'vue-i18n';
+import { setAppLocale } from '@/i18n';
 
 const { locale } = useI18n();
 
@@ -127,9 +128,8 @@ const openModal = () => {
 
 const selectLanguage = (code: string) => {
   if (code) {
-    locale.value = code;
-    localStorage.setItem('lang', code);
-    document.documentElement.dir = ['ar', 'ur'].includes(code) ? 'rtl' : 'ltr';
+    // Loads the language's messages, then switches, saves it and sets the text direction.
+    void setAppLocale(code);
     emit('update', code);
   }
   isOpen.value = false;

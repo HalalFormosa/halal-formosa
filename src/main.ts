@@ -12,7 +12,7 @@ import { getMyPrivateProfile } from '@/services/PrivateProfileService'
 import { isDeviceOnline, onConnectivityRestored } from '@/utils/connectivity'
 import { completeLineLogin } from '@/composables/useLineLogin'
 import { initLevelPlay } from '@/lib/levelplay'
-import { i18n } from '@/i18n'
+import { i18n, initialLocaleReady } from '@/i18n'
 import '@ionic/vue/css/core.css'
 import '@ionic/vue/css/normalize.css'
 import '@ionic/vue/css/structure.css'
@@ -687,8 +687,10 @@ async function bootstrap() {
         }
     });
 
-    // Mount the app IMMEDIATELY so the user sees the UI even if plugins are slow
-    router.isReady().then(() => {
+    // Mount the app IMMEDIATELY so the user sees the UI even if plugins are slow.
+    // Wait only for the router and the saved language's messages (a local chunk,
+    // a few ms), so the first paint is already in the user's language.
+    Promise.all([router.isReady(), initialLocaleReady]).then(() => {
         app.mount('#app');
         scheduleBannerUpdate();
         hideSplash();
