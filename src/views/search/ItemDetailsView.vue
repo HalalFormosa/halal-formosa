@@ -97,43 +97,56 @@
         </div>
       </div>
 
-      <div v-else-if="item">
+      <!-- Opened from a card: the card's data paints at once, the rest fills in when the product row arrives -->
+      <div v-else-if="shown">
         <!-- Swiper carousel for images -->
+        <div class="hero-wrapper">
+        <!-- The card's photo (already cached) shows until the full-size one has loaded -->
+        <img
+            v-if="previewThumb && !heroImageLoaded && shown.photo_front_url"
+            :src="previewThumb"
+            class="hero-thumb"
+            alt=""
+            aria-hidden="true"
+            @error="previewThumb = null"
+        />
         <Swiper
-            v-if="item.photo_front_url || item.photo_back_url"
+            v-if="shown.photo_front_url || shown.photo_back_url"
             :modules="modules"
             :scrollbar="true"
             :slides-per-view="1"
             :pagination="{ clickable: true }"
             class="product-swiper"
         >
-          <SwiperSlide v-if="item.photo_front_url">
+          <SwiperSlide v-if="shown.photo_front_url">
             <img
-                :src="item.photo_front_url"
+                :src="shown.photo_front_url"
                 alt="Front Image"
                 style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;"
                 @click="openImageModal(0)"
+                @load="heroImageLoaded = true"
             />
           </SwiperSlide>
-          <SwiperSlide v-if="item.photo_back_url">
+          <SwiperSlide v-if="shown.photo_back_url">
             <img
-                :src="item.photo_back_url"
+                :src="shown.photo_back_url"
                 alt="Back Image"
                 style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;"
                 @click="openImageModal(1)"
             />
           </SwiperSlide>
         </Swiper>
+        </div>
 
         <!-- Details below the slider -->
         <div 
           :class="[
             'details-container', 
-            item?.partner_tier ? 'tier-' + item.partner_tier.toLowerCase() : ''
+            shown.partner_tier ? 'tier-' + shown.partner_tier.toLowerCase() : ''
           ]"
         >
           <!-- Premium Flare for Gold/Silver -->
-          <div v-if="['gold', 'silver'].includes(String(item?.partner_tier || '').toLowerCase())" class="premium-flare"></div>
+          <div v-if="['gold', 'silver'].includes(String(shown.partner_tier || '').toLowerCase())" class="premium-flare"></div>
 
           <div class="ion-padding" style="position: relative; z-index: 2;">
             <!-- Details: one continuous sheet from title through ingredients,
@@ -142,11 +155,11 @@
             <div class="details-flow">
             <div class="hero-card info-card">
               <div class="title-row">
-                <h2 class="product-title">{{ item?.name }}</h2>
-                <div v-if="item?.partner_tier" class="premium-badge-wrapper">
-                  <div :class="['premium-badge-pill', item.partner_tier.toLowerCase()]">
+                <h2 class="product-title">{{ shown.name }}</h2>
+                <div v-if="shown.partner_tier" class="premium-badge-wrapper">
+                  <div :class="['premium-badge-pill', shown.partner_tier.toLowerCase()]">
                     <ion-icon :icon="sparkles" />
-                    <span>{{ item.partner_tier.toUpperCase() }}</span>
+                    <span>{{ shown.partner_tier.toUpperCase() }}</span>
                   </div>
                 </div>
               </div>
@@ -156,34 +169,40 @@
                 <!-- Left side: barcode(s) -->
                 <span class="barcode-wrapper">
                   <ion-icon :icon="barcodeOutline" />
-                  <small>{{ [item.barcode, ...alternateBarcodes].join(', ') }}</small>
+                  <small>{{ [shown.barcode, ...alternateBarcodes].join(', ') }}</small>
                 </span>
 
                 <!-- Right side: category -->
-                <small class="category-text">{{ $te('search.categoriesList.' + item.product_categories?.name) ? $t('search.categoriesList.' + item.product_categories?.name) : item.product_categories?.name }}</small>
+                <small class="category-text">{{ $te('search.categoriesList.' + categoryName) ? $t('search.categoriesList.' + categoryName) : categoryName }}</small>
               </p>
 
-              <p v-if="item.author?.public_profile" class="attribution-text">
-                {{ $t('home.addedBy', { author: item.author.display_name }) }} - {{ fromNowToTaipei(item.created_at) }}
+              <p v-if="shown.author?.public_profile" class="attribution-text">
+                {{ $t('home.addedBy', { author: shown.author.display_name }) }} - {{ fromNowToTaipei(shown.created_at) }}
               </p>
-              <p v-else class="attribution-text">
-                {{ $t('home.added') }} {{ fromNowToTaipei(item.created_at) }}
+              <p v-else-if="shown.created_at" class="attribution-text">
+                {{ $t('home.added') }} {{ fromNowToTaipei(shown.created_at) }}
               </p>
+              <ion-skeleton-text v-else animated class="skeleton-attribution-line" />
 
               <!-- Status & Verified Tag -->
               <div class="status-action-row">
-                <ion-chip :class="statusToChipClass(item?.status || '')" class="verdict-chip">
-                  {{ $t(`search.status.${item?.status}`) }}
+                <ion-chip v-if="shown.status" :class="statusToChipClass(shown.status)" class="verdict-chip">
+                  {{ $t(`search.status.${shown.status}`) }}
                 </ion-chip>
+                <ion-skeleton-text v-else animated class="skeleton-status-badge" />
 
-                <div v-if="item?.partner_tier" class="official-verified-tag">
+                <div v-if="shown.partner_tier" class="official-verified-tag">
                   <ion-icon :icon="shieldCheckmarkOutline" />
                   <span>{{ $t('search.officialPartner') }}</span>
                 </div>
               </div>
 
               <!-- When the verdict last changed, and why we can say so -->
-              <div v-if="verdictChange || lastUpdatedLabel" class="verdict-note" data-testid="verdict-note">
+              <!-- Held until the verdict info is in, so the date never switches under the reader -->
+              <div v-if="!item || !verdictInfoLoaded" class="verdict-note" aria-busy="true">
+                <ion-skeleton-text animated class="skeleton-verdict-line" />
+              </div>
+              <div v-else-if="verdictChange || lastUpdatedLabel" class="verdict-note" data-testid="verdict-note">
                 <p v-if="verdictChange" class="verdict-note-change">
                   <ion-icon :icon="informationCircleOutline" />
                   <span>
@@ -213,6 +232,8 @@
               </div>
             </div>
 
+            <!-- Everything below needs the product row -->
+            <template v-if="item">
             <!-- Produced By (Campus Partner) -->
             <div
                 v-if="item?.partner?.partner_type === 'campus' && item?.partner?.partner_tier === 'gold'"
@@ -386,9 +407,26 @@
                   </div>
                 </div>
               </div>
+            </template>
+            <div v-else class="preview-rest" aria-busy="true">
+              <div class="skeleton-section-group">
+                <ion-skeleton-text animated class="skeleton-section-title" />
+                <ion-skeleton-text animated class="skeleton-desc-line" />
+              </div>
+              <div class="skeleton-section-group">
+                <ion-skeleton-text animated class="skeleton-section-title" />
+                <div class="skeleton-ingredients-list">
+                  <ion-skeleton-text animated class="skeleton-ingredient-item" />
+                  <ion-skeleton-text animated class="skeleton-ingredient-item" />
+                  <ion-skeleton-text animated class="skeleton-ingredient-item" />
+                  <ion-skeleton-text animated class="skeleton-ingredient-item" />
+                </div>
+              </div>
+            </div>
             </div>
 
-            <!-- Related Products -->
+            <!-- Related Products (queried when scrolled near) -->
+            <LazySection v-if="item" placeholder-height="1px" @load="onRelatedSectionVisible">
             <div v-if="relatedProducts.length" class="related-section">
               <p class="section-title">
                 <strong><small>{{ $t('search.details.relatedProducts') }}</small></strong>
@@ -435,8 +473,12 @@
               </div>
             </div>
 
-            <!-- Audit History Log -->
-            <AuditHistoryLog ref="auditLogRef" entityType="product" :entityId="item.id" :createdAt="item.created_at" />
+            </LazySection>
+
+            <!-- Audit History Log (queried when scrolled near) -->
+            <LazySection v-if="item" placeholder-height="1px">
+              <AuditHistoryLog ref="auditLogRef" entityType="product" :entityId="item.id" :createdAt="item.created_at" />
+            </LazySection>
           </div>
         </div>
 
@@ -467,14 +509,14 @@
             :initial-slide="activeImageIndex"
             class="fullscreen-swiper"
         >
-          <SwiperSlide v-if="item!.photo_front_url">
+          <SwiperSlide v-if="shown?.photo_front_url">
             <div class="swiper-zoom-container">
-              <img :src="item!.photo_front_url" alt="Front Image" />
+              <img :src="shown.photo_front_url" alt="Front Image" />
             </div>
           </SwiperSlide>
-          <SwiperSlide v-if="item!.photo_back_url">
+          <SwiperSlide v-if="shown?.photo_back_url">
             <div class="swiper-zoom-container">
-              <img :src="item!.photo_back_url" alt="Back Image" />
+              <img :src="shown.photo_back_url" alt="Back Image" />
             </div>
           </SwiperSlide>
         </Swiper>
@@ -614,6 +656,8 @@ import 'swiper/css/pagination'
 import 'swiper/css/zoom'
 import AppHeader from "@/components/AppHeader.vue";
 import AuditHistoryLog from "@/components/AuditHistoryLog.vue";
+import LazySection from "@/components/LazySection.vue";
+import { handOffProduct, peekProductPreview, runAfterPaint, type ProductPreview } from "@/services/detailHandoff";
 import {
   alertCircleOutline,
   barcodeOutline,
@@ -715,6 +759,38 @@ const loadingCertifications = ref(false)
 
 
 const item = ref<Product | null>(null)
+
+// Opened from a card: what the card knew (name, photo, verdict...) until the product row arrives.
+const preview = ref<ProductPreview | null>(null)
+const previewThumb = ref<string | null>(null)
+const heroImageLoaded = ref(false)
+type ShownProduct = {
+  barcode: string
+  name: string
+  status?: string
+  photo_front_url?: string | null
+  photo_back_url?: string | null
+  partner_tier?: string | null
+  created_at?: string
+  author?: Product['author']
+}
+/** The product row once loaded, else the card's preview. Drives the header part of the page. */
+const shown = computed<ShownProduct | null>(() => {
+  if (item.value) return item.value
+  const p = preview.value
+  if (!p) return null
+  return {
+    barcode: p.barcode,
+    name: p.name,
+    status: p.status,
+    photo_front_url: p.photo_front_url ?? null,
+    photo_back_url: null,
+    partner_tier: p.partner_tier ?? null,
+    created_at: p.created_at,
+    author: null,
+  }
+})
+const categoryName = computed(() => item.value ? item.value.product_categories?.name : preview.value?.category)
 const showImageModal = ref(false)
 const activeImageIndex = ref(0)
 const relatedProducts = ref<RelatedProduct[]>([])
@@ -753,17 +829,21 @@ interface VerdictInfo {
   ingredients_changed: boolean | null
 }
 const verdictInfo = ref<VerdictInfo | null>(null)
+const verdictInfoLoaded = ref(false)
 const VERDICT_CHANGE_NOTICE_DAYS = 60
 const KNOWN_VERDICTS = ['Halal', 'Muslim-friendly', 'Syubhah', 'Haram']
 
 async function loadVerdictInfo(productId?: string) {
-  verdictInfo.value = null
-  if (!productId) return
+  // On a refresh, keep the current note on screen until the new answer is in.
+  if (!verdictInfoLoaded.value) verdictInfo.value = null
+  if (!productId) { verdictInfoLoaded.value = true; return }
   try {
     const { data, error } = await supabase.rpc('product_verdict_info', { p_product_id: productId })
-    if (!error && data) verdictInfo.value = data as VerdictInfo
+    verdictInfo.value = !error && data ? data as VerdictInfo : null
   } catch (err) {
     console.warn('Verdict info load failed:', err)
+  } finally {
+    verdictInfoLoaded.value = true
   }
 }
 
@@ -848,30 +928,26 @@ async function fetchProductCertifications(productId: string) {
 async function loadFoldersAndSavedState() {
   if (!userId.value || !item.value) return;
 
-  // 1. Fetch user's folders
-  const { data: folderData } = await supabase
-    .from('saved_item_folders')
-    .select('id, name')
-    .eq('user_id', userId.value)
-    .order('created_at', { ascending: false });
-    
+  // Folders, whether this product is saved, and the saved-items count: independent, so all at once.
+  const [{ data: folderData }, { data: savedData }, { count }] = await Promise.all([
+    supabase
+      .from('saved_item_folders')
+      .select('id, name')
+      .eq('user_id', userId.value)
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('saved_items')
+      .select('id')
+      .eq('user_id', userId.value)
+      .eq('product_id', item.value.id),
+    supabase
+      .from('saved_items')
+      .select('*', { count: 'exact', head: true })
+      .eq('user_id', userId.value),
+  ]);
+
   if (folderData) folders.value = folderData;
-
-  // 2. Check if this product is originally already saved by this user
-  const { data: savedData } = await supabase
-    .from('saved_items')
-    .select('id')
-    .eq('user_id', userId.value)
-    .eq('product_id', item.value.id);
-    
   isItemSaved.value = !!(savedData && savedData.length > 0);
-
-  // 3. Get total saved items count
-  const { count } = await supabase
-    .from('saved_items')
-    .select('*', { count: 'exact', head: true })
-    .eq('user_id', userId.value);
-    
   totalSavedItems.value = count || 0;
 }
 
@@ -1253,8 +1329,24 @@ function colorToChipClass(color: string): string {
   }
 }
 
+let relatedWanted = false   // the Related Products section has been scrolled near
+
+function onRelatedSectionVisible() {
+  if (relatedWanted) return
+  relatedWanted = true
+  if (item.value) fetchRelatedProducts()
+}
+
 async function loadProductData() {
-  loading.value = true
+  // Re-entering (back from a report or an edit) keeps the page on screen while it refreshes.
+  // A new open starts from the card's preview, or the skeleton.
+  if (!item.value) {
+    const p = peekProductPreview(barcode)
+    preview.value = p
+    previewThumb.value = p?.thumb && p.thumb !== p.photo_front_url ? p.thumb : null
+    heroImageLoaded.value = false
+    loading.value = !p
+  }
 
   try {
     // Kick these off now but don't let them gate the found/not-found signal —
@@ -1325,6 +1417,7 @@ async function loadProductData() {
     // ✅ product
     if (prodError) {
       console.error('Product load error:', prodError)
+      preview.value = null // as before: the "no item" message, not a half-filled page
     } else if (prodData) {
       const partnerBody = Array.isArray(prodData.partner) ? prodData.partner[0] : prodData.partner
       const product: Product = {
@@ -1346,6 +1439,7 @@ async function loadProductData() {
       // If we got here via a merged-away barcode, fix the URL to the
       // canonical one (bookmarks/shares/QR codes should settle on it too).
       if (resolvedAliasBarcode && resolvedAliasBarcode !== barcode) {
+        handOffProduct(product) // the canonical page paints at once
         router.replace(`/item/${resolvedAliasBarcode}`)
       }
 
@@ -1379,8 +1473,9 @@ async function loadProductData() {
         })())
       }
 
-      // View counts & Logging
+      // View counts & Logging: once the page has painted
       secondary.push((async () => {
+        await new Promise<void>(resolve => runAfterPaint(resolve))
         await userPromise
         let hasViewed = false
         const viewedKey = `viewed_prod_${product.barcode}`
@@ -1414,10 +1509,8 @@ async function loadProductData() {
         }
       })())
 
-      // Related Products
-      secondary.push((async () => {
-        await fetchRelatedProducts()
-      })())
+      // Related Products: when their section is scrolled near; a refresh after that re-runs them.
+      if (relatedWanted) secondary.push(fetchRelatedProducts())
 
       // Other barcodes merged into this same product, if any
       secondary.push((async () => {
@@ -1438,6 +1531,7 @@ async function loadProductData() {
       Promise.all(secondary).catch(err => console.error('Secondary product data load failed:', err))
     } else if (!prodData && !prodError) {
       // Product not found in database -> Show contribution prompt
+      preview.value = null
       ActivityLogService.log('product_not_found', { barcode })
       showContributionPrompt.value = true
       loading.value = false
@@ -1458,9 +1552,13 @@ async function loadProductData() {
   }
 }
 
+let hasEntered = false
 onIonViewWillEnter(async () => {
+  // The change history fetches itself when it first appears; only a re-entry refreshes it.
+  const reentry = hasEntered
+  hasEntered = true
   await loadProductData()
-  auditLogRef.value?.fetchLogs()
+  if (reentry) auditLogRef.value?.fetchLogs()
 
   // Deep-linked here from a rejection notification to fix and resubmit.
   if (route.query.edit === 'true' && canEdit.value) {
@@ -1480,6 +1578,7 @@ function openRelated(p: RelatedProduct) {
     });
   }
 
+  handOffProduct(p) // the card shows the full photo, already cached
   router.replace(`/item/${p.barcode}`);
 }
 
@@ -1638,6 +1737,39 @@ const share = async () => {
   font-size: 12px;
   color: var(--ion-color-medium);
   margin: 2px 0 12px 0;
+}
+
+/* Card photo shown under the carousel until the full-size photo has loaded */
+.hero-wrapper {
+  position: relative;
+}
+.hero-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 350px;
+  object-fit: cover;
+  border-radius: 0 0 24px 24px;
+  z-index: 0;
+}
+/* Placeholders while only the card's data is known */
+.skeleton-verdict-line {
+  width: 55%;
+  height: 17px;
+  margin: 0;
+  border-radius: 4px;
+}
+.skeleton-attribution-line {
+  width: 40%;
+  height: 14px;
+  margin: 2px 0 12px 0;
+  border-radius: 4px;
+}
+.status-action-row .skeleton-status-badge {
+  margin: 4px 0;
+}
+.preview-rest {
+  padding-top: 16px;
 }
 
 .verdict-note {
