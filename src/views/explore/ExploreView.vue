@@ -1074,6 +1074,7 @@ import {supabase} from '@/plugins/supabaseClient'
 import {notifyFetchError, notifySlowConnection} from '@/utils/offlineFeedback'
 import {withTimeoutRetry} from '@/utils/requestTimeout'
 import {getPlaceCardImage, placeThumbFallbackUrl} from '@/utils/imageHelpers'
+import { handOffPlace } from '@/services/detailHandoff'
 import {loadExploreCache, saveExploreCache} from '@/utils/exploreCache'
 import {
   type ExplorePlace, type MapBounds, EXPLORE_DEFAULT_CENTER, LOCATION_TYPES_CACHE_KEY,
@@ -4147,6 +4148,8 @@ const goToDetail = async (id: number) => {
     type: place?.type || null
   });
 
+  // Lets the detail page paint the name, photo and type at once.
+  if (place) handOffPlace(place, getPlaceCardImage(place.image))
   router.push(`/place/${id}`);
 };
 

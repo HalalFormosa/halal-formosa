@@ -671,6 +671,7 @@ import FilterContent from '@/components/FilterContent.vue'
 
 import StoreLogoBar from "@/components/StoreLogoBar.vue";
 import {ActivityLogService} from "@/services/ActivityLogService";
+import { handOffProduct } from "@/services/detailHandoff";
 import { presentProPaywall } from '@/utils/proPaywall'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import HouseAdCard from '@/components/ads/HouseAdCard.vue'
@@ -678,7 +679,7 @@ import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/useAdFallback'
 import {isDonor, refreshSubscriptionStatus} from "@/composables/useSubscriptionStatus";
 import {Purchases} from "@revenuecat/purchases-capacitor";
-import {getOptimizedImageUrl, onProductImageError} from "@/utils/imageHelpers";
+import {getOptimizedImageUrl, onProductImageError, productThumbUrl} from "@/utils/imageHelpers";
 
 
 /* ---------------- Day.js ---------------- */
@@ -1530,6 +1531,10 @@ const openDetails = async (product: Product) => {
     result_count: results.value.length
   });
 
+  // Lets the detail page paint the name, photo and verdict at once. The card shows the stored
+  // thumbnail for front.jpg photos, so that one is already in the browser cache.
+  const thumb = productThumbUrl(product.photo_front_url)
+  handOffProduct(product, thumb !== product.photo_front_url ? thumb : null)
   router.push({path: `/item/${product.barcode}`})
 }
 

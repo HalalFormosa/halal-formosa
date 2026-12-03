@@ -1178,6 +1178,7 @@ import {getLevelFromPoints} from "@/utils/xp";
 import {formatDisplayName} from "@/utils/nameHelpers";
 import { isPublicProfile, currentUser } from '@/composables/userProfile';
 import {ActivityLogService} from "@/services/ActivityLogService";
+import { handOffPlace, handOffProduct } from "@/services/detailHandoff";
 import { primeMotionPermission } from "@/composables/useQiblaCompass";
 import {SocialMediaService} from "@/services/SocialMediaService";
 import { isDonor, refreshSubscriptionStatus } from "@/composables/useSubscriptionStatus";
@@ -2991,6 +2992,9 @@ async function openProduct(p: any) {
     status: p.status
   });
 
+  // Lets the detail page paint the name, photo and verdict at once (the card shows the thumbnail).
+  const thumb = productThumbUrl(p.image)
+  handOffProduct(p, thumb !== p.image ? thumb : null)
   router.push(`/item/${p.barcode}`);
 }
 
@@ -3002,6 +3006,7 @@ async function openLocation(loc: any) {
     type: loc.type
   });
 
+  handOffPlace(loc) // the card shows the full photo, so the detail page's hero is already cached
   router.push(`/place/${loc.id}`);
 }
 
