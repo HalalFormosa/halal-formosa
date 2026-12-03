@@ -557,7 +557,7 @@
                     <!-- Highlight Clips -->
                     <div v-if="ingredientHighlights.length && canScan" class="highlights-preview ion-padding">
                        <ion-chip
-                          v-for="(h, idx) in dangerousHighlights"
+                          v-for="(h, idx) in sortedFlagged"
                           :key="idx"
                           class="compact-chip"
                           :class="['chip-' + extractIonColor(h.color)]"
