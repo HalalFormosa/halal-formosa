@@ -578,6 +578,9 @@ function resolveEntity(activity: string, rawDetail: any): EntityResult {
             }
 
         case 'utility_qibla_open':
+        case 'utility_qibla_aligned':
+        case 'utility_qibla_refresh':
+        case 'utility_qibla_ar_open':
             return {
                 entity_type: null,
                 entity_id: null
@@ -1030,6 +1033,9 @@ function resolveActivityGroup(activity: string): string | null {
             return 'privacy'
 
         case 'utility_qibla_open':
+        case 'utility_qibla_aligned':
+        case 'utility_qibla_refresh':
+        case 'utility_qibla_ar_open':
             return 'utilities'
 
         /* -------------------------

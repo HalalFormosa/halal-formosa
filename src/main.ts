@@ -32,7 +32,8 @@ import { scheduleBannerUpdate } from '@/plugins/admob'
 import { initSafeArea } from "@/plugins/safeArea";
 import { initRevenueCat } from '@/plugins/RevenueCat';
 import { Purchases } from '@revenuecat/purchases-capacitor';
-import { syncScanWidget } from '@/composables/useWidgetSync';
+import { syncScanMethodWidget, syncScanWidget } from '@/composables/useWidgetSync';
+import { defaultScanMethod } from '@/composables/useDefaultScanMethod';
 
 // ✅ unified user profile composable
 import {
@@ -676,6 +677,9 @@ CapacitorApp.addListener('appUrlOpen', ({ url }) => {
 
 // 🚀 Start verification and handle Cold Boot
 async function bootstrap() {
+    // Widgets placed before 2.1.1 have never been told the remembered scan method.
+    syncScanMethodWidget(defaultScanMethod.value).catch(() => {})
+
     // Check if app was launched by a URL (Cold Boot)
     CapacitorApp.getLaunchUrl().then((launchData) => {
         if (launchData?.url) {

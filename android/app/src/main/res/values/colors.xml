@@ -8,11 +8,11 @@
     <color name="widget_light_text">#1A1A1A</color>
 
     <color name="widget_light_muted">#6B6B6B</color>
-    <color name="widget_light_accent">#F97316</color>
+    <color name="widget_light_accent">#B85F12</color>
 
     <color name="widget_dark_bg">#1E1E1E</color>
     <color name="widget_dark_button_bg">#2C2C2C</color>
     <color name="widget_dark_text">#F5F5F5</color>
     <color name="widget_dark_muted">#B8B8B8</color>
-    <color name="widget_dark_accent">#FDBA74</color>
+    <color name="widget_dark_accent">#EA9550</color>
 </resources>

@@ -1169,6 +1169,7 @@ import {getLevelFromPoints} from "@/utils/xp";
 import {formatDisplayName} from "@/utils/nameHelpers";
 import { isPublicProfile, currentUser } from '@/composables/userProfile';
 import {ActivityLogService} from "@/services/ActivityLogService";
+import { primeMotionPermission } from "@/composables/useQiblaCompass";
 import {SocialMediaService} from "@/services/SocialMediaService";
 import { isDonor, refreshSubscriptionStatus } from "@/composables/useSubscriptionStatus";
 import { presentProPaywall } from '@/utils/proPaywall';
@@ -2086,7 +2087,8 @@ async function fetchPrayerTimes() {
 
   loadingPrayerTimes.value = false
 
-  syncPrayerWidget(prayerTimes.value)
+  // Only a real position gets a Qibla bearing; the Taipei fallback would show a wrong one.
+  syncPrayerWidget(prayerTimes.value, sharedLocation.value)
 }
 
 const { settings: prayerSettings } = usePrayerSettings()
@@ -2910,6 +2912,8 @@ function goToSearchAndScan() {
 }
 
 function goQibla() {
+  // iOS only allows motion access from a tap: ask now so the compass starts by itself
+  primeMotionPermission()
   ActivityLogService.log("home_find_qibla_click")
   router.push({ path: '/qibla', query: { from: 'home' } })
 }
