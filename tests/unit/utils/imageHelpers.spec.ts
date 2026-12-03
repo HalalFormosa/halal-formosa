@@ -5,6 +5,7 @@ import {
     onProductImageError,
     placeThumbFallbackUrl,
     placeThumbPath,
+    productThumbUrl,
 } from '@/utils/imageHelpers'
 
 describe('place card images', () => {
@@ -68,6 +69,27 @@ describe('imageHelpers', () => {
         it('ignores images that are not product thumbnails', () => {
             const img = fire(base + 'back.jpg')
             expect(img.src).toBe(base + 'back.jpg')
+        })
+    })
+
+    describe('productThumbUrl', () => {
+        const store = 'https://x.supabase.co/storage/v1/object/public/'
+
+        it('swaps a product front photo for its stored thumbnail', () => {
+            expect(productThumbUrl(store + 'product-images/4711/front.jpg')).toBe(store + 'product-images/4711/front_thumb.jpg')
+            expect(productThumbUrl(store + 'product-images/4711/front.jpg?v=2')).toBe(store + 'product-images/4711/front_thumb.jpg?v=2')
+        })
+
+        it('leaves every other image untouched (never the billed transform endpoint)', () => {
+            for (const url of [
+                store + 'product-images/4711/back.jpg',
+                store + 'partner-assets/front.jpg',
+                store + 'certification-bodies/tgm-logo.jpg',
+                'https://i.pinimg.com/474x/front.jpg',
+            ]) expect(productThumbUrl(url)).toBe(url)
+            expect(productThumbUrl(null)).toBeNull()
+            expect(productThumbUrl(undefined)).toBeUndefined()
+            expect(productThumbUrl('')).toBe('')
         })
     })
 })
