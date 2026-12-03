@@ -57,7 +57,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import {
   IonTabBar, IonTabButton, IonTabs, IonLabel, IonIcon, IonRouterOutlet, IonPage
 } from '@ionic/vue'
@@ -71,8 +71,10 @@ import { supabase } from '@/plugins/supabaseClient'
 import { useDailyMissions } from '@/composables/useDailyMissions'
 import { useNotifications } from '@/composables/useNotifications'
 import { scheduleExploreWarmUp } from '@/services/explorePlaces'
+import { scheduleRoutePrefetch } from '@/services/routePrefetch'
 
 const route = useRoute()
+const router = useRouter()
 
 const { missions, allCompleted, claimedBonus, fetchProgress } = useDailyMissions()
 const { totalUnreadCount } = useNotifications()
@@ -89,6 +91,7 @@ const isAuthenticated = ref(false)
 const profilePic = ref<string | null>(null)
 
 let authSub: any = null
+let stopRoutePrefetch: (() => void) | null = null
 
 async function syncSession(session?: any) {
   if (!session) {
@@ -108,6 +111,10 @@ onMounted(async () => {
   // Get the Explore tab ready (Maps library, and nearby places on a fresh
   // install) once the first screen has settled, so its first open is instant.
   scheduleExploreWarmUp()
+  // Then load the code of the pages people open next (place and product
+  // details, scan, profile, other tabs) at idle moments, so the first tap on
+  // them doesn't wait for their chunk. Code only, no data.
+  stopRoutePrefetch = scheduleRoutePrefetch(router)
 
   await syncSession()
 
@@ -120,6 +127,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   authSub?.unsubscribe()
+  stopRoutePrefetch?.()
 })
 </script>
 
