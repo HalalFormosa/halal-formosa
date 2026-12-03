@@ -336,16 +336,14 @@
           <!-- What stays on screen under the photo before scrolling -->
           <div ref="peekRef" class="results-peek" @click="peekTouched = true">
           <!-- Status & Identity -->
+          <VerdictBand
+              v-if="displayStatus"
+              :status="displayStatus"
+              :highlights="displayStatus === autoStatus ? sortedFlagged : []"
+              :flush="!croppedPreviewUrl"
+          />
           <div class="ion-text-center ion-margin-bottom">
-            <div class="status-badge-container">
-              <ion-chip
-                  v-if="displayStatus"
-                  :class="`chip-${statusChipColor(displayStatus)} status-large`"
-              >
-                {{ $t(`search.status.${displayStatus}`, displayStatus) }}
-              </ion-chip>
-            </div>
-            <h2 style="font-weight: 700; margin-top: 12px; font-size: 22px;">
+            <h2 style="font-weight: 700; margin-top: 0; font-size: 19px;">
               {{ productName || $t('scanIngredients.scan.results') }}
               <ion-icon
                   v-if="productFoundInDb"
@@ -661,14 +659,6 @@
 
       <!-- Toasts -->
       <ion-toast
-          :is-open="showOk"
-          :message="$t('scanIngredients.toast.ok')"
-          :duration="1600"
-          color="success"
-          position="bottom"
-          @did-dismiss="showOk=false"
-      />
-      <ion-toast
           :is-open="showErr"
           :message="errorMsg"
           :duration="2200"
@@ -799,6 +789,8 @@ import ScanDecisionPrompt from '@/components/ScanDecisionPrompt.vue'
 import LiveVerdictHelpModal from '@/components/scan/LiveVerdictHelpModal.vue'
 import ScanLimitSheet from '@/components/scan/ScanLimitSheet.vue'
 import ScanOverlay from '@/components/scan/ScanOverlay.vue'
+import VerdictBand from '@/components/scan/VerdictBand.vue'
+import { playVerdictTransition } from '@/utils/verdictTransition'
 import { fadeOutLeave } from '@/utils/fadeOutLeave'
 import ScanResultsHero from '@/components/scan/ScanResultsHero.vue'
 import ScanPhotoViewer from '@/components/scan/ScanPhotoViewer.vue'
@@ -1308,7 +1300,6 @@ const {
   closeScanOverlay,
   closeCropper,
   recrop,
-  showOk,
   ingredientHighlights,
   ingredientsText,
   ingredientsTextZh,
@@ -1641,8 +1632,6 @@ async function handleConfirmCrop() {
       )
     }
 
-    if (ingredientsText.value?.trim()) showOk.value = true
-
     // Only log if ingredients were detected
     if (ingredientsText.value?.trim()) {
       // Logic moved up to handleConfirmCrop level
@@ -1667,8 +1656,9 @@ async function handleConfirmCrop() {
 
       await loadTodayScanCount()
       isMovingToResults.value = false
-      // Results are ready: bring them in underneath first, then slide the scan
-      // card away so it reads as one continuous handoff
+      // Results are ready: cover the screen in the verdict colour, bring them in
+      // underneath, then clear the scan screen away
+      await playVerdictTransition(autoStatus.value)
       decisionPromptKey.value++
       nextStep()
       closeScanOverlay(true)
@@ -2111,6 +2101,11 @@ onUnmounted(() => {
 }
 
 /* 🔍 Content Layout */
+/* The immersive result photo starts at the very top of the screen */
+.results-immersive .step-content {
+  padding-top: 0;
+}
+
 .step-content {
   padding-top: 8px;
   animation: fadeInStep 0.3s ease;

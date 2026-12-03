@@ -48,7 +48,7 @@
 
     <!-- Notifications bell (optional, follows showProfile unless overridden) -->
     <ion-buttons slot="end" v-if="isAuthenticated && showNotifications && showProfile">
-      <ion-button fill="clear" class="header-notif-button" @click="navigateToNotifications">
+      <ion-button fill="clear" :class="['header-notif-button', { 'contrast': contrast }]" @click="navigateToNotifications">
         <div class="header-notif-icon-wrapper">
           <ion-icon :icon="notificationsOutline" />
           <div v-if="displayBadgeCount > 0" class="header-notif-badge">{{ displayBadgeCount > 9 ? '9+' : displayBadgeCount }}</div>
@@ -302,6 +302,30 @@ onMounted(async () => {
 .profile-placeholder {
   font-size: 38px;
   color: var(--ion-color-medium);
+}
+
+/* The count badge hangs outside the button; don't let the button clip it */
+:deep(.header-notif-button)::part(native) {
+  overflow: visible;
+}
+
+/* Over a photo: the same dark circle and white icon as the other header buttons */
+:deep(.header-notif-button.contrast) {
+  --background: rgba(0, 0, 0, 0.25) !important;
+  --background-hover: rgba(0, 0, 0, 0.25) !important;
+  --background-activated: rgba(0, 0, 0, 0.25) !important;
+  --background-focused: rgba(0, 0, 0, 0.25) !important;
+  --border-radius: 50%;
+  border-radius: 50%;
+}
+
+:deep(.header-notif-button.contrast) ion-icon {
+  color: white;
+}
+
+:deep(.header-notif-button.contrast) .header-notif-badge {
+  border-color: white;
+  text-shadow: none;
 }
 
 .header-notif-icon-wrapper {

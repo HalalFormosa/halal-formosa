@@ -277,6 +277,7 @@
                     <ion-item lines="none" :class="{ 'barcode-valid': barcodeValid === true, 'barcode-invalid': barcodeValid === false }">
                       <ion-input
                           ref="barcodeInput"
+                          @ionFocus="liftAboveKeyboard"
                           v-model="form.barcode"
                           required
                           type="tel"
@@ -379,27 +380,30 @@
                   <ion-icon :icon="cameraOutline" />
                   {{ $t('addProduct.retake') }}
                 </button>
+                <button
+                    type="button"
+                    class="back-thumb"
+                    :class="{ empty: !backPreview }"
+                    :aria-label="backPreview ? $t('addProduct.backPhoto.edit') : $t('addProduct.backPhoto.add')"
+                    @click="showBackEditor = true"
+                >
+                  <img v-if="backPreview" :src="backPreview" alt="" />
+                  <ion-icon v-else :icon="cameraOutline" />
+                  <span>
+                    {{ backPreview ? $t('addProduct.backPhoto.label') : $t('addProduct.backPhoto.add') }}
+                    <ion-icon v-if="backPreview" :icon="createOutline" />
+                  </span>
+                </button>
               </ScanResultsHero>
 
               <div :class="{ 'results-sheet': immersiveResults }">
               <div v-if="immersiveResults" ref="peekRef" class="results-peek ion-text-center">
-                <ion-chip v-if="form.status" :class="`chip-${statusChipColor(form.status)} status-large`">
-                  {{ $t(`search.status.${form.status}`, form.status) }}
-                </ion-chip>
+                <VerdictBand
+                    v-if="form.status"
+                    :status="form.status"
+                    :highlights="form.status === autoStatus ? sortedFlagged : []"
+                />
                 <h2 class="results-name">{{ form.name || productName || $t('scanIngredients.scan.results') }}</h2>
-                <div v-if="sortedFlagged.length" @click="peekTouched = true">
-                  <ion-chip
-                      v-for="(h, idx) in visibleFlagged"
-                      :key="idx"
-                      class="compact-chip"
-                      :class="['chip-' + extractIonColor(h.color)]"
-                  >
-                    {{ h.keyword }}
-                  </ion-chip>
-                  <ion-chip v-if="hiddenFlaggedCount" class="compact-chip chip-medium" @click="showAllFlagged = !showAllFlagged">
-                    {{ showAllFlagged ? '−' : `+${hiddenFlaggedCount}` }}
-                  </ion-chip>
-                </div>
               </div>
 
               <div v-if="!immersiveResults" class="ion-padding-vertical ion-text-center">
@@ -434,7 +438,7 @@
 
               </div>
 
-              <div v-if="backPreview" class="ion-padding-top ion-text-center back-photo-block">
+              <div v-if="backPreview && !immersiveResults" class="ion-padding-top ion-text-center">
                 <ion-label class="preview-label">{{ $t('addProduct.capturedBackPhoto') || 'Captured Back Photo' }}</ion-label>
                 <div class="preview-container">
                    <img :src="backPreview" class="large-preview-img" @load="scrollToBottom" @click="openFullscreenImage(1)" style="cursor: pointer;" />
@@ -450,7 +454,7 @@
                        <ion-spinner v-if="cleaningBack" name="crescent"></ion-spinner>
                        <ion-icon v-else :icon="colorWandOutline" />
                      </ion-button>
-                     <ion-button type="button" size="small" color="danger" fill="solid" @click="backPreview = null; backFile = null; originalBackPreview = null; originalBackFile = null" class="preview-action-btn" :title="$t('addProduct.photoActions.remove') || 'Remove'">
+                     <ion-button type="button" size="small" color="danger" fill="solid" @click="removeBackPhoto" class="preview-action-btn" :title="$t('addProduct.photoActions.remove') || 'Remove'">
                        <ion-icon :icon="closeCircle" />
                      </ion-button>
                    </div>
@@ -835,7 +839,7 @@
                           <ion-spinner v-if="rotatingBack" name="crescent" class="btn-spinner"></ion-spinner>
                           <ion-icon v-else :icon="syncOutline" />
                         </button>
-                        <button type="button" class="control-sub-btn danger" @click.stop="backPreview = null; backFile = null; originalBackPreview = null; originalBackFile = null" :title="$t('addProduct.photoActions.remove') || 'Remove'">
+                        <button type="button" class="control-sub-btn danger" @click.stop="removeBackPhoto" :title="$t('addProduct.photoActions.remove') || 'Remove'">
                           <ion-icon :icon="trashOutline" />
                         </button>
                       </div>
@@ -914,16 +918,6 @@
             @did-dismiss="showToast = false"
             style="margin-bottom: 100px"
         ></ion-toast>
-
-        <!-- OCR Success Toast -->
-        <ion-toast
-            :is-open="showOcrToast"
-            :message="$t('addProduct.ocrSuccess')"
-            :duration="2000"
-            color="success"
-            position="bottom"
-            @did-dismiss="showOcrToast = false"
-        />
 
         <!-- Error Toast -->
         <ion-toast
@@ -1027,7 +1021,8 @@
             <ion-icon slot="start" :icon="arrowBackOutline" />
             {{ $t('addProduct.back') }}
           </ion-button>
-          <ion-button fill="solid" color="carrot" @click="nextStep">
+          <!-- The back photo is what gets saved with the product -->
+          <ion-button fill="solid" color="carrot" @click="nextStep" :disabled="!backPreview">
             {{ $t('addProduct.next') }}
             <ion-icon slot="end" :icon="arrowForwardOutline" />
           </ion-button>
@@ -1042,6 +1037,23 @@
         :ocr-image-height="ocrImageHeight"
         :highlights="dangerousHighlights"
         @close="showPhotoViewer = false"
+    />
+
+    <BackPhotoEditor
+        :is-open="showBackEditor"
+        :src="backPreview"
+        :rotating="rotatingBack"
+        :cleaning="cleaningBack"
+        :can-restore="isBackCleaned"
+        :progress="progressPercent"
+        :progress-status="progressStatus"
+        @close="showBackEditor = false"
+        @rotate="rotateImage('back')"
+        @clean="cleanBackgroundImage('back')"
+        @restore="restoreOriginalImage('back')"
+        @remove="removeBackPhoto"
+        @camera="takeBackPicture"
+        @upload="uploadBackFromGallery"
     />
 
     <barcode-scan-overlay
@@ -1149,7 +1161,10 @@ import { useBackgroundRemoval } from "@/composables/useBackgroundRemoval";
 import { computeImageHash } from "@/utils/useImageHash";
 import { useCropperOcr } from "@/composables/useCropperOcr"
 import ScanOverlay from '@/components/scan/ScanOverlay.vue'
+import VerdictBand from '@/components/scan/VerdictBand.vue'
+import { playVerdictTransition } from '@/utils/verdictTransition'
 import ScanResultsHero from '@/components/scan/ScanResultsHero.vue'
+import BackPhotoEditor from '@/components/add-product/BackPhotoEditor.vue'
 import ScanPhotoViewer from '@/components/scan/ScanPhotoViewer.vue'
 import { useImmersiveResults } from '@/composables/useImmersiveResults'
 import { fadeOutLeave } from '@/utils/fadeOutLeave'
@@ -1324,7 +1339,6 @@ const userStoppedScanner = ref(false)
 const scannedOnce = ref(false);
 const loading = ref(false)
 const showToast = ref(false)
-const showOcrToast = ref(false);
 const showErrorToast = ref(false)
 const toastMessage = ref('')
 const rawChineseOcr = ref('')
@@ -1358,6 +1372,12 @@ function restoreOriginalImage(type: 'front' | 'back') {
     if (originalBackPreview.value) backPreview.value = originalBackPreview.value
     if (originalBackFile.value) backFile.value = originalBackFile.value
   }
+}
+function removeBackPhoto() {
+  backPreview.value = null
+  backFile.value = null
+  originalBackPreview.value = null
+  originalBackFile.value = null
 }
 const { removeAndAddWhiteBg, preloadAIModel, progressPercent, progressStatus } = useBackgroundRemoval()
 
@@ -1507,15 +1527,29 @@ const barcodeInput = ref<any>(null)
 const scanSucceeded = ref(false)
 const immersiveResults = computed(() =>
     currentStep.value === STEP_OCR && scanSucceeded.value && canScan.value &&
-    !!croppedPreviewUrl.value && !!backPreview.value && !props.editProduct?.is_rejected
+    !!croppedPreviewUrl.value && !props.editProduct?.is_rejected
 )
-// croppedPreviewUrl and backPreview are declared further down: the check on currentStep
-// short-circuits first, so they are not read during setup
+// croppedPreviewUrl is declared further down: the check on currentStep
+// short-circuits first, so it is not read during setup
 const {
   headerRef, contentRef, peekRef, isScrolled, handleScroll, headerHeight, heroHeight, peekTouched
 } = useImmersiveResults(immersiveResults)
 const showPhotoViewer = ref(false)
-const showAllFlagged = ref(false)
+const showBackEditor = ref(false)
+
+// The keyboard leaves the focused field flush against its edge: move the whole
+// field card to the top of the page once the keyboard has opened
+const liftAboveKeyboard = (event: Event) => {
+  const field = event.target as HTMLElement
+  setTimeout(() => {
+    const content = contentRef.value?.$el
+    if (!content) return
+    const card = field.closest('ion-item') ?? field
+    // 48px keeps the "Manual entry" heading above the card in view
+    const offset = card.getBoundingClientRect().top - content.getBoundingClientRect().top - 48
+    if (offset > 0) content.scrollByPoint(0, offset, 300)
+  }, 350)
+}
 
 const scrollToTop = () => {
   nextTick(() => {
@@ -1694,16 +1728,12 @@ const hasFriendlyHighlights = computed(() =>
   ingredientHighlights.value.some((h: IngredientHighlight) => extractIonColor(h.color) === 'primary')
 )
 
-// Most serious first (Haram, then Syubhah), showing a few with the rest behind +N
-const FLAGGED_PREVIEW = 3
+// Most serious first (Haram, then Syubhah)
 const SEVERITY: Record<string, number> = { danger: 0, warning: 1 }
 const sortedFlagged = computed(() =>
   [...dangerousHighlights.value].sort((a, b) =>
     (SEVERITY[extractIonColor(a.color)] ?? 2) - (SEVERITY[extractIonColor(b.color)] ?? 2))
 )
-const visibleFlagged = computed(() =>
-  showAllFlagged.value ? sortedFlagged.value : sortedFlagged.value.slice(0, FLAGGED_PREVIEW))
-const hiddenFlaggedCount = computed(() => Math.max(0, sortedFlagged.value.length - FLAGGED_PREVIEW))
 
 async function retakeIngredients() {
   const sheet = await actionSheetController.create({
@@ -2762,7 +2792,6 @@ async function handleConfirmCrop() {
   try {
     closedMidScan.value = false
     scanSucceeded.value = false
-    showAllFlagged.value = false
     peekTouched.value = false
     // Never draw the previous photo's text marks over the new one
     ocrWords.value = []
@@ -2782,8 +2811,6 @@ async function handleConfirmCrop() {
       await new Promise(r => setTimeout(r, minReflectionTime - reflectionElapsed))
     }
 
-    closeScanOverlay(true)
-
     // 🛡️ A real back photo may have been captured even when no ingredients
     // list could actually be read from it (e.g. a screenshot, or the wrong
     // side of the package) — the pipeline leaves both text fields empty in
@@ -2795,7 +2822,9 @@ async function handleConfirmCrop() {
       return
     }
 
-    showOcrToast.value = true
+    // Cover the screen in the verdict colour, then swap to the results underneath
+    await playVerdictTransition(autoStatus.value)
+    closeScanOverlay(true)
     scanSucceeded.value = true
     await nextTick()
     contentRef.value?.$el.scrollToTop(0)
@@ -3753,9 +3782,6 @@ ion-content::part(scroll) {
   border-radius: var(--radius-xl, 24px) var(--radius-xl, 24px) 0 0;
 }
 /* The captured back photo comes after the status and ingredients */
-.results-sheet .back-photo-block {
-  order: 1;
-}
 .results-peek {
   display: flow-root;
 }
@@ -3788,6 +3814,47 @@ ion-content::part(scroll) {
   color: var(--ion-color-carrot-contrast);
   font-size: 13px;
   font-weight: 700;
+}
+.back-thumb {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  bottom: 112px;
+  width: 70px;
+  height: 96px;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 10px;
+  background: #222;
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+.back-thumb.empty {
+  border-style: dashed;
+}
+.back-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.back-thumb > ion-icon {
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+.back-thumb span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 3px 2px;
+  background: rgba(0, 0, 0, 0.65);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
 }
 .results-nav-row {
   display: flex;

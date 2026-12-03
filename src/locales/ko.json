@@ -339,7 +339,6 @@
       }
     },
     "toast": {
-      "ok": "✅성분을 추출했어요!",
       "error": "문제가 발생했습니다.",
       "copied": "클립보드에 복사됨"
     },
@@ -917,7 +916,6 @@
     "update": "업데이트",
     "submitting": "제품 제출 중...",
     "submitSuccess": "제품이 성공적으로 제출되었습니다!",
-    "ocrSuccess": "✅ 성분 추출 성공!",
     "errors": {
       "loginRequired": "로그인을 하셔야 상품을 제출하실 수 있습니다.",
       "nameRequired": "제품 이름이 필요합니다.",

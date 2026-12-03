@@ -48,7 +48,6 @@ export default function useOcrPipeline(options: OcrPipelineOptions) {
     const autoStatus = ref('')
     const productName = ref('')
     const ingredientsText = ref('')
-    const showOk = ref(false)
     const detectedLanguage = ref<'chinese' | 'english' | 'mixed' | 'unknown'>('unknown')
     const ocrRawText = ref('')
     // 📍 raw OCR words (with pixel-space bounding boxes) for the exact image sent to Vision,
@@ -219,7 +218,6 @@ export default function useOcrPipeline(options: OcrPipelineOptions) {
             }
 
             progress.value = 1
-            showOk.value = true;
         } catch (e: any) {
 
             console.error("❌ OCR pipeline error:", e);
@@ -779,7 +777,6 @@ export default function useOcrPipeline(options: OcrPipelineOptions) {
         autoStatus,
         productName,
         ingredientsText,
-        showOk,
         checkingIngredients,
         detectedLanguage,
         cleanChineseOcrText,

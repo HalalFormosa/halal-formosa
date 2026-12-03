@@ -339,7 +339,6 @@
       }
     },
     "toast": {
-      "ok": "✅Thành phần được chiết xuất!",
       "error": "Đã xảy ra lỗi.",
       "copied": "Đã sao chép vào bảng nhớ tạm"
     },
@@ -917,7 +916,6 @@
     "update": "Cập nhật",
     "submitting": "Đang gửi sản phẩm...",
     "submitSuccess": "Sản phẩm đã được gửi thành công!",
-    "ocrSuccess": "✅ Thành phần được chiết xuất thành công!",
     "errors": {
       "loginRequired": "Bạn phải đăng nhập để gửi sản phẩm.",
       "nameRequired": "Tên sản phẩm là bắt buộc.",

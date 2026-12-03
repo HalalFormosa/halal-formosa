@@ -344,7 +344,6 @@
       }
     },
     "toast": {
-      "ok": "✅ Bahan berjaya diekstrak!",
       "error": "Sesuatu telah berlaku.",
       "copied": "Disalin ke papan keratan"
     },
@@ -940,7 +939,6 @@
     "update": "Kemas kini",
     "submitting": "Menghantar produk...",
     "submitSuccess": "Produk berjaya dihantar!",
-    "ocrSuccess": "✅ Bahan berjaya diekstrak!",
     "errors": {
       "loginRequired": "Anda mesti log masuk untuk menghantar produk.",
       "nameRequired": "Nama produk diperlukan.",

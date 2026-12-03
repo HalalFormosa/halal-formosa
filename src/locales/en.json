@@ -575,7 +575,6 @@
       }
     },
     "toast": {
-      "ok": "✅ Ingredients extracted!",
       "error": "Something went wrong.",
       "copied": "Copied to clipboard"
     }
@@ -1412,6 +1411,13 @@
     "otherStoreNamePlaceholder": "Which store sells this? e.g. Carrefour Zhongshan",
     "frontImage": "Front Image",
     "backImage": "Back Image",
+    "backPhoto": {
+      "title": "Back photo (saved with the product)",
+      "label": "Back photo",
+      "edit": "Edit back photo",
+      "add": "Add back photo",
+      "empty": "No back photo yet. Add one to save the product."
+    },
     "photoActions": {
       "takePhoto": "Camera",
       "uploadPhoto": "Upload",
@@ -1441,7 +1447,6 @@
     "update": "Update",
     "submitting": "Submitting product...",
     "submitSuccess": "Product submitted successfully!",
-    "ocrSuccess": "✅ Ingredients successfully extracted!",
     "errors": {
       "loginRequired": "You must be logged in to submit a product.",
       "nameRequired": "Product name is required.",

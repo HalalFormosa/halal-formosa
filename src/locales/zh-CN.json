@@ -489,7 +489,6 @@
       "ingredientDetails": "成分详情"
     },
     "toast": {
-      "ok": "✅ 成分提取！",
       "error": "出了点问题。",
       "copied": "已复制到剪贴板"
     },
@@ -1367,6 +1366,13 @@
     "descriptionPlaceholder": "输入文字",
     "frontImage": "正面图片",
     "backImage": "背面图片",
+    "backPhoto": {
+      "title": "背面照片（随产品保存）",
+      "label": "背面照片",
+      "edit": "编辑背面照片",
+      "add": "添加背面照片",
+      "empty": "尚无背面照片。请添加后再保存产品。"
+    },
     "photoActions": {
       "takePhoto": "拍照",
       "uploadPhoto": "上传",
@@ -1396,7 +1402,6 @@
     "update": "更新",
     "submitting": "正在提交产品...",
     "submitSuccess": "产品提交成功！",
-    "ocrSuccess": "✅ 成分提取成功！",
     "errors": {
       "loginRequired": "您必须登录才能提交产品。",
       "nameRequired": "产品名称为必填项。",

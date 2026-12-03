@@ -507,7 +507,6 @@
       "ingredientDetails": "成分詳情"
     },
     "toast": {
-      "ok": "✅ 已提取成分！",
       "error": "發生錯誤。",
       "copied": "已複製到剪貼簿"
     },
@@ -1374,6 +1373,13 @@
     "otherStoreNamePlaceholder": "哪間商店有賣？例如：家樂福中山店",
     "frontImage": "正面圖片",
     "backImage": "背面圖片",
+    "backPhoto": {
+      "title": "背面照片（隨產品儲存）",
+      "label": "背面照片",
+      "edit": "編輯背面照片",
+      "add": "新增背面照片",
+      "empty": "尚無背面照片。請新增後再儲存產品。"
+    },
     "photoActions": {
       "takePhoto": "拍照",
       "uploadPhoto": "上傳",
@@ -1403,7 +1409,6 @@
     "update": "更新",
     "submitting": "正在提交產品...",
     "submitSuccess": "產品提交成功！",
-    "ocrSuccess": "✅ 成分提取成功！",
     "errors": {
       "loginRequired": "您必須登入才能提交產品。",
       "nameRequired": "產品名稱為必填。",

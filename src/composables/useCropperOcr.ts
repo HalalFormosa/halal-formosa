@@ -32,7 +32,6 @@ export function useCropperOcr(options: CropperOcrOptions) {
         ingredientsTextZh,
         autoStatus,
         productName,
-        showOk,
         detectedLanguage,
         progress,
         progressLabel,
@@ -320,7 +319,6 @@ export function useCropperOcr(options: CropperOcrOptions) {
         recrop,
         reset,
         setAspectRatio, // ✅ Exported
-        showOk,
         ingredientHighlights,
         ingredientsText,
         ingredientsTextZh,

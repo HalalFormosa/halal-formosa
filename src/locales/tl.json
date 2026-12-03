@@ -339,7 +339,6 @@
       }
     },
     "toast": {
-      "ok": "✅ Nakuha ang mga sangkap!",
       "error": "Nagkaproblema.",
       "copied": "Kinopya sa clipboard"
     },
@@ -917,7 +916,6 @@
     "update": "Update",
     "submitting": "Nagsusumite ng produkto...",
     "submitSuccess": "Matagumpay na naisumite ang produkto!",
-    "ocrSuccess": "✅ Matagumpay na nakuha ang mga sangkap!",
     "errors": {
       "loginRequired": "Dapat kang naka-log in upang magsumite ng produkto.",
       "nameRequired": "Kinakailangan ang pangalan ng produkto.",

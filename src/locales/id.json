@@ -709,7 +709,6 @@
       "verifiedListing": "Listing terverifikasi: {name}"
     },
     "toast": {
-      "ok": "✅ Komposisi berhasil diekstrak!",
       "error": "Terjadi kesalahan.",
       "copied": "Berhasil disalin"
     },
@@ -1530,6 +1529,13 @@
     "otherStoreNamePlaceholder": "Toko mana yang menjualnya? mis. Carrefour Zhongshan",
     "frontImage": "Gambar Depan",
     "backImage": "Gambar Belakang",
+    "backPhoto": {
+      "title": "Foto belakang (disimpan bersama produk)",
+      "label": "Foto belakang",
+      "edit": "Ubah foto belakang",
+      "add": "Tambah foto",
+      "empty": "Belum ada foto belakang. Tambahkan untuk menyimpan produk."
+    },
     "photoActions": {
       "takePhoto": "Kamera",
       "uploadPhoto": "Unggah",
@@ -1559,7 +1565,6 @@
     "update": "Perbarui",
     "submitting": "Mengirim produk...",
     "submitSuccess": "Produk berhasil dikirim!",
-    "ocrSuccess": "✅ Komposisi berhasil diekstrak!",
     "errors": {
       "loginRequired": "Anda harus masuk untuk mengirim produk.",
       "nameRequired": "Nama produk wajib diisi.",
