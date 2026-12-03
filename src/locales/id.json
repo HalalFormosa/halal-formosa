@@ -696,6 +696,9 @@
         "motivationQuote": "Membantu sesama adalah perbuatan mulia: \"Tolong-menolonglah kamu dalam (mengerjakan) kebajikan dan takwa\" (QS. Al-Ma'idah: 2). Nabi (SAW) bersabda: \"Sebaik-baik manusia adalah yang paling bermanfaat bagi orang lain.\" (At-Tabrani)"
       },
       "tapToEnlarge": "Cubit atau ketuk dua kali untuk memperbesar",
+      "tapForFullscreen": "Ketuk untuk layar penuh, cubit atau ketuk dua kali untuk memperbesar",
+      "viewFullscreen": "Lihat foto layar penuh",
+      "closeFullscreen": "Tutup foto layar penuh",
       "alreadyInDb": "Sudah ada di database kami",
       "nameMatch": "{percent}% nama cocok",
       "ingredientsMatch": "{percent}% bahan cocok",
