@@ -2983,6 +2983,7 @@ const initMap = async () => {
         if (bounds) {
           fetchLocations(bounds)
         }
+        showLonePinCard()
       }
       isUserPanningMap.value = false // User finished manual interaction
     }, 200);
@@ -3200,10 +3201,81 @@ watch(searchQuery, q => {
 })
 
 /* ---------------- Interactions ---------------- */
+// Is the card already up on this pin? Reopening it would replay the pop-in.
+const isCardShowingOn = (marker: google.maps.marker.AdvancedMarkerElement) =>
+  infoWindow?.get('anchor') === marker &&
+  infoWindowPopEls().some(el => el.isConnected && !el.classList.contains('iw-pop-out'))
+
+const bindInfoWindowActions = (place: Place) => {
+  applyInfoWindowDarkClass()
+
+  // Bind once per rendered card, so a second tap doesn't double the handlers
+  const shareBtn = document.querySelector<HTMLElement>('.share-btn')
+  const navigateBtn = document.querySelector<HTMLElement>('.navigate-btn')
+  if (shareBtn?.dataset.bound || navigateBtn?.dataset.bound) return
+  if (shareBtn) shareBtn.dataset.bound = '1'
+  if (navigateBtn) navigateBtn.dataset.bound = '1'
+
+  shareBtn?.addEventListener('click', () => {
+    ActivityLogService.log("explore_share_place", { id: place.id, name: place.name });
+    sharePlace({
+      name: place.name,
+      type: place.type,
+      imageUrl: place.image || 'https://placehold.co/200x100',
+      lat: place.position.lat,
+      lng: place.position.lng
+    })
+  })
+
+  navigateBtn?.addEventListener('click', () => {
+    ActivityLogService.log("explore_navigate_click", { id: place.id, name: place.name });
+  })
+}
+
+// When a single pin is left on screen, open its card without a tap. The id is
+// remembered so a card the user closed doesn't keep coming back.
+let lonePinId: number | null = null
+let lonePinCardOpen = false // false once the user picks a place themselves
+const showLonePinCard = () => {
+  if (!mapInstance || !infoWindow || viewMode.value !== 'map') return
+  const bounds = mapInstance.getBounds()
+  if (!bounds) return
+
+  const inView: number[] = []
+  markerMap.forEach((marker, id) => {
+    if (marker.position && bounds.contains(marker.position)) inView.push(id)
+  })
+  const id = inView.length === 1 ? inView[0] : null
+  if (id === lonePinId) return
+
+  // Close the card we opened, unless something else has taken over the window
+  const previous = lonePinId === null ? undefined : markerMap.get(lonePinId)
+  if (lonePinCardOpen && previous && infoWindow.get('anchor') === previous) {
+    infoWindow.close()
+  }
+  lonePinId = id
+  lonePinCardOpen = false
+
+  const place = id === null ? undefined : locations.value.find(p => p.id === id)
+  const marker = id === null ? undefined : markerMap.get(id)
+  // The "you're near" bubble has priority over this
+  if (!place || !marker || nearbyActiveId !== null || isCardShowingOn(marker)) return
+
+  selectedPlace.value = place
+  lastPannedId = place.id
+  void scrollCardIntoView(place.id)
+  infoWindow.setContent(buildInfoHtml(place))
+  infoWindow.open(mapInstance, marker)
+  lonePinCardOpen = true
+  popInfoWindowIn()
+  setTimeout(() => bindInfoWindowActions(place), 50)
+}
+
 const selectPlace = (place: Place) => {
   nearbyActiveId = null // user took over the info window
   nearbyCloseToken++
   if (nearbyTimer) { clearTimeout(nearbyTimer); nearbyTimer = null }
+  lonePinCardOpen = false
   selectedPlace.value = place
   lastPannedId = place.id
   
@@ -3234,36 +3306,15 @@ const selectPlace = (place: Place) => {
     // SEQUENCE: Pan first, then show InfoWindow
     setTimeout(() => {
       if (selectedPlace.value?.id === place.id && infoWindow && mapInstance) {
-        infoWindow.setContent(buildInfoHtml(place))
-        infoWindow.open(mapInstance, m)
-        popInfoWindowIn()
+        if (!isCardShowingOn(m)) {
+          infoWindow.setContent(buildInfoHtml(place))
+          infoWindow.open(mapInstance, m)
+          popInfoWindowIn()
+        }
 
         // Wait for DOM to render to attach button listeners
         setTimeout(() => {
-          if (selectedPlace.value?.id !== place.id) return;
-          
-          applyInfoWindowDarkClass()
-
-          const shareBtn = document.querySelector('.share-btn')
-          if (shareBtn) {
-            shareBtn.addEventListener('click', () => {
-              ActivityLogService.log("explore_share_place", { id: place.id, name: place.name });
-              sharePlace({
-                name: place.name,
-                type: place.type,
-                imageUrl: place.image || 'https://placehold.co/200x100',
-                lat: place.position.lat,
-                lng: place.position.lng
-              })
-            })
-          }
-
-          const navigateBtn = document.querySelector('.navigate-btn')
-          if (navigateBtn) {
-            navigateBtn.addEventListener('click', () => {
-              ActivityLogService.log("explore_navigate_click", { id: place.id, name: place.name });
-            })
-          }
+          if (selectedPlace.value?.id === place.id) bindInfoWindowActions(place)
         }, 50)
       }
     }, 350)
