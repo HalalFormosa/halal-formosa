@@ -322,30 +322,15 @@
       <!-- 🔬 STEP 2: Results -->
       <transition name="results-in">
       <div v-show="currentStep === STEP_RESULTS" class="step-content">
-        <!-- Full-bleed hero: a blurred copy of the photo runs up behind the transparent
-             header and fills the space around it. The photo itself starts below the
-             header so no ingredient line is hidden. -->
-        <div
+        <ScanResultsHero
             v-if="croppedPreviewUrl"
-            class="results-hero"
-            :style="heroHeight ? { height: `calc(${heroHeight}px - var(--ion-safe-area-bottom, 0px))` } : undefined"
-        >
-          <div class="results-hero-bg" :style="{ backgroundImage: `url(${croppedPreviewUrl})` }"></div>
-          <div class="results-hero-inner">
-            <IngredientHighlightImage
-                :src="croppedPreviewUrl"
-                :ocr-image-width="ocrImageWidth"
-                :ocr-image-height="ocrImageHeight"
-                :highlights="dangerousHighlights"
-                zoomable
-                fill
-                expandable
-                :expand-label="$t('scanIngredients.scan.viewFullscreen')"
-                @expand="showPhotoViewer = true"
-            />
-          </div>
-          <p class="results-hero-hint">🔍 {{ $t('scanIngredients.scan.tapForFullscreen') }}</p>
-        </div>
+            :src="croppedPreviewUrl"
+            :ocr-image-width="ocrImageWidth"
+            :ocr-image-height="ocrImageHeight"
+            :highlights="dangerousHighlights"
+            :height="heroHeight"
+            @expand="showPhotoViewer = true"
+        />
 
         <div class="form-section results-sheet" :class="{ 'no-hero': !croppedPreviewUrl }">
           <!-- What stays on screen under the photo before scrolling -->
@@ -584,24 +569,15 @@
       </div>
       </transition>
 
-      <!-- Fullscreen photo, with the same highlights, pinch and double-tap -->
-      <ion-modal class="photo-viewer" :is-open="showPhotoViewer" @didDismiss="showPhotoViewer = false">
-        <!-- A native ad banner draws above the web view, so start below its 65px slot -->
-        <div class="photo-viewer-body" :style="{ '--viewer-ad-height': isNative && !isDonor && !adSlotCollapsed ? '65px' : '0px' }">
-          <IngredientHighlightImage
-              v-if="croppedPreviewUrl"
-              :src="croppedPreviewUrl"
-              :ocr-image-width="ocrImageWidth"
-              :ocr-image-height="ocrImageHeight"
-              :highlights="dangerousHighlights"
-              zoomable
-              fill
-          />
-          <button type="button" class="photo-viewer-close" :aria-label="$t('scanIngredients.scan.closeFullscreen')" @click="showPhotoViewer = false">
-            <ion-icon :icon="closeOutline" />
-          </button>
-        </div>
-      </ion-modal>
+      <ScanPhotoViewer
+          :is-open="showPhotoViewer"
+          :src="croppedPreviewUrl"
+          :ocr-image-width="ocrImageWidth"
+          :ocr-image-height="ocrImageHeight"
+          :highlights="dangerousHighlights"
+          :ad-height="isNative && !isDonor && !adSlotCollapsed ? '65px' : '0px'"
+          @close="showPhotoViewer = false"
+      />
 
       <!-- 🎨 Premium Cropper Modal -->
       <ion-modal :is-open="showCropper" :leave-animation="fadeOutLeave" @didDismiss="closeCropper">
@@ -824,6 +800,9 @@ import LiveVerdictHelpModal from '@/components/scan/LiveVerdictHelpModal.vue'
 import ScanLimitSheet from '@/components/scan/ScanLimitSheet.vue'
 import ScanOverlay from '@/components/scan/ScanOverlay.vue'
 import { fadeOutLeave } from '@/utils/fadeOutLeave'
+import ScanResultsHero from '@/components/scan/ScanResultsHero.vue'
+import ScanPhotoViewer from '@/components/scan/ScanPhotoViewer.vue'
+import { useImmersiveResults } from '@/composables/useImmersiveResults'
 import AiExplanationTeaser from '@/components/scan/AiExplanationTeaser.vue'
 import { canEarnMoreScans } from '@/services/ScanLimitService'
 import { buildScanDecisionNotice, type ScanDecisionChoice } from '@/utils/scanDecisionNotice'
@@ -927,53 +906,10 @@ const currentStep = ref(STEP_CAPTURE)
 // Results step is immersive: a blurred backdrop runs behind a transparent header and
 // the details sit in a rounded sheet below the photo.
 const immersiveResults = computed(() => currentStep.value === STEP_RESULTS)
-const isScrolled = ref(false)
-function handleScroll(ev: any) {
-  // The photo starts right under the header, so turn it solid as soon as anything moves.
-  isScrolled.value = ev.detail.scrollTop > 8
-}
-watch(immersiveResults, () => { isScrolled.value = false })
-
-// The header floats over the results and its height varies (status bar, ad banner
-// loading or collapsing), so measure it to know where the photo can start.
-const headerRef = ref<any>(null)
-const headerHeight = ref(0)
-let headerObserver: ResizeObserver | null = null
-onMounted(() => {
-  const el: HTMLElement | undefined = headerRef.value?.$el
-  if (!el || typeof ResizeObserver === 'undefined') return
-  headerObserver = new ResizeObserver(() => {
-    // A page kept hidden in the router stack measures 0; keep the last real height.
-    if (el.offsetHeight) headerHeight.value = el.offsetHeight
-  })
-  headerObserver.observe(el)
-})
-onUnmounted(() => headerObserver?.disconnect())
-const contentRef = ref<any>(null)
-
-// The photo takes whatever height is left above the verdict, name and decision buttons.
+const {
+  headerRef, contentRef, peekRef, isScrolled, handleScroll, headerHeight, heroHeight, peekTouched
+} = useImmersiveResults(immersiveResults)
 const showPhotoViewer = ref(false)
-const peekRef = ref<HTMLElement | null>(null)
-const heroHeight = ref(0)
-// Once the user taps in that area (info, answer) the photo stops resizing under them.
-const peekTouched = ref(false)
-let peekObserver: ResizeObserver | null = null
-function sizeHero() {
-  const content: HTMLElement | undefined = contentRef.value?.$el
-  const peek = peekRef.value
-  if (!content?.clientHeight || !peek?.offsetHeight) return
-  if (peekTouched.value && heroHeight.value) return
-  // 24 = how far the sheet overlaps the photo; offsetTop is the sheet's top padding
-  const left = content.clientHeight + 24 - (peek.offsetTop + peek.offsetHeight)
-  heroHeight.value = Math.round(Math.max(left, content.clientHeight * 0.4))
-}
-onMounted(() => {
-  if (typeof ResizeObserver === 'undefined') return
-  peekObserver = new ResizeObserver(sizeHero)
-  if (peekRef.value) peekObserver.observe(peekRef.value)
-  if (contentRef.value?.$el) peekObserver.observe(contentRef.value.$el)
-})
-onUnmounted(() => peekObserver?.disconnect())
 watch(decisionPromptKey, () => {
   peekTouched.value = false
   showPhotoViewer.value = false
@@ -2646,78 +2582,6 @@ ion-footer {
 
 /* 🖼️ Immersive results: blurred backdrop behind the header, photo below it,
    sheet over the backdrop's bottom edge */
-.results-hero {
-  --sheet-overlap: 24px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  /* Used until the height is measured */
-  height: 62vh;
-  overflow: hidden;
-  background: #111;
-  /* Keeps the photo clear of the header above and the sheet below */
-  padding: var(--results-header-height, calc(var(--ion-safe-area-top, 0px) + 56px)) 0 var(--sheet-overlap);
-}
-
-.results-hero-hint {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  padding: 6px 12px;
-  text-align: center;
-  font-size: 12px;
-  color: #fff;
-}
-
-.photo-viewer {
-  --width: 100%;
-  --height: 100%;
-  --border-radius: 0;
-  --background: #000;
-}
-
-.photo-viewer-body {
-  position: relative;
-  box-sizing: border-box;
-  height: 100%;
-  background: #000;
-  padding: calc(var(--ion-safe-area-top, 0px) + var(--viewer-ad-height, 0px) + 72px) 0 var(--ion-safe-area-bottom, 0px);
-}
-
-.photo-viewer-close {
-  position: absolute;
-  top: calc(var(--ion-safe-area-top, 0px) + var(--viewer-ad-height, 0px) + 14px);
-  right: 16px;
-  width: 46px;
-  height: 46px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 50%;
-  background: var(--ion-color-carrot);
-  color: var(--ion-color-carrot-contrast);
-  font-size: 26px;
-  cursor: pointer;
-}
-
-.results-hero-bg {
-  position: absolute;
-  inset: -24px;
-  background-size: cover;
-  background-position: center;
-  filter: blur(22px) brightness(0.55);
-  transform: scale(1.1);
-}
-
-.results-hero-inner {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  min-height: 0;
-}
-
 .results-sheet {
   position: relative;
   z-index: 2;
