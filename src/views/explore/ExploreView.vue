@@ -444,7 +444,7 @@
                  before fading the new one in. Simultaneous fade instead —
                  the leaving card is pulled out of flow (position: absolute)
                  so it overlaps the incoming one instead of leaving a gap. -->
-            <div class="featured-fade-wrapper">
+            <div v-reveal class="featured-fade-wrapper">
             <Transition name="featured-fade">
               <div
                 v-if="listLocations[0]"
@@ -522,6 +522,7 @@
 
             <template v-for="(place, placeIndex) in listLocations.slice(1)" :key="place.id">
             <div
+              v-reveal
               class="modern-location-card list-mode-card"
               :class="['tier-' + String(place.partner_tier || 'basic').toLowerCase()]"
               @click="goToDetail(place.id)"
@@ -702,7 +703,7 @@
                  (.featured-map-slot) since it's no longer a direct flex
                  child of .cards-track, so it needs to hold that spot in the
                  horizontal scroll itself. -->
-            <div class="featured-fade-wrapper featured-map-slot">
+            <div v-reveal class="featured-fade-wrapper featured-map-slot">
             <Transition name="featured-fade">
               <div
                   v-if="visibleMapLocations[0]"
@@ -809,6 +810,7 @@
             <div
                 v-for="place in visibleMapLocations.slice(1)"
                 :key="place.id"
+                v-reveal
                 :data-id="place.id"
                 :ref="setCardRef(place.id)"
                 :class="[
@@ -1000,6 +1002,8 @@
 
 
 <script setup lang="ts">
+import { vReveal } from '@/directives/reveal';
+import { animateClusterChanges } from '@/utils/clusterBurst';
 
 import {
   IonPage, IonContent, IonToolbar, IonSearchbar, IonIcon, IonFab, IonFabButton,
@@ -2944,6 +2948,7 @@ const initMap = async () => {
     renderer: carrotRippleClusterRenderer,
     algorithm: new SuperClusterAlgorithm({ radius: 80, maxZoom: 15 })
   })
+  animateClusterChanges(mapInstance, clusterer)
 
   window.addEventListener('resize', handleResize)
   

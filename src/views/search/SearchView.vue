@@ -286,7 +286,7 @@
             </ion-card>
 
             <!-- 🏆 FEATURED GOLD PARTNERS (Horizontal Scroll) -->
-            <div v-if="goldProducts.length > 0 && !searchQuery" class="featured-partners-container">
+            <div v-if="goldProducts.length > 0 && !searchQuery" class="featured-partners-container" v-reveal>
             
               <div class="horizontal-scroller no-scrollbar" ref="goldScroller">
                 <div 
@@ -447,6 +447,7 @@
                 <!-- LIST MODE -->
                 <div
                     v-if="viewMode === 'list'"
+                    v-reveal
                     :class="[
                       'modern-product-card', 
                       getStatusClass(product.status),
@@ -519,6 +520,7 @@
                 <!-- GRID MODE -->
                 <div
                     v-else
+                    v-reveal
                     :class="[
                       'grid-product-card', 
                       getStatusClass(product.status),
@@ -612,6 +614,7 @@
 </template>
 
 <script setup lang="ts">
+import { vReveal } from '@/directives/reveal';
 
 /* ---------------- Imports ---------------- */
 import {
