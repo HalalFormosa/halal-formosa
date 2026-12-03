@@ -86,3 +86,11 @@ export function onProductImageError(event: Event): void {
     img.dataset.thumbFallback = '1'
     img.src = img.src.replace('/front_thumb.jpg', '/front.jpg')
 }
+
+// The stored 500px thumbnail for a product front photo (front.jpg -> front_thumb.jpg), else the
+// URL unchanged. Never falls back to the billed transform endpoint, so it is safe for any image.
+export function productThumbUrl<T extends string | null | undefined>(url: T): T {
+    if (!url || !USE_STORED_PRODUCT_THUMBS) return url
+    if (!/\/storage\/v1\/object\/public\/product-images\/[^/]+\/front\.jpg(\?|$)/.test(url)) return url
+    return url.replace('/front.jpg', '/front_thumb.jpg') as T
+}

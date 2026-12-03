@@ -184,7 +184,7 @@
 
 
               <img
-                  :src="partner.logo"
+                  v-visible-src="partner.logo"
                   :alt="partner.name"
                   class="discover-img discover-img--compact"
               />
@@ -293,7 +293,7 @@
               <!-- Inner Content Crossfade -->
               <Transition name="featured-content-fade">
                 <div :key="featuredProduct.barcode" class="featured-inner-content">
-                  <img :src="featuredProduct.image || 'https://placehold.co/200x200'" :alt="$t('home.altProduct')" class="discover-img" loading="lazy" />
+                  <img v-visible-src="productThumbUrl(featuredProduct.image) || 'https://placehold.co/200x200'" :alt="$t('home.altProduct')" class="discover-img" @error="onProductImageError" />
                   <ion-label class="discover-label">
                     <div class="name-row">
                       <h3 class="discover-name">
@@ -345,7 +345,7 @@
               <!-- Shine Effect (Gold ONLY) -->
               <div v-if="['gold', 'silver'].includes(String(p.partner_tier || '').toLowerCase())" class="premium-flare"></div>
 
-              <img :src="p.image || 'https://placehold.co/200x200'" :alt="$t('home.altProduct')" class="discover-img" loading="lazy" />
+              <img v-visible-src="productThumbUrl(p.image) || 'https://placehold.co/200x200'" :alt="$t('home.altProduct')" class="discover-img" @error="onProductImageError" />
               <ion-label class="discover-label">
                 <div class="name-row">
                   <h3 class="discover-name">
@@ -428,10 +428,9 @@
               <Transition name="featured-content-fade">
                 <div :key="featuredLocation.id" class="featured-inner-content">
                   <img
-                      :src="featuredLocation.image || 'https://placehold.co/200x200'"
+                      v-visible-src="featuredLocation.image || 'https://placehold.co/200x200'"
                       :alt="$t('home.altLocation')"
                       class="discover-img"
-                      loading="lazy"
                   />
                   <ion-label class="discover-label">
                     <div class="name-row">
@@ -479,10 +478,9 @@
               <div v-if="['gold', 'silver'].includes(String(loc.partner_tier || '').toLowerCase())" class="premium-flare"></div>
 
               <img
-                  :src="loc.image || 'https://placehold.co/200x200'"
+                  v-visible-src="loc.image || 'https://placehold.co/200x200'"
                   :alt="$t('home.altLocation')"
                   class="discover-img"
-                  loading="lazy"
               />
               <ion-label class="discover-label">
                 <div class="name-row">
@@ -549,7 +547,7 @@
               </div>
               <div v-if="['gold', 'silver'].includes(String(trip.provider?.partner_tier || '').toLowerCase())" class="premium-flare"></div>
 
-              <img :src="trip.cover_url || 'https://placehold.co/400x250?text=Trip'" class="discover-img" alt="trip" loading="lazy" />
+              <img v-visible-src="trip.cover_url || 'https://placehold.co/400x250?text=Trip'" class="discover-img" alt="trip" />
               <ion-label class="discover-label">
                 <h3 class="discover-name">{{ localized(trip.title_zh, trip.title) }}</h3>
                 <p>{{ trip.duration }} • {{ trip.provider?.name }}</p>
@@ -593,7 +591,7 @@
                 button
                 @click="openMarketplaceProduct(p)"
             >
-              <img :src="(p.images && p.images[0]) || 'https://placehold.co/200x200?text=Product'" class="discover-img" alt="product" loading="lazy" />
+              <img v-visible-src="(p.images && p.images[0]) || 'https://placehold.co/200x200?text=Product'" class="discover-img" alt="product" />
               <ion-label class="discover-label">
                 <h3 class="discover-name">{{ localized(p.name_zh, p.name) }}</h3>
                 <p class="marketplace-price">{{ $t('store.twd') }}{{ p.price?.toLocaleString() }}</p>
@@ -675,10 +673,9 @@
                 @click="openNews(news)"
             >
               <img
-                  :src="news.cover || 'https://placehold.co/400x250?text=News'"
+                  v-visible-src="news.cover || 'https://placehold.co/400x250?text=News'"
                   class="discover-img"
                   :alt="$t('home.altNews')"
-                  loading="lazy"
               />
 
               <ion-label class="discover-label">
@@ -697,6 +694,9 @@
       </LazySection>
 
       <!-- === Halal Card Feature === -->
+      <!-- Lazy like the sections above: the phrase list (~60 KB) is only fetched when this card
+           comes near the screen, not at launch. -->
+      <LazySection placeholderHeight="300px" @load="initPhrases">
       <ion-card>
         <ion-card-header>
           <div class="card-header-row">
@@ -804,6 +804,7 @@
           </div>
         </ion-card-content>
       </ion-card>
+      </LazySection>
 
 
       <!-- === Insights Horizontal Scroll === -->
@@ -836,7 +837,7 @@
       </LazySection>
 
       <!-- === Leaderboard === -->
-      <LazySection placeholderHeight="300px" rootMargin="1000px" @load="fetchLeaderboard(leaderboardType, 10)">
+      <LazySection placeholderHeight="300px" rootMargin="1000px" @load="onLeaderboardSectionLoad">
       <ion-card >
         <ion-card-header>
           <div class="card-header-row">
@@ -1183,6 +1184,8 @@ import { syncPrayerWidget } from '@/composables/useWidgetSync'
 import { usePrayerSettings } from '@/composables/usePrayerSettings'
 import PrayerSettingsSheet from '@/components/PrayerSettingsSheet.vue'
 import LazySection from '@/components/LazySection.vue'
+import { visibleSrc as vVisibleSrc } from '@/directives/visibleSrc'
+import { productThumbUrl, onProductImageError } from '@/utils/imageHelpers'
 import DailyMissions from "@/components/DailyMissions.vue"
 import YearlySurveyCard from "@/components/survey/YearlySurveyCard.vue"
 import ScanMilestoneSheet from "@/components/scan/ScanMilestoneSheet.vue"
@@ -1924,7 +1927,6 @@ const isDark = ref(document.documentElement.classList.contains('ion-palette-dark
 
 onMounted(async () => {
   loadFavorites()
-  initPhrases()
   startWatching()
   fetchLatestAnnouncement()
   
@@ -2297,6 +2299,19 @@ async function showPrivateInfoAlert(ev?: Event) {
 }
 
 /* ---------------- Data Fetching ---------------- */
+const preloadedImages = new Set<string>()
+// Warms the cache for the next featured card's photo a few seconds into its 10 s turn, so the
+// crossfade is instant without competing with the first screen's own downloads.
+function preloadImageSoon(url: string | null | undefined) {
+  if (!url || preloadedImages.has(url)) return
+  preloadedImages.add(url)
+  setTimeout(() => {
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = url
+  }, 5000)
+}
+
 async function fetchRecentProducts() {
   loadingProducts.value = true
   const data = await withCache('recent_products', async () => {
@@ -2373,11 +2388,6 @@ async function fetchRecentProducts() {
   }
   if (goldData) {
     goldProductPool.value = goldData
-    // Warm the cache for every gold candidate's photo up front, so rotating
-    // the featured slot never shows a blank card while a fresh image loads.
-    goldData.forEach((p: any) => {
-      if (p.image) { const img = new Image(); img.src = p.image }
-    })
   }
   if (data || goldData) {
     updateProductRotation()
@@ -2412,6 +2422,9 @@ function updateProductRotation() {
 
   recentProducts.value = [featured, ...rest]
   localStorage.setItem('home_product_rotation_index', (rotationIndex + 1).toString())
+  // Warm the cache for the next featured photo only, so the crossfade never shows a blank
+  // card. (Warming every gold candidate at once cost a full-size photo each at launch.)
+  if (goldPool.length > 1) preloadImageSoon(productThumbUrl(goldPool[(rotationIndex + 1) % goldPool.length]?.image))
 
   productRotationTimer.value = setTimeout(() => {
     updateProductRotation()
@@ -2494,13 +2507,6 @@ async function fetchRecentLocations() {
   }
   if (goldData) {
     goldLocationPool.value = goldData
-    // Warm the browser cache for every gold candidate's photo up front, so
-    // rotating the featured slot never shows a blank card while a fresh
-    // image loads over the network — by the time its turn comes up the
-    // image is already cached and the crossfade is instant.
-    goldData.forEach((l: any) => {
-      if (l.image) { const img = new Image(); img.src = l.image }
-    })
   }
   if (data || goldData) {
     updateLocationRotation()
@@ -2537,6 +2543,8 @@ function updateLocationRotation() {
 
   recentLocations.value = [featured, ...rest]
   localStorage.setItem('home_location_rotation_index', (rotationIndex + 1).toString())
+  // Warm the cache for the next featured photo only, so its crossfade is instant.
+  if (goldPool.length > 1) preloadImageSoon(goldPool[(rotationIndex + 1) % goldPool.length]?.image)
 
   locationRotationTimer.value = setTimeout(() => {
     updateLocationRotation()
@@ -2810,15 +2818,23 @@ function localized(zh: string | null | undefined, en: string | null | undefined)
 
 /* ---------------- Lifecycle ---------------- */
 
+let leaderboardSectionLoaded = false
+function onLeaderboardSectionLoad() {
+  leaderboardSectionLoaded = true
+  fetchLeaderboard(leaderboardType.value, 10)
+}
+
 async function refreshAllData() {
   console.log('🏠 [Home] Refreshing Priority Data...')
   
   // 🚀 PRIORITY: Load top-of-page content immediately
-  const priorityTasks = [
+  const priorityTasks: Promise<unknown>[] = [
     fetchRecentProducts(),
     fetchHomePartners(),
-    fetchLeaderboard(leaderboardType.value, 10)
   ]
+  // The leaderboard sits at the bottom of Home: its LazySection fetches it the first time it
+  // comes near the screen; after that, coming back to Home refreshes it here.
+  if (leaderboardSectionLoaded) priorityTasks.push(fetchLeaderboard(leaderboardType.value, 10))
   
   if (isAuthenticated.value) {
     priorityTasks.push(fetchProgress())
