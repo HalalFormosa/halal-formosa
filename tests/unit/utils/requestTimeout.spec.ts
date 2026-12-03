@@ -35,6 +35,19 @@ describe('withTimeoutRetry', () => {
     expect(res.error?.message).toBe(TIMEOUT_ERROR_MESSAGE)
   })
 
+  it('gives the retry a longer limit, so a slow answer can finish', async () => {
+    // Answers after 40 ms: too slow for the first 20 ms try, fine for the 50 ms retry.
+    const slow = (signal: AbortSignal) =>
+      new Promise<{ data: string[]; error: null }>((resolve, reject) => {
+        const t = setTimeout(() => resolve({ data: ['late'], error: null }), 40)
+        signal.addEventListener('abort', () => { clearTimeout(t); reject(new Error('AbortError')) })
+      })
+    const run = vi.fn().mockImplementation(slow)
+    const res = await withTimeoutRetry(run, { timeoutMs: 20 })
+    expect(run).toHaveBeenCalledTimes(2)
+    expect(res.data).toEqual(['late'])
+  })
+
   it('does not retry real API errors', async () => {
     const run = vi.fn().mockResolvedValue({ data: null, error: { message: 'permission denied' } })
     const res = await withTimeoutRetry(run)

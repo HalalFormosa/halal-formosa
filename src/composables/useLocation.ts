@@ -39,7 +39,7 @@ const cacheLocation = (loc: LatLng) => {
   }
 }
 
-const userLocation = ref<LatLng | null>(getCachedLocation())
+export const userLocation = ref<LatLng | null>(getCachedLocation())
 const locationAttemptFinished = ref(!!userLocation.value)
 const isLocating = ref(false)
 const hasAutoCentered = ref(false)

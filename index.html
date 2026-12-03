@@ -22,6 +22,12 @@
 
   <!-- Inter: non-blocking. media=print + onload swap keeps the stylesheet off the
        render path; display=swap shows system font until Inter arrives. -->
+  <!-- Warm the connections Explore needs (places API, Google Maps script and
+       tiles) so its first open doesn't pay DNS + TLS setup on a slow network. -->
+  <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin>
+  <link rel="preconnect" href="https://maps.googleapis.com">
+  <link rel="preconnect" href="https://maps.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://maps.gstatic.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" media="print" onload="this.media='all'"

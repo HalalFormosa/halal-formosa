@@ -161,7 +161,14 @@
             </ion-card>
           </div>
 
-          <transition-group v-else name="partner-list" tag="div" class="discover-grid compact-grid">
+          <!-- v-memo: Home stays mounted (hidden) while other tabs are open, and
+               any re-render of Home (e.g. a new GPS fix when Explore starts
+               watching location) made this transition-group measure every card
+               (getBoundingClientRect, a forced layout) right while the next tab
+               was opening: ~0.6 s on a mid-range phone. Only re-render it when
+               the partners or the language actually change. -->
+          <template v-else>
+          <transition-group v-memo="[halalPartners, locale]" name="partner-list" tag="div" class="discover-grid compact-grid">
             <ion-card
                 v-for="partner in halalPartners"
                 :key="partner.id"
@@ -199,6 +206,7 @@
             </ion-card>
 
           </transition-group>
+          </template>
         </ion-card-content>
 
       </ion-card>

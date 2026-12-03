@@ -70,6 +70,7 @@ import {
 import { supabase } from '@/plugins/supabaseClient'
 import { useDailyMissions } from '@/composables/useDailyMissions'
 import { useNotifications } from '@/composables/useNotifications'
+import { scheduleExploreWarmUp } from '@/services/explorePlaces'
 
 const route = useRoute()
 
@@ -104,6 +105,10 @@ async function syncSession(session?: any) {
 }
 
 onMounted(async () => {
+  // Get the Explore tab ready (Maps library, and nearby places on a fresh
+  // install) once the first screen has settled, so its first open is instant.
+  scheduleExploreWarmUp()
+
   await syncSession()
 
   const { data } = supabase.auth.onAuthStateChange((_event, session) => {

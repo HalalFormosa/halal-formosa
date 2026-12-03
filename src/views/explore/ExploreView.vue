@@ -21,7 +21,7 @@
                 class="compact-searchbar"
                 v-model="searchQuery"
                 @ionInput="onSearchInput"
-                @ionFocus="isSearchFocused = true"
+                @ionFocus="isSearchFocused = true; preloadRecaptcha()"
                 @ionBlur="onSearchBlur"
                 @ionSearch="onSearchCommit"
                 @keyup.enter.capture="onSearchCommit"
@@ -478,6 +478,8 @@
                   <div class="card-image-section" :class="{ 'brand-image': listLocations[0].partner_tier && listLocations[0].image }" :style="brandImageStyle(listLocations[0])">
                     <img
                       loading="lazy"
+                      decoding="async"
+                      fetchpriority="low"
                       :src="getPlaceCardImage(listLocations[0].image) || PLACEHOLDER"
                       :alt="listLocations[0].name"
                       @error="onImageError"
@@ -552,6 +554,8 @@
                 <div class="card-image-section" :class="{ 'brand-image': place.partner_tier && place.image }" :style="brandImageStyle(place)">
                   <img
                     loading="lazy"
+                    decoding="async"
+                    fetchpriority="low"
                     :src="getPlaceCardImage(place.image) || PLACEHOLDER"
                     :alt="place.name"
                     @error="onImageError"
@@ -684,7 +688,10 @@
                card's own overflow:hidden. Every line below sets margin:0
                explicitly and mirrors the real card's actual single-row
                metas layout instead of an extra fake line. -->
-          <template v-if="!locationAttemptFinished || loadingPlaces">
+          <!-- Places already loaded are shown without waiting for the first GPS
+               fix (which can take seconds on a fresh install); they re-sort
+               when it arrives. -->
+          <template v-if="loadingPlaces || (!locationAttemptFinished && !visibleMapLocations.length)">
             <div v-for="n in 5" :key="'skeleton-map-' + n" class="modern-location-card">
               <div class="card-inner">
                 <div class="card-image-section">
@@ -743,6 +750,8 @@
                   <div class="card-image-section" :class="{ 'brand-image': visibleMapLocations[0].partner_tier && visibleMapLocations[0].image }" :style="brandImageStyle(visibleMapLocations[0])">
                     <img
                         loading="lazy"
+                        decoding="async"
+                        fetchpriority="low"
                         :src="getPlaceCardImage(visibleMapLocations[0].image) || PLACEHOLDER"
                         :alt="visibleMapLocations[0].name"
                         @error="onImageError"
@@ -829,7 +838,7 @@
             </div>
 
             <div
-                v-for="place in visibleMapLocations.slice(1)"
+                v-for="place in visibleMapLocations.slice(1, stripRenderLimit)"
                 :key="place.id"
                 v-reveal
                 :data-id="place.id"
@@ -845,6 +854,8 @@
                 <div class="card-image-section" :class="{ 'brand-image': place.partner_tier && place.image }" :style="brandImageStyle(place)">
                   <img
                       loading="lazy"
+                      decoding="async"
+                      fetchpriority="low"
                       :src="getPlaceCardImage(place.image) || PLACEHOLDER"
                       :alt="place.name"
                       @error="onImageError"
@@ -1063,7 +1074,16 @@ import {supabase} from '@/plugins/supabaseClient'
 import {notifyFetchError, notifySlowConnection} from '@/utils/offlineFeedback'
 import {withTimeoutRetry} from '@/utils/requestTimeout'
 import {getPlaceCardImage, placeThumbFallbackUrl} from '@/utils/imageHelpers'
-import {exploreAreaKey, loadExploreCache, saveExploreCache} from '@/utils/exploreCache'
+import {loadExploreCache, saveExploreCache} from '@/utils/exploreCache'
+import {
+  type ExplorePlace, type MapBounds, EXPLORE_DEFAULT_CENTER, LOCATION_TYPES_CACHE_KEY,
+  boundsContainBounds, boundsContainPoint, exploreStartBounds, exploreStartCenter, exploreStartZoom,
+  loadCachedPlaces, markExploreOpened, padBounds, persistPlacesCache, placeFromRow, queryPlacesInBounds,
+  takePrefetchedPlaces
+} from '@/services/explorePlaces'
+import { markOnce } from '@/utils/perfMarks'
+markOnce('explore:setup')
+markExploreOpened()
 import { delayForHuman } from '@/utils/interactionShield'
 import { useRecaptcha } from '@/composables/useRecaptcha'
 
@@ -1158,36 +1178,7 @@ type LocationType = {
 }
 
 
-type Place = {
-  id: number
-  name: string
-  address?: string | null
-  position: { lat: number; lng: number }
-  image?: string | null
-  typeId: number | null
-  type: string
-  view_count?: number
-  partner_tier?: 'Gold' | 'Silver' | 'Bronze'
-  is_claimed?: boolean
-  created_at?: string
-  tags?: string[]
-  description?: string | null
-  isOpen?: boolean
-  createdFromNow?: string
-  foodpanda_url?: string | null
-  ubereats_url?: string | null
-  opening_hours?: {
-    periods?: Array<{ open: { day: number; time: string }; close: { day: number; time: string } }>
-    weekday_text?: string[]
-    mon?: { active: boolean; open: string; close: string }
-    tue?: { active: boolean; open: string; close: string }
-    wed?: { active: boolean; open: string; close: string }
-    thu?: { active: boolean; open: string; close: string }
-    fri?: { active: boolean; open: string; close: string }
-    sat?: { active: boolean; open: string; close: string }
-    sun?: { active: boolean; open: string; close: string }
-  } | null
-}
+type Place = ExplorePlace
 
 
 type LocationRow = {
@@ -1219,7 +1210,8 @@ const isPageActive = ref(false)
 
 /* ---------------- Constants ---------------- */
 const MAP_ID = 'a40f1ec0ad0afbbb12694f19'
-const DEFAULT_CENTER: LatLng = {lat: 25.0343, lng: 121.5645}
+const USE_VECTOR_MAP = false // see the renderingType note in initMap()
+const DEFAULT_CENTER: LatLng = EXPLORE_DEFAULT_CENTER
 const PLACEHOLDER = 'https://placehold.co/200x100'
 
 // Partner cards usually carry a wide banner/logo. Cropping it to the 100px
@@ -1239,11 +1231,12 @@ const PARTNER_RADIUS_KM = 30
 /* ---------------- State ---------------- */
 const router = useRouter()
 const { t } = useI18n()
-const { execute: executeRecaptcha, isCaptchaEnabled } = useRecaptcha()
+// Loaded on first use (search focus), not on open: see useRecaptcha's preload.
+const { execute: executeRecaptcha, isCaptchaEnabled, loadScript: loadRecaptcha } = useRecaptcha({ preload: false })
+const preloadRecaptcha = () => { if (isCaptchaEnabled) loadRecaptcha().catch(() => {}) }
 
 
 const isLoggedIn = ref(false)
-const isContributor = ref(false)
 
 // Use shared location logic
 const cardRefs = ref<Record<number, Element | ComponentPublicInstance | null>>({})
@@ -1312,29 +1305,13 @@ onUnmounted(() => {
   headerObserver = null
 })
 
-// Plain viewport box. Deliberately free of the `google` global so place data
-// can be fetched and listed before (or without) the Google Maps script.
-type MapBounds = { south: number; west: number; north: number; east: number }
-
+// Plain viewport boxes (MapBounds, padBounds, ... in services/explorePlaces)
+// are deliberately free of the `google` global so place data can be fetched
+// and listed before (or without) the Google Maps script.
 function toPlainBounds(b: google.maps.LatLngBounds): MapBounds {
   const ne = b.getNorthEast()
   const sw = b.getSouthWest()
   return { south: sw.lat(), west: sw.lng(), north: ne.lat(), east: ne.lng() }
-}
-
-function padBounds(b: MapBounds, ratio: number): MapBounds {
-  const latPad = Math.abs(b.north - b.south) * ratio
-  const lngPad = Math.abs(b.east - b.west) * ratio
-  return { south: b.south - latPad, west: b.west - lngPad, north: b.north + latPad, east: b.east + lngPad }
-}
-
-function boundsContainPoint(b: MapBounds, p: { lat: number; lng: number }): boolean {
-  return p.lat >= b.south && p.lat <= b.north && p.lng >= b.west && p.lng <= b.east
-}
-
-function boundsContainBounds(outer: MapBounds, inner: MapBounds): boolean {
-  return inner.south >= outer.south && inner.north <= outer.north &&
-    inner.west >= outer.west && inner.east <= outer.east
 }
 
 const boundsFilteredLocations = computed(() => {
@@ -1524,13 +1501,24 @@ watch(userLocation, (newLoc) => {
   }
 }, { immediate: true })
 
+// Taiwan is UTC+8 all year (no daylight saving), so Taipei wall-clock time is
+// plain arithmetic. dayjs().tz() goes through toLocaleString and cost about a
+// millisecond per place on mid-range phones, run for every place on every load.
+const TAIPEI_OFFSET_MS = 8 * 60 * 60 * 1000
+const taipeiClock = () => {
+  const d = new Date(Date.now() + TAIPEI_OFFSET_MS)
+  const hh = String(d.getUTCHours()).padStart(2, '0')
+  const mm = String(d.getUTCMinutes()).padStart(2, '0')
+  return { day: d.getUTCDay(), hhmm: hh + mm, hhColonMm: `${hh}:${mm}` }
+}
+
 // Check if a place is currently open based on opening hours
 const calculateIsOpenStatus = (place: Place): boolean => {
   if (!place.opening_hours) return false
   
-  const now = dayjs().tz('Asia/Taipei')
-  const currentDay = now.day() // 0 = Sunday, 1 = Monday, etc.
-  const currentTime = now.format('HHmm')
+  const now = taipeiClock()
+  const currentDay = now.day // 0 = Sunday, 1 = Monday, etc.
+  const currentTime = now.hhmm
   
   // Google Places format (periods array)
   if (place.opening_hours.periods && Array.isArray(place.opening_hours.periods)) {
@@ -1573,7 +1561,7 @@ const calculateIsOpenStatus = (place: Place): boolean => {
   
   if (!todayHours || !todayHours.active) return false
   
-  const currentTimeFormatted = now.format('HH:mm')
+  const currentTimeFormatted = now.hhColonMm
   return currentTimeFormatted >= todayHours.open && currentTimeFormatted <= todayHours.close
 }
 
@@ -1792,7 +1780,7 @@ const fetchLocationTypes = async () => {
   if (!error && data) {
     locationTypes.value = data
     typesFromCache = false
-    saveExploreCache('location_types', data)
+    saveExploreCache(LOCATION_TYPES_CACHE_KEY, data)
   }
 
   loadingCategories.value = false
@@ -2276,7 +2264,9 @@ dayjs.extend(timezone)
 
 function fromNowToTaipei(dateString?: string) {
   if (!dateString) return ''
-  return dayjs.utc(dateString).tz('Asia/Taipei').fromNow()
+  // A relative time ("3 days ago") is the same in every time zone, so no .tz()
+  // conversion (the slow part) is needed.
+  return dayjs.utc(dateString).fromNow()
 }
 
 const displayedLocations = computed(() => {
@@ -2291,19 +2281,33 @@ const displayedLocations = computed(() => {
 // viewport has no regular places.
 const mapShowsGoldOnly = computed(() =>
   viewMode.value === 'map' &&
-  !!mapInstance &&
+  mapReady.value &&
   !!currentMapBounds.value &&
   visibleMapLocations.value.length > 0 &&
   visibleMapLocations.value.every(p => p.partner_tier?.toLowerCase() === 'gold')
 )
 
+const MAP_STRIP_MAX_CARDS = 25
+
+// Ionic shows an entering page only once every Ionic component inside it has
+// initialized; 25 cards' worth of icons and buttons held the first open for
+// about a second on mid-range phones. Only ~2 cards fit on screen, so the
+// first frame renders a few and the rest follow once the page is in.
+const STRIP_FIRST_PAINT_CARDS = 4
+const stripRenderLimit = ref(STRIP_FIRST_PAINT_CARDS)
+const renderFullStrip = () => { stripRenderLimit.value = MAP_STRIP_MAX_CARDS + 2 }
+
 const visibleMapLocations = computed(() => {
-  if (viewMode.value !== 'map' || !mapInstance) {
+  if (viewMode.value !== 'map') {
     return displayedLocations.value
   }
+  // Before the map (or its first bounds) exists, show the first cards only.
+  // This used to return every loaded place when the map wasn't there yet
+  // (`mapInstance` isn't reactive), rendering 150-400 cards on open and
+  // blocking the first paint for seconds on mid-range phones.
   const bounds = currentMapBounds.value
-  if (!bounds) {
-    return displayedLocations.value.slice(0, 25)
+  if (!mapReady.value || !bounds) {
+    return displayedLocations.value.slice(0, MAP_STRIP_MAX_CARDS)
   }
 
   const extendedBounds = padBounds(bounds, 0.15) // 15% buffer
@@ -2326,7 +2330,7 @@ const visibleMapLocations = computed(() => {
   })
 
   // Limit to max 25 cards to keep DOM lightweight
-  const maxCards = 25
+  const maxCards = MAP_STRIP_MAX_CARDS
 
   // Always include the selectedPlace if it exists, so the highlighted card doesn't disappear
   if (selectedPlace.value) {
@@ -2571,25 +2575,13 @@ const scrollCardIntoView = async (id: number) => {
 }
 
 /* ---------------- Roles ---------------- */
+// Only "is someone signed in" is needed here (the save button), so read the
+// local session instead of getUser(), which is a network round trip to the auth
+// server on every Explore open. (A user_roles lookup that used to follow fed an
+// isContributor flag nothing reads.)
 const loadRole = async () => {
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) {
-    isLoggedIn.value = false
-    return
-  }
-
-  isLoggedIn.value = true
-
-  const { data, error } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', user.id)
-      .single()
-
-  if (!error && (data?.role === 'admin' || data?.role === 'contributor')) {
-    isContributor.value = true
-  }
+  const { data: { session } } = await supabase.auth.getSession()
+  isLoggedIn.value = !!session?.user
 }
 
 /* ---------------- Data ---------------- */
@@ -2598,48 +2590,18 @@ const wasLocationsCacheHit = ref(false)
 let locationsFetchSeq = 0   // id of the latest fetch started
 let appliedFetchSeq = 0     // id of the latest fetch whose response was applied
 
-// Viewport guess used before the map exists: ~ the default-zoom view around the
-// user (or the default center). The 50% padding in fetchLocations covers drift.
-const initialDataBounds = (): MapBounds => {
-  const c = userLocation.value
-    ? { lat: userLocation.value.lat, lng: userLocation.value.lng }
-    : DEFAULT_CENTER
-  return { south: c.lat - 0.03, north: c.lat + 0.03, west: c.lng - 0.04, east: c.lng + 0.04 }
-}
+// The box the map will show when it opens, known before the map exists (see
+// exploreStartBounds), so the places query starts right away.
+const initialDataBounds = (): MapBounds => exploreStartBounds(userLocation.value)
 
 // ---- Local cache of the user's home-area places (stale-while-revalidate) ----
-const PLACES_CACHE_KEY = 'locations'
-const PLACES_CACHE_MAX_ROWS = 150
 const showingCachedPlaces = ref(false)
 
-const homeCenter = () => {
-  const b = initialDataBounds()
-  return { lat: (b.south + b.north) / 2, lng: (b.west + b.east) / 2 }
-}
-
-function persistPlacesCache(places: Place[], covered: MapBounds) {
-  const c = homeCenter()
-  // Only cache fetches that cover the user's home area, so panning elsewhere
-  // doesn't replace the first-paint data with some unrelated region.
-  if (!boundsContainPoint(covered, c)) return
-  const dist = (p: Place) => (p.position.lat - c.lat) ** 2 + (p.position.lng - c.lng) ** 2
-  const slim = [...places]
-    .sort((a, b) => dist(a) - dist(b))
-    .slice(0, PLACES_CACHE_MAX_ROWS)
-    .map(p => {
-      // isOpen / createdFromNow are recomputed on load, so don't store them
-      const rest: Place = { ...p }
-      delete rest.isOpen
-      delete rest.createdFromNow
-      return rest
-    })
-  saveExploreCache(PLACES_CACHE_KEY, slim, exploreAreaKey(c.lat, c.lng))
-}
+const homeCenter = () => exploreStartCenter(userLocation.value)
 
 /** Render last session's places/categories immediately; fresh fetches replace them. */
 function hydrateFromCache() {
-  const c = homeCenter()
-  const cachedPlaces = loadExploreCache<Place[]>(PLACES_CACHE_KEY, { area: exploreAreaKey(c.lat, c.lng) })
+  const cachedPlaces = loadCachedPlaces(homeCenter())
   if (cachedPlaces?.length && !locations.value.length) {
     locations.value = cachedPlaces.map(p => ({
       ...p,
@@ -2648,8 +2610,10 @@ function hydrateFromCache() {
     }))
     showingCachedPlaces.value = true
     loadingPlaces.value = false
+    markOnce('explore:data')
+    markOnce('explore:data-cache')
   }
-  const cachedTypes = loadExploreCache<LocationType[]>('location_types')
+  const cachedTypes = loadExploreCache<LocationType[]>(LOCATION_TYPES_CACHE_KEY)
   if (cachedTypes?.length && !locationTypes.value.length) {
     locationTypes.value = cachedTypes
     typesFromCache = true
@@ -2665,8 +2629,6 @@ const fetchLocations = async (mapBounds?: MapBounds | null, force = false) => {
   }
 
   const paddedBounds = padBounds(boundsToUse, 0.50) // 50% buffer
-  const paddedSw = { lat: paddedBounds.south, lng: paddedBounds.west }
-  const paddedNe = { lat: paddedBounds.north, lng: paddedBounds.east }
 
   // Cache check: if not forcing, and new bounds are fully contained within lastFetchedBounds
   if (!force && lastFetchedBounds.value && boundsContainBounds(lastFetchedBounds.value, boundsToUse)) {
@@ -2678,36 +2640,13 @@ const fetchLocations = async (mapBounds?: MapBounds | null, force = false) => {
   loadingPlaces.value = !showingCachedPlaces.value
   const seq = ++locationsFetchSeq
 
-  const { data, error } = await withTimeoutRetry<any[]>((signal) =>
-    supabase
-      .from('locations')
-      .select(`
-    id,
-    name,
-    lat,
-    lng,
-    image,
-    type_id,
-    address,
-    view_count,
-    created_at,
-    tags,
-    opening_hours,
-    is_claimed,
-    foodpanda_url,
-    ubereats_url,
-    location_types(name),
-    partner:partners(partner_tier)
-  `)
-      .eq('approved', true)
-      .eq('is_archived', false)
-      .gte('lat', paddedSw.lat)
-      .lte('lat', paddedNe.lat)
-      .gte('lng', paddedSw.lng)
-      .lte('lng', paddedNe.lng)
-      .abortSignal(signal) as any,
-    {onRetry: notifySlowConnection}
-  )
+  // The warm-up (started while the user was on another tab) may already hold
+  // these places: use them instead of downloading the same rows again.
+  const warmed = force ? null : await takePrefetchedPlaces(boundsToUse)
+  const { data, error } = warmed
+    ? { data: warmed.rows, error: null }
+    : await queryPlacesInBounds(paddedBounds, notifySlowConnection)
+  const coveredBounds = warmed ? warmed.covered : paddedBounds
 
   // Out-of-order guard: drop this response only if a NEWER fetch's response has
   // already been applied. A merely newer fetch still in flight must not discard
@@ -2720,23 +2659,7 @@ const fetchLocations = async (mapBounds?: MapBounds | null, force = false) => {
     const typedData = data as unknown as LocationRow[]
 
     const mapped = typedData.map((loc: any) => {
-      const p: Place = {
-        id: loc.id,
-        name: loc.name,
-        address: loc.address ?? null,
-        position: {lat: loc.lat, lng: loc.lng},
-        image: loc.image,
-        typeId: loc.type_id,
-        type: loc.location_types?.name ?? '',
-        view_count: loc.view_count ?? 0,
-        partner_tier: Array.isArray(loc.partner) ? loc.partner[0]?.partner_tier : loc.partner?.partner_tier,
-        is_claimed: loc.is_claimed ?? false,
-        created_at: loc.created_at,
-        tags: loc.tags || [],
-        opening_hours: loc.opening_hours,
-        foodpanda_url: loc.foodpanda_url ?? null,
-        ubereats_url: loc.ubereats_url ?? null
-      }
+      const p: Place = placeFromRow(loc)
       p.isOpen = calculateIsOpenStatus(p)
       p.createdFromNow = fromNowToTaipei(loc.created_at)
       return p
@@ -2767,9 +2690,11 @@ const fetchLocations = async (mapBounds?: MapBounds | null, force = false) => {
     }
 
     locations.value = mapped
-    lastFetchedBounds.value = paddedBounds
+    lastFetchedBounds.value = coveredBounds
     showingCachedPlaces.value = false
-    persistPlacesCache(mapped, paddedBounds)
+    markOnce('explore:data')
+    markOnce('explore:data-network')
+    persistPlacesCache(mapped, coveredBounds, homeCenter())
   } else if (error) {
     // Keep whatever markers are already on the map (e.g. offline) instead of
     // clearing them — just let the user know the refresh didn't go through.
@@ -2831,7 +2756,28 @@ async function fetchPartnerLocationsInRadius() {
   }
 }
 
+// Work the first paint doesn't need waits until the places and the map are up
+// (or 2.5 s at most), so on a slow connection it doesn't compete with them.
+let deferredWorkStarted = false
+function scheduleDeferredWork() {
+  const run = () => {
+    if (deferredWorkStarted) return
+    deferredWorkStarted = true
+    stopWatchingReady()
+    clearTimeout(fallbackTimer)
+    void fetchCampusPartners()
+  }
+  const fallbackTimer = setTimeout(run, 2500)
+  const stopWatchingReady = watch(
+    () => mapReady.value && !loadingPlaces.value,
+    (ready) => { if (ready) setTimeout(run, 300) }
+  )
+}
+
+// Trending order is only needed once someone picks the Trending sort.
+let trendingFetched = false
 const fetchTrendingPlaces = async () => {
+  trendingFetched = true
   const oneDayAgo = Date.now() - (24 * 60 * 60 * 1000);
   const yesterday = new Date(oneDayAgo).toISOString();
   
@@ -2855,6 +2801,9 @@ const fetchTrendingPlaces = async () => {
       .map(id => parseInt(id))
   }
 }
+watch(sortBy, (sort) => {
+  if (sort === 'trending' && !trendingFetched) void fetchTrendingPlaces()
+}, { immediate: true })
 
 const categories = computed(() => locationTypes.value)
 
@@ -2892,6 +2841,21 @@ const toggleCategory = (cat: LocationType) => {
 
 
 /* ---------------- Map ---------------- */
+/** Run `fn` once the browser has painted a frame (two rAFs, then a task). */
+function afterNextPaint(fn: () => void) {
+  let done = false
+  const run = () => { if (!done) { done = true; fn() } }
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(run, 0)))
+  setTimeout(run, 250) // rAF doesn't fire in a hidden/background page
+}
+
+let mapStartRequested = false
+function startMapOnce() {
+  if (mapStartRequested) return
+  mapStartRequested = true
+  afterNextPaint(initMap)
+}
+
 const initMap = async () => {
   if (mapInstance) return   // guard
 
@@ -2934,8 +2898,8 @@ const initMap = async () => {
   advancedMarkerLib = marker
 
   // Check for pre-existing fix to provide an "instant" map center
-  const initialCenter = userLocation.value ? { lat: userLocation.value.lat, lng: userLocation.value.lng } : DEFAULT_CENTER
-  const initialZoom = userLocation.value ? 14 : 13
+  const initialCenter = exploreStartCenter(userLocation.value)
+  const initialZoom = exploreStartZoom(userLocation.value)
 
   mapInstance = new Map(el, {
     center: initialCenter,
@@ -2945,6 +2909,13 @@ const initMap = async () => {
     minZoom: 6,
     disableDefaultUI: true,
     mapId: MAP_ID,
+    // Raster tiles keep the same cloud style (MAP_ID) but skip the vector
+    // engine: no WebGL renderer and no ~630 KB WebAssembly label engine to
+    // download and start. Benchmarked 2026-12-03 (scripts/bench-explore.mjs):
+    // first tiles 25-35% sooner, e.g. 12.2 s -> 9.0 s on a first open over
+    // slow 4G. Trade-off: pinch-zoom steps between zoom levels instead of
+    // gliding. Set USE_VECTOR_MAP to true to switch back.
+    ...(USE_VECTOR_MAP ? {} : { renderingType: google.maps.RenderingType.RASTER }),
     clickableIcons: false,
     gestureHandling: 'greedy'
   })
@@ -3016,6 +2987,8 @@ const initMap = async () => {
 
   loading.value = false
   mapReady.value = true
+  markOnce('explore:map-ready')
+  google.maps.event.addListenerOnce(mapInstance, 'tilesloaded', () => markOnce('explore:tiles'))
 
   // Data may already be in `locations` from the early pre-map fetch: build
   // its markers now, then fetch for the real viewport (a cache hit if the
@@ -3185,6 +3158,7 @@ const initMarkers = (places: Place[] = sortedLocations.value) => {
     clusterer.clearMarkers()
     clusterer.addMarkers(markersToCluster)
   }
+  if (markersToCluster.length) markOnce('explore:pins')
 
   // 4. Fit bounds ONLY for a text search
   // Category/tag pills only filter what is in the current view; they never move the map.
@@ -3485,6 +3459,7 @@ const runRemoteLocationSearchInner = async (q: string, logQuery: boolean): Promi
   let captchaToken = 'disabled';
   if (isCaptchaEnabled) {
     try {
+      await loadRecaptcha();
       captchaToken = await executeRecaptcha('explore');
     } catch (e) {
       console.warn('reCAPTCHA token unavailable in explore:', e);
@@ -3949,7 +3924,8 @@ onMounted(() => watch(
 ))
 
 onMounted(async () => {
-
+  markOnce('explore:mounted')
+  setTimeout(renderFullStrip, 1500) // in case the enter event never comes (e.g. opened outside the tabs)
 
   isPageActive.value = true
 
@@ -3966,22 +3942,20 @@ onMounted(async () => {
   // Google Maps script, instead of waiting for the map's first idle event.
   fetchLocations(initialDataBounds())
 
-  // Parallelize basic data and map init
-  initMap()
-  loadRole()
+  // Paint the page (header, cached cards) first, then build the map. With the
+  // Maps library already warmed up, initMap() would otherwise run its ~0.5 s
+  // of map + pin setup before the page's first frame and hold the tab blank.
+  // The map starts once Ionic has shown the page (onIonViewDidEnter) and a
+  // frame is on screen; the timer covers an enter event that never comes.
+  setTimeout(startMapOnce, 800)
+  void loadRole()
+  scheduleDeferredWork()
   await fetchLocationTypes()
-  
-  // These are more critical for the list, but let's fire them
-  fetchCampusPartners()
-  
-  // Viewport bounds fetching will trigger automatically once map is initialized
-  
-  // Await secondary data
-  await Promise.allSettled([
-    fetchTrendingPlaces(),
-    refreshViewCounts()
-  ])
-  
+
+  // Viewport bounds fetching will trigger automatically once map is initialized.
+  // (No refreshViewCounts() here: the places query that is already running
+  // returns fresh view counts.)
+
   if (viewMode.value === 'map') {
     nextTick(() => initCardObserver())
   } else {
@@ -4104,7 +4078,16 @@ onIonViewWillEnter(async () => {
 })
 
 
+let didEnterOnce = false
 onIonViewDidEnter(async () => {
+  // The first enter just fetched every place (view counts included).
+  if (!didEnterOnce) {
+    didEnterOnce = true
+    startMapOnce()
+    // The rest of the card strip once the map has had its turn.
+    setTimeout(renderFullStrip, 400)
+    return
+  }
   await refreshViewCounts();  // refresh again when user returns
 });
 

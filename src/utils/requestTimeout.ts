@@ -12,6 +12,12 @@ export type TimeoutResult<T> = { data: T | null; error: Failure; timedOut: boole
 
 export interface TimeoutOptions {
   timeoutMs?: number
+  /**
+   * Timeout for the retries (default 2.5 x timeoutMs). On a slow, busy link a
+   * 60 KB answer can need more than the first limit; giving the retry the
+   * same limit just threw every attempt away half-downloaded.
+   */
+  retryTimeoutMs?: number
   /** Extra attempts after the first (default 1). */
   retries?: number
   /** Called right before a retry starts (e.g. to show a "slow connection" hint). */
@@ -29,6 +35,7 @@ export async function withTimeoutRetry<T>(
 ): Promise<TimeoutResult<T>> {
   const timeoutMs = opts.timeoutMs ?? REQUEST_TIMEOUT_MS
   const retries = opts.retries ?? 1
+  const retryTimeoutMs = opts.retryTimeoutMs ?? Math.round(timeoutMs * 2.5)
   const isOnline = opts.isOnline ?? defaultIsOnline
 
   let last: TimeoutResult<T> = { data: null, error: { message: TIMEOUT_ERROR_MESSAGE }, timedOut: true }
@@ -39,7 +46,7 @@ export async function withTimeoutRetry<T>(
     const timer = setTimeout(() => {
       timedOut = true
       controller.abort()
-    }, timeoutMs)
+    }, attempt === 0 ? timeoutMs : retryTimeoutMs)
 
     try {
       const res = await run(controller.signal)
