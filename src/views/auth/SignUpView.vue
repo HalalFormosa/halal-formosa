@@ -247,6 +247,7 @@ import { supabase } from '@/plugins/supabaseClient';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { useI18n } from 'vue-i18n'
+import { setAppLocale } from '@/i18n'
 import LanguagePicker from '@/components/LanguagePicker.vue'
 import { personAddOutline, personOutline, moonOutline, sunnyOutline, mailOutline, lockClosedOutline, logoGoogle, logoApple } from "ionicons/icons";
 import { AppleSignIn, SignInScope } from '@capawesome/capacitor-apple-sign-in';
@@ -264,7 +265,7 @@ document.documentElement.classList.toggle(
     theme.value === 'dark'
 )
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 const { loadScript, execute, isCaptchaEnabled, activeSiteKey } = useRecaptcha()
 const showDisclosure = isCaptchaEnabled
 const isDev = import.meta.env.DEV
@@ -365,8 +366,7 @@ async function signup() {
 }
 
 function setLanguage(lang: 'en' | 'id' | 'ms' | 'zh') {
-  locale.value = lang
-  localStorage.setItem('lang', lang)
+  void setAppLocale(lang)
 }
 
 function getInitialTheme(): Theme {

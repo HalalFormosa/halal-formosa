@@ -175,6 +175,7 @@ import {
 } from '@ionic/vue'
 import { ref, onMounted, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { setAppLocale } from '@/i18n'
 import LanguagePicker from '@/components/LanguagePicker.vue'
 import {
   currentUser,
@@ -219,8 +220,7 @@ const isSocialLogin = computed(() => {
 const changeLanguage = (newLang: string) => {
   if (!newLang) return
   lang.value = newLang
-  locale.value = newLang
-  localStorage.setItem('lang', newLang)
+  void setAppLocale(newLang)
   ActivityLogService.log('settings_language_change', { language: newLang })
 }
 
