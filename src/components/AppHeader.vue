@@ -28,7 +28,7 @@
     </ion-title>
 
     <!-- Custom end actions -->
-    <ion-buttons slot="end">
+    <ion-buttons slot="end" :class="{ 'end-contrast': contrast }">
       <slot name="end"></slot>
     </ion-buttons>
 
@@ -243,6 +243,19 @@ onMounted(async () => {
   --background-hover: rgba(0, 0, 0, 0.28);
   --background-activated: rgba(0, 0, 0, 0.28);
   border-color: transparent;
+}
+
+/* Buttons views pass into #end get the same look as back and the 3 dots over a photo */
+.end-contrast :deep(ion-button) {
+  --color: white !important;
+  --background: rgba(0, 0, 0, 0.25) !important;
+  --background-hover: rgba(0, 0, 0, 0.25) !important;
+  --background-activated: rgba(0, 0, 0, 0.25) !important;
+  --background-focused: rgba(0, 0, 0, 0.25) !important;
+  color: white !important;
+  border-color: transparent;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 /* Same Ionic default-solid-fill trap as the chip buttons above: without
