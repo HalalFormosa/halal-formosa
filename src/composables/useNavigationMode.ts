@@ -1,0 +1,280 @@
+import { ref, watch, type Ref } from 'vue'
+import { userLocation, userCourse, type LatLng } from '@/composables/useLocation'
+import { useQiblaCompass, primeMotionPermission } from '@/composables/useQiblaCompass'
+import { angleDiff, normalizeDeg } from '@/utils/qibla/geodesy'
+import { buildNavAvatar, loadNavAvatar, saveNavAvatar, type NavAvatarId } from '@/utils/navAvatars'
+
+/**
+ * Explore's navigation mode: while locate-me is locked on, the map follows the
+ * user like a car navigation screen. Tilted, turned so the way you are going is
+ * up, and with your map icon low on the screen so you see what is ahead.
+ *
+ * Heading: GPS course while moving (driving, riding, walking briskly), else the
+ * phone's compass (standing, slow walking). Tilt and turning need the vector
+ * map; on the raster map the camera stays flat and north-up and only the icon
+ * turns. No extra map loads and no paid APIs: it only moves the camera of the
+ * map that is already open.
+ */
+
+const NAV_TILT = 60
+/** Below ~5 km/h the GPS course is mostly noise: use the compass. */
+const COURSE_MIN_SPEED = 1.4
+const COURSE_MAX_AGE_MS = 4000
+const COMPASS_MAX_AGE_MS = 2000
+/** Smoothing time constants, seconds. */
+const POS_TAU = 0.45
+const HEADING_TAU = 0.3
+const CAMERA_TAU = 0.25
+const ZOOM_TAU = 0.8
+/** The map's idle event never fires while the camera keeps gliding; refresh places this often instead. */
+const MOVING_TICK_MS = 2500
+const SNAP_METERS = 300
+
+const RAD = Math.PI / 180
+const M_PER_DEG_LAT = 111320
+
+const ease = (dt: number, tau: number) => 1 - Math.exp(-dt / tau)
+
+function metersBetween(a: LatLng, b: LatLng): number {
+  const dLat = (b.lat - a.lat) * M_PER_DEG_LAT
+  const dLng = (b.lng - a.lng) * M_PER_DEG_LAT * Math.cos(a.lat * RAD)
+  return Math.hypot(dLat, dLng)
+}
+
+function offsetPoint(p: LatLng, bearingDeg: number, meters: number): LatLng {
+  const b = bearingDeg * RAD
+  return {
+    lat: p.lat + (meters * Math.cos(b)) / M_PER_DEG_LAT,
+    lng: p.lng + (meters * Math.sin(b)) / (M_PER_DEG_LAT * Math.cos(p.lat * RAD)),
+  }
+}
+
+/** Zoom by speed, like car navigation: closer when walking, wider when driving fast. */
+function zoomForSpeed(speed: number): number {
+  if (speed > 13) return 16 // > ~47 km/h
+  if (speed > 6) return 16.75 // > ~22 km/h
+  return 17.5
+}
+
+export interface NavigationModeOptions {
+  /** Locate-me locked on, Explore on screen, map view. */
+  active: Ref<boolean>
+  getMap: () => google.maps.Map | null
+  getMarker: () => google.maps.marker.AdvancedMarkerElement | null
+  /** Where the icon should sit, px from the top of the map element (null: centre). */
+  avatarY?: () => number | null
+  /** Called every few seconds while the camera keeps moving. */
+  onMovingTick?: () => void
+  /** Called on exit with where the icon was drawn, so normal follow-up continues from there. */
+  onStopped?: (lastPos: LatLng | null) => void
+}
+
+export function useNavigationMode(opts: NavigationModeOptions) {
+  const avatarId = ref<NavAvatarId>(loadNavAvatar())
+  /** True while navigation mode moves the camera and the user marker itself (vector map). */
+  const drivesCamera = ref(false)
+  const compass = useQiblaCompass()
+
+  let raf = 0
+  let lastT = 0
+  let pos: LatLng | null = null
+  let heading = NaN // smoothed heading of the user, degrees from true north
+  let camHeading = 0
+  let camTilt = 0
+  let zoomByUser = false
+  let lastZoomSet = NaN
+  let lastMoveAt = 0
+  let lastTickAt = 0
+  let avatarYCache: number | null = null
+  let avatarYAt = 0
+  let avatar: ReturnType<typeof buildNavAvatar> | null = null
+  let swappedMarker: google.maps.marker.AdvancedMarkerElement | null = null
+  let savedContent: Node | null = null
+  let resetRaf = 0
+
+  const isVector = (map: google.maps.Map) =>
+    (map as any).getRenderingType?.() === google.maps.RenderingType.VECTOR
+
+  function freshSpeed(): number {
+    const c = userCourse.value
+    return c.speed != null && Date.now() - c.at < COURSE_MAX_AGE_MS ? c.speed : 0
+  }
+
+  function targetHeading(): number {
+    const c = userCourse.value
+    if (c.heading != null && freshSpeed() >= COURSE_MIN_SPEED) return c.heading
+    const h = compass.live.heading
+    if (Number.isFinite(h) && performance.now() - compass.live.at < COMPASS_MAX_AGE_MS) return h
+    return NaN
+  }
+
+  function showAvatar(marker: google.maps.marker.AdvancedMarkerElement | null) {
+    if (!marker) return
+    if (!avatar) avatar = buildNavAvatar(avatarId.value)
+    if (marker.content === avatar.el) return
+    if (swappedMarker !== marker) {
+      swappedMarker = marker
+      savedContent = marker.content ?? null
+    }
+    marker.content = avatar.el
+    marker.zIndex = 1000
+  }
+
+  function restoreMarker() {
+    if (swappedMarker && avatar && swappedMarker.content === avatar.el && savedContent) {
+      swappedMarker.content = savedContent
+    }
+    swappedMarker = null
+    savedContent = null
+  }
+
+  function setAvatar(id: NavAvatarId) {
+    avatarId.value = id
+    saveNavAvatar(id)
+    avatar = null
+    if (swappedMarker) {
+      const m = swappedMarker
+      showAvatar(m) // swaps in the new icon, keeps the original dot saved
+    }
+  }
+
+  function frame(t: number) {
+    raf = requestAnimationFrame(frame)
+    const map = opts.getMap()
+    const loc = userLocation.value
+    if (!map || !loc) return
+    const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 1 / 60
+    lastT = t
+    const vector = isVector(map)
+    drivesCamera.value = vector
+
+    const th = targetHeading()
+    if (Number.isFinite(th)) {
+      heading = Number.isFinite(heading)
+        ? normalizeDeg(heading + angleDiff(heading, th) * ease(dt, HEADING_TAU))
+        : th
+    }
+
+    const marker = opts.getMarker()
+    showAvatar(marker)
+
+    if (vector) {
+      // Glide the icon (and the camera with it) between GPS fixes
+      if (!pos || metersBetween(pos, loc) > SNAP_METERS) pos = { lat: loc.lat, lng: loc.lng }
+      else {
+        const a = ease(dt, POS_TAU)
+        pos = { lat: pos.lat + (loc.lat - pos.lat) * a, lng: pos.lng + (loc.lng - pos.lng) * a }
+      }
+      if (marker) marker.position = pos
+
+      const wantHeading = Number.isFinite(heading) ? heading : camHeading
+      const dHeading = angleDiff(camHeading, wantHeading) * ease(dt, CAMERA_TAU)
+      const dTilt = (NAV_TILT - camTilt) * ease(dt, CAMERA_TAU)
+      camHeading = normalizeDeg(camHeading + dHeading)
+      camTilt += dTilt
+
+      const zoomNow = map.getZoom() ?? 17
+      if (!zoomByUser && Number.isFinite(lastZoomSet) && Math.abs(zoomNow - lastZoomSet) > 0.05) zoomByUser = true
+      let zoom: number | undefined
+      if (!zoomByUser) {
+        const z = zoomNow + (zoomForSpeed(freshSpeed()) - zoomNow) * ease(dt, ZOOM_TAU)
+        if (Math.abs(z - zoomNow) > 0.002) zoom = lastZoomSet = z
+        else lastZoomSet = zoomNow
+      }
+
+      // Put the icon low on the screen, so most of the map shows what is ahead
+      if (t - avatarYAt > 500) {
+        avatarYAt = t
+        avatarYCache = opts.avatarY?.() ?? null
+      }
+      const mapH = map.getDiv().clientHeight
+      const belowCentrePx = avatarYCache == null ? 0 : Math.max(0, avatarYCache - mapH / 2)
+      const mPerPx = (156543.03392 * Math.cos(pos.lat * RAD)) / 2 ** (zoom ?? zoomNow)
+      // Ground distance per screen pixel grows with tilt (about 1 / cos at the centre)
+      const ahead = (belowCentrePx * mPerPx) / Math.cos(camTilt * RAD)
+      const center = offsetPoint(pos, camHeading, ahead)
+
+      const c = map.getCenter()
+      const moved = !c || metersBetween({ lat: c.lat(), lng: c.lng() }, center) > 0.05
+      if (moved || Math.abs(dHeading) > 0.01 || Math.abs(dTilt) > 0.01 || zoom != null) {
+        map.moveCamera({ center, heading: camHeading, tilt: camTilt, ...(zoom != null ? { zoom } : {}) })
+        if (moved) lastMoveAt = t
+      }
+      if (lastMoveAt && t - lastMoveAt < 300 && t - lastTickAt > MOVING_TICK_MS) {
+        lastTickAt = t
+        opts.onMovingTick?.()
+      }
+    }
+
+    if (avatar) {
+      // The icon points where the user is heading, relative to the way the map is turned
+      const rel = Number.isFinite(heading) ? angleDiff(vector ? camHeading : 0, heading) : 0
+      avatar.body.style.transform = `rotate(${rel.toFixed(1)}deg)`
+      // Lay it down a little on a tilted map, like a sticker on the road
+      const flat = vector ? Math.cos(camTilt * 0.7 * RAD) : 1
+      avatar.inner.style.transform = `translateY(50%) scaleY(${flat.toFixed(3)})`
+      avatar.el.classList.toggle('no-heading', !Number.isFinite(heading))
+    }
+  }
+
+  function resetCamera(map: google.maps.Map) {
+    cancelAnimationFrame(resetRaf)
+    if (!isVector(map)) return
+    const fromTilt = map.getTilt() ?? 0
+    const fromHeading = map.getHeading() ?? 0
+    if (fromTilt < 0.5 && Math.abs(angleDiff(fromHeading, 0)) < 0.5) return
+    const turn = angleDiff(fromHeading, 0)
+    const start = performance.now()
+    const step = (now: number) => {
+      const k = Math.min(1, (now - start) / 450)
+      const e = 1 - (1 - k) ** 3
+      map.moveCamera({ tilt: fromTilt * (1 - e), heading: normalizeDeg(fromHeading + turn * e) })
+      if (k < 1) resetRaf = requestAnimationFrame(step)
+    }
+    resetRaf = requestAnimationFrame(step)
+  }
+
+  function start() {
+    cancelAnimationFrame(resetRaf)
+    const map = opts.getMap()
+    if (map) {
+      camHeading = map.getHeading() ?? 0
+      camTilt = map.getTilt() ?? 0
+    }
+    const loc = userLocation.value
+    if (loc) compass.setLocation({ lat: loc.lat, lng: loc.lng, source: 'gps' })
+    void compass.start(false) // no prompt here: iOS access was asked for in the locate-me tap
+    heading = NaN
+    pos = null
+    lastT = 0
+    zoomByUser = false
+    lastZoomSet = NaN
+    lastMoveAt = 0
+    lastTickAt = 0
+    avatarYAt = 0
+    cancelAnimationFrame(raf)
+    raf = requestAnimationFrame(frame)
+  }
+
+  function stop() {
+    cancelAnimationFrame(raf)
+    raf = 0
+    compass.stop()
+    restoreMarker()
+    const map = opts.getMap()
+    if (map) resetCamera(map)
+    const wasDriving = drivesCamera.value
+    drivesCamera.value = false
+    if (wasDriving) opts.onStopped?.(pos)
+  }
+
+  watch(opts.active, (on) => (on ? start() : stop()))
+
+  return {
+    avatarId,
+    setAvatar,
+    drivesCamera,
+    /** Call synchronously inside the locate-me tap: iOS asks for compass access only from a tap. */
+    primeCompass: primeMotionPermission,
+  }
+}

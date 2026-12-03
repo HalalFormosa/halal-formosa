@@ -519,6 +519,18 @@
     "campusRadiusTitle": "{name} 무슬림 친화적인 캠퍼스",
     "walkingRadius": "3km(도보 약 40분)",
     "userLocationTitle": "당신은 여기에 있습니다",
+    "navModeSwitching": "내비게이션 모드로 전환 중",
+    "navModeStart": "내비게이션 모드 시작",
+    "navModeExit": "내비게이션 모드 종료",
+    "navIconTitle": "지도 아이콘",
+    "navIcon": {
+      "arrow": "화살표",
+      "dot": "점",
+      "car": "자동차",
+      "scooter": "스쿠터",
+      "bike": "자전거",
+      "walk": "도보"
+    },
     "locating": "당신을 찾는 중...",
     "gettingFix": "문제를 해결하는 중...",
     "searchWait": "기다리세요...",
@@ -1106,7 +1118,7 @@
     "tapToStart": "아무 곳이나 탭하여 나침반 시작",
     "arButton": "AR 보기",
     "arTitle": "AR 키블라",
-    "arHoldUp": "휴대폰을 세워 들고 주변을 둘러보세요",
+    "arMatHint": "화살표 방향으로 기도 매트를 까세요",
     "arCameraError": "카메라를 사용할 수 없음",
     "arMakkah": "메카",
     "arClose": "닫기"

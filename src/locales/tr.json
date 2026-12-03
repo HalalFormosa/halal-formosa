@@ -519,6 +519,18 @@
     "campusRadiusTitle": "{name} Müslüman Dostu Kampüs",
     "walkingRadius": "3 km (~40 dk yürüme)",
     "userLocationTitle": "Buradasınız",
+    "navModeSwitching": "Navigasyon moduna geçiliyor",
+    "navModeStart": "Navigasyon modunu başlat",
+    "navModeExit": "Navigasyon modundan çık",
+    "navIconTitle": "Harita simgesi",
+    "navIcon": {
+      "arrow": "Ok",
+      "dot": "Nokta",
+      "car": "Araba",
+      "scooter": "Scooter",
+      "bike": "Bisiklet",
+      "walk": "Yürüyüş"
+    },
     "locating": "Bulunuyor...",
     "gettingFix": "Düzeltiliyor...",
     "searchWait": "Lütfen bekleyin...",
@@ -1106,7 +1118,7 @@
     "tapToStart": "Pusulayı başlatmak için herhangi bir yere dokunun",
     "arButton": "AR görünümü",
     "arTitle": "AR Kıble",
-    "arHoldUp": "Telefonunuzu dik tutun ve etrafınıza bakın",
+    "arMatHint": "Seccadenizi okun yönünde serin",
     "arCameraError": "kamera kullanılamıyor",
     "arMakkah": "Mekke",
     "arClose": "Kapat"

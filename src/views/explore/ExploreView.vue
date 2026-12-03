@@ -651,10 +651,57 @@
         <ion-icon :icon="addOutline" />
       </ion-button>
       
-      <ion-button v-if="viewMode === 'map'" class="floating-action-btn locate-me-btn" :class="{ following: followUser }" color="carrot" @click="centerOnUser">
-        <ion-icon :icon="followUser ? navigateCircle : navigateCircleOutline" />
+      <!-- Navigation mode: pick the map icon -->
+      <transition name="nav-avatar-pop">
+        <div v-if="navActive" class="nav-avatar-picker-anchor">
+          <transition name="nav-avatar-tray">
+            <div v-if="showAvatarPicker" class="nav-avatar-tray" role="dialog" :aria-label="$t('explore.navIconTitle')">
+              <div class="nav-avatar-tray-title">{{ $t('explore.navIconTitle') }}</div>
+              <div class="nav-avatar-grid">
+                <button
+                  v-for="opt in navAvatarOptions"
+                  :key="opt.id"
+                  type="button"
+                  class="nav-avatar-option"
+                  :class="{ selected: nav.avatarId.value === opt.id }"
+                  :aria-pressed="nav.avatarId.value === opt.id"
+                  @click="chooseNavAvatar(opt.id)"
+                >
+                  <span class="nav-avatar-preview" v-html="opt.svg" />
+                  <span class="nav-avatar-label">{{ $t(`explore.navIcon.${opt.id}`) }}</span>
+                </button>
+              </div>
+            </div>
+          </transition>
+          <ion-button
+            class="floating-action-btn nav-avatar-btn"
+            :aria-label="$t('explore.navIconTitle')"
+            :aria-expanded="showAvatarPicker"
+            @click="showAvatarPicker = !showAvatarPicker"
+          >
+            <span class="nav-avatar-btn-icon" v-html="currentNavAvatarSvg" />
+          </ion-button>
+        </div>
+      </transition>
+
+      <ion-button
+        v-if="viewMode === 'map'"
+        class="floating-action-btn locate-me-btn"
+        :class="{ following: followUser, navigating: navActive }"
+        color="carrot"
+        :aria-label="navActive ? $t('explore.navModeExit') : followUser ? $t('explore.navModeStart') : $t('explore.userLocationTitle')"
+        @click="centerOnUser"
+      >
+        <ion-icon :icon="navActive ? navigate : followUser ? navigateCircle : navigateCircleOutline" />
       </ion-button>
     </div>
+
+    <transition name="nav-mode-pill">
+      <div v-if="navPillTop !== null" class="nav-mode-pill" :style="{ top: navPillTop + 'px' }" role="status">
+        <ion-icon :icon="navigate" />
+        <span>{{ $t('explore.navModeSwitching') }}</span>
+      </div>
+    </transition>
 
     <!-- 6. Bottom Results Slider (Map Only) -->
     <div 
@@ -1050,6 +1097,7 @@ import { useI18n } from 'vue-i18n'
 import {
   navigateCircleOutline,
   navigateCircle,
+  navigate,
   addOutline,
   restaurant, informationCircleOutline, chevronUpOutline, chevronDownOutline, restaurantOutline, leaf, home,
   layersOutline, listOutline, gridOutline, mapOutline, sparkles, shieldCheckmarkOutline, checkmarkCircle,
@@ -1099,6 +1147,8 @@ import { Motion } from '@capacitor/motion'
 
 import useSharePlace from '@/composables/useSharePlace'
 import { useLocation } from '@/composables/useLocation'
+import { useNavigationMode } from '@/composables/useNavigationMode'
+import { NAV_AVATAR_IDS, navAvatarPreview, type NavAvatarId } from '@/utils/navAvatars'
 import {ActivityLogService} from "@/services/ActivityLogService";
 import { OfferService } from "@/services/OfferService";
 
@@ -1213,7 +1263,9 @@ const isPageActive = ref(false)
 
 /* ---------------- Constants ---------------- */
 const MAP_ID = 'a40f1ec0ad0afbbb12694f19'
-const USE_VECTOR_MAP = false // see the renderingType note in initMap()
+// Vector, for everyone: navigation mode needs it to tilt and turn the map.
+// See the renderingType note in initMap() before changing this.
+const USE_VECTOR_MAP = true
 const DEFAULT_CENTER: LatLng = EXPLORE_DEFAULT_CENTER
 const PLACEHOLDER = 'https://placehold.co/200x100'
 
@@ -1449,6 +1501,58 @@ let infoWindow: google.maps.InfoWindow | null = null
 let geocoder: google.maps.Geocoder | null = null
 const markerMap = new Map<number, google.maps.marker.AdvancedMarkerElement>()
 const userMarker = ref<google.maps.marker.AdvancedMarkerElement | null>(null)
+
+/* ---------------- Navigation mode ----------------
+ * Locate-me locked on = navigation mode: tilted, heading-up camera with the
+ * user's chosen map icon low on the screen (see useNavigationMode). */
+// Locate-me: first tap follows you (flat, north-up); a second tap turns that
+// into navigation mode; a third tap, or dragging the map, ends both.
+const navMode = ref(false)
+watch(followUser, (on) => { if (!on) navMode.value = false })
+const navActive = computed(() => navMode.value && followUser.value && isPageActive.value && viewMode.value === 'map' && mapReady.value)
+// "Switching to navigation mode" label, shown briefly under the header
+const navPillTop = ref<number | null>(null)
+let navPillTimer: ReturnType<typeof setTimeout> | null = null
+const flashNavPill = () => {
+  const headerEl = exploreHeaderRef.value?.$el as HTMLElement | undefined
+  navPillTop.value = Math.round((headerEl?.getBoundingClientRect().bottom ?? 120) + 12)
+  if (navPillTimer) clearTimeout(navPillTimer)
+  navPillTimer = setTimeout(() => { navPillTop.value = null }, 1800)
+}
+watch(navActive, (on) => { if (!on) navPillTop.value = null })
+const showAvatarPicker = ref(false)
+watch(navActive, (on) => { if (!on) showAvatarPicker.value = false })
+
+// Where the icon sits: three quarters of the way down the part of the map
+// that is not covered by the header or the place cards.
+const navAvatarY = (): number | null => {
+  const mapEl = mapInstance?.getDiv()
+  if (!mapEl) return null
+  const m = mapEl.getBoundingClientRect()
+  const headerEl = exploreHeaderRef.value?.$el as HTMLElement | undefined
+  const top = Math.max(m.top, headerEl?.getBoundingClientRect().bottom ?? m.top)
+  const bar = document.querySelector<HTMLElement>('.floating-results-bar')
+  const barTop = bar?.getBoundingClientRect().top
+  const bottom = Math.min(m.bottom, barTop && barTop > top + 120 ? barTop : m.bottom - 90)
+  return top + (bottom - top) * 0.75 - m.top
+}
+
+const nav = useNavigationMode({
+  active: navActive,
+  getMap: () => mapInstance,
+  getMarker: () => userMarker.value,
+  avatarY: navAvatarY,
+  onMovingTick: () => onMapSettled(),
+  onStopped: (p) => { if (p) lastStableLoc.value = p },
+})
+
+const navAvatarOptions = NAV_AVATAR_IDS.map((id) => ({ id, svg: navAvatarPreview(id) }))
+const currentNavAvatarSvg = computed(() => navAvatarPreview(nav.avatarId.value))
+const chooseNavAvatar = (id: NavAvatarId) => {
+  nav.setAvatar(id)
+  showAvatarPicker.value = false
+  void ActivityLogService.log('explore_nav_avatar', { avatar: id })
+}
 const userArrowEl = ref<HTMLElement | null>(null)
 let lastRotationUpdate = 0
 const ROTATION_THROTTLE_MS = 66 // ~15fps
@@ -1714,7 +1818,10 @@ watch([userLocation, mapReady], ([newLoc, isReady]) => {
 
   const userLoc = { lat: newLoc.lat, lng: newLoc.lng }
 
-  if (followUser.value) mapInstance.panTo(userLoc)
+  // In navigation mode (vector map) the navigation loop moves both the camera
+  // and the icon every frame; this watcher only creates the marker then.
+  const navOwnsMarker = nav.drivesCamera.value
+  if (followUser.value && !navOwnsMarker) mapInstance.panTo(userLoc)
 
   // 1. 🔥 CENTER MAP ON FIRST FIX — this is the initial focus: the user's
   // own location, at a wider zoom so their surroundings are visible before
@@ -1727,6 +1834,7 @@ watch([userLocation, mapReady], ([newLoc, isReady]) => {
 
   // 2. 🟦 UPDATE OR CREATE MARKER
   if (userMarker.value) {
+    if (navOwnsMarker) return
     // Smoothly interpolate position (lerp)
     const prevPos = userMarker.value.position
     if (!prevPos) return
@@ -2859,6 +2967,27 @@ function startMapOnce() {
   afterNextPaint(initMap)
 }
 
+// The map stopped moving (its debounced idle event), or navigation mode has
+// been gliding for a while: refresh the viewport bounds and load its places.
+function onMapSettled() {
+  if (mapInstance) {
+    const gBounds = mapInstance.getBounds()
+    const bounds = gBounds ? toPlainBounds(gBounds) : null
+    currentMapBounds.value = bounds
+    // Only re-anchor on the user's own pans/zooms (and the first idle), so
+    // the strip doesn't re-sort while it drives programmatic map pans
+    const c = mapInstance.getCenter()
+    if (c && (isUserPanningMap.value || !mapCenter.value)) {
+      mapCenter.value = { lat: c.lat(), lng: c.lng() }
+    }
+    if (bounds) {
+      fetchLocations(bounds)
+    }
+    showLonePinCard()
+  }
+  isUserPanningMap.value = false // User finished manual interaction
+}
+
 const initMap = async () => {
   if (mapInstance) return   // guard
 
@@ -2912,12 +3041,13 @@ const initMap = async () => {
     minZoom: 6,
     disableDefaultUI: true,
     mapId: MAP_ID,
-    // Raster tiles keep the same cloud style (MAP_ID) but skip the vector
-    // engine: no WebGL renderer and no ~630 KB WebAssembly label engine to
-    // download and start. Benchmarked 2026-12-03 (scripts/bench-explore.mjs):
-    // first tiles 25-35% sooner, e.g. 12.2 s -> 9.0 s on a first open over
-    // slow 4G. Trade-off: pinch-zoom steps between zoom levels instead of
-    // gliding. Set USE_VECTOR_MAP to true to switch back.
+    // Vector map (owner's choice, 2026-12-04): navigation mode tilts and turns
+    // the map, which only the vector map can do. Raster tiles would arrive
+    // 25-35% sooner (benchmarked 2026-12-03 with scripts/bench-explore.mjs:
+    // 12.2 s -> 9.0 s on a first open over slow 4G), but then navigation mode
+    // stays flat. Switching map type later means creating a second map, which
+    // Google bills as an extra map load, so the type is chosen once, here.
+    // Both types cost the same per load.
     ...(USE_VECTOR_MAP ? {} : { renderingType: google.maps.RenderingType.RASTER }),
     clickableIcons: false,
     gestureHandling: 'greedy'
@@ -2968,24 +3098,7 @@ const initMap = async () => {
   let idleTimeout: any = null;
   mapInstance.addListener('idle', () => {
     if (idleTimeout) clearTimeout(idleTimeout);
-    idleTimeout = setTimeout(() => {
-      if (mapInstance) {
-        const gBounds = mapInstance.getBounds()
-        const bounds = gBounds ? toPlainBounds(gBounds) : null
-        currentMapBounds.value = bounds
-        // Only re-anchor on the user's own pans/zooms (and the first idle), so
-        // the strip doesn't re-sort while it drives programmatic map pans
-        const c = mapInstance.getCenter()
-        if (c && (isUserPanningMap.value || !mapCenter.value)) {
-          mapCenter.value = { lat: c.lat(), lng: c.lng() }
-        }
-        if (bounds) {
-          fetchLocations(bounds)
-        }
-        showLonePinCard()
-      }
-      isUserPanningMap.value = false // User finished manual interaction
-    }, 200);
+    idleTimeout = setTimeout(onMapSettled, 200);
   });
 
   loading.value = false
@@ -3158,7 +3271,10 @@ const initMarkers = (places: Place[] = sortedLocations.value) => {
 
   // 3. Update the clusterer's markers natively
   if (clusterer) {
-    clusterer.clearMarkers()
+    // One redraw, not two: clearing with a redraw drew an empty map in between,
+    // so every pin looked newly arrived and popped up again on each data
+    // refresh (3-4 times while Explore opened).
+    clusterer.clearMarkers(true)
     clusterer.addMarkers(markersToCluster)
   }
   if (markersToCluster.length) markOnce('explore:pins')
@@ -3405,13 +3521,27 @@ const initCardObserver = () => {
 const centerOnUser = () => {
   void ActivityLogService.log("explore_center_user")
 
-  if (followUser.value) {
+  // Third tap: leave navigation mode and stop following
+  if (navMode.value) {
     followUser.value = false
+    return
+  }
+
+  // Second tap: following -> navigation mode
+  if (followUser.value) {
+    // Navigation mode turns the map with the compass when standing still; iOS
+    // only lets us ask for compass access inside this tap.
+    nav.primeCompass()
+    navMode.value = true
+    showAvatarPicker.value = false
+    flashNavPill()
+    void ActivityLogService.log('explore_nav_mode')
     return
   }
 
   if (!userLocation.value || !mapInstance) return
 
+  // First tap: find me and follow, flat and north-up
   followUser.value = true
   mapInstance.panTo(userLocation.value)
 
@@ -4513,6 +4643,164 @@ button.gm-ui-hover-effect > span {
   border-radius: 50%;
   box-shadow: 0 0 6px white;
   display: none; /* Keep it clean for now */
+}
+
+/*********************************************
+ * NAVIGATION MODE: map icon (marker content, built in utils/navAvatars.ts)
+ *********************************************/
+.nav-avatar {
+  width: 50px;
+  height: 50px;
+  pointer-events: none;
+}
+.nav-avatar-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  will-change: transform;
+}
+.nav-avatar-badge,
+.nav-avatar-body {
+  position: absolute;
+  inset: 0;
+}
+.nav-avatar-body {
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.nav-avatar-car,
+.nav-avatar-scooter {
+  width: 52px;
+  height: 60px;
+}
+/* No heading yet (no GPS course, no compass): hide the direction cue of the dot */
+.nav-avatar-dot.no-heading .nav-avatar-body path { opacity: 0; }
+
+/* Picker: a round button above locate-me, opening a small card of icons */
+.nav-avatar-picker-anchor {
+  position: relative;
+}
+.nav-avatar-btn {
+  --background: var(--ion-background-color);
+}
+.nav-avatar-btn-icon {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+.nav-avatar-tray {
+  position: absolute;
+  right: 60px;
+  bottom: 0;
+  width: 232px;
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--ion-background-color, #fff);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  transform-origin: 100% 100%;
+}
+.ion-palette-dark .nav-avatar-tray {
+  background: #18181a;
+  border-color: rgba(255, 255, 255, 0.07);
+}
+.nav-avatar-tray-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 4px 8px;
+  color: var(--ion-text-color);
+}
+.nav-avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.nav-avatar-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 2px 6px;
+  border-radius: 16px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--ion-text-color);
+  font: inherit;
+  cursor: pointer;
+}
+.nav-avatar-option.selected {
+  border-color: var(--ion-color-carrot);
+  background: rgba(var(--ion-color-carrot-rgb), 0.1);
+}
+.nav-avatar-option:active {
+  transform: scale(0.95);
+}
+.nav-avatar-preview {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+.nav-avatar-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+.nav-avatar-pop-enter-active,
+.nav-avatar-pop-leave-active,
+.nav-avatar-tray-enter-active,
+.nav-avatar-tray-leave-active {
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.nav-avatar-pop-enter-from,
+.nav-avatar-pop-leave-to {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.nav-avatar-tray-enter-from,
+.nav-avatar-tray-leave-to {
+  opacity: 0;
+  transform: scale(0.85);
+}
+
+/* Locate-me while in navigation mode: solid carrot, black icon (brand pairing) */
+.locate-me-btn.navigating {
+  --background: var(--ion-color-carrot);
+  --color: #000;
+}
+
+/* "Switching to navigation mode": brief label under the header */
+.nav-mode-pill {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1002;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--ion-color-carrot);
+  color: #000;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+}
+.nav-mode-pill ion-icon {
+  font-size: 16px;
+}
+.nav-mode-pill-enter-active,
+.nav-mode-pill-leave-active {
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.nav-mode-pill-enter-from,
+.nav-mode-pill-leave-to {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-8px) scale(0.9);
 }
 
 @keyframes pulse-gpu {

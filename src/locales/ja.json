@@ -519,6 +519,18 @@
     "campusRadiusTitle": "{name} ムスリムフレンドリーキャンパス",
     "walkingRadius": "3 km (徒歩約 40 分)",
     "userLocationTitle": "あなたはここにいる",
+    "navModeSwitching": "ナビモードに切り替えています",
+    "navModeStart": "ナビモードを開始",
+    "navModeExit": "ナビモードを終了",
+    "navIconTitle": "地図アイコン",
+    "navIcon": {
+      "arrow": "矢印",
+      "dot": "ドット",
+      "car": "車",
+      "scooter": "バイク",
+      "bike": "自転車",
+      "walk": "徒歩"
+    },
     "locating": "あなたを探しています...",
     "gettingFix": "修正中...",
     "searchWait": "お待ちください...",
@@ -1106,7 +1118,7 @@
     "tapToStart": "どこかをタップしてコンパスを開始",
     "arButton": "AR表示",
     "arTitle": "ARキブラ",
-    "arHoldUp": "スマホを縦に立てて周りを見渡してください",
+    "arMatHint": "矢印の方向に礼拝マットを敷いてください",
     "arCameraError": "カメラを使用できません",
     "arMakkah": "マッカ",
     "arClose": "閉じる"

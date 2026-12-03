@@ -519,6 +519,18 @@
     "campusRadiusTitle": "<span class='var'>नाम</span> मुस्लिम-अनुकूल परिसर",
     "walkingRadius": "3 किमी (~40 मिनट पैदल)",
     "userLocationTitle": "आप यहां हैं",
+    "navModeSwitching": "नेविगेशन मोड पर जा रहे हैं",
+    "navModeStart": "नेविगेशन मोड शुरू करें",
+    "navModeExit": "नेविगेशन मोड से बाहर निकलें",
+    "navIconTitle": "मानचित्र आइकन",
+    "navIcon": {
+      "arrow": "तीर",
+      "dot": "बिंदु",
+      "car": "कार",
+      "scooter": "स्कूटर",
+      "bike": "साइकिल",
+      "walk": "पैदल"
+    },
     "locating": "आपका पता लगाया जा रहा है...",
     "gettingFix": "ठीक किया जा रहा है...",
     "searchWait": "कृपया प्रतीक्षा करें...",
@@ -1106,7 +1118,7 @@
     "tapToStart": "कंपास शुरू करने के लिए कहीं भी टैप करें",
     "arButton": "AR व्यू",
     "arTitle": "AR क़िबला",
-    "arHoldUp": "फ़ोन को सीधा पकड़ें और चारों ओर देखें",
+    "arMatHint": "जानमाज़ को तीर की दिशा में बिछाएँ",
     "arCameraError": "कैमरा उपलब्ध नहीं",
     "arMakkah": "मक्का",
     "arClose": "बंद करें"

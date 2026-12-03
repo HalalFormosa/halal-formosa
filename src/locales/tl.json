@@ -519,6 +519,18 @@
     "campusRadiusTitle": "{pangalan} Muslim-friendly na Campus",
     "walkingRadius": "3 km (~40 minutong lakad)",
     "userLocationTitle": "Nandito ka",
+    "navModeSwitching": "Lumilipat sa navigation mode",
+    "navModeStart": "Simulan ang navigation mode",
+    "navModeExit": "Lumabas sa navigation mode",
+    "navIconTitle": "Icon sa mapa",
+    "navIcon": {
+      "arrow": "Arrow",
+      "dot": "Tuldok",
+      "car": "Kotse",
+      "scooter": "Scooter",
+      "bike": "Bisikleta",
+      "walk": "Naglalakad"
+    },
     "locating": "Hinahanap ka...",
     "gettingFix": "Nag-aayos...",
     "searchWait": "Mangyaring maghintay...",
@@ -1106,7 +1118,7 @@
     "tapToStart": "Mag-tap kahit saan para simulan ang compass",
     "arButton": "AR view",
     "arTitle": "AR Qibla",
-    "arHoldUp": "Hawakan nang patayo ang telepono at tumingin sa paligid",
+    "arMatHint": "Ilatag ang banig pandasal ayon sa direksyon ng palaso",
     "arCameraError": "hindi magamit ang camera",
     "arMakkah": "Makkah",
     "arClose": "Isara"

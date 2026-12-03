@@ -16,8 +16,8 @@
     <div class="ar-hud" aria-live="polite">
       <transition name="hud-swap" mode="out-in">
         <div v-if="!hasAttitude" key="wait" class="hud-line">{{ $t('qibla.preparing') }}</div>
-        <div v-else-if="upright === false" key="up" class="hud-line">{{ $t('qibla.arHoldUp') }}</div>
         <div v-else-if="isAligned" key="ok" class="hud-line hud-aligned">{{ $t('qibla.facing') }}</div>
+        <div v-else-if="upright === false" key="mat" class="hud-line">{{ $t('qibla.arMatHint') }}</div>
         <div v-else-if="turnDeg != null" :key="`t-${turnDir}`" class="hud-line">
           {{ turnDir === 'left' ? $t('qibla.turnLeft', { deg: turnDeg }) : $t('qibla.turnRight', { deg: turnDeg }) }}
         </div>
@@ -187,6 +187,127 @@ function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number, dir: 1 |
   ctx.restore()
 }
 
+/* ---------------- ground drawing (where the phone points) ---------------- */
+
+const NEAR = 0.1 // metres: anything closer to the camera is cut off
+// A prayer mat is about 0.7 m x 1.2 m; its long side lies along the Qibla
+const MAT_HALF_LENGTH = 0.6
+const MAT_HALF_WIDTH = 0.35
+const RING_R = 0.85
+// How far away on the ground the guide may sit before it is too small to use
+const MAX_GROUND_DIST = 4
+
+type Cam = { vx: number; vy: number; depth: number }
+
+/** East/North/Up (metres, camera at the origin) to camera space. */
+function toCam(b: Basis, e: number, n: number, u: number): Cam {
+  return {
+    vx: b.rE * e + b.rN * n + b.rU * u,
+    vy: b.uE * e + b.uN * n + b.uU * u,
+    depth: -(b.zE * e + b.zN * n + b.zU * u),
+  }
+}
+
+/**
+ * A flat shape on the ground, as screen points. Parts behind the camera are cut
+ * off at the near plane (rather than the whole shape vanishing), so the mat and
+ * the arrow stay drawn while they run out of the bottom of the picture.
+ */
+function groundShape(b: Basis, pts: Array<[number, number]>, cx: number, cy: number, f: number): Array<{ x: number; y: number }> {
+  const cam = pts.map(([e, n]) => toCam(b, e, n, -EYE_HEIGHT))
+  const out: Cam[] = []
+  for (let i = 0; i < cam.length; i++) {
+    const a = cam[i], c = cam[(i + 1) % cam.length]
+    const aIn = a.depth >= NEAR, cIn = c.depth >= NEAR
+    if (aIn) out.push(a)
+    if (aIn !== cIn) {
+      const k = (NEAR - a.depth) / (c.depth - a.depth)
+      out.push({ vx: a.vx + (c.vx - a.vx) * k, vy: a.vy + (c.vy - a.vy) * k, depth: NEAR })
+    }
+  }
+  return out.map(p => ({ x: cx + (f * p.vx) / p.depth, y: cy - (f * p.vy) / p.depth }))
+}
+
+function tracePath(ctx: CanvasRenderingContext2D, pts: Array<{ x: number; y: number }>) {
+  ctx.beginPath()
+  pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
+  ctx.closePath()
+}
+
+/**
+ * The spot on the ground under the centre of the screen, or null when the
+ * phone isn't looking down at the ground. `fade` goes 0 -> 1 as it tilts down.
+ */
+function groundTarget(b: Basis): { e: number; n: number; fade: number } | null {
+  // The camera looks along -z
+  const dE = -b.zE, dN = -b.zN, dU = -b.zU
+  if (dU > -0.12) return null
+  const t = Math.min(-EYE_HEIGHT / dU, MAX_GROUND_DIST / Math.max(1e-6, Math.hypot(dE, dN)))
+  const fade = Math.min(1, (-dU - 0.12) / 0.2)
+  return { e: dE * t, n: dN * t, fade }
+}
+
+/**
+ * On the ground where the phone points: a ring, a prayer mat outline turned
+ * toward the Qibla, and an arrow on it pointing to Makkah. Pointing the phone
+ * at the spot where you want to pray shows how to lay the mat there, whichever
+ * way you happen to be facing.
+ */
+function drawGroundGuide(ctx: CanvasRenderingContext2D, b: Basis, g: { e: number; n: number; fade: number }, dirE: number, dirN: number, cx: number, cy: number, f: number, pulse: number) {
+  // Ground point `s` metres along the Qibla and `w` metres to its right of the spot
+  const at = (s: number, w: number): [number, number] => [g.e + dirE * s + dirN * w, g.n + dirN * s - dirE * w]
+  ctx.save()
+  ctx.globalAlpha = g.fade
+
+  const ring: Array<[number, number]> = []
+  for (let i = 0; i < 64; i++) {
+    const a = (i / 64) * Math.PI * 2
+    ring.push([g.e + Math.cos(a) * RING_R, g.n + Math.sin(a) * RING_R])
+  }
+  const ringPts = groundShape(b, ring, cx, cy, f)
+  if (ringPts.length > 2) {
+    tracePath(ctx, ringPts)
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'
+    ctx.fill()
+    ctx.lineWidth = 2.5
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'
+    ctx.stroke()
+  }
+
+  const mat = groundShape(b, [
+    at(-MAT_HALF_LENGTH, -MAT_HALF_WIDTH), at(MAT_HALF_LENGTH, -MAT_HALF_WIDTH),
+    at(MAT_HALF_LENGTH, MAT_HALF_WIDTH), at(-MAT_HALF_LENGTH, MAT_HALF_WIDTH),
+  ], cx, cy, f)
+  if (mat.length > 2) {
+    tracePath(ctx, mat)
+    ctx.fillStyle = `rgba(230,126,34,${0.25 + pulse * 0.15})`
+    ctx.fill()
+    ctx.setLineDash([10, 8])
+    ctx.lineWidth = 2.5
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)'
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
+
+  // Runs the length of the mat and past its top edge, toward Makkah
+  const arrow = groundShape(b, [
+    at(-0.5, -0.07), at(0.35, -0.07), at(0.35, -0.24), at(0.8, 0),
+    at(0.35, 0.24), at(0.35, 0.07), at(-0.5, 0.07),
+  ], cx, cy, f)
+  if (arrow.length > 2) {
+    tracePath(ctx, arrow)
+    ctx.shadowColor = 'rgba(0,0,0,0.45)'
+    ctx.shadowBlur = 10
+    ctx.fillStyle = CARROT
+    ctx.fill()
+    ctx.shadowBlur = 0
+    ctx.lineWidth = 2
+    ctx.strokeStyle = '#fff'
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
 function frame(t: number) {
   raf = requestAnimationFrame(frame)
   const canvas = canvasEl.value
@@ -266,11 +387,16 @@ function frame(t: number) {
 
   /* ground path toward the Kaaba */
   const perpE = dirN * 0.45, perpN = -dirE * 0.45
+  // Looking down, the path leaves from the top of the mat on the ground;
+  // looking ahead, from a step in front of you
+  const ground = groundTarget(b)
+  const oE = ground ? ground.e : 0, oN = ground ? ground.n : 0
+  const pathFrom = ground ? MAT_HALF_LENGTH + 0.25 : 1.2
   const left: Pt[] = []
   const right: Pt[] = []
   for (let i = 0; i <= 70; i++) {
-    const s = 0.8 * Math.pow(1.12, i) // 0.8 m .. ~2.2 km
-    const e = dirE * s, n = dirN * s
+    const s = pathFrom * Math.pow(1.11, i) // .. ~2 km
+    const e = oE + dirE * s, n = oN + dirN * s
     const pl = project(b, e - perpE, n - perpN, -EYE_HEIGHT, cx, cy, f)
     const pr = project(b, e + perpE, n + perpN, -EYE_HEIGHT, cx, cy, f)
     if (pl && pr) { left.push(pl); right.push(pr) }
@@ -290,10 +416,10 @@ function frame(t: number) {
 
     // Flowing chevrons on the path, moving toward Makkah
     for (let kc = 0; kc < 14; kc++) {
-      const s = 1.5 + (kc + phase) * 2.2
-      const tip = project(b, dirE * (s + 0.5), dirN * (s + 0.5), -EYE_HEIGHT, cx, cy, f)
-      const l = project(b, dirE * s - perpE * 0.7, dirN * s - perpN * 0.7, -EYE_HEIGHT, cx, cy, f)
-      const r = project(b, dirE * s + perpE * 0.7, dirN * s + perpN * 0.7, -EYE_HEIGHT, cx, cy, f)
+      const s = pathFrom + 0.5 + (kc + phase) * 2.2
+      const tip = project(b, oE + dirE * (s + 0.5), oN + dirN * (s + 0.5), -EYE_HEIGHT, cx, cy, f)
+      const l = project(b, oE + dirE * s - perpE * 0.7, oN + dirN * s - perpN * 0.7, -EYE_HEIGHT, cx, cy, f)
+      const r = project(b, oE + dirE * s + perpE * 0.7, oN + dirN * s + perpN * 0.7, -EYE_HEIGHT, cx, cy, f)
       if (!tip || !l || !r) continue
       const fade = Math.max(0, 1 - s / 32)
       ctx.strokeStyle = `rgba(255,255,255,${0.85 * fade})`
@@ -307,6 +433,9 @@ function frame(t: number) {
       ctx.stroke()
     }
   }
+
+  /* on the ground where the phone points: how to lay the prayer mat there */
+  if (ground) drawGroundGuide(ctx, b, ground, dirE, dirN, cx, cy, f, isAligned.value ? (Math.sin(t / 220) + 1) / 2 : 0)
 
   /* sun (real-world accuracy check) */
   if (props.sun && props.sun.elevation > -1) {
@@ -350,7 +479,8 @@ function frame(t: number) {
     ctx.stroke()
     ctx.setLineDash([])
     drawKaaba(ctx, kp.x, kp.y - 4, isAligned.value ? 1.25 : 1, pulse)
-  } else {
+  } else if (upright.value !== false) {
+    // Looking down, the arrow on the ground shows the way instead
     drawArrow(ctx, rel > 0 ? W - 34 : 34, cy, rel > 0 ? 1 : -1, t)
   }
 

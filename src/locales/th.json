@@ -519,6 +519,18 @@
     "campusRadiusTitle": "{name} วิทยาเขตที่เป็นมิตรต่อชาวมุสลิม",
     "walkingRadius": "3 กม. (เดินประมาณ 40 นาที)",
     "userLocationTitle": "คุณอยู่ที่นี่",
+    "navModeSwitching": "กำลังเปลี่ยนเป็นโหมดนำทาง",
+    "navModeStart": "เริ่มโหมดนำทาง",
+    "navModeExit": "ออกจากโหมดนำทาง",
+    "navIconTitle": "ไอคอนแผนที่",
+    "navIcon": {
+      "arrow": "ลูกศร",
+      "dot": "จุด",
+      "car": "รถยนต์",
+      "scooter": "มอเตอร์ไซค์",
+      "bike": "จักรยาน",
+      "walk": "เดิน"
+    },
     "locating": "กำลังค้นหาคุณ...",
     "gettingFix": "กำลังรับการแก้ไข...",
     "searchWait": "โปรดรอ...",
@@ -1106,7 +1118,7 @@
     "tapToStart": "แตะที่ใดก็ได้เพื่อเริ่มเข็มทิศ",
     "arButton": "มุมมอง AR",
     "arTitle": "กิบลัต AR",
-    "arHoldUp": "ถือโทรศัพท์ตั้งตรงแล้วมองไปรอบๆ",
+    "arMatHint": "ปูพรมละหมาดตามทิศของลูกศร",
     "arCameraError": "ใช้กล้องไม่ได้",
     "arMakkah": "มักกะฮ์",
     "arClose": "ปิด"

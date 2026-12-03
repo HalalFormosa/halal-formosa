@@ -519,6 +519,18 @@
     "campusRadiusTitle": "{nama} Kampus mesra Muslim",
     "walkingRadius": "3 km (~40 minit berjalan kaki)",
     "userLocationTitle": "Awak di sini",
+    "navModeSwitching": "Beralih ke mod navigasi",
+    "navModeStart": "Mulakan mod navigasi",
+    "navModeExit": "Keluar daripada mod navigasi",
+    "navIconTitle": "Ikon peta",
+    "navIcon": {
+      "arrow": "Anak panah",
+      "dot": "Titik",
+      "car": "Kereta",
+      "scooter": "Motosikal",
+      "bike": "Basikal",
+      "walk": "Berjalan kaki"
+    },
     "locating": "Mencari anda...",
     "gettingFix": "Membetulkan...",
     "searchWait": "Sila tunggu...",
@@ -1106,7 +1118,7 @@
     "tapToStart": "Ketik di mana-mana untuk memulakan kompas",
     "arButton": "Paparan AR",
     "arTitle": "Kiblat AR",
-    "arHoldUp": "Tegakkan telefon anda dan lihat sekeliling",
+    "arMatHint": "Bentangkan sejadah mengikut arah anak panah",
     "arCameraError": "kamera tidak tersedia",
     "arMakkah": "Makkah",
     "arClose": "Tutup"

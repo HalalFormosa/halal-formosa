@@ -40,6 +40,13 @@ const cacheLocation = (loc: LatLng) => {
 }
 
 export const userLocation = ref<LatLng | null>(getCachedLocation())
+/**
+ * Direction of travel from GPS (degrees from true north) and speed (m/s), when the
+ * device reports them. Heading is null while standing still. Used by Explore's
+ * navigation mode to turn the map the way the user is moving.
+ */
+export interface Course { heading: number | null; speed: number | null; at: number }
+export const userCourse = ref<Course>({ heading: null, speed: null, at: 0 })
 const locationAttemptFinished = ref(!!userLocation.value)
 const isLocating = ref(false)
 const hasAutoCentered = ref(false)
@@ -84,6 +91,12 @@ export function useLocation() {
         }
         userLocation.value = newLoc
         cacheLocation(newLoc)
+        const { heading, speed } = pos.coords
+        userCourse.value = {
+          heading: typeof heading === 'number' && Number.isFinite(heading) ? heading : null,
+          speed: typeof speed === 'number' && Number.isFinite(speed) ? speed : null,
+          at: Date.now(),
+        }
 
         // Optional: resolve city name (THROTTLED)
         const now = Date.now()

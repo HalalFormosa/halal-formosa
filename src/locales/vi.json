@@ -519,6 +519,18 @@
     "campusRadiusTitle": "{name} Khuôn viên thân thiện với người Hồi giáo",
     "walkingRadius": "3 km (~40 phút đi bộ)",
     "userLocationTitle": "bạn đang ở đây",
+    "navModeSwitching": "Đang chuyển sang chế độ dẫn đường",
+    "navModeStart": "Bật chế độ dẫn đường",
+    "navModeExit": "Thoát chế độ dẫn đường",
+    "navIconTitle": "Biểu tượng bản đồ",
+    "navIcon": {
+      "arrow": "Mũi tên",
+      "dot": "Chấm",
+      "car": "Ô tô",
+      "scooter": "Xe máy",
+      "bike": "Xe đạp",
+      "walk": "Đi bộ"
+    },
     "locating": "Đang định vị bạn...",
     "gettingFix": "Đang sửa chữa...",
     "searchWait": "Vui lòng chờ...",
@@ -1106,7 +1118,7 @@
     "tapToStart": "Chạm vào bất kỳ đâu để bật la bàn",
     "arButton": "Chế độ AR",
     "arTitle": "Qibla AR",
-    "arHoldUp": "Giữ điện thoại thẳng đứng và nhìn xung quanh",
+    "arMatHint": "Trải thảm cầu nguyện theo hướng mũi tên",
     "arCameraError": "không dùng được camera",
     "arMakkah": "Makkah",
     "arClose": "Đóng"

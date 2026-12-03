@@ -793,6 +793,18 @@
     "campusRadiusTitle": "{name} 穆斯林友好校园",
     "walkingRadius": "3公里（步行约40分钟）",
     "userLocationTitle": "你在这里",
+    "navModeSwitching": "正在切换到导航模式",
+    "navModeStart": "开启导航模式",
+    "navModeExit": "退出导航模式",
+    "navIconTitle": "地图图标",
+    "navIcon": {
+      "arrow": "箭头",
+      "dot": "圆点",
+      "car": "汽车",
+      "scooter": "摩托车",
+      "bike": "自行车",
+      "walk": "步行"
+    },
     "locating": "正在定位你...",
     "gettingFix": "正在修复...",
     "searchWait": "请稍等...",
@@ -1600,7 +1612,7 @@
     "tapToStart": "轻触任意处以启动指南针",
     "arButton": "AR 视图",
     "arTitle": "AR 朝拜方向",
-    "arHoldUp": "请将手机竖起并环顾四周",
+    "arMatHint": "沿着箭头方向铺好礼拜毯",
     "arCameraError": "无法使用相机",
     "arMakkah": "麦加",
     "arClose": "关闭"

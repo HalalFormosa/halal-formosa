@@ -798,6 +798,18 @@
     "campusRadiusTitle": "{name} Muslim-friendly Campus",
     "walkingRadius": "3 km (~40 min walk)",
     "userLocationTitle": "You are here",
+    "navModeSwitching": "Switching to navigation mode",
+    "navModeStart": "Start navigation mode",
+    "navModeExit": "Exit navigation mode",
+    "navIconTitle": "Map icon",
+    "navIcon": {
+      "arrow": "Arrow",
+      "dot": "Dot",
+      "car": "Car",
+      "scooter": "Scooter",
+      "bike": "Bicycle",
+      "walk": "Walking"
+    },
     "locating": "Locating you...",
     "gettingFix": "Getting fix...",
     "searchWait": "Please wait...",
@@ -1629,7 +1641,7 @@
     "tapToStart": "Tap anywhere to start the compass",
     "arButton": "AR view",
     "arTitle": "AR Qibla",
-    "arHoldUp": "Hold your phone upright and look around",
+    "arMatHint": "Lay your prayer mat along the arrow",
     "arCameraError": "camera unavailable",
     "arMakkah": "Makkah",
     "arClose": "Close"

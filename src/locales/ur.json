@@ -519,6 +519,18 @@
     "campusRadiusTitle": "{name} مسلم دوست کیمپس",
     "walkingRadius": "3 کلومیٹر (~40 منٹ پیدل)",
     "userLocationTitle": "آپ یہاں ہیں۔",
+    "navModeSwitching": "نیویگیشن موڈ پر منتقل ہو رہا ہے",
+    "navModeStart": "نیویگیشن موڈ شروع کریں",
+    "navModeExit": "نیویگیشن موڈ سے باہر نکلیں",
+    "navIconTitle": "نقشے کا آئیکن",
+    "navIcon": {
+      "arrow": "تیر",
+      "dot": "نقطہ",
+      "car": "کار",
+      "scooter": "اسکوٹر",
+      "bike": "سائیکل",
+      "walk": "پیدل"
+    },
     "locating": "آپ کو تلاش کر رہا ہے...",
     "gettingFix": "ٹھیک ہو رہا ہے...",
     "searchWait": "برائے مہربانی انتظار کریں...",
@@ -1106,7 +1118,7 @@
     "tapToStart": "کمپاس شروع کرنے کے لیے کہیں بھی ٹیپ کریں",
     "arButton": "AR ویو",
     "arTitle": "AR قبلہ",
-    "arHoldUp": "اپنا فون سیدھا پکڑیں اور اردگرد دیکھیں",
+    "arMatHint": "جائے نماز کو تیر کی سمت میں بچھائیں",
     "arCameraError": "کیمرہ دستیاب نہیں",
     "arMakkah": "مکہ مکرمہ",
     "arClose": "بند کریں"

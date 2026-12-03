@@ -1014,6 +1014,18 @@
     "campusRadiusTitle": "{name} Muslim-friendly Campus",
     "walkingRadius": "3 km (~40 min walk)",
     "userLocationTitle": "You are here",
+    "navModeSwitching": "Beralih ke mode navigasi",
+    "navModeStart": "Mulai mode navigasi",
+    "navModeExit": "Keluar dari mode navigasi",
+    "navIconTitle": "Ikon peta",
+    "navIcon": {
+      "arrow": "Panah",
+      "dot": "Titik",
+      "car": "Mobil",
+      "scooter": "Motor",
+      "bike": "Sepeda",
+      "walk": "Jalan kaki"
+    },
     "locating": "Mencari lokasi Anda...",
     "gettingFix": "Mendapatkan posisi...",
     "searchWait": "Harap tunggu...",
@@ -1754,7 +1766,7 @@
     "tapToStart": "Ketuk di mana saja untuk memulai kompas",
     "arButton": "Tampilan AR",
     "arTitle": "Kiblat AR",
-    "arHoldUp": "Tegakkan ponsel Anda dan lihat sekeliling",
+    "arMatHint": "Bentangkan sajadah mengikuti arah panah",
     "arCameraError": "kamera tidak tersedia",
     "arMakkah": "Makkah",
     "arClose": "Tutup"

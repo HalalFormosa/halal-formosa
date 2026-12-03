@@ -86,7 +86,11 @@ export const animateClusterChanges = (map: google.maps.Map, clusterer: MarkerClu
   const checkView = (pop: boolean) => {
     const bounds = map.getBounds();
     if (!bounds) return;
-    const visible = drawn(clusterer).filter((item) => bounds.contains(item.position));
+    const all = drawn(clusterer);
+    // An empty draw between two data loads is not "nothing on screen": keep the
+    // last view so the same pins don't pop up again once they are redrawn.
+    if (!all.length) return;
+    const visible = all.filter((item) => bounds.contains(item.position));
     if (pop && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       visible
         .filter((item) => !item.members.some((m) => inView.has(m)))

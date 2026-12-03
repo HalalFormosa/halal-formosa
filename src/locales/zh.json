@@ -795,6 +795,18 @@
     "campusRadiusTitle": "{name} 穆斯林友善校園",
     "walkingRadius": "3 公里 (約步行 40 分鐘)",
     "userLocationTitle": "你在這裡",
+    "navModeSwitching": "切換至導航模式",
+    "navModeStart": "開啟導航模式",
+    "navModeExit": "結束導航模式",
+    "navIconTitle": "地圖圖示",
+    "navIcon": {
+      "arrow": "箭頭",
+      "dot": "圓點",
+      "car": "汽車",
+      "scooter": "機車",
+      "bike": "腳踏車",
+      "walk": "步行"
+    },
     "locating": "正在定位...",
     "gettingFix": "獲取定位...",
     "searchWait": "請稍候...",
@@ -1601,7 +1613,7 @@
     "tapToStart": "輕觸任意處以啟動指南針",
     "arButton": "AR 檢視",
     "arTitle": "AR 朝拜方向",
-    "arHoldUp": "請將手機直立並環顧四周",
+    "arMatHint": "沿著箭頭方向鋪好禮拜毯",
     "arCameraError": "無法使用相機",
     "arMakkah": "麥加",
     "arClose": "關閉"

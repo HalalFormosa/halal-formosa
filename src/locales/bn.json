@@ -519,6 +519,18 @@
     "campusRadiusTitle": "{name} মুসলিম-বান্ধব ক্যাম্পাস",
     "walkingRadius": "3 কিমি (~40 মিনিট হাঁটা)",
     "userLocationTitle": "তুমি এখানে",
+    "navModeSwitching": "নেভিগেশন মোডে যাচ্ছে",
+    "navModeStart": "নেভিগেশন মোড চালু করুন",
+    "navModeExit": "নেভিগেশন মোড থেকে বের হন",
+    "navIconTitle": "মানচিত্রের আইকন",
+    "navIcon": {
+      "arrow": "তীর",
+      "dot": "বিন্দু",
+      "car": "গাড়ি",
+      "scooter": "স্কুটার",
+      "bike": "সাইকেল",
+      "walk": "হাঁটা"
+    },
     "locating": "আপনাকে সনাক্ত করা হচ্ছে...",
     "gettingFix": "ঠিক করা হচ্ছে...",
     "searchWait": "অনুগ্রহ করে অপেক্ষা করুন...",
@@ -1106,7 +1118,7 @@
     "tapToStart": "কম্পাস চালু করতে যেকোনো জায়গায় ট্যাপ করুন",
     "arButton": "AR ভিউ",
     "arTitle": "AR কিবলা",
-    "arHoldUp": "ফোন সোজা করে ধরুন এবং চারপাশে দেখুন",
+    "arMatHint": "তীরের দিকে জায়নামাজ বিছান",
     "arCameraError": "ক্যামেরা উপলব্ধ নয়",
     "arMakkah": "মক্কা",
     "arClose": "বন্ধ করুন"
