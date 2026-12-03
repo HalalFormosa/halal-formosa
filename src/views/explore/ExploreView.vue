@@ -1059,7 +1059,7 @@ import {
   bookmarkOutline, bookmark,
   sparklesOutline, bicycleOutline, ticketOutline
 } from 'ionicons/icons'
-import { ref, onMounted, onUnmounted, nextTick, watch, computed } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick, watch, computed, defineAsyncComponent } from 'vue'
 import type {ComponentPublicInstance, VNodeRef} from 'vue'
 import {useRouter} from 'vue-router'
 import ExploreFilterContent from '@/components/ExploreFilterContent.vue'
@@ -1104,7 +1104,9 @@ import { OfferService } from "@/services/OfferService";
 import {isDonor} from "@/composables/useSubscriptionStatus";
 import { isDark } from "@/composables/useTheme";
 import { useSavedLocations } from '@/composables/useSavedLocations';
-import SaveLocationModal from '@/components/SaveLocationModal.vue';
+// Async so the modal (and ion-input behind it) is not part of the startup bundle;
+// it loads when Explore first renders, long before anyone taps "save".
+const SaveLocationModal = defineAsyncComponent(() => import('@/components/SaveLocationModal.vue'));
 
 const ionIconMap: Record<string, any> = {
   restaurant,

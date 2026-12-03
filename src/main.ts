@@ -27,7 +27,6 @@ import '@ionic/vue/css/palettes/dark.class.css'
 
 import './theme/variables.css'
 
-import { defineCustomElements } from '@ionic/pwa-elements/loader'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import { initSafeArea } from "@/plugins/safeArea";
 import { initRevenueCat } from '@/plugins/RevenueCat';
@@ -55,7 +54,14 @@ import { deepLinkToPath } from '@/utils/urlHost';
 import { hideSplash } from '@/utils/splash';
 import { installChunkReload } from '@/utils/chunkReload';
 
-defineCustomElements(window)
+// PWA Elements (the web camera / action-sheet UI behind @capacitor/camera in a
+// browser) are registered after the first paint instead of at startup: nothing
+// on the first screen uses them, and the loader is ~16 KB of startup JS.
+function loadPwaElements() {
+    import('@ionic/pwa-elements/loader')
+        .then(({ defineCustomElements }) => defineCustomElements(window))
+        .catch((e) => console.warn('[PWA Elements] load failed:', e))
+}
 
 // ✅ Init safe areas & system bars
 if (Capacitor.isNativePlatform()) {
@@ -692,6 +698,8 @@ async function bootstrap() {
         app.mount('#app');
         scheduleBannerUpdate();
         hideSplash();
+        // After the first frame is on screen
+        requestAnimationFrame(() => setTimeout(loadPwaElements, 0));
     });
 
     // 2️⃣ Background initialization (Native Plugins & Heavy Data)

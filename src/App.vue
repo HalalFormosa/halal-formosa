@@ -150,7 +150,7 @@
 <script setup lang="ts">
 import { IonApp, IonRouterOutlet, IonAlert, IonButton, IonProgressBar, IonAvatar, IonSpinner, IonModal, IonContent, IonIcon, alertController } from '@ionic/vue';
 import { navigateOutline } from 'ionicons/icons';
-import { onMounted, ref, computed } from 'vue';
+import { onMounted, ref, computed, defineAsyncComponent } from 'vue';
 import { performBotChecks, isBotDetected } from '@/utils/botShield';
 import { initInteractionMonitor } from '@/utils/interactionShield';
 import { useNotifications } from '@/composables/useNotifications';
@@ -178,7 +178,9 @@ import ForceUpdateModal from '@/components/ForceUpdateModal.vue';
 import { shouldShowUpdatePrompt, readUpdatePromptLastShown, markUpdatePromptShown } from '@/utils/updatePromptThrottle';
 import SmartAppBanner from '@/components/SmartAppBanner.vue';
 import { useProximityPrompt } from '@/composables/useProximityPrompt';
-import FacilityReviewModal from '@/components/FacilityReviewModal.vue';
+// Async: only rendered once a proximity prompt exists, so it (and ion-textarea)
+// stays out of the startup bundle.
+const FacilityReviewModal = defineAsyncComponent(() => import('@/components/FacilityReviewModal.vue'));
 
 dayjs.extend(relativeTime);
 dayjs.extend(utc);

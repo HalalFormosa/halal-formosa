@@ -4,7 +4,6 @@ import { usePointRules } from "@/composables/usePointRules";
 import { openReward, closeReward } from "@/composables/useRewardOverlay";
 import { useAchievements } from "@/composables/useAchievements";
 import { i18n } from "@/i18n";
-import confetti from "canvas-confetti";
 import { Capacitor } from "@capacitor/core";
 import { ActivityLogService } from "@/services/ActivityLogService";
 import { getLevelFromPoints } from "@/utils/xp";
@@ -57,10 +56,13 @@ function fireConfetti() {
         return;
     }
 
-    // 👉 Web fallback with canvas-confetti
-    confetti({ particleCount: 100, spread: 70, origin: { x: 0.5, y: 0.4 } });
-    confetti({ particleCount: 60, spread: 100, origin: { x: 0.2, y: 0.6 } });
-    confetti({ particleCount: 60, spread: 100, origin: { x: 0.8, y: 0.6 } });
+    // 👉 Web fallback with canvas-confetti (loaded on demand, like lottie above,
+    // so it stays out of the startup bundle)
+    import("canvas-confetti").then(({ default: confetti }) => {
+        confetti({ particleCount: 100, spread: 70, origin: { x: 0.5, y: 0.4 } });
+        confetti({ particleCount: 60, spread: 100, origin: { x: 0.2, y: 0.6 } });
+        confetti({ particleCount: 60, spread: 100, origin: { x: 0.8, y: 0.6 } });
+    }).catch((err) => console.warn("[confetti] canvas-confetti failed to load:", err));
 }
 
 // 🏆 Checks whether the action that just earned points also crossed an
