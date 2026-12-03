@@ -251,8 +251,8 @@
             </div>
           </div>
 
-          <!-- Campus row (new) -->
-          <div v-if="campusPartners.length > 0" class="campus-bar-row">
+          <!-- Campus + government partner row -->
+          <div v-if="campusPartners.length > 0 || govPartnerCategories.length > 0" class="campus-bar-row">
             <div class="category-bar">
               <!-- Campus Filter Buttons -->
               <div
@@ -269,6 +269,27 @@
                 >
                   <ion-icon :icon="school" class="category-icon" />
                   <ion-label>{{ $t('explore.campusFilter', { name: campus.slug.toUpperCase() }) }}</ion-label>
+                </ion-chip>
+              </div>
+
+              <!-- Government partner filters (in the filter sheet on small screens) -->
+              <div
+                  v-for="cat in govPartnerCategories"
+                  :key="cat.id"
+                  class="campus-filter-wrapper"
+              >
+                <ion-chip
+                    class="modern-category-chip campus-chip"
+                    :class="{ active: activeCategoryIds.includes(cat.id) }"
+                    style="--cat-color: var(--ion-color-tertiary); --cat-bg: var(--ion-color-tertiary);"
+                    @click="toggleCategory(cat)"
+                >
+                  <img v-if="categoryImageMap[cat.name]" :src="categoryImageMap[cat.name]" class="category-image" :alt="cat.name" />
+                  <span v-else-if="typeof categoryIconMap[cat.name] === 'string' && categoryIconMap[cat.name].length === 2" class="category-emoji">
+                    {{ categoryIconMap[cat.name] }}
+                  </span>
+                  <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
+                  <ion-label>{{ cat.name }}</ion-label>
                 </ion-chip>
               </div>
             </div>
@@ -2842,6 +2863,7 @@ const categories = computed(() => locationTypes.value)
 // modal, not in the regular Categories chip rows.
 const GOV_PARTNER_CATEGORY_NAMES = ['Halal Indonesian Restaurant', 'Muslim-friendly Indonesian Restaurant']
 const visibleCategories = computed(() => categories.value.filter(c => !GOV_PARTNER_CATEGORY_NAMES.includes(c.name)))
+const govPartnerCategories = computed(() => categories.value.filter(c => GOV_PARTNER_CATEGORY_NAMES.includes(c.name)))
 
 // Halal Restaurant (3) -> Halal Indonesian Restaurant (16)
 // Muslim-friendly Restaurant (6) -> Muslim-friendly Indonesian Restaurant (17)
@@ -2918,6 +2940,9 @@ const initMap = async () => {
   mapInstance = new Map(el, {
     center: initialCenter,
     zoom: initialZoom,
+    // Keeps a fast pinch from flinging the map out to a repeating world view
+    // it's hard to get back from. 6 still shows all of Taiwan and its islands.
+    minZoom: 6,
     disableDefaultUI: true,
     mapId: MAP_ID,
     clickableIcons: false,
