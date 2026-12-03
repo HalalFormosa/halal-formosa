@@ -128,7 +128,9 @@ function rewriteImports(
     canSplit: (name: string) => boolean,
     virtualId: (name: string) => string,
 ): string | null {
-    const re = new RegExp(String.raw`import\s*\{([^}]*)\}\s*from\s*(['"])` + source.replace(/[/]/g, '\\/') + String.raw`\2;?`, 'g')
+    // Escape every regex metacharacter in the module name (".", "/", "\" and the rest)
+    const escaped = source.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+    const re = new RegExp(String.raw`import\s*\{([^}]*)\}\s*from\s*(['"])` + escaped + String.raw`\2;?`, 'g')
     let changed = false
     const out = code.replace(re, (whole, list: string) => {
         const keep: string[] = []
