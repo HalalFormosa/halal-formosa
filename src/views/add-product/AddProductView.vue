@@ -132,40 +132,29 @@
         <!-- Stable host: ion-modal below moves itself out of this parent when it opens, so a bare v-if
              right before it made Vue insertBefore a node that was no longer a child (NotFoundError). -->
         <div class="ocr-overlay-host">
-        <div v-if="ocrLoading && !showCropper" class="ocr-overlay" style="position: fixed; z-index: 3000;">
-        <ion-progress-bar
-            :value="progress"
-            color="carrot"
-            class="ocr-progress"
+        <!-- Only if the crop screen is closed while the photo is still being read -->
+        <ScanOverlay
+            v-if="ocrLoading && !showCropper && closedMidScan"
+            ref="pageScanRef"
+            style="position: fixed; z-index: 3000;"
+            :image-url="croppedPreviewUrl"
+            :progress="progress"
+            :words="ocrWords"
+            :image-width="ocrImageWidth"
+            :image-height="ocrImageHeight"
+            :ingredients-text="ingredientsText"
+            :known-count="allHighlights.length"
+            :reflection="loadingReflection"
         />
-
-        <p class="ocr-progress-text">
-          {{ progressLabel }}
-        </p>
-
-        <div v-if="loadingReflection" class="reflection-box">
-          <p v-if="loadingReflection.text_ar" class="reflection-ar">
-            {{ loadingReflection.text_ar }}
-          </p>
-
-          <p class="reflection-en">
-            "{{ loadingReflection.text_en }}"
-          </p>
-
-          <small class="reflection-ref">
-            — {{ loadingReflection.reference }}
-          </small>
-        </div>
-      </div>
         </div>
 
-      <ion-modal :is-open="showCropper" @didDismiss="closeCropper">
+      <ion-modal :is-open="showCropper" :leave-animation="fadeOutLeave" @didDismiss="dismissCropper">
         <ion-header>
           <app-header
               :title="$t('addProduct.cropIngredients')"
               show-back
               :useRouterBack="false"
-              @back="closeCropper"
+              @back="dismissCropper"
           />
         </ion-header>
 
@@ -184,34 +173,22 @@
           />
           
           <!-- Full-screen loading overlay inside the cropper modal -->
-          <div v-if="ocrLoading" class="ocr-overlay">
-            <ion-progress-bar
-                :value="progress"
-                color="carrot"
-                class="ocr-progress"
-            />
-
-            <p class="ocr-progress-text">
-              {{ progressLabel }}
-            </p>
-
-            <div v-if="loadingReflection" class="reflection-box">
-              <p v-if="loadingReflection.text_ar" class="reflection-ar">
-                {{ loadingReflection.text_ar }}
-              </p>
-
-              <p class="reflection-en">
-                "{{ loadingReflection.text_en }}"
-              </p>
-
-              <small class="reflection-ref">
-                — {{ loadingReflection.reference }}
-              </small>
-            </div>
-          </div>
+          <ScanOverlay
+              v-if="ocrLoading"
+              ref="cropScanRef"
+              :image-url="croppedPreviewUrl"
+              :progress="progress"
+              :words="ocrWords"
+              :image-width="ocrImageWidth"
+              :image-height="ocrImageHeight"
+              :ingredients-text="ingredientsText"
+              :known-count="allHighlights.length"
+              :reflection="loadingReflection"
+          />
         </ion-content>
 
-        <ion-footer>
+        <!-- Hidden while the scan runs: nothing to adjust, and the progress screen gets the full height -->
+        <ion-footer v-if="!ocrLoading">
           <!-- 🛠️ Ratio Toolbar (Moved to bottom for reachability) -->
           <div class="ratio-toolbar ion-padding-horizontal" style="background: transparent; border: none;">
             <ion-button 
@@ -1097,6 +1074,8 @@ import { uploadProductFrontThumb } from "@/utils/productThumbnail";
 import { useBackgroundRemoval } from "@/composables/useBackgroundRemoval";
 import { computeImageHash } from "@/utils/useImageHash";
 import { useCropperOcr } from "@/composables/useCropperOcr"
+import ScanOverlay from '@/components/scan/ScanOverlay.vue'
+import { fadeOutLeave } from '@/utils/fadeOutLeave'
 import type { Product } from '@/types/Product'
 import { useRouter, useRoute } from 'vue-router';
 import type { IngredientHighlight } from '@/types/Ingredient'
@@ -1539,6 +1518,19 @@ function statusChipColor(status?: string | null) {
   return STATUS_CHIP_CLASS[status ?? ''] ?? 'medium'
 }
 
+/** ---------- Scan animation ---------- */
+type ScanOverlayRef = { whenDone: () => Promise<void> } | null
+const cropScanRef = ref<ScanOverlayRef>(null)
+const pageScanRef = ref<ScanOverlayRef>(null)
+// True when the person closed the crop screen while the photo was still being read
+const closedMidScan = ref(false)
+
+function dismissCropper() {
+  // showCropper is already false when we close it ourselves after a scan
+  if (showCropper.value && ocrLoading.value) closedMidScan.value = true
+  closeCropper()
+}
+
 // highlight + OCR pipeline
 const { allHighlights, blacklistPatterns, fetchHighlightsWithCache, incrementUsageCount } =
     useHighlightCache()
@@ -1553,6 +1545,7 @@ const {
   openCropper,
   onCropperReady,
   confirmCrop,
+  closeScanOverlay,
   closeCropper,
   ingredientsTextZh,
   ingredientsText,
@@ -1560,10 +1553,10 @@ const {
   autoStatus,
   productName,
   progress,
-  progressLabel,
   setAspectRatio,
   ocrImageWidth,
-  ocrImageHeight
+  ocrImageHeight,
+  ocrWords
 } = useCropperOcr({
   allHighlights,
   blacklistPatterns,
@@ -1571,6 +1564,9 @@ const {
   incrementUsageCount,
   setError,
   t,
+  // The scan card paces itself so a fast scan is still seen; the pipeline waits on it
+  waitForAnimation: () =>
+      (showCropper.value ? cropScanRef.value : pageScanRef.value)?.whenDone() ?? Promise.resolve(),
   setBackFile: (file: File) => {
     backFile.value = file
     if (backPreview.value) {
@@ -2651,10 +2647,16 @@ async function saveProductStores(
 
 async function handleConfirmCrop() {
   try {
+    closedMidScan.value = false
+    // Never draw the previous photo's text marks over the new one
+    ocrWords.value = []
+    ocrImageWidth.value = 0
+    ocrImageHeight.value = 0
+
     await fetchRandomReflection()
     const reflectionStart = Date.now()
 
-    await confirmCrop()
+    await confirmCrop({ keepOverlay: true })
 
     // 🕊 Ensure reflection shown minimum time
     const reflectionElapsed = Date.now() - reflectionStart
@@ -2663,6 +2665,8 @@ async function handleConfirmCrop() {
     if (reflectionElapsed < minReflectionTime) {
       await new Promise(r => setTimeout(r, minReflectionTime - reflectionElapsed))
     }
+
+    closeScanOverlay(true)
 
     // 🛡️ A real back photo may have been captured even when no ingredients
     // list could actually be read from it (e.g. a screenshot, or the wrong
@@ -2680,6 +2684,9 @@ async function handleConfirmCrop() {
     ocrFailedOnce.value = true
     ActivityLogService.log('add_product_ocr_failed', { barcode: form.value.barcode, reason: 'error', error_message: err?.message })
     setError(err.message || 'OCR failed')
+  } finally {
+    // Safety net: never leave the overlay stuck open
+    closeScanOverlay(true)
   }
 }
 
@@ -3523,81 +3530,6 @@ ion-header {
 
 .step-line.active {
   background: var(--ion-color-carrot);
-}
-
-/* 🔹 OCR Loading Overlay */
-.ocr-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(6px);
-  z-index: 9999;
-
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-
-  padding: 24px;
-  color: white;
-}
-
-.reflection-box {
-  margin-top: 24px;
-  max-width: 340px;
-  animation: fadeInUp 0.5s ease-out;
-}
-
-.reflection-ar {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.6;
-  margin-bottom: 12px;
-}
-
-.reflection-en {
-  font-style: italic;
-  font-size: 16px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.reflection-ref {
-  display: block;
-  margin-top: 12px;
-  font-size: 13px;
-  opacity: 0.7;
-}
-
-.ocr-progress {
-  width: 260px;
-  height: 8px;
-  border-radius: 10px;
-  margin-bottom: 12px;
-}
-
-.ocr-progress-text {
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0.5px;
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeInOverlay {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.ocr-overlay {
-  animation: fadeInOverlay 0.3s ease;
 }
 
 .barcode-valid {

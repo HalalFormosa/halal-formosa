@@ -632,24 +632,18 @@
           />
           
           <!-- Full-screen loading overlay inside the cropper modal -->
-          <div v-if="ocrLoading" class="ocr-overlay">
-            <ScanProgressCard
-              ref="scanCardRef"
-              :image-url="croppedPreviewUrl"
-              :progress="progress"
-              :words="ocrWords"
-              :image-width="ocrImageWidth"
-              :image-height="ocrImageHeight"
-              :ingredients="scanIngredientNames"
-              :known-count="allHighlights.length"
-            />
-
-            <div v-if="loadingReflection" class="reflection-box">
-              <p v-if="loadingReflection.text_ar" class="reflection-ar">{{ loadingReflection.text_ar }}</p>
-              <p class="reflection-en">"{{ loadingReflection.text_en }}"</p>
-              <small class="reflection-ref">— {{ loadingReflection.reference }}</small>
-            </div>
-          </div>
+          <ScanOverlay
+            v-if="ocrLoading"
+            ref="scanCardRef"
+            :image-url="croppedPreviewUrl"
+            :progress="progress"
+            :words="ocrWords"
+            :image-width="ocrImageWidth"
+            :image-height="ocrImageHeight"
+            :ingredients-text="ingredientsText"
+            :known-count="allHighlights.length"
+            :reflection="loadingReflection"
+          />
         </ion-content>
 
         <!-- Hidden while the scan runs: nothing to adjust, and the progress screen gets the full height -->
@@ -828,7 +822,8 @@ import IngredientHighlightImage from '@/components/scan/IngredientHighlightImage
 import ScanDecisionPrompt from '@/components/ScanDecisionPrompt.vue'
 import LiveVerdictHelpModal from '@/components/scan/LiveVerdictHelpModal.vue'
 import ScanLimitSheet from '@/components/scan/ScanLimitSheet.vue'
-import ScanProgressCard from '@/components/scan/ScanProgressCard.vue'
+import ScanOverlay from '@/components/scan/ScanOverlay.vue'
+import { fadeOutLeave } from '@/utils/fadeOutLeave'
 import AiExplanationTeaser from '@/components/scan/AiExplanationTeaser.vue'
 import { canEarnMoreScans } from '@/services/ScanLimitService'
 import { buildScanDecisionNotice, type ScanDecisionChoice } from '@/utils/scanDecisionNotice'
@@ -879,7 +874,6 @@ import { useRouter } from 'vue-router'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import { destroyLevelPlayBanner } from '@/lib/levelplay'
 import { onIonViewDidEnter } from '@ionic/vue'
-import { createAnimation } from '@ionic/vue'
 import { useAutoScanStore } from '@/composables/useAutoScanStore'
 import { useNotifier } from "@/composables/useNotifier"
 import { useI18n } from 'vue-i18n'
@@ -985,18 +979,6 @@ watch(decisionPromptKey, () => {
   showPhotoViewer.value = false
   showAllFlagged.value = false
 })
-
-// Crop modal leaves by fading in place (instead of sliding down), so the scan
-// progress screen dissolves into the results rather than being pulled away.
-const fadeOutLeave = (baseEl: HTMLElement) => {
-  const root = baseEl.shadowRoot || baseEl
-  const wrapper = root.querySelector('.modal-wrapper')
-  const backdrop = root.querySelector('ion-backdrop')
-  const group = createAnimation().duration(450).easing('ease-out')
-  if (wrapper) group.addAnimation(createAnimation().addElement(wrapper).fromTo('opacity', '1', '0'))
-  if (backdrop) group.addAnimation(createAnimation().addElement(backdrop).fromTo('opacity', 'var(--backdrop-opacity)', '0'))
-  return group
-}
 
 /** Runs a scan method (also used to auto-launch the remembered one). */
 function startMethod(method: RememberedScanMethod) {
@@ -1676,15 +1658,6 @@ const { shareResult } = useShareCard(
     ingredientsText,
     autoStatus,
     ingredientHighlights, ingredientsTextZh
-)
-
-// Ingredient names shown one by one in the scan card's "checking" step
-const scanIngredientNames = computed(() =>
-  (ingredientsText.value || '')
-    .split(/[,;，、]/)
-    .map((s: string) => s.replace(/\(.*?\)/g, '').trim())
-    .filter((s: string) => s.length > 1 && s.length < 40)
-    .slice(0, 30)
 )
 
 function onShareClick() {
@@ -2496,62 +2469,6 @@ onUnmounted(() => {
 }
 @media (prefers-reduced-motion: reduce) {
   .results-in-enter-active { transition: none; }
-}
-
-/* 🔹 OCR Loading Overlay */
-.ocr-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(var(--ion-background-color-rgb, 247, 247, 248), 0.94);
-  backdrop-filter: blur(10px);
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  overflow-y: auto;
-  color: var(--ion-text-color);
-  text-align: center;
-}
-
-.ocr-progress {
-  width: 100%;
-  max-width: 260px;
-  height: 8px;
-  border-radius: 10px;
-}
-
-.ocr-progress-text {
-  margin-top: 12px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-}
-
-.reflection-box {
-  margin-top: 24px;
-  max-width: 300px;
-}
-
-.reflection-ar {
-  font-size: 20px;
-  font-weight: 700;
-  margin-bottom: 12px;
-  line-height: 1.4;
-}
-
-.reflection-en {
-  font-size: 15px;
-  font-style: italic;
-  line-height: 1.5;
-  opacity: 0.9;
-}
-
-.reflection-ref {
-  display: block;
-  margin-top: 8px;
-  font-size: 12px;
-  opacity: 0.6;
 }
 
 .mode-tiles-label {
