@@ -12,7 +12,7 @@ const dawn = new Date('2026-12-04T23:00:00Z') // 07:00 Taipei, after sunrise (~0
 describe('map color scheme', () => {
   beforeEach(() => {
     localStorage.clear()
-    setMapColorMode('auto')
+    setMapColorMode('app')
   })
 
   it('knows day from night by the sun at that place', () => {
@@ -35,11 +35,17 @@ describe('map color scheme', () => {
     expect(wantsDarkMap(TAIPEI, true, 'light', night)).toBe(false)
   })
 
-  it('saves the choice and treats automatic as the default', () => {
-    setMapColorMode('dark')
-    expect(mapColorMode.value).toBe('dark')
-    expect(localStorage.getItem('map_color_mode')).toBe('dark')
+  it('saves the choice and treats "same as app" as the default', () => {
     setMapColorMode('auto')
+    expect(mapColorMode.value).toBe('auto')
+    expect(localStorage.getItem('map_color_mode')).toBe('auto')
+    setMapColorMode('app')
     expect(localStorage.getItem('map_color_mode')).toBeNull()
+  })
+
+  it('follows the app theme by default', () => {
+    expect(mapColorMode.value).toBe('app')
+    expect(wantsDarkMap(TAIPEI, true, undefined, noon)).toBe(true)
+    expect(wantsDarkMap(TAIPEI, false, undefined, night)).toBe(false)
   })
 })

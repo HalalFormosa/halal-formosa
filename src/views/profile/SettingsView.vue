@@ -30,8 +30,8 @@
                 :value="mapColorMode"
                 @ionChange="(e) => onMapColorChange(e.detail.value)"
             >
-              <ion-select-option value="auto">{{ $t('settings.mapColorAuto') }}</ion-select-option>
               <ion-select-option value="app">{{ $t('settings.mapColorApp') }}</ion-select-option>
+              <ion-select-option value="auto">{{ $t('settings.mapColorAuto') }}</ion-select-option>
               <ion-select-option value="light">{{ $t('settings.mapColorLight') }}</ion-select-option>
               <ion-select-option value="dark">{{ $t('settings.mapColorDark') }}</ion-select-option>
             </ion-select>

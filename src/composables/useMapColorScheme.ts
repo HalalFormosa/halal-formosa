@@ -3,8 +3,10 @@ import { sunPosition } from '@/utils/qibla/sun'
 
 /**
  * "Map color" setting for the Explore map. Stored on this device only.
+ *  - app:   follow the app's own light/dark theme (the default: the map then
+ *           matches the cards and bars drawn over it, and an app that follows
+ *           the phone's scheduled dark mode is already dark at night)
  *  - auto:  dark from sunset to sunrise where the user is (like Google Maps)
- *  - app:   follow the app's own light/dark theme
  *  - light / dark: always that
  *
  * Google only lets a map's color scheme be chosen when the map is created, and
@@ -15,7 +17,8 @@ import { sunPosition } from '@/utils/qibla/sun'
 export type MapColorMode = 'auto' | 'app' | 'light' | 'dark'
 
 const KEY = 'map_color_mode'
-const MODES: MapColorMode[] = ['auto', 'app', 'light', 'dark']
+const MODES: MapColorMode[] = ['app', 'auto', 'light', 'dark']
+const DEFAULT_MODE: MapColorMode = 'app'
 
 /** The sun's centre is 0.833 degrees below the horizon at sunset (refraction + its radius). */
 const SUNSET_ELEVATION = -0.833
@@ -23,9 +26,9 @@ const SUNSET_ELEVATION = -0.833
 function load(): MapColorMode {
   try {
     const v = localStorage.getItem(KEY) as MapColorMode | null
-    return v && MODES.includes(v) ? v : 'auto'
+    return v && MODES.includes(v) ? v : DEFAULT_MODE
   } catch {
-    return 'auto'
+    return DEFAULT_MODE
   }
 }
 
@@ -34,7 +37,7 @@ export const mapColorMode = ref<MapColorMode>(load())
 export function setMapColorMode(mode: MapColorMode): void {
   mapColorMode.value = mode
   try {
-    if (mode === 'auto') localStorage.removeItem(KEY)
+    if (mode === DEFAULT_MODE) localStorage.removeItem(KEY)
     else localStorage.setItem(KEY, mode)
   } catch {
     /* storage unavailable: the choice just lasts for this session */
@@ -56,7 +59,7 @@ export function wantsDarkMap(
   switch (mode) {
     case 'dark': return true
     case 'light': return false
-    case 'app': return appIsDark
-    default: return isNightAt(where.lat, where.lng, date)
+    case 'auto': return isNightAt(where.lat, where.lng, date)
+    default: return appIsDark
   }
 }
