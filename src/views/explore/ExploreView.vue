@@ -4670,25 +4670,24 @@ button.gm-ui-hover-effect > span {
   transform-origin: 50% 50%;
   will-change: transform;
 }
-.nav-avatar-car,
-.nav-avatar-scooter {
-  width: 52px;
-  height: 60px;
-}
 /* No heading yet (no GPS course, no compass): hide the direction cue of the dot */
-.nav-avatar-dot.no-heading .nav-avatar-body path { opacity: 0; }
+.nav-avatar-dot.no-heading .nav-avatar-beam,
+.nav-avatar.is-badge.no-heading .nav-avatar-body { opacity: 0; }
 
 /* Picker: a round button above locate-me, opening a small card of icons */
 .nav-avatar-picker-anchor {
   position: relative;
 }
 .nav-avatar-btn {
-  --background: var(--ion-background-color);
+  --background: #ffffff;
+}
+.ion-palette-dark .nav-avatar-btn {
+  --background: #18181a;
 }
 .nav-avatar-btn-icon {
   display: block;
-  width: 28px;
-  height: 28px;
+  width: 38px;
+  height: 38px;
 }
 .nav-avatar-tray {
   position: absolute;
@@ -4697,20 +4696,28 @@ button.gm-ui-hover-effect > span {
   width: 232px;
   padding: 12px;
   border-radius: 22px;
-  background: var(--ion-background-color, #fff);
-  border: 1px solid rgba(0, 0, 0, 0.07);
+  /* Explicit colours, never the browser defaults: the page allows both colour
+     schemes, so with the phone in dark mode and the app in light mode the
+     default text colour is white. */
+  --nav-tray-bg: #ffffff;
+  --nav-tray-text: #111111;
+  --nav-tray-border: rgba(0, 0, 0, 0.07);
+  background: var(--nav-tray-bg);
+  color: var(--nav-tray-text);
+  border: 1px solid var(--nav-tray-border);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
   transform-origin: 100% 100%;
 }
 .ion-palette-dark .nav-avatar-tray {
-  background: #18181a;
-  border-color: rgba(255, 255, 255, 0.07);
+  --nav-tray-bg: #18181a;
+  --nav-tray-text: #ffffff;
+  --nav-tray-border: rgba(255, 255, 255, 0.07);
 }
 .nav-avatar-tray-title {
   font-size: 13px;
   font-weight: 700;
   margin: 0 4px 8px;
-  color: var(--ion-text-color);
+  color: var(--nav-tray-text);
 }
 .nav-avatar-grid {
   display: grid;
@@ -4726,7 +4733,7 @@ button.gm-ui-hover-effect > span {
   border-radius: 16px;
   border: 1.5px solid transparent;
   background: transparent;
-  color: var(--ion-text-color);
+  color: var(--nav-tray-text);
   font: inherit;
   cursor: pointer;
 }
@@ -4739,8 +4746,8 @@ button.gm-ui-hover-effect > span {
 }
 .nav-avatar-preview {
   display: block;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
 }
 .nav-avatar-label {
   font-size: 11.5px;

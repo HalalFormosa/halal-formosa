@@ -1,8 +1,13 @@
 /**
  * Map icons ("avatars") the user can pick for navigation mode on Explore.
- * Each one is drawn pointing up (= direction of travel); the navigation loop
- * rotates the `.nav-avatar-body` element. Badge-style icons keep their glyph
- * upright and turn only the little pointer around the edge.
+ *
+ * Two kinds:
+ *  - Ground icons (arrow, dot) lie on the road: the whole icon turns with the
+ *    heading and is flattened a little on the tilted map.
+ *  - Badges (car, scooter, bicycle, walking): a carrot disc with an upright
+ *    black glyph, like a pin. Only the pointer on the rim turns, so the glyph
+ *    always reads the right way up.
+ *
  * Styles live in ExploreView's global <style> block (.nav-avatar*).
  */
 
@@ -12,7 +17,7 @@ export const NAV_AVATAR_IDS: NavAvatarId[] = ['arrow', 'dot', 'car', 'scooter', 
 
 const STORAGE_KEY = 'hf_nav_avatar'
 const CARROT = '#E67E22'
-const SHADE = '#C96718'
+const INK = '#111'
 
 export function loadNavAvatar(): NavAvatarId {
   try {
@@ -26,71 +31,77 @@ export function saveNavAvatar(id: NavAvatarId): void {
   try { localStorage.setItem(STORAGE_KEY, id) } catch { /* storage unavailable */ }
 }
 
-// Glyphs for badge icons (Ionicons 'walk' / 'bicycle' shapes, simplified), drawn in black on carrot.
-const WALK_GLYPH = `<g fill="#000"><circle cx="26" cy="12.5" r="3.2"/><path d="M23.6 17.2c1.3-.6 2.9-.2 3.6 1.1l2 3.6 3.3 1.6c.8.4 1.1 1.3.7 2.1-.4.7-1.2 1-2 .7l-3.8-1.8-.9-1.6-1.3 5.2 3 3.1c.3.3.5.7.6 1.1l1.2 5.4c.2.9-.4 1.7-1.2 1.9-.9.2-1.7-.4-1.9-1.2l-1.1-5-3.1-3.2-1.2 4.4c-.1.4-.3.7-.6 1l-3.4 3.4c-.6.6-1.6.6-2.2 0-.6-.6-.6-1.6 0-2.2l3.1-3.1 3-11.4-1.9.9-1.4 3.4c-.3.8-1.2 1.2-2 .9-.8-.3-1.2-1.2-.9-2l1.6-3.9c.2-.4.5-.7.8-.9z"/></g>`
-const BIKE_GLYPH = `<g fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.5" cy="29" r="5.5"/><circle cx="32.5" cy="29" r="5.5"/><path d="M15.5 29l5-9h8l4 9M20.5 20l-2-3.5h-3M24.5 29l4-9"/></g><circle cx="27.5" cy="14" r="2.6" fill="#000"/>`
+/* Glyphs, black on carrot (the brand pairing), drawn for a disc of r=15 at (24,24). */
+const CAR_GLYPH = `<g fill="${INK}">`
+  + `<path d="M14.2 25.6 16.4 20q.7-1.8 2.6-1.8h10q1.9 0 2.6 1.8l2.2 5.6q1.6.4 1.6 2.1v3.6q0 .9-.9.9H13.5q-.9 0-.9-.9v-3.6q0-1.7 1.6-2.1Z"/>`
+  + `<path d="M17.4 24.9 18.9 21h10.2l1.5 3.9Z" fill="${CARROT}"/>`
+  + `<circle cx="17.6" cy="28.4" r="1.5" fill="${CARROT}"/><circle cx="30.4" cy="28.4" r="1.5" fill="${CARROT}"/>`
+  + `<rect x="15" y="31.6" width="4.2" height="3.4" rx="1.2"/><rect x="28.8" y="31.6" width="4.2" height="3.4" rx="1.2"/>`
+  + `</g>`
+const SCOOTER_GLYPH = `<g fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">`
+  + `<circle cx="17" cy="31" r="3"/><circle cx="31.5" cy="31" r="3"/>`
+  + `<path d="M29.5 17.5h4M31.5 17.5 29 28.5"/>`
+  + `</g>`
+  + `<path d="M12.2 29.6q-.4-6.2 5.6-7.1h5.4q1.6 0 2.2 1.6l1.6 4.4h3.4v1.8H20.6q-1.2-2.6-3.6-2.6-2.5 0-3.7 1.9Z" fill="${INK}"/>`
+  + `<rect x="14.6" y="19.6" width="8.2" height="2.6" rx="1.3" fill="${INK}"/>`
+const BIKE_GLYPH = `<g fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">`
+  + `<circle cx="16.5" cy="28.5" r="5"/><circle cx="31.5" cy="28.5" r="5"/>`
+  + `<path d="M16.5 28.5l4.5-8h7l3.5 8M21 20.5l-1.8-3h-2.7M24.8 28.5l3.2-8"/>`
+  + `</g><circle cx="27.6" cy="15.2" r="2.3" fill="${INK}"/>`
+const WALK_GLYPH = `<g fill="${INK}"><circle cx="25.8" cy="13.6" r="2.9"/>`
+  + `<path d="M23.7 17.8c1.2-.5 2.6-.2 3.2 1l1.8 3.2 3 1.4c.7.4 1 1.2.6 1.9-.4.6-1.1.9-1.8.6l-3.4-1.6-.8-1.4-1.2 4.6 2.7 2.8c.3.3.4.6.5 1l1.1 4.8c.2.8-.3 1.5-1.1 1.7-.8.2-1.5-.3-1.7-1.1l-1-4.4-2.8-2.9-1.1 3.9c-.1.3-.3.6-.5.9l-3 3c-.5.5-1.4.5-2 0-.5-.5-.5-1.4 0-2l2.8-2.8 2.7-10.1-1.7.8-1.2 3c-.3.7-1.1 1.1-1.8.8-.7-.3-1.1-1.1-.8-1.8l1.4-3.5c.2-.4.4-.6.7-.8z"/></g>`
 
-/** Pointer used by badge icons, at the top edge of the badge. */
-const POINTER = `<path d="M24 1.5 30 9.5H18Z" fill="${CARROT}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`
+const DISC = `<circle cx="24" cy="24" r="15" fill="${CARROT}" stroke="#fff" stroke-width="3"/>`
+/** Direction pointer on the rim of a badge (the part that turns). */
+const POINTER = `<path d="M24 1.2 31 10.2H17Z" fill="${CARROT}" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>`
 
-const SVG: Record<NavAvatarId, { body: string; glyph?: string }> = {
-  arrow: {
-    body: `<path d="M24 3 41 43 24 34 7 43Z" fill="${CARROT}" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>`,
-  },
-  dot: {
-    body: `<path d="M24 24 13 3.5Q24 0 35 3.5Z" fill="${CARROT}" opacity=".35"/><circle cx="24" cy="24" r="10" fill="${CARROT}" stroke="#fff" stroke-width="4"/>`,
-  },
-  car: {
-    body: `<rect x="12" y="3" width="24" height="42" rx="9" fill="${CARROT}" stroke="#fff" stroke-width="3"/>`
-      + `<path d="M16 15.5q8-4 16 0l-1.6 6.5h-12.8Z" fill="#1f2937"/>`
-      + `<path d="M17.5 36.5h13l-1.3-4.5h-10.4Z" fill="#1f2937" opacity=".8"/>`
-      + `<rect x="17" y="23.5" width="14" height="7" rx="2" fill="${SHADE}"/>`
-      + `<rect x="15" y="5.5" width="4" height="2.5" rx="1" fill="#fff9e6"/><rect x="29" y="5.5" width="4" height="2.5" rx="1" fill="#fff9e6"/>`,
-  },
-  scooter: {
-    body: `<path d="M17 9q7-7 14 0v29q-7 8-14 0Z" fill="${CARROT}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`
-      + `<path d="M11 12.5h26" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`
-      + `<path d="M11 12.5h26" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>`
-      + `<circle cx="24" cy="25" r="7.5" fill="#1f2937" stroke="#fff" stroke-width="2.5"/>`
-      + `<path d="M19.5 22.5q4.5-3 9 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".6" stroke-linecap="round"/>`
-      + `<rect x="21.5" y="4.5" width="5" height="3" rx="1.2" fill="#fff9e6"/>`,
-  },
-  bike: { body: POINTER, glyph: BIKE_GLYPH },
-  walk: { body: POINTER, glyph: WALK_GLYPH },
+const GROUND: Partial<Record<NavAvatarId, string>> = {
+  arrow: `<path d="M24 3 41 43 24 34 7 43Z" fill="${CARROT}" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>`,
+  dot: `<defs><linearGradient id="hfNavBeam" x1="0" y1="1" x2="0" y2="0">`
+    + `<stop offset="0" stop-color="${CARROT}" stop-opacity=".6"/><stop offset="1" stop-color="${CARROT}" stop-opacity="0"/></linearGradient></defs>`
+    + `<path class="nav-avatar-beam" d="M24 24 13 2.5Q24-.5 35 2.5Z" fill="url(#hfNavBeam)"/>`
+    + `<circle cx="24" cy="24" r="9.5" fill="${CARROT}" stroke="#fff" stroke-width="3.5"/>`,
+}
+
+const GLYPHS: Partial<Record<NavAvatarId, string>> = {
+  car: CAR_GLYPH,
+  scooter: SCOOTER_GLYPH,
+  bike: BIKE_GLYPH,
+  walk: WALK_GLYPH,
 }
 
 const svg = (inner: string) => `<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true">${inner}</svg>`
 
-/** Static preview markup (for the picker). */
+/** Static preview markup (for the picker and its button). */
 export function navAvatarPreview(id: NavAvatarId): string {
-  const a = SVG[id]
-  return a.glyph
-    ? svg(`<circle cx="24" cy="25" r="16" fill="${CARROT}" stroke="#fff" stroke-width="3"/>${a.body}${a.glyph}`)
-    : svg(a.body)
+  const glyph = GLYPHS[id]
+  return glyph ? svg(`${POINTER}${DISC}${glyph}`) : svg(GROUND[id]!)
 }
 
 /**
  * Marker content for the map. `el` is what the marker holds; `inner` is centred
  * on the location point (the marker anchors at the bottom edge) and gets the
- * ground flattening; `body` is the part that turns with the heading. Badge icons
- * keep the carrot disc and glyph upright and only turn the pointer.
+ * ground flattening for ground icons; `body` is the part that turns with the heading.
  */
-export function buildNavAvatar(id: NavAvatarId): { el: HTMLElement; inner: HTMLElement; body: HTMLElement } {
-  const a = SVG[id]
+export function buildNavAvatar(id: NavAvatarId): { el: HTMLElement; inner: HTMLElement; body: HTMLElement; badge: boolean } {
+  const glyph = GLYPHS[id]
   const el = document.createElement('div')
-  el.className = `nav-avatar nav-avatar-${id}`
+  el.className = `nav-avatar nav-avatar-${id}${glyph ? ' is-badge' : ''}`
   const inner = document.createElement('div')
   inner.className = 'nav-avatar-inner'
   const body = document.createElement('div')
   body.className = 'nav-avatar-body'
-  if (a.glyph) {
+  if (glyph) {
+    // Pointer underneath the disc, so only its tip shows past the rim
+    body.innerHTML = svg(POINTER)
     const base = document.createElement('div')
     base.className = 'nav-avatar-badge'
-    base.innerHTML = svg(`<circle cx="24" cy="24" r="16" fill="${CARROT}" stroke="#fff" stroke-width="3"/><g transform="translate(0 -1)">${a.glyph}</g>`)
-    inner.appendChild(base)
+    base.innerHTML = svg(`${DISC}${glyph}`)
+    inner.append(body, base)
+  } else {
+    body.innerHTML = svg(GROUND[id]!)
+    inner.appendChild(body)
   }
-  body.innerHTML = svg(a.body)
-  inner.appendChild(body)
   el.appendChild(inner)
-  return { el, inner, body }
+  return { el, inner, body, badge: !!glyph }
 }

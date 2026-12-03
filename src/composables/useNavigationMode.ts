@@ -210,8 +210,9 @@ export function useNavigationMode(opts: NavigationModeOptions) {
       // The icon points where the user is heading, relative to the way the map is turned
       const rel = Number.isFinite(heading) ? angleDiff(vector ? camHeading : 0, heading) : 0
       avatar.body.style.transform = `rotate(${rel.toFixed(1)}deg)`
-      // Lay it down a little on a tilted map, like a sticker on the road
-      const flat = vector ? Math.cos(camTilt * 0.7 * RAD) : 1
+      // Ground icons lie down a little on a tilted map, like a sticker on the
+      // road; badges stay upright like pins so their glyph reads clearly
+      const flat = vector && !avatar.badge ? Math.cos(camTilt * 0.7 * RAD) : 1
       avatar.inner.style.transform = `translateY(50%) scaleY(${flat.toFixed(3)})`
       avatar.el.classList.toggle('no-heading', !Number.isFinite(heading))
     }
