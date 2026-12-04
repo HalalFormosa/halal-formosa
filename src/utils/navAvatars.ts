@@ -57,10 +57,9 @@ const POINTER = `<path d="M24 1.2 31 10.2H17Z" fill="${CARROT}" stroke="#fff" st
 
 const GROUND: Partial<Record<NavAvatarId, string>> = {
   arrow: `<path d="M24 3 41 43 24 34 7 43Z" fill="${CARROT}" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>`,
-  dot: `<defs><linearGradient id="hfNavBeam" x1="0" y1="1" x2="0" y2="0">`
-    + `<stop offset="0" stop-color="${CARROT}" stop-opacity=".6"/><stop offset="1" stop-color="${CARROT}" stop-opacity="0"/></linearGradient></defs>`
-    + `<path class="nav-avatar-beam" d="M24 24 13 2.5Q24-.5 35 2.5Z" fill="url(#hfNavBeam)"/>`
-    + `<circle cx="24" cy="24" r="9.5" fill="${CARROT}" stroke="#fff" stroke-width="3.5"/>`,
+  // Solid beam (no gradient): a url(#id) gradient did not draw on the phone.
+  dot: `<path class="nav-avatar-beam" d="M24 24 10.5 1.5Q24-2.5 37.5 1.5Z" fill="${CARROT}" fill-opacity=".38"/>`
+    + `<circle cx="24" cy="24" r="12" fill="${CARROT}" stroke="#fff" stroke-width="4"/>`,
 }
 
 const GLYPHS: Partial<Record<NavAvatarId, string>> = {

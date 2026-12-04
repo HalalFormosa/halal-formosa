@@ -2,6 +2,7 @@ import { ref, watch, type Ref } from 'vue'
 import { userLocation, userCourse, type LatLng } from '@/composables/useLocation'
 import { useQiblaCompass, primeMotionPermission } from '@/composables/useQiblaCompass'
 import { angleDiff, normalizeDeg } from '@/utils/qibla/geodesy'
+import { createTravelHeading, cameraShouldTurn } from '@/utils/navHeading'
 import { buildNavAvatar, loadNavAvatar, saveNavAvatar, type NavAvatarId } from '@/utils/navAvatars'
 
 /**
@@ -9,22 +10,21 @@ import { buildNavAvatar, loadNavAvatar, saveNavAvatar, type NavAvatarId } from '
  * user like a car navigation screen. Tilted, turned so the way you are going is
  * up, and with your map icon low on the screen so you see what is ahead.
  *
- * Heading: GPS course while moving (driving, riding, walking briskly), else the
- * phone's compass (standing, slow walking). Tilt and turning need the vector
+ * Heading: the direction the user is moving (from GPS, see utils/navHeading),
+ * at any speed from a slow walk up. The phone's compass is used only before the
+ * first steps and after standing still for a while. Tilt and turning need the vector
  * map; on the raster map the camera stays flat and north-up and only the icon
  * turns. No extra map loads and no paid APIs: it only moves the camera of the
  * map that is already open.
  */
 
 const NAV_TILT = 60
-/** Below ~5 km/h the GPS course is mostly noise: use the compass. */
-const COURSE_MIN_SPEED = 1.4
-const COURSE_MAX_AGE_MS = 4000
+const COURSE_MAX_AGE_MS = 3000
 const COMPASS_MAX_AGE_MS = 2000
 /** Smoothing time constants, seconds. */
 const POS_TAU = 0.45
 const HEADING_TAU = 0.3
-const CAMERA_TAU = 0.25
+const CAMERA_TAU = 0.6
 const ZOOM_TAU = 0.8
 /** The map's idle event never fires while the camera keeps gliding; refresh places this often instead. */
 const MOVING_TICK_MS = 2500
@@ -80,6 +80,7 @@ export function useNavigationMode(opts: NavigationModeOptions) {
   let pos: LatLng | null = null
   let heading = NaN // smoothed heading of the user, degrees from true north
   let camHeading = 0
+  let camTurning = true // line up with the heading once when navigation starts
   let camTilt = 0
   let zoomByUser = false
   let lastZoomSet = NaN
@@ -100,9 +101,14 @@ export function useNavigationMode(opts: NavigationModeOptions) {
     return c.speed != null && Date.now() - c.at < COURSE_MAX_AGE_MS ? c.speed : 0
   }
 
+  // Direction of travel from GPS fixes (kept up even before navigation starts,
+  // so the first seconds already know which way the user is walking)
+  const travel = createTravelHeading()
+  watch(userCourse, (c) => travel.push(c))
+
   function targetHeading(): number {
-    const c = userCourse.value
-    if (c.heading != null && freshSpeed() >= COURSE_MIN_SPEED) return c.heading
+    const t = travel.get(Date.now())
+    if (t != null) return t
     const h = compass.live.heading
     if (Number.isFinite(h) && performance.now() - compass.live.at < COMPASS_MAX_AGE_MS) return h
     return NaN
@@ -167,8 +173,10 @@ export function useNavigationMode(opts: NavigationModeOptions) {
       }
       if (marker) marker.position = pos
 
-      const wantHeading = Number.isFinite(heading) ? heading : camHeading
-      const dHeading = angleDiff(camHeading, wantHeading) * ease(dt, CAMERA_TAU)
+      // Turn the map only for real changes of direction (deadband + settle);
+      // smaller wobbles only turn the icon
+      camTurning = cameraShouldTurn(camHeading, heading, camTurning)
+      const dHeading = camTurning ? angleDiff(camHeading, heading) * ease(dt, CAMERA_TAU) : 0
       const dTilt = (NAV_TILT - camTilt) * ease(dt, CAMERA_TAU)
       camHeading = normalizeDeg(camHeading + dHeading)
       camTilt += dTilt
@@ -246,6 +254,7 @@ export function useNavigationMode(opts: NavigationModeOptions) {
     if (loc) compass.setLocation({ lat: loc.lat, lng: loc.lng, source: 'gps' })
     void compass.start(false) // no prompt here: iOS access was asked for in the locate-me tap
     heading = NaN
+    camTurning = true
     pos = null
     lastT = 0
     zoomByUser = false

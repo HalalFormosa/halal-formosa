@@ -45,8 +45,16 @@ export const userLocation = ref<LatLng | null>(getCachedLocation())
  * device reports them. Heading is null while standing still. Used by Explore's
  * navigation mode to turn the map the way the user is moving.
  */
-export interface Course { heading: number | null; speed: number | null; at: number }
-export const userCourse = ref<Course>({ heading: null, speed: null, at: 0 })
+export interface Course {
+  heading: number | null
+  speed: number | null
+  accuracy: number | null
+  /** Where this fix was taken (null before the first fix). */
+  lat: number | null
+  lng: number | null
+  at: number
+}
+export const userCourse = ref<Course>({ heading: null, speed: null, accuracy: null, lat: null, lng: null, at: 0 })
 const locationAttemptFinished = ref(!!userLocation.value)
 const isLocating = ref(false)
 const hasAutoCentered = ref(false)
@@ -91,10 +99,13 @@ export function useLocation() {
         }
         userLocation.value = newLoc
         cacheLocation(newLoc)
-        const { heading, speed } = pos.coords
+        const { heading, speed, accuracy } = pos.coords
         userCourse.value = {
           heading: typeof heading === 'number' && Number.isFinite(heading) ? heading : null,
           speed: typeof speed === 'number' && Number.isFinite(speed) ? speed : null,
+          accuracy: typeof accuracy === 'number' && Number.isFinite(accuracy) ? accuracy : null,
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
           at: Date.now(),
         }
 
