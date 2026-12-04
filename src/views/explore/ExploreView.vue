@@ -1180,6 +1180,12 @@ const {
 
 const locations = ref<Place[]>([])
 const selectedPlace = ref<Place | null>(null)
+// The place the user picked by tapping its pin or card. Only that card is kept
+// in the map strip when its place leaves the map view. A card merely scrolled
+// into sight also becomes selectedPlace (the highlight), but must not be kept:
+// while following the user the map keeps moving, and such a card kept jumping
+// into the first slot and pushing out the featured partner.
+const pinnedPlaceId = ref<number | null>(null)
 const focusedPlaceId = ref<number | null>(null)
 // Gold partner locations within PARTNER_RADIUS_KM of the user — kept separate
 // from the viewport-bound `locations` fetch and re-merged into it on every
@@ -1511,7 +1517,10 @@ const userMarker = ref<google.maps.marker.AdvancedMarkerElement | null>(null)
 // Locate-me: first tap follows you (flat, north-up); a second tap turns that
 // into navigation mode; a third tap, or dragging the map, ends both.
 const navMode = ref(false)
-watch(followUser, (on) => { if (!on) navMode.value = false })
+watch(followUser, (on) => {
+  if (!on) navMode.value = false
+  else pinnedPlaceId.value = null // following the user: the strip follows them, not an earlier tap
+})
 const navActive = computed(() => navMode.value && followUser.value && isPageActive.value && viewMode.value === 'map' && mapReady.value)
 // "Switching to navigation mode" label, shown briefly under the header
 const navPillTop = ref<number | null>(null)
@@ -2446,8 +2455,9 @@ const visibleMapLocations = computed(() => {
   // Limit to max 25 cards to keep DOM lightweight
   const maxCards = MAP_STRIP_MAX_CARDS
 
-  // Always include the selectedPlace if it exists, so the highlighted card doesn't disappear
-  if (selectedPlace.value) {
+  // Keep the card of a place the user tapped, so it doesn't disappear when its
+  // place is outside the map view (not one only highlighted by scrolling)
+  if (selectedPlace.value && selectedPlace.value.id === pinnedPlaceId.value) {
     const isSelectedVisible = filtered.some(p => p.id === selectedPlace.value!.id)
     if (!isSelectedVisible) {
       const selPlace = displayedLocations.value.find(p => p.id === selectedPlace.value!.id)
@@ -3404,6 +3414,7 @@ const selectPlace = (place: Place) => {
   if (nearbyTimer) { clearTimeout(nearbyTimer); nearbyTimer = null }
   lonePinCardOpen = false
   selectedPlace.value = place
+  pinnedPlaceId.value = place.id
   lastPannedId = place.id
   
   // Track this place as visited for For You recommendations
