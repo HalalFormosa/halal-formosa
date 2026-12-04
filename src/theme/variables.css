@@ -1678,9 +1678,16 @@ ion-modal.modal-sheet ion-content {
   overflow: hidden;
 }
 
-/* Hide Google reCAPTCHA invisible badge to prevent overlapping tab bar navigation and FAB elements */
+/* Hide Google reCAPTCHA invisible badge to prevent overlapping tab bar navigation and FAB elements.
+   (Allowed because login and sign-up show the "protected by reCAPTCHA" notice.)
+   Google parks the 256px badge at right: -186px. Ionic gives <body> a transform, which makes
+   body the box fixed elements sit in, so that hidden badge stuck out 186px and anything that
+   scrolled into view (focusing a field, Tab, find in page) could shift the whole app sideways
+   on web. Keep it hidden but inside the screen, at its collapsed size. */
 .grecaptcha-badge {
   visibility: hidden !important;
+  right: 0 !important;
+  width: 70px !important;
 }
 
 /* First successful scan ("First scan done") toast: a card with the brand-orange edge, not the grey default. */
