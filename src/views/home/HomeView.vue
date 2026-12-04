@@ -1146,6 +1146,7 @@ import {
 } from '@ionic/vue'
 import { useRouter } from 'vue-router'
 import { supabase } from '@/plugins/supabaseClient'
+import { isOlderThanInstall } from '@/utils/firstOpen'
 import AppHeader from "@/components/AppHeader.vue"
 import relativeTime from 'dayjs/plugin/relativeTime'
 import dayjs from 'dayjs'
@@ -1897,6 +1898,9 @@ async function fetchLatestAnnouncement() {
       .maybeSingle()
 
     if (error || !data) return
+    // Posted before this install existed (e.g. "Update 2.1.0 is here!"): old news for a new
+    // user, and it would cover the Scan button on their very first screen.
+    if (isOlderThanInstall(data.created_at)) return
 
     const dismissedId = localStorage.getItem('last_dismissed_announcement')
     if (dismissedId !== data.id) {

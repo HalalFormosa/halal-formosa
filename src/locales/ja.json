@@ -116,6 +116,8 @@
     "loggingIn": "ログイン中...",
     "continueWithGoogle": "Google を続ける",
     "continueWithLine": "LINE で続ける",
+    "continueWithEmail": "メールで続ける",
+    "byContinuing": "続行すると、{privacy}と{terms}に同意したものとみなされます。",
     "agreeToTerms": "{privacy}と{terms}に同意します",
     "privacyPolicy": "プライバシーポリシー",
     "termsOfService": "利用規約",
@@ -131,7 +133,32 @@
     "confirmPassword": "パスワードを認証する",
     "signUpSuccessTitle": "登録に成功しました",
     "signUpSuccessMessage": "ログインする前にメールをチェックしてアカウントを確認してください。",
-    "invalidCredentials": "そのメールアドレスまたはパスワードが正しくないようです。もう一度お試しいただくか、パスワードをリセットしてください。"
+    "invalidCredentials": "そのメールアドレスまたはパスワードが正しくないようです。もう一度お試しいただくか、パスワードをリセットしてください。",
+    "gate": {
+      "scanLoginTitle": "ログインして原材料をスキャン",
+      "scanSignUpTitle": "アカウントを作成してスキャン",
+      "scanSubtitle": "ラベルが読めない？原材料欄にカメラを向けるだけで、数秒でハラールの状態がわかります。",
+      "orUseEmail": "またはメールを使用"
+    },
+    "verifyEmail": {
+      "title": "メールを確認してください",
+      "message": "{email} にコードを送信しました。ここに入力して登録を完了してください。",
+      "codePlaceholder": "••••••",
+      "codeLabel": "確認コード",
+      "verify": "確認して続ける",
+      "resend": "新しいコードを送信",
+      "resendIn": "{seconds}秒後に再送信できます",
+      "resent": "新しいコードを送信しました。受信トレイと迷惑メールフォルダを確認してください。",
+      "linkHint": "メール内のリンクをタップしても確認できます。",
+      "invalidCode": "このコードは使えませんでした。もう一度確認するか、新しいコードを送信してください。",
+      "notConfirmed": "メールアドレスがまだ確認されていません。",
+      "enterCode": "コードを入力"
+    },
+    "passwordRules": {
+      "length": "{min}文字以上",
+      "notCommon": "よく使われるパスワードではない（例：12345678）",
+      "weak": "このパスワードは推測されやすいです。もっと長くするか、単語と数字を組み合わせてください。"
+    }
   },
   "updatePassword": {
     "subtitle": "アカウントを保護するため、強力なパスワードを入力してください。",
@@ -238,6 +265,10 @@
   "scanIngredients": {
     "title": "スキャン成分",
     "todayScans": "今日のスキャン数: {used} / {total}",
+    "firstScan": {
+      "title": "初めてのスキャン完了",
+      "message": "お見事！次に読めないラベルを見つけたら、また試してみてください。"
+    },
     "help": "仕組み",
     "tips": {
       "title": "ヒント: 正しくスキャンする方法",
@@ -724,6 +755,10 @@
       "bio": "バイオ",
       "bioPlaceholder": "簡単な自己紹介を書いてください...",
       "consentTitle": "私は次のことを理解しています:",
+      "quickSetupTitle": "あと少しです",
+      "quickSetupSubtitle": "かんたんな1ステップで完了します。",
+      "quickSetupLaterHint": "写真や自己紹介などは、あとで「プロフィールの編集」から追加できます。",
+      "quickSetupContinue": "続ける",
       "consentContent1": "生年月日、国籍、性別は匿名の統計にのみ使用され、決して公開されることはありません。",
       "consentContent2": "設定で「リーダーボードに自分の名前を表示」を有効にすると、私の経歴が一般公開される場合があります。",
       "save": "保存",

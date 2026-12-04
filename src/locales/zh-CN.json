@@ -184,6 +184,8 @@
     "continueWithGoogle": "继续使用谷歌",
     "continueWithApple": "继续使用 Apple",
     "continueWithLine": "继续使用 LINE",
+    "continueWithEmail": "使用电子邮件继续",
+    "byContinuing": "继续即表示你同意我们的{privacy}和{terms}。",
     "agreeToTerms": "我同意{privacy}和{terms}",
     "privacyPolicy": "隐私政策",
     "termsOfService": "服务条款",
@@ -200,7 +202,32 @@
     "confirmPassword": "确认密码",
     "signUpSuccessTitle": "注册成功",
     "signUpSuccessMessage": "登录前请检查您的电子邮件以确认您的帐户。",
-    "invalidCredentials": "该电子邮件或密码不正确。请重试或重置密码。"
+    "invalidCredentials": "该电子邮件或密码不正确。请重试或重置密码。",
+    "gate": {
+      "scanLoginTitle": "登录即可扫描成分",
+      "scanSignUpTitle": "创建账号开始扫描",
+      "scanSubtitle": "看不懂标签？把相机对准成分表，几秒内就能知道清真状态。",
+      "orUseEmail": "或使用电子邮件"
+    },
+    "verifyEmail": {
+      "title": "请查看你的电子邮件",
+      "message": "我们已将验证码发送到 {email}。在这里输入即可完成注册。",
+      "codePlaceholder": "••••••",
+      "codeLabel": "验证码",
+      "verify": "验证并继续",
+      "resend": "重新发送验证码",
+      "resendIn": "{seconds} 秒后可重新发送",
+      "resent": "已发送新的验证码，请查看收件箱和垃圾邮件。",
+      "linkHint": "你也可以直接点击邮件中的链接。",
+      "invalidCode": "验证码无效，请再确认一次，或重新发送。",
+      "notConfirmed": "你的电子邮件尚未验证。",
+      "enterCode": "输入验证码"
+    },
+    "passwordRules": {
+      "length": "至少 {min} 个字符",
+      "notCommon": "不是常见密码（例如 12345678）",
+      "weak": "这个密码太容易被猜到，请改用更长的密码，或混合文字和数字。"
+    }
   },
   "updatePassword": {
     "title": "设置新密码",
@@ -348,6 +375,10 @@
   "scanIngredients": {
     "title": "扫描成分",
     "todayScans": "今日扫描：{used} / {total}",
+    "firstScan": {
+      "title": "完成第一次扫描",
+      "message": "做得好！下次遇到看不懂的标签，就拿出来扫一下吧。"
+    },
     "help": "它是如何运作的",
     "tips": {
       "title": "提示：如何正确扫描",
@@ -544,7 +575,8 @@
       "tip1": "只拍成分表，并让它占满画面",
       "tip2": "光线充足并拿稳手机",
       "tip3": "避免包装反光",
-      "retry": "再试一次"
+      "retry": "再试一次",
+      "tryBarcode": "改为扫描条形码"
     },
     "errors": {
       "ocrFailed": "文字辨识失敗。请用更清晰的照片再试一次。",
@@ -1066,6 +1098,10 @@
       "bio": "简介",
       "bioPlaceholder": "写一篇简短的简历...",
       "consentTitle": "我的理解是：",
+      "quickSetupTitle": "快完成了",
+      "quickSetupSubtitle": "只差一步，马上就好。",
+      "quickSetupLaterHint": "照片、个人简介等资料可以之后在“编辑个人资料”中补充。",
+      "quickSetupContinue": "继续",
       "consentContent1": "出生日期、国籍和性别仅用于匿名统计，从未公开分享。",
       "consentContent2": "如果我在“设置”中启用“在排行榜上显示我的名字”，我的个人简介可能会公开可见。",
       "save": "节省",

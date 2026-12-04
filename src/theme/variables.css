@@ -1682,3 +1682,25 @@ ion-modal.modal-sheet ion-content {
 .grecaptcha-badge {
   visibility: hidden !important;
 }
+
+/* First successful scan ("First scan done") toast: a card with the brand-orange edge, not the grey default. */
+ion-toast.first-scan-toast {
+    --background: var(--card-bg);
+    --color: var(--ion-text-color);
+    --border-radius: var(--radius-md, 16px);
+    --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    --border-color: var(--ion-color-carrot);
+    --border-style: solid;
+    --border-width: 0 0 0 4px;
+}
+
+ion-toast.first-scan-toast::part(header) {
+    font-weight: 800;
+    font-size: 1rem;
+    margin-bottom: 2px;
+}
+
+ion-toast.first-scan-toast::part(message) {
+    font-size: 0.85rem;
+    color: var(--ion-color-medium);
+}

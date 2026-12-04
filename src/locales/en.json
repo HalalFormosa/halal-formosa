@@ -184,6 +184,8 @@
     "continueWithGoogle": "Continue with Google",
     "continueWithApple": "Continue with Apple",
     "continueWithLine": "Continue with LINE",
+    "continueWithEmail": "Continue with email",
+    "byContinuing": "By continuing, you agree to our {privacy} and {terms}.",
     "agreeToTerms": "I agree to the {privacy} and {terms}",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
@@ -200,7 +202,32 @@
     "confirmPassword": "Confirm Password",
     "signUpSuccessTitle": "Registration Successful",
     "signUpSuccessMessage": "Please check your email to confirm your account before logging in.",
-    "invalidCredentials": "That email or password doesn't look right. Try again or reset your password."
+    "invalidCredentials": "That email or password doesn't look right. Try again or reset your password.",
+    "gate": {
+      "scanLoginTitle": "Sign in to scan ingredients",
+      "scanSignUpTitle": "Create an account to scan",
+      "scanSubtitle": "Can't read the label? Point your camera at the ingredients and see the Halal status in seconds.",
+      "orUseEmail": "or use email"
+    },
+    "verifyEmail": {
+      "title": "Check your email",
+      "message": "We sent a code to {email}. Enter it here to finish signing up.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "Verification code",
+      "verify": "Verify and continue",
+      "resend": "Send a new code",
+      "resendIn": "Send a new code in {seconds}s",
+      "resent": "New code sent. Check your inbox and spam folder.",
+      "linkHint": "You can also tap the link in the email.",
+      "invalidCode": "That code didn't work. Check it, or send a new one.",
+      "notConfirmed": "Your email isn't confirmed yet.",
+      "enterCode": "Enter the code"
+    },
+    "passwordRules": {
+      "length": "At least {min} characters",
+      "notCommon": "Not a common password (like 12345678)",
+      "weak": "That password is too easy to guess. Try a longer one, or mix words and numbers."
+    }
   },
   "updatePassword": {
     "title": "Set New Password",
@@ -360,6 +387,10 @@
       "signIn": "Please sign in to use AI explanations."
     },
     "todayScans": "Today Scans: {used} / {total}",
+    "firstScan": {
+      "title": "First scan done",
+      "message": "Nice work! Try it on the next label you can't read."
+    },
     "help": "How it works",
     "tips": {
       "title": "Tips: How to Scan Correctly",
@@ -486,7 +517,8 @@
       "tip1": "Fill the frame with the ingredient list only",
       "tip2": "Use good light and hold the phone steady",
       "tip3": "Avoid glare on shiny packaging",
-      "retry": "Try again"
+      "retry": "Try again",
+      "tryBarcode": "Scan the barcode instead"
     },
     "errors": {
       "ocrFailed": "OCR analysis failed. Please try again with a clearer photo.",
@@ -1165,6 +1197,10 @@
       "phonePlaceholder": "09xxxxxxxx",
       "phoneHint": "Used for store delivery notifications, never shared publicly.",
       "consentTitle": "I understand that:",
+      "quickSetupTitle": "Almost there",
+      "quickSetupSubtitle": "One quick step, then you're in.",
+      "quickSetupLaterHint": "You can add a photo, bio and more later in Edit Profile.",
+      "quickSetupContinue": "Continue",
       "consentContentPhone": "Phone number is only used for orders and store deliveries.",
       "consentContentStats": "DOB, nationality, and gender are kept private for statistics.",
       "consentContentBio": "Bio is only visible if you enable Public Profile.",

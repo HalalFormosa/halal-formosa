@@ -541,6 +541,8 @@ function resolveEntity(activity: string, rawDetail: any): EntityResult {
 
         // 🟢 ONBOARDING / APP LIFECYCLE
         case 'onboarding_step_view':
+        case 'onboarding_skip':
+        case 'onboarding_first_scan_tip':
             return {
                 entity_type: 'onboarding_step',
                 entity_id: detail.step != null ? String(detail.step) : null
@@ -963,6 +965,11 @@ function resolveActivityGroup(activity: string): string | null {
         case 'auth_password_reset_requested':
         case 'auth_password_update_success':
         case 'auth_password_update_failed':
+        case 'auth_email_code_verified':
+        case 'auth_email_code_failed':
+        case 'auth_email_code_resent':
+        case 'auth_gate_view':
+        case 'auth_email_form_open':
             return 'auth'
 
         /* -------------------------
@@ -1010,6 +1017,8 @@ function resolveActivityGroup(activity: string): string | null {
             return 'reports'
 
         case 'onboarding_step_view':
+        case 'onboarding_skip':
+        case 'onboarding_first_scan_tip':
             return 'onboarding'
 
         case 'app_update_required_shown':
@@ -1084,8 +1093,20 @@ function resolveActivityGroup(activity: string): string | null {
     }
 }
 
+/** Events that carry the install id even when signed in, so a guest's install can be joined to
+ *  the account it becomes (auth events are often logged without a user, the rest with one). */
+function carriesInstallId(activity: string, userId: string | null): boolean {
+    return !userId
+        || activity === 'app_open'
+        || activity.startsWith('auth_')
+        || activity.startsWith('onboarding_')
+}
+
 /** One activity_log row. Shared by log() and logMany() so both store identical fields. */
-function buildRow(activity: string, detail: any, userId: string | null, session_id: string) {
+function buildRow(activity: string, rawDetail: any, userId: string | null, session_id: string) {
+    const detail = carriesInstallId(activity, userId)
+        ? { ...normalizeDetail(rawDetail), install_id: SessionService.getInstallId() }
+        : rawDetail
     const { entity_type, entity_id } = resolveEntity(activity, detail)
 
     const skipWarn = activity === 'add_product_start' || activity === 'add_product_ocr_start'; if (entity_type && !entity_id && !skipWarn) {

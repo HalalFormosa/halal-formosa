@@ -1,3 +1,5 @@
+// Must stay first: records this install's first open before anything writes to localStorage.
+import '@/utils/firstOpen'
 import { createApp } from 'vue'
 import { IonicVue } from '@ionic/vue'
 import App from './App.vue'

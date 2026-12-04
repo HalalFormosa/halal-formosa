@@ -184,6 +184,8 @@
     "continueWithGoogle": "使用 Google 帳號繼續",
     "continueWithApple": "使用 Apple 帳號繼續",
     "continueWithLine": "使用 LINE 帳號繼續",
+    "continueWithEmail": "使用電子郵件繼續",
+    "byContinuing": "繼續即表示你同意我們的{privacy}與{terms}。",
     "agreeToTerms": "我同意{privacy}和{terms}",
     "privacyPolicy": "隱私政策",
     "termsOfService": "服務條款",
@@ -200,7 +202,32 @@
     "confirmPassword": "確認密碼",
     "signUpSuccessTitle": "註冊成功",
     "signUpSuccessMessage": "請在登入前檢查您的電子郵件以確認您的帳戶。",
-    "invalidCredentials": "該電子郵件或密碼不正確。請重試或重設密碼。"
+    "invalidCredentials": "該電子郵件或密碼不正確。請重試或重設密碼。",
+    "gate": {
+      "scanLoginTitle": "登入即可掃描成分",
+      "scanSignUpTitle": "建立帳號開始掃描",
+      "scanSubtitle": "看不懂標籤？把相機對準成分表，幾秒內就能知道清真狀態。",
+      "orUseEmail": "或使用電子郵件"
+    },
+    "verifyEmail": {
+      "title": "請查看你的電子郵件",
+      "message": "我們已將驗證碼寄到 {email}。在這裡輸入即可完成註冊。",
+      "codePlaceholder": "••••••",
+      "codeLabel": "驗證碼",
+      "verify": "驗證並繼續",
+      "resend": "重新寄送驗證碼",
+      "resendIn": "{seconds} 秒後可重新寄送",
+      "resent": "已寄出新的驗證碼，請查看收件匣與垃圾郵件。",
+      "linkHint": "你也可以直接點擊郵件中的連結。",
+      "invalidCode": "驗證碼無效，請再確認一次，或重新寄送。",
+      "notConfirmed": "你的電子郵件尚未驗證。",
+      "enterCode": "輸入驗證碼"
+    },
+    "passwordRules": {
+      "length": "至少 {min} 個字元",
+      "notCommon": "不是常見密碼（例如 12345678）",
+      "weak": "這個密碼太容易被猜到，請改用更長的密碼，或混合文字與數字。"
+    }
   },
   "updatePassword": {
     "title": "設定新密碼",
@@ -363,6 +390,10 @@
       "signIn": "請先登入以使用 AI 說明。"
     },
     "todayScans": "今日掃描：{used} / {total}",
+    "firstScan": {
+      "title": "完成第一次掃描",
+      "message": "做得好！下次遇到看不懂的標籤，就拿出來掃一下吧。"
+    },
     "help": "如何運作",
     "tips": {
       "title": "提示：如何正確掃描",
@@ -572,7 +603,8 @@
       "tip1": "只拍成分表，並讓它佔滿畫面",
       "tip2": "光線充足並拿穩手機",
       "tip3": "避免包裝反光",
-      "retry": "再試一次"
+      "retry": "再試一次",
+      "tryBarcode": "改為掃描條碼"
     },
     "errors": {
       "ocrFailed": "文字辨識失敗。請用更清晰的照片再試一次。",
@@ -1070,6 +1102,10 @@
       "phonePlaceholder": "09xxxxxxxx",
       "phoneHint": "用於商店配送通知，絕不公開分享。",
       "consentTitle": "我明白：",
+      "quickSetupTitle": "快完成了",
+      "quickSetupSubtitle": "只差一步，馬上就好。",
+      "quickSetupLaterHint": "照片、自我介紹等資料可以之後在「編輯個人資料」中補上。",
+      "quickSetupContinue": "繼續",
       "consentContentPhone": "電話號碼僅用於訂單與商店配送。",
       "consentContentStats": "生日、國籍和性別均為私密，僅用於統計分析。",
       "consentContentBio": "個人簡介僅在開啟「公開個人資料」時才可見。",

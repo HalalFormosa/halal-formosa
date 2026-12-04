@@ -400,6 +400,8 @@
     "continueWithGoogle": "Lanjutkan dengan Google",
     "continueWithApple": "Lanjutkan dengan Apple",
     "continueWithLine": "Lanjutkan dengan LINE",
+    "continueWithEmail": "Lanjutkan dengan email",
+    "byContinuing": "Dengan melanjutkan, kamu menyetujui {privacy} dan {terms} kami.",
     "agreeToTerms": "Saya menyetujui {privacy} dan {terms}",
     "privacyPolicy": "Kebijakan Privasi",
     "termsOfService": "Ketentuan Layanan",
@@ -416,7 +418,32 @@
     "confirmPassword": "Konfirmasi Kata Sandi",
     "signUpSuccessTitle": "Pendaftaran Berhasil",
     "signUpSuccessMessage": "Silakan periksa email Anda untuk mengonfirmasi akun Anda sebelum masuk.",
-    "invalidCredentials": "Email atau kata sandi itu sepertinya tidak cocok. Coba lagi atau atur ulang kata sandi Anda."
+    "invalidCredentials": "Email atau kata sandi itu sepertinya tidak cocok. Coba lagi atau atur ulang kata sandi Anda.",
+    "gate": {
+      "scanLoginTitle": "Masuk untuk scan bahan",
+      "scanSignUpTitle": "Buat akun untuk mulai scan",
+      "scanSubtitle": "Tidak bisa membaca labelnya? Arahkan kamera ke daftar bahan dan lihat status Halal dalam hitungan detik.",
+      "orUseEmail": "atau pakai email"
+    },
+    "verifyEmail": {
+      "title": "Cek email kamu",
+      "message": "Kami mengirim kode ke {email}. Masukkan di sini untuk menyelesaikan pendaftaran.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "Kode verifikasi",
+      "verify": "Verifikasi dan lanjutkan",
+      "resend": "Kirim kode baru",
+      "resendIn": "Kirim kode baru dalam {seconds} dtk",
+      "resent": "Kode baru terkirim. Cek kotak masuk dan folder spam.",
+      "linkHint": "Kamu juga bisa mengetuk tautan di email.",
+      "invalidCode": "Kode itu tidak berhasil. Periksa lagi, atau kirim kode baru.",
+      "notConfirmed": "Email kamu belum dikonfirmasi.",
+      "enterCode": "Masukkan kode"
+    },
+    "passwordRules": {
+      "length": "Minimal {min} karakter",
+      "notCommon": "Bukan kata sandi umum (seperti 12345678)",
+      "weak": "Kata sandi itu terlalu mudah ditebak. Coba yang lebih panjang, atau gabungkan kata dan angka."
+    }
   },
   "updatePassword": {
     "title": "Setel Kata Sandi Baru",
@@ -570,6 +597,10 @@
       "signIn": "Silakan masuk untuk menggunakan penjelasan AI."
     },
     "todayScans": "Scan Hari Ini: {used} / {total}",
+    "firstScan": {
+      "title": "Scan pertama selesai",
+      "message": "Mantap! Coba lagi di label berikutnya yang tidak bisa kamu baca."
+    },
     "help": "Cara kerja",
     "tips": {
       "title": "Tips: Cara Scan yang Benar",
@@ -774,7 +805,8 @@
       "tip1": "Bidik hanya daftar bahan hingga memenuhi bingkai",
       "tip2": "Gunakan cahaya yang cukup dan pegang ponsel dengan stabil",
       "tip3": "Hindari pantulan cahaya pada kemasan mengilap",
-      "retry": "Coba lagi"
+      "retry": "Coba lagi",
+      "tryBarcode": "Scan barcode saja"
     },
     "errors": {
       "ocrFailed": "OCR analysis failed. Please try again with a clearer photo.",
@@ -1239,6 +1271,10 @@
       "bio": "Bio",
       "bioPlaceholder": "Tulis bio singkat...",
       "consentTitle": "Saya mengerti bahwa:",
+      "quickSetupTitle": "Hampir selesai",
+      "quickSetupSubtitle": "Satu langkah singkat, lalu kamu siap.",
+      "quickSetupLaterHint": "Foto, bio, dan lainnya bisa ditambahkan nanti di Ubah Profil.",
+      "quickSetupContinue": "Lanjutkan",
       "consentContent1": "Tanggal lahir, kewarganegaraan, dan jenis kelamin hanya digunakan untuk statistik anonim dan tidak dibagikan publik.",
       "consentContent2": "Bio saya mungkin terlihat publik jika saya mengaktifkan \"Tampilkan nama saya di papan peringkat\".",
       "save": "Simpan",

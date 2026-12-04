@@ -116,6 +116,8 @@
     "loggingIn": "로그인 중...",
     "continueWithGoogle": "Google로 계속하기",
     "continueWithLine": "LINE으로 계속하기",
+    "continueWithEmail": "이메일로 계속하기",
+    "byContinuing": "계속하면 {privacy} 및 {terms}에 동의하는 것으로 간주됩니다.",
     "agreeToTerms": "{privacy} 및 {terms}에 동의합니다",
     "privacyPolicy": "개인정보처리방침",
     "termsOfService": "서비스 약관",
@@ -131,7 +133,32 @@
     "confirmPassword": "비밀번호 확인",
     "signUpSuccessTitle": "등록 성공",
     "signUpSuccessMessage": "로그인하기 전에 이메일을 확인하여 계정을 확인하세요.",
-    "invalidCredentials": "이메일 또는 비밀번호가 올바르지 않은 것 같습니다. 다시 시도하거나 비밀번호를 재설정하세요."
+    "invalidCredentials": "이메일 또는 비밀번호가 올바르지 않은 것 같습니다. 다시 시도하거나 비밀번호를 재설정하세요.",
+    "gate": {
+      "scanLoginTitle": "로그인하고 성분 스캔하기",
+      "scanSignUpTitle": "계정을 만들고 스캔하기",
+      "scanSubtitle": "라벨을 읽을 수 없나요? 성분표에 카메라를 대면 몇 초 만에 할랄 상태를 확인할 수 있어요.",
+      "orUseEmail": "또는 이메일 사용"
+    },
+    "verifyEmail": {
+      "title": "이메일을 확인하세요",
+      "message": "{email}(으)로 코드를 보냈어요. 여기에 입력하면 가입이 완료돼요.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "인증 코드",
+      "verify": "인증하고 계속하기",
+      "resend": "새 코드 보내기",
+      "resendIn": "{seconds}초 후 새 코드 보내기",
+      "resent": "새 코드를 보냈어요. 받은편지함과 스팸함을 확인하세요.",
+      "linkHint": "이메일의 링크를 눌러도 돼요.",
+      "invalidCode": "코드가 맞지 않아요. 다시 확인하거나 새 코드를 받으세요.",
+      "notConfirmed": "이메일 인증이 아직 완료되지 않았어요.",
+      "enterCode": "코드 입력"
+    },
+    "passwordRules": {
+      "length": "{min}자 이상",
+      "notCommon": "흔한 비밀번호가 아님 (예: 12345678)",
+      "weak": "너무 쉽게 추측할 수 있는 비밀번호예요. 더 길게 만들거나 단어와 숫자를 섞어 보세요."
+    }
   },
   "updatePassword": {
     "subtitle": "계정을 보호하려면 강력한 비밀번호를 입력하세요.",
@@ -238,6 +265,10 @@
   "scanIngredients": {
     "title": "성분 스캔",
     "todayScans": "오늘 스캔: {used} / {total}",
+    "firstScan": {
+      "title": "첫 스캔 완료",
+      "message": "잘하셨어요! 다음에 읽기 어려운 라벨이 있으면 또 스캔해 보세요."
+    },
     "help": "작동 원리",
     "tips": {
       "title": "팁: 올바르게 스캔하는 방법",
@@ -724,6 +755,10 @@
       "bio": "바이오",
       "bioPlaceholder": "짧은 약력을 쓰세요...",
       "consentTitle": "나는 다음을 이해합니다:",
+      "quickSetupTitle": "거의 다 됐어요",
+      "quickSetupSubtitle": "간단한 한 단계만 남았어요.",
+      "quickSetupLaterHint": "사진, 소개 등은 나중에 프로필 편집에서 추가할 수 있어요.",
+      "quickSetupContinue": "계속",
       "consentContent1": "생년월일, 국적, 성별은 익명 통계로만 사용되며 공개적으로 공유되지 않습니다.",
       "consentContent2": "설정에서 \"리더보드에 내 이름 표시\"를 활성화하면 내 약력이 공개적으로 표시될 수 있습니다.",
       "save": "구하다",

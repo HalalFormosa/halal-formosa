@@ -207,6 +207,17 @@
           <ion-button expand="block" class="scan-failure-retry" @click="retryAfterFailure">
             {{ $t('scanIngredients.failure.retry') }}
           </ion-button>
+          <!-- Most "couldn't read" photos are whole packs: the barcode usually finds the product. -->
+          <ion-button
+              v-if="scanFailure !== 'offline'"
+              expand="block"
+              fill="outline"
+              class="scan-failure-barcode"
+              @click="tryBarcodeInstead"
+          >
+            <ion-icon :icon="barcodeOutline" slot="start" />
+            {{ $t('scanIngredients.failure.tryBarcode') }}
+          </ion-button>
         </div>
 
         <!-- Daily Scan Counter -->
@@ -788,6 +799,7 @@ import IngredientHighlightImage from '@/components/scan/IngredientHighlightImage
 import ScanDecisionPrompt from '@/components/ScanDecisionPrompt.vue'
 import LiveVerdictHelpModal from '@/components/scan/LiveVerdictHelpModal.vue'
 import ScanLimitSheet from '@/components/scan/ScanLimitSheet.vue'
+import { celebrateFirstScan } from '@/composables/useFirstScanCelebration'
 import ScanOverlay from '@/components/scan/ScanOverlay.vue'
 import VerdictBand from '@/components/scan/VerdictBand.vue'
 import { playVerdictTransition } from '@/utils/verdictTransition'
@@ -1105,6 +1117,12 @@ function showScanFailure(kind: ScanFailure) {
 function retryAfterFailure() {
   scanFailure.value = null
   clearAll()
+}
+
+function tryBarcodeInstead() {
+  ActivityLogService.log('onboarding_first_scan_tip', { step: 'failure_try_barcode', reason: scanFailure.value })
+  scanFailure.value = null
+  router.push('/scan/barcode')
 }
 
 const truncatedProductName = computed(() => {
@@ -1649,6 +1667,7 @@ async function handleConfirmCrop() {
           auto_status: autoStatus.value,
           ingredient_count: ingredientHighlights.value?.length ?? 0,
         });
+        void celebrateFirstScan(autoStatus.value)
       }
 
 
@@ -1918,6 +1937,7 @@ async function handleAutoDetected(result: any) {
                 ingredient_count: ingredientHighlights.value?.length ?? 0,
                 source: "auto_scan"
               });
+              void celebrateFirstScan(autoStatus.value)
             }
 
             await loadTodayScanCount()
@@ -2138,6 +2158,7 @@ onUnmounted(() => {
 }
 .scan-failure-tips { margin: 0; padding-left: 18px; font-size: 0.9rem; line-height: 1.5; }
 .scan-failure-retry { margin-top: 12px; --background: #e67e22; --color: #000; font-weight: 700; }
+.scan-failure-barcode { margin-top: 8px; --border-color: var(--ion-color-carrot); --color: var(--ion-text-color); font-weight: 600; }
 
 .db-found-badge {
   font-size: 18px;

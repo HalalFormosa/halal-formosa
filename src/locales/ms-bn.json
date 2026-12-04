@@ -116,6 +116,8 @@
     "loggingIn": "Log masuk...",
     "continueWithGoogle": "Teruskan dengan Google",
     "continueWithLine": "Teruskan dengan LINE",
+    "continueWithEmail": "Teruskan dengan e-mel",
+    "byContinuing": "Dengan meneruskan, anda bersetuju dengan {privacy} dan {terms} kami.",
     "agreeToTerms": "Saya bersetuju dengan {privacy} dan {terms}",
     "privacyPolicy": "Dasar Privasi",
     "termsOfService": "Terma Perkhidmatan",
@@ -131,7 +133,32 @@
     "confirmPassword": "Sahkan Kata Laluan",
     "signUpSuccessTitle": "Pendaftaran Berjaya",
     "signUpSuccessMessage": "Sila semak e-mel anda untuk mengesahkan akaun anda sebelum log masuk.",
-    "invalidCredentials": "E-mel atau kata laluan itu kelihatan tidak betul. Cuba lagi atau tetapkan semula kata laluan anda."
+    "invalidCredentials": "E-mel atau kata laluan itu kelihatan tidak betul. Cuba lagi atau tetapkan semula kata laluan anda.",
+    "gate": {
+      "scanLoginTitle": "Log masuk untuk imbas bahan",
+      "scanSignUpTitle": "Cipta akaun untuk mula mengimbas",
+      "scanSubtitle": "Tidak dapat membaca label? Halakan kamera ke senarai bahan dan lihat status Halal dalam beberapa saat.",
+      "orUseEmail": "atau guna e-mel"
+    },
+    "verifyEmail": {
+      "title": "Semak e-mel anda",
+      "message": "Kami telah menghantar kod ke {email}. Masukkan di sini untuk melengkapkan pendaftaran.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "Kod pengesahan",
+      "verify": "Sahkan dan teruskan",
+      "resend": "Hantar kod baharu",
+      "resendIn": "Hantar kod baharu dalam {seconds}s",
+      "resent": "Kod baharu dihantar. Semak peti masuk dan folder spam.",
+      "linkHint": "Anda juga boleh tekan pautan dalam e-mel.",
+      "invalidCode": "Kod itu tidak berjaya. Semak semula, atau hantar kod baharu.",
+      "notConfirmed": "E-mel anda belum disahkan.",
+      "enterCode": "Masukkan kod"
+    },
+    "passwordRules": {
+      "length": "Sekurang-kurangnya {min} aksara",
+      "notCommon": "Bukan kata laluan biasa (seperti 12345678)",
+      "weak": "Kata laluan itu terlalu mudah diteka. Cuba yang lebih panjang, atau campurkan perkataan dan nombor."
+    }
   },
   "updatePassword": {
     "subtitle": "Sila masukkan kata laluan yang kukuh untuk melindungi akaun anda.",
@@ -238,6 +265,10 @@
   "scanIngredients": {
     "title": "Imbas Bahan",
     "todayScans": "Imbasan Hari Ini: {digunakan} / {jumlah}",
+    "firstScan": {
+      "title": "Imbasan pertama selesai",
+      "message": "Syabas! Cuba pada label seterusnya yang anda tidak dapat baca."
+    },
     "help": "Bagaimana ia berfungsi",
     "tips": {
       "title": "Petua: Cara Mengimbas dengan Betul",
@@ -724,6 +755,10 @@
       "bio": "Bio",
       "bioPlaceholder": "Tulis bio ringkas...",
       "consentTitle": "Saya faham bahawa:",
+      "quickSetupTitle": "Hampir siap",
+      "quickSetupSubtitle": "Satu langkah ringkas, kemudian anda boleh mula.",
+      "quickSetupLaterHint": "Foto, bio dan lain-lain boleh ditambah kemudian di Edit Profil.",
+      "quickSetupContinue": "Teruskan",
       "consentContent1": "Tarikh lahir, kewarganegaraan dan jantina hanya digunakan untuk statistik tanpa nama dan tidak pernah dikongsi secara terbuka.",
       "consentContent2": "Bio saya mungkin boleh dilihat secara terbuka jika saya mendayakan \"Tunjukkan nama saya pada papan pendahulu\" dalam Tetapan.",
       "save": "Jimat",

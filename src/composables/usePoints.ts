@@ -28,7 +28,7 @@ const fallbackRules: Record<string, { points: number; label: string }> = {
 };
 
 // 🎉 Confetti helper
-function fireConfetti() {
+export function fireConfetti() {
     if (Capacitor.isNativePlatform()) {
         // 👉 Use Lottie for native. lottie-web is large and only needed here, so it is
         // loaded on demand instead of being part of the main bundle.

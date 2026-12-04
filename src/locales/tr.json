@@ -116,6 +116,8 @@
     "loggingIn": "Giriş yapılıyor...",
     "continueWithGoogle": "Google ile devam et",
     "continueWithLine": "LINE ile devam et",
+    "continueWithEmail": "E-posta ile devam et",
+    "byContinuing": "Devam ederek {privacy} ve {terms} metinlerini kabul etmiş olursun.",
     "agreeToTerms": "{privacy} ve {terms} kabul ediyorum",
     "privacyPolicy": "Gizlilik Politikası",
     "termsOfService": "Hizmet Şartları",
@@ -131,7 +133,32 @@
     "confirmPassword": "Şifreyi Onayla",
     "signUpSuccessTitle": "Kayıt Başarılı",
     "signUpSuccessMessage": "Lütfen giriş yapmadan önce hesabınızı onaylamak için e-postanızı kontrol edin.",
-    "invalidCredentials": "Bu e-posta veya şifre doğru görünmüyor. Tekrar deneyin veya şifrenizi sıfırlayın."
+    "invalidCredentials": "Bu e-posta veya şifre doğru görünmüyor. Tekrar deneyin veya şifrenizi sıfırlayın.",
+    "gate": {
+      "scanLoginTitle": "Malzemeleri taramak için giriş yap",
+      "scanSignUpTitle": "Taramak için hesap oluştur",
+      "scanSubtitle": "Etiketi okuyamıyor musun? Kamerayı içindekiler listesine tut ve Helal durumunu saniyeler içinde gör.",
+      "orUseEmail": "veya e-posta kullan"
+    },
+    "verifyEmail": {
+      "title": "E-postanı kontrol et",
+      "message": "{email} adresine bir kod gönderdik. Kaydı tamamlamak için buraya gir.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "Doğrulama kodu",
+      "verify": "Doğrula ve devam et",
+      "resend": "Yeni kod gönder",
+      "resendIn": "{seconds} sn sonra yeni kod gönder",
+      "resent": "Yeni kod gönderildi. Gelen kutunu ve spam klasörünü kontrol et.",
+      "linkHint": "E-postadaki bağlantıya da dokunabilirsin.",
+      "invalidCode": "Bu kod çalışmadı. Kontrol et veya yeni bir kod gönder.",
+      "notConfirmed": "E-postan henüz doğrulanmadı.",
+      "enterCode": "Kodu gir"
+    },
+    "passwordRules": {
+      "length": "En az {min} karakter",
+      "notCommon": "Yaygın bir şifre değil (12345678 gibi)",
+      "weak": "Bu şifre tahmin edilmesi çok kolay. Daha uzun bir şifre dene veya kelime ve rakamları karıştır."
+    }
   },
   "updatePassword": {
     "subtitle": "Hesabınızın güvenliğini sağlamak için lütfen güçlü bir şifre girin.",
@@ -238,6 +265,10 @@
   "scanIngredients": {
     "title": "Malzemeleri Tara",
     "todayScans": "Bugünkü Taramalar: {used} / {total}",
+    "firstScan": {
+      "title": "İlk tarama tamamlandı",
+      "message": "Harika! Okuyamadığın bir sonraki etikette de dene."
+    },
     "help": "Nasıl çalışır?",
     "tips": {
       "title": "İpuçları: Doğru Tarama Nasıl Yapılır?",
@@ -724,6 +755,10 @@
       "bio": "Biyografi",
       "bioPlaceholder": "Kısa bir biyografi yazın...",
       "consentTitle": "Bunu anlıyorum:",
+      "quickSetupTitle": "Neredeyse bitti",
+      "quickSetupSubtitle": "Kısa bir adım daha, sonra hazırsın.",
+      "quickSetupLaterHint": "Fotoğraf, biyografi ve diğerlerini daha sonra Profili Düzenle'den ekleyebilirsin.",
+      "quickSetupContinue": "Devam et",
       "consentContent1": "Doğum tarihi, uyruk ve cinsiyet yalnızca anonim istatistikler için kullanılır ve asla kamuya açıklanmaz.",
       "consentContent2": "Ayarlar'da \"Adımı skor tablosunda göster\" seçeneğini etkinleştirirsem Biyografim herkese açık olarak görünebilir.",
       "save": "Kaydetmek",

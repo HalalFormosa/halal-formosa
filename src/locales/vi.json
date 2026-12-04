@@ -116,6 +116,8 @@
     "loggingIn": "Đang đăng nhập...",
     "continueWithGoogle": "Tiếp tục với Google",
     "continueWithLine": "Tiếp tục với LINE",
+    "continueWithEmail": "Tiếp tục với email",
+    "byContinuing": "Bằng việc tiếp tục, bạn đồng ý với {privacy} và {terms} của chúng tôi.",
     "agreeToTerms": "Tôi đồng ý với {privacy} và {terms}",
     "privacyPolicy": "Chính sách quyền riêng tư",
     "termsOfService": "Điều khoản dịch vụ",
@@ -131,7 +133,32 @@
     "confirmPassword": "Xác nhận mật khẩu",
     "signUpSuccessTitle": "Đăng ký thành công",
     "signUpSuccessMessage": "Vui lòng kiểm tra email để xác nhận tài khoản trước khi đăng nhập.",
-    "invalidCredentials": "Email hoặc mật khẩu đó có vẻ không đúng. Hãy thử lại hoặc đặt lại mật khẩu của bạn."
+    "invalidCredentials": "Email hoặc mật khẩu đó có vẻ không đúng. Hãy thử lại hoặc đặt lại mật khẩu của bạn.",
+    "gate": {
+      "scanLoginTitle": "Đăng nhập để quét thành phần",
+      "scanSignUpTitle": "Tạo tài khoản để quét",
+      "scanSubtitle": "Không đọc được nhãn? Hướng camera vào danh sách thành phần và xem trạng thái Halal chỉ trong vài giây.",
+      "orUseEmail": "hoặc dùng email"
+    },
+    "verifyEmail": {
+      "title": "Kiểm tra email của bạn",
+      "message": "Chúng tôi đã gửi mã đến {email}. Nhập mã tại đây để hoàn tất đăng ký.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "Mã xác minh",
+      "verify": "Xác minh và tiếp tục",
+      "resend": "Gửi mã mới",
+      "resendIn": "Gửi mã mới sau {seconds} giây",
+      "resent": "Đã gửi mã mới. Hãy kiểm tra hộp thư đến và thư rác.",
+      "linkHint": "Bạn cũng có thể nhấn vào liên kết trong email.",
+      "invalidCode": "Mã này không đúng. Hãy kiểm tra lại hoặc gửi mã mới.",
+      "notConfirmed": "Email của bạn chưa được xác nhận.",
+      "enterCode": "Nhập mã"
+    },
+    "passwordRules": {
+      "length": "Ít nhất {min} ký tự",
+      "notCommon": "Không phải mật khẩu phổ biến (như 12345678)",
+      "weak": "Mật khẩu này quá dễ đoán. Hãy thử mật khẩu dài hơn, hoặc kết hợp chữ và số."
+    }
   },
   "updatePassword": {
     "subtitle": "Vui lòng nhập mật khẩu mạnh để bảo mật tài khoản của bạn.",
@@ -238,6 +265,10 @@
   "scanIngredients": {
     "title": "Quét thành phần",
     "todayScans": "Số lần quét hôm nay: {used} / {total}",
+    "firstScan": {
+      "title": "Đã quét lần đầu",
+      "message": "Tuyệt vời! Hãy thử với nhãn tiếp theo mà bạn không đọc được."
+    },
     "help": "Nó hoạt động như thế nào",
     "tips": {
       "title": "Lời khuyên: Cách quét chính xác",
@@ -724,6 +755,10 @@
       "bio": "Tiểu sử",
       "bioPlaceholder": "Viết tiểu sử ngắn...",
       "consentTitle": "Tôi hiểu rằng:",
+      "quickSetupTitle": "Sắp xong rồi",
+      "quickSetupSubtitle": "Chỉ một bước ngắn nữa thôi.",
+      "quickSetupLaterHint": "Bạn có thể thêm ảnh, giới thiệu và thông tin khác sau trong Chỉnh sửa hồ sơ.",
+      "quickSetupContinue": "Tiếp tục",
       "consentContent1": "Ngày sinh, quốc tịch và giới tính chỉ được sử dụng cho số liệu thống kê ẩn danh và không bao giờ được chia sẻ công khai.",
       "consentContent2": "Tiểu sử của tôi có thể hiển thị công khai nếu tôi bật \"Hiển thị tên của tôi trên bảng xếp hạng\" trong Cài đặt.",
       "save": "Cứu",

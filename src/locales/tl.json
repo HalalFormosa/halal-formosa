@@ -116,6 +116,8 @@
     "loggingIn": "Nagla-log in...",
     "continueWithGoogle": "Magpatuloy sa Google",
     "continueWithLine": "Magpatuloy sa LINE",
+    "continueWithEmail": "Magpatuloy gamit ang email",
+    "byContinuing": "Sa pagpapatuloy, sumasang-ayon ka sa aming {privacy} at {terms}.",
     "agreeToTerms": "Sumasang-ayon ako sa {privacy} at {terms}",
     "privacyPolicy": "Patakaran sa Privacy",
     "termsOfService": "Mga Tuntunin ng Serbisyo",
@@ -131,7 +133,32 @@
     "confirmPassword": "Kumpirmahin ang Password",
     "signUpSuccessTitle": "Matagumpay ang Pagpaparehistro",
     "signUpSuccessMessage": "Mangyaring suriin ang iyong email upang kumpirmahin ang iyong account bago mag-log in.",
-    "invalidCredentials": "Mukhang mali ang email o password na iyan. Subukan muli o i-reset ang iyong password."
+    "invalidCredentials": "Mukhang mali ang email o password na iyan. Subukan muli o i-reset ang iyong password.",
+    "gate": {
+      "scanLoginTitle": "Mag-sign in para i-scan ang mga sangkap",
+      "scanSignUpTitle": "Gumawa ng account para mag-scan",
+      "scanSubtitle": "Hindi mabasa ang label? Itutok ang camera sa listahan ng sangkap at makita ang Halal status sa loob ng ilang segundo.",
+      "orUseEmail": "o gumamit ng email"
+    },
+    "verifyEmail": {
+      "title": "Tingnan ang iyong email",
+      "message": "Nagpadala kami ng code sa {email}. Ilagay ito rito para matapos ang pag-sign up.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "Verification code",
+      "verify": "I-verify at magpatuloy",
+      "resend": "Magpadala ng bagong code",
+      "resendIn": "Magpadala ng bagong code sa loob ng {seconds}s",
+      "resent": "Naipadala na ang bagong code. Tingnan ang inbox at spam folder.",
+      "linkHint": "Puwede mo ring i-tap ang link sa email.",
+      "invalidCode": "Hindi gumana ang code na iyon. Suriin ito, o magpadala ng bago.",
+      "notConfirmed": "Hindi pa kumpirmado ang iyong email.",
+      "enterCode": "Ilagay ang code"
+    },
+    "passwordRules": {
+      "length": "Hindi bababa sa {min} character",
+      "notCommon": "Hindi karaniwang password (gaya ng 12345678)",
+      "weak": "Masyadong madaling hulaan ang password na iyan. Subukan ang mas mahaba, o paghaluin ang mga salita at numero."
+    }
   },
   "updatePassword": {
     "subtitle": "Mangyaring magpasok ng malakas na password upang ma-secure ang iyong account.",
@@ -238,6 +265,10 @@
   "scanIngredients": {
     "title": "I-scan ang mga sangkap",
     "todayScans": "Mga Pag-scan Ngayon: {used} / {total}",
+    "firstScan": {
+      "title": "Tapos na ang unang scan",
+      "message": "Magaling! Subukan ito sa susunod na label na hindi mo mabasa."
+    },
     "help": "Paano ito gumagana",
     "tips": {
       "title": "Mga Tip: Paano Mag-scan ng Tama",
@@ -724,6 +755,10 @@
       "bio": "Bio",
       "bioPlaceholder": "Sumulat ng maikling bio...",
       "consentTitle": "Naiintindihan ko na:",
+      "quickSetupTitle": "Malapit na",
+      "quickSetupSubtitle": "Isang mabilis na hakbang na lang.",
+      "quickSetupLaterHint": "Puwede kang magdagdag ng larawan, bio at iba pa mamaya sa I-edit ang Profile.",
+      "quickSetupContinue": "Magpatuloy",
       "consentContent1": "Ang petsa ng kapanganakan, nasyonalidad, at kasarian ay ginagamit lamang para sa mga hindi kilalang istatistika at hindi kailanman ibinahagi sa publiko.",
       "consentContent2": "Maaaring makita ng publiko ang Aking Bio kung ie-enable ko ang \"Ipakita ang aking pangalan sa leaderboard\" sa Mga Setting.",
       "save": "I-save",
