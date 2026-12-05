@@ -79,7 +79,8 @@ describe('TourSpotlight', () => {
         target.remove()
         const w = mountIt()
         await vi.advanceTimersByTimeAsync(700)
-        expect(w.emitted('next')).toHaveLength(1)
+        expect(w.emitted('missing')).toHaveLength(1)
+        expect(w.emitted('next')).toBeUndefined()
     })
 
     it('does not skip forward when the target is there', async () => {

@@ -13,6 +13,7 @@
       :skip-label="t('tour.skip')"
       @next="onNext"
       @skip="skip"
+      @missing="next"
       @target-tap="targetTapped"
   />
 </template>

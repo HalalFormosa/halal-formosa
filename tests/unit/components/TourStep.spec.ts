@@ -76,6 +76,14 @@ describe('TourStep', () => {
         expect(w.emitted('next')).toBeUndefined()
     })
 
+    it('a missing target moves the tour on without telling the screen (no navigation)', async () => {
+        target.remove()
+        const w = mountIt()
+        await new Promise((r) => setTimeout(r, 900))
+        expect(currentTourStep(1)).toBe('scan-photo')
+        expect(w.emitted('next')).toBeUndefined()
+    })
+
     it('Skip ends the tour for good', async () => {
         const w = mountIt()
         await new Promise((r) => setTimeout(r, 20))

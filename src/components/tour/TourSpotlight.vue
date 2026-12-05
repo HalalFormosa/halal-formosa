@@ -42,6 +42,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   next: []
   skip: []
+  /** The element to point at never appeared: nothing was shown, the screen should do nothing */
+  missing: []
   'target-tap': []
 }>()
 
@@ -102,7 +104,7 @@ function find(attempt = 0) {
   }
   if (attempt >= FIND_ATTEMPTS) {
     // Nothing to point at (for example the method picker is not shown): move on quietly
-    emit('next')
+    emit('missing')
     return
   }
   findTimer = setTimeout(() => find(attempt + 1), FIND_EVERY_MS)
