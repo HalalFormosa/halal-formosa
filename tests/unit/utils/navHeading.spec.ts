@@ -126,6 +126,26 @@ describe('createTravelHeading', () => {
     expect(t.get(30000)).toBeCloseTo(45, 0)
   })
 
+  it('a moped at 11 km/h keeps its direction through a stretch of poor GPS (no compass takeover)', () => {
+    const t = createTravelHeading()
+    const ride = walk(40, 15, 3)
+    ride.forEach((f) => t.push(f))
+    // 20 s of fixes worse than the accuracy limit, but still reporting the speed: the rider has not stopped
+    const poor = walk(40, 20, 3, 15_000, 3 * 15).map((f) => ({ ...f, accuracy: 40, heading: null }))
+    poor.forEach((f) => t.push(f))
+    expect(t.get(poor.at(-1)!.at)).toBeCloseTo(40, 0)
+  })
+
+  it('a moped at 9 km/h keeps its direction through a long red light', () => {
+    const t = createTravelHeading()
+    const ride = walk(200, 15, 2.6)
+    ride.forEach((f) => t.push(f))
+    const last = ride.at(-1)!
+    const stopped = { ...offset(200, 2.6 * 15), heading: null, speed: 0, accuracy: 5 }
+    for (let i = 1; i <= 60; i++) t.push({ ...stopped, at: last.at + i * 1000 })
+    expect(t.get(last.at + 60_000)).toBeCloseTo(200, 0)
+  })
+
   it('does not start moving from GPS jitter while standing still', () => {
     const t = createTravelHeading()
     // Wanders a few metres around one spot, with noisy courses

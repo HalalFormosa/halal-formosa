@@ -168,6 +168,7 @@ ion-tabs > ion-router-outlet {
   justify-content: center;
   align-items: center;
   gap: 6px;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
 }
 
 ion-tab-button {
@@ -239,5 +240,14 @@ ion-tab-button ion-label {
   border: 2px solid var(--card-bg);
   box-shadow: 0 0 5px rgba(var(--ion-color-danger-rgb), 0.5);
   z-index: 10001; /* Stay above ion-modal sheet */
+}
+</style>
+
+<!-- Not scoped on purpose: the class is on <body>, set by ExploreView while navigation mode is on -->
+<style>
+body.explore-nav-active #footer-tabs {
+  transform: translateY(calc(100% + 40px));
+  opacity: 0;
+  pointer-events: none;
 }
 </style>

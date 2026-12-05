@@ -1,5 +1,5 @@
 <template>
-  <ion-page>
+  <ion-page :class="{ 'explore-nav': navActive }">
     <ion-header ref="exploreHeaderRef" class="explore-header" :class="{ 'is-native': isNative && !isDonor, 'solid-bg': viewMode === 'list', 'house-ad-top': houseAdAtTop }">
       <!-- Native AdMob banner. When it fails and the house ad takes over,
            shrink the reserved 65px slot to just the status-bar inset so the
@@ -134,6 +134,8 @@
         <div
           v-if="isSmallScreen && !loadingCategories && visibleCategories.length > 0"
           class="quick-filters-bar"
+          :class="{ 'nav-collapsed': navActive }"
+          :style="{ transformOrigin: quickBarOrigin }"
         >
           <div class="quick-filters-scroll">
             <ion-chip
@@ -1130,6 +1132,7 @@ import {supabase} from '@/plugins/supabaseClient'
 import { isMemberSession } from '@/utils/guestAwareness'
 import {notifyFetchError, notifySlowConnection} from '@/utils/offlineFeedback'
 import { placeMapsUrl } from '@/utils/mapsLink'
+import { metersBetween } from '@/utils/navHeading'
 import {withTimeoutRetry} from '@/utils/requestTimeout'
 import {getPlaceCardImage, placeThumbFallbackUrl} from '@/utils/imageHelpers'
 import { handOffPlace } from '@/services/detailHandoff'
@@ -1546,14 +1549,41 @@ const navActive = computed(() => navMode.value && followUser.value && isPageActi
 const navPillTop = ref<number | null>(null)
 let navPillTimer: ReturnType<typeof setTimeout> | null = null
 const flashNavPill = () => {
-  const headerEl = exploreHeaderRef.value?.$el as HTMLElement | undefined
-  navPillTop.value = Math.round((headerEl?.getBoundingClientRect().bottom ?? 120) + 12)
   if (navPillTimer) clearTimeout(navPillTimer)
-  navPillTimer = setTimeout(() => { navPillTop.value = null }, 1800)
+  // After the quick filters have folded away, so the label sits under the shorter header
+  navPillTimer = setTimeout(() => {
+    const headerEl = exploreHeaderRef.value?.$el as HTMLElement | undefined
+    navPillTop.value = Math.round((headerEl?.getBoundingClientRect().bottom ?? 120) + 12)
+    navPillTimer = setTimeout(() => { navPillTop.value = null }, 1800)
+  }, 420)
 }
 watch(navActive, (on) => { if (!on) navPillTop.value = null })
 const showAvatarPicker = ref(false)
 watch(navActive, (on) => { if (!on) showAvatarPicker.value = false })
+
+// Navigation mode clears the screen for the road: the quick filters fold into the filter button and the
+// tab bar slides down. Both come back when navigation ends.
+const quickBarOrigin = ref('100% 0%')
+watch(navActive, (on) => {
+  if (on) {
+    // Shrink toward the filter button: aim the scale origin at its centre
+    const header = exploreHeaderRef.value?.$el as HTMLElement | undefined
+    const bar = header?.querySelector<HTMLElement>('.quick-filters-bar')
+    const btn = header?.querySelector<HTMLElement>('.filter-toggle-btn')
+    if (bar && btn) {
+      const b = bar.getBoundingClientRect()
+      const f = btn.getBoundingClientRect()
+      quickBarOrigin.value = `${Math.round(f.left + f.width / 2 - b.left)}px ${Math.round(f.top + f.height / 2 - b.top)}px`
+    }
+  }
+  document.body.classList.toggle('explore-nav-active', on)
+  // A pin's card must not pan the map away from the user
+  infoWindow?.setOptions({ disableAutoPan: on })
+})
+onUnmounted(() => document.body.classList.remove('explore-nav-active'))
+
+// In navigation mode the card strip lists only places really near the user (tiered partners still show)
+const NAV_NEAR_M = 500
 
 // Where the icon sits: three quarters of the way down the part of the map
 // that is not covered by the header or the place cards.
@@ -2471,6 +2501,12 @@ const visibleMapLocations = computed(() => {
     outOfViewGoldKept = true
     return true
   })
+
+  // Navigation mode: only places really near the user, plus tiered partners
+  const me = userLocation.value
+  if (navActive.value && me) {
+    filtered = filtered.filter(p => p.partner_tier || metersBetween(me, p.position) <= NAV_NEAR_M)
+  }
 
   // Limit to max 25 cards to keep DOM lightweight
   const maxCards = MAP_STRIP_MAX_CARDS
@@ -3452,12 +3488,15 @@ const selectPlace = (place: Place) => {
   // Calculate offset to center info card (~100px North)
   const latOffset = 100 * 360 / (256 * Math.pow(2, targetZoom))
   
-  followUser.value = false
-  mapInstance.panTo({
-    lat: place.position.lat + latOffset,
-    lng: place.position.lng
-  })
-  mapInstance.setZoom(targetZoom)
+  // In navigation mode the camera stays on the user: the pin's card opens where it is
+  if (!navActive.value) {
+    followUser.value = false
+    mapInstance.panTo({
+      lat: place.position.lat + latOffset,
+      lng: place.position.lng
+    })
+    mapInstance.setZoom(targetZoom)
+  }
 
   const m = markerMap.get(place.id)
   if (m && infoWindow && mapInstance) {
@@ -3524,8 +3563,10 @@ const initCardObserver = () => {
                 if (mapInstance && isUserScrollingList.value) {
                    const currentZoom = mapInstance.getZoom() || 14
                    const latOffset = 100 * 360 / (256 * Math.pow(2, currentZoom))
-                   followUser.value = false
-                   mapInstance.panTo({ lat: p.position.lat + latOffset, lng: p.position.lng });
+                   if (!navActive.value) {
+                     followUser.value = false
+                     mapInstance.panTo({ lat: p.position.lat + latOffset, lng: p.position.lng });
+                   }
                    
                    const m = markerMap.get(p.id)
                    if (m && infoWindow && mapInstance) {
@@ -4470,6 +4511,24 @@ button.gm-ui-hover-effect > span {
   pointer-events: auto;
   z-index: 1001;
   position: relative;
+  max-height: 80px;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease,
+    max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s ease;
+}
+
+/* Navigation mode: fold into the filter button (the origin is set from its position) */
+.quick-filters-bar.nav-collapsed {
+  transform: scale(0.04);
+  opacity: 0;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  pointer-events: none;
+}
+
+/* Navigation mode: the tab bar slides away, so the cards and buttons drop to the bottom edge */
+.explore-nav {
+  --floating-tab-bar-offset: calc(12px + var(--safe-area-inset-bottom));
 }
 
 .quick-filters-scroll {
@@ -5461,6 +5520,7 @@ button.gm-ui-hover-effect > span {
 /* FLOATING RESULTS BAR (HORIZONTAL SLIDER) */
 .floating-results-bar {
   position: absolute;
+  transition: bottom 0.35s ease;
   bottom: var(--floating-tab-bar-offset);
   left: 0;
   right: 0;

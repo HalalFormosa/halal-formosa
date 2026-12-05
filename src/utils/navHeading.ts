@@ -35,8 +35,8 @@ export const AGREE_DEG = 45
 export const COURSE_VS_TRACK_MAX_DEG = 60
 /** Keep the last direction this long after the user stops on foot... */
 export const HOLD_MS = 10000
-/** ...or this long after riding or driving (faster than ~14 km/h). */
-export const VEHICLE_SPEED = 4
+/** ...or this long after riding or driving (faster than ~9 km/h: a brisk walk or jog stays under it). */
+export const VEHICLE_SPEED = 2.5
 export const HOLD_VEHICLE_MS = 5 * 60_000
 
 export interface Fix {
@@ -80,6 +80,13 @@ export function createTravelHeading() {
 
   const holdMs = () => (vehicle ? HOLD_VEHICLE_MS : HOLD_MS)
 
+  /** The user is still moving (speed known) though this fix gives no direction: keep the last one. */
+  function keepAlive(at: number, speed: number | null | undefined) {
+    if (!moving || speed == null || speed < COURSE_MIN_SPEED) return
+    lastMovingAt = at
+    if (speed >= VEHICLE_SPEED) vehicle = true
+  }
+
   /** Bearing and speed over the shortest recent stretch that is clearly longer than the GPS noise. */
   function trackOf(now: Point, accuracy: number | null): { bearing: number; speed: number } | null {
     const need = Math.max(TRACK_MIN_M, Math.min(accuracy ?? 0, MAX_ACCURACY_M))
@@ -97,6 +104,9 @@ export function createTravelHeading() {
       if (fix.lat == null || fix.lng == null) return
       if (fix.accuracy != null && fix.accuracy > MAX_ACCURACY_M) {
         courseRun = 0
+        // Too rough to give a direction, but a speed still says the user has not stopped:
+        // keep the direction instead of letting the hold run out (the compass would take over)
+        keepAlive(fix.at, fix.speed)
         return
       }
       const p: Point = { lat: fix.lat, lng: fix.lng, at: fix.at }
@@ -120,6 +130,7 @@ export function createTravelHeading() {
 
       if (dir == null) {
         agreeRun = 0
+        keepAlive(fix.at, fix.speed ?? tr?.speed ?? null)
       } else {
         agreeRun = lastDir != null && Math.abs(angleDiff(lastDir, dir)) <= AGREE_DEG ? agreeRun + 1 : 1
         if (moving || agreeRun >= FIXES_TO_START) {
