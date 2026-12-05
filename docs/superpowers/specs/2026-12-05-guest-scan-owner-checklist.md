@@ -1,6 +1,8 @@
 # Guest scan: owner checklist
 
-Date: 2026-12-05. Status: the code is finished on branch `guest-scan` and is switched off. Nothing below has been done in production yet. Spec: `2026-12-05-guest-first-scan-design.md`. Audit: `2026-12-05-guest-scan-audit.md`.
+Date: 2026-12-05. Status: code finished on branch `guest-scan`, switched off. Steps a, b, c, d, e, e2 DONE 2026-12-05 (migration applied; GUEST_IP_SALT set; all 8 edge functions deployed and smoke-tested; anonymous sign-ins on; network-address header verified). Steps f to i are still open.
+
+e2 result (2026-12-05): called google-ocr as a test guest with a fake `X-Forwarded-For: 1.2.3.4`. Supabase's proxy sets `cf-connecting-ip` to the real caller address; the fake value did not reach the function at all, and `x-forwarded-for` held the real address plus a proxy address. `clientIp` picked the `cf-connecting-ip` value. The limit cannot be dodged with a fake header. Temporary log line removed (google-ocr v69), test guest deleted. Spec: `2026-12-05-guest-first-scan-design.md`. Audit: `2026-12-05-guest-scan-audit.md`.
 
 ## Where production stands today
 - `enforce_ocr_auth` is `'true'`. Leave it as it is.

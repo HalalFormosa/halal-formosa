@@ -10,10 +10,9 @@ export type GuestReason = 'ok' | 'disabled' | 'used' | 'attempts' | 'device' | '
 // non-empty x-forwarded-for entry. Never the FIRST x-forwarded-for entry: a client can send its own
 // x-forwarded-for header, and proxies append to it, so the first entry is whatever the client chose.
 //
-// UNVERIFIED: which header Supabase's edge proxy actually sets (and whether it appends the real address as the
-// last x-forwarded-for entry or overwrites the header) cannot be checked from the repo. Before switching guest
-// scan on, call google-ocr once as a test guest with a fake X-Forwarded-For and log the headers to confirm the
-// value used here is the real address (see the owner checklist).
+// VERIFIED 2026-12-05 on production: Supabase's proxy sets cf-connecting-ip to the real caller address, and a
+// client-sent X-Forwarded-For value did not reach the function. The x-forwarded-for fallback would give a proxy
+// address, so it is only a last resort.
 export function clientIp(headers: Headers): string {
   for (const name of ['cf-connecting-ip', 'x-real-ip']) {
     const v = (headers.get(name) ?? '').trim()
