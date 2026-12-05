@@ -263,6 +263,14 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "Neden",
+      "whatToDo": "Ne yapmalı",
+      "syubhahAction": "Ambalajda helal logosu arayın veya almadan önce satıcıya sorun.",
+      "haramAction": "Bu ürünü almamak en iyisi.",
+      "readAbout": "{name} hakkında okuyun",
+      "generic": "Etiketinde {names} yazdığı için işaretlendi."
+    },
     "title": "Malzemeleri Tara",
     "todayScans": "Bugünkü Taramalar: {used} / {total}",
     "firstScan": {

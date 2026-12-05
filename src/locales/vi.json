@@ -263,6 +263,14 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "Lý do",
+      "whatToDo": "Nên làm gì",
+      "syubhahAction": "Tìm logo halal trên bao bì, hoặc hỏi cửa hàng trước khi mua.",
+      "haramAction": "Tốt nhất là bỏ qua sản phẩm này.",
+      "readAbout": "Đọc về {name}",
+      "generic": "Được đánh dấu vì nhãn ghi {names}."
+    },
     "title": "Quét thành phần",
     "todayScans": "Số lần quét hôm nay: {used} / {total}",
     "firstScan": {

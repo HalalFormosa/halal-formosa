@@ -382,6 +382,14 @@
     "seeAllLocations": "查看所有地點"
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "為什麼",
+      "whatToDo": "建議做法",
+      "syubhahAction": "請找包裝上的清真標章，或購買前先詢問店家。",
+      "haramAction": "建議不要購買這項產品。",
+      "readAbout": "了解{name}",
+      "generic": "成分表中含有 {names}，因此被標記。"
+    },
     "title": "掃描成分",
     "aiErrors": {
       "unavailable": "AI 說明暫時無法使用，請稍後再試。",

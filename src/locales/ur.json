@@ -263,6 +263,14 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "وجہ",
+      "whatToDo": "کیا کریں",
+      "syubhahAction": "پیکٹ پر حلال لوگو تلاش کریں، یا خریدنے سے پہلے دکاندار سے پوچھ لیں۔",
+      "haramAction": "بہتر ہے اسے نہ خریدیں۔",
+      "readAbout": "{name} کے بارے میں پڑھیں",
+      "generic": "اس پر نشان اس لیے لگا کہ لیبل میں {names} درج ہے۔"
+    },
     "title": "اسکین کے اجزاء",
     "todayScans": "آج اسکینز: {used} / {total}",
     "firstScan": {

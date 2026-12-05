@@ -373,6 +373,14 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "为什么",
+      "whatToDo": "建议做法",
+      "syubhahAction": "请查看包装上的清真标志，或购买前先询问商家。",
+      "haramAction": "建议不要购买这款产品。",
+      "readAbout": "了解{name}",
+      "generic": "成分表中含有 {names}，因此被标记。"
+    },
     "title": "扫描成分",
     "todayScans": "今日扫描：{used} / {total}",
     "firstScan": {

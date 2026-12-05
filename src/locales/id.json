@@ -589,6 +589,14 @@
     "pro": "Pro"
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "Alasannya",
+      "whatToDo": "Yang bisa dilakukan",
+      "syubhahAction": "Cari logo halal di kemasan, atau tanya ke toko sebelum membeli.",
+      "haramAction": "Sebaiknya jangan dibeli.",
+      "readAbout": "Baca tentang {name}",
+      "generic": "Ditandai karena label mencantumkan {names}."
+    },
     "title": "Scan Komposisi",
     "aiErrors": {
       "unavailable": "Penjelasan AI sedang tidak tersedia. Silakan coba lagi nanti.",

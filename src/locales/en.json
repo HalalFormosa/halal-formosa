@@ -379,6 +379,14 @@
     "seeAllLocations": "See All Locations"
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "Why",
+      "whatToDo": "What to do",
+      "syubhahAction": "Look for a halal logo on the pack, or ask the shop before you buy.",
+      "haramAction": "Best to skip this one.",
+      "readAbout": "Read about {name}",
+      "generic": "Flagged because the label lists {names}."
+    },
     "title": "Scan Ingredients",
     "aiErrors": {
       "unavailable": "AI explanation is temporarily unavailable. Please try again later.",

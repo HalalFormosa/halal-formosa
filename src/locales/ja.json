@@ -263,6 +263,14 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "理由",
+      "whatToDo": "対処方法",
+      "syubhahAction": "パッケージのハラールロゴを探すか、購入前にお店に確認してください。",
+      "haramAction": "この商品は避けるのがおすすめです。",
+      "readAbout": "{name}について読む",
+      "generic": "ラベルに{names}が含まれているため、注意が表示されています。"
+    },
     "title": "スキャン成分",
     "todayScans": "今日のスキャン数: {used} / {total}",
     "firstScan": {

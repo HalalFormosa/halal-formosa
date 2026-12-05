@@ -263,6 +263,14 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "เหตุผล",
+      "whatToDo": "ควรทำอย่างไร",
+      "syubhahAction": "มองหาโลโก้ฮาลาลบนบรรจุภัณฑ์ หรือสอบถามร้านค้าก่อนซื้อ",
+      "haramAction": "ควรข้ามผลิตภัณฑ์นี้ไป",
+      "readAbout": "อ่านเกี่ยวกับ {name}",
+      "generic": "ถูกทำเครื่องหมายเพราะฉลากระบุ {names}"
+    },
     "title": "สแกนส่วนผสม",
     "todayScans": "สแกนวันนี้: {used} / {total}",
     "firstScan": {

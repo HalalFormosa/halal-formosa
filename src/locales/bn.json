@@ -263,6 +263,14 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "কারণ",
+      "whatToDo": "কী করবেন",
+      "syubhahAction": "প্যাকেটে হালাল লোগো খুঁজুন, অথবা কেনার আগে দোকানিকে জিজ্ঞেস করুন।",
+      "haramAction": "এটি না কেনাই ভালো।",
+      "readAbout": "{name} সম্পর্কে পড়ুন",
+      "generic": "লেবেলে {names} থাকায় এটি চিহ্নিত হয়েছে।"
+    },
     "title": "স্ক্যান উপাদান",
     "todayScans": "আজ স্ক্যান: {used} / {total}",
     "firstScan": {

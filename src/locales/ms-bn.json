@@ -263,6 +263,14 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "Sebabnya",
+      "whatToDo": "Apa yang boleh dilakukan",
+      "syubhahAction": "Cari logo halal pada bungkusan, atau tanya kedai sebelum membeli.",
+      "haramAction": "Lebih baik jangan beli.",
+      "readAbout": "Baca tentang {name}",
+      "generic": "Ditanda kerana label menyenaraikan {names}."
+    },
     "title": "Imbas Bahan",
     "todayScans": "Imbasan Hari Ini: {digunakan} / {jumlah}",
     "firstScan": {

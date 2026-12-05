@@ -263,6 +263,14 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "Bakit",
+      "whatToDo": "Ano ang gagawin",
+      "syubhahAction": "Maghanap ng halal logo sa pakete, o magtanong sa tindahan bago bumili.",
+      "haramAction": "Mas mabuting huwag na itong bilhin.",
+      "readAbout": "Basahin ang tungkol sa {name}",
+      "generic": "Namarkahan dahil nakalista sa label ang {names}."
+    },
     "title": "I-scan ang mga sangkap",
     "todayScans": "Mga Pag-scan Ngayon: {used} / {total}",
     "firstScan": {

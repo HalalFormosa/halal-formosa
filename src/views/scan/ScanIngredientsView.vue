@@ -395,8 +395,15 @@
           </ion-button>
           </div>
 
+          <!-- Why it was flagged and what to do next (Syubhah / Haram of this scan only) -->
+          <VerdictNextStep
+              v-if="displayStatus && displayStatus === autoStatus"
+              :status="displayStatus"
+              :highlights="sortedFlagged"
+          />
+
           <!-- AI Summary -->
-          <div v-if="isDonor && (loadingSummary || overallNote || errorSummary)" class="ai-summary-card animate__animated animate__fadeInUp">
+          <div v-if="isDonor &&(loadingSummary || overallNote || errorSummary)" class="ai-summary-card animate__animated animate__fadeInUp">
             <h3 class="ai-summary-title">🤖 {{ $t('scanIngredients.aiSummary.title') }}</h3>
             
             <!-- Initial Loader -->
@@ -802,6 +809,7 @@ import ScanLimitSheet from '@/components/scan/ScanLimitSheet.vue'
 import { celebrateFirstScan } from '@/composables/useFirstScanCelebration'
 import ScanOverlay from '@/components/scan/ScanOverlay.vue'
 import VerdictBand from '@/components/scan/VerdictBand.vue'
+import VerdictNextStep from '@/components/scan/VerdictNextStep.vue'
 import { playVerdictTransition } from '@/utils/verdictTransition'
 import { fadeOutLeave } from '@/utils/fadeOutLeave'
 import ScanResultsHero from '@/components/scan/ScanResultsHero.vue'

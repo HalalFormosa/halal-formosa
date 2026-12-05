@@ -263,6 +263,14 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "السبب",
+      "whatToDo": "ما العمل",
+      "syubhahAction": "ابحث عن شعار الحلال على العبوة، أو اسأل البائع قبل الشراء.",
+      "haramAction": "الأفضل تجنّب هذا المنتج.",
+      "readAbout": "اقرأ عن {name}",
+      "generic": "تم وضع علامة عليه لأن الملصق يذكر {names}."
+    },
     "title": "مسح المكونات",
     "todayScans": "عمليات المسح اليوم: {used} / {total}",
     "firstScan": {

@@ -263,6 +263,14 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "कारण",
+      "whatToDo": "क्या करें",
+      "syubhahAction": "पैकेट पर हलाल लोगो देखें, या खरीदने से पहले दुकानदार से पूछ लें।",
+      "haramAction": "बेहतर है इसे न खरीदें।",
+      "readAbout": "{name} के बारे में पढ़ें",
+      "generic": "लेबल पर {names} लिखा होने के कारण इसे चिह्नित किया गया है।"
+    },
     "title": "सामग्री स्कैन करें",
     "todayScans": "आज के स्कैन: <span class='var'>प्रयुक्त</span> / <span class='var'>कुल</span>",
     "firstScan": {

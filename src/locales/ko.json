@@ -263,6 +263,14 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "이유",
+      "whatToDo": "해야 할 일",
+      "syubhahAction": "포장지의 할랄 로고를 찾아보거나, 구매 전에 매장에 문의하세요.",
+      "haramAction": "이 제품은 피하는 것이 좋습니다.",
+      "readAbout": "{name} 알아보기",
+      "generic": "라벨에 {names}이(가) 적혀 있어 표시되었습니다."
+    },
     "title": "성분 스캔",
     "todayScans": "오늘 스캔: {used} / {total}",
     "firstScan": {
