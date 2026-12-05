@@ -8,7 +8,8 @@ import { canManageLocation } from '@/composables/useStoreAccess';
 import { toastController } from '@ionic/vue';
 import { i18n } from '@/i18n';
 import { resolveGuestScanAccess } from '@/router/guestScanGuard';
-import { guestBlockedFromRoute, needsProfileSetup } from '@/utils/guestAwareness';
+import { guestBlockedFromRoute, guestMainScanRedirect, needsProfileSetup } from '@/utils/guestAwareness';
+import { isGuestUser } from '@/services/GuestScanService';
 
 const isIos = Capacitor.getPlatform() === 'ios';
 // LevelPlay mediation (ironSource, with AdMob wired in as one of its mediated
@@ -256,9 +257,13 @@ const routes: Array<RouteRecordRaw> = [
       // instead of opening this page first and forwarding from it (that flashed the picker).
       // Camera and Gallery are actions on this page, so they still open it. Moving between scan
       // screens (mode switcher, Back) is left alone so the picker stays reachable.
-      beforeEnter: (_to, from) => {
+      beforeEnter: async (_to, from) => {
         if (from.path.startsWith('/scan')) return true
         const method = defaultScanMethod.value
+        if (method !== 'auto' && method !== 'live') return true
+        // A guest only gets this screen (Auto Capture and Live Scan send them back here), so a
+        // remembered mode must not forward them, or the two redirects would loop.
+        if (await isGuestSessionNow()) return true
         if (method === 'auto') return '/scan/auto'
         if (method === 'live' && isLiveVerdictSupported()) return '/scan/live'
         return true
@@ -602,6 +607,15 @@ const routes: Array<RouteRecordRaw> = [
 
 ];
 
+async function isGuestSessionNow(): Promise<boolean> {
+    try {
+        const { data } = await supabase.auth.getSession()
+        return isGuestUser(data.session?.user)
+    } catch {
+        return false
+    }
+}
+
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes
@@ -652,6 +666,10 @@ router.beforeEach(async (to, from, next) => {
         if (guestResult.kind === 'redirect') return next(guestResult.to)
         if (guestResult.kind === 'guest') return next()
     }
+
+    // 👤 A guest only gets the main scanner: Auto Capture and Live Scan (Pro) go back to /scan.
+    const guestScanPath = guestMainScanRedirect(to.path, session?.user)
+    if (guestScanPath) return next({ path: guestScanPath, replace: true })
 
     // 🚫 Needs auth but not logged in. A guest (anonymous scan session) counts as not logged
     // in here, except on the scanner screens.

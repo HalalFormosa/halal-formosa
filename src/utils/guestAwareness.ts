@@ -55,6 +55,18 @@ export function authSetupFor(event: string, previousUser: MaybeUser, user: Maybe
  * A guest may open the scanner screens (the server meters the scan itself) but no other page that
  * needs an account: those send a guest to sign in, exactly like a visitor.
  */
+/**
+ * A guest only gets the main scanner. Auto Capture and Live Scan (Pro) send them back to /scan,
+ * where the one free scan is metered and the sign-in card is shown.
+ */
+const MEMBER_ONLY_SCAN_MODES = ['/scan/auto', '/scan/live']
+
+export function guestMainScanRedirect(path: string, user: MaybeUser): string | null {
+    if (!isGuestUser(user)) return null
+    const clean = path.length > 1 ? path.replace(/\/+$/, '') : path
+    return MEMBER_ONLY_SCAN_MODES.includes(clean) ? '/scan' : null
+}
+
 export function guestBlockedFromRoute(
     path: string,
     meta: { requiresAuth?: unknown; guestScan?: unknown },

@@ -37,6 +37,11 @@
 
         <!-- Sheet -->
         <div class="auth-sheet">
+          <!-- A guest who used their free scan. Their anonymous session stays until they sign in
+               with Google, Apple, LINE or email, which replaces it. -->
+          <p v-if="guestLimitReached" class="guest-limit-note" role="status" data-testid="guest-limit-note">
+            {{ $t('guestScan.limitReached', 'Sign in to scan more') }}
+          </p>
           <form @submit.prevent="login">
             <!-- Agreement by continuing (owner decision 2026-12-05): nothing to tick
                  before the sign-in buttons work. -->
@@ -265,6 +270,8 @@ async function openLegal(url: string) {
 const router = useRouter();
 const route = useRoute();
 const { reason, redirect } = useAuthGate(route);
+// Sent here by the scanner after a guest's free scan was used (see GUEST_LIMIT_LOGIN).
+const guestLimitReached = computed(() => route.query.reason === 'guest_limit');
 
 // Initialize hCaptcha on mount
 onMounted(async () => {
@@ -547,6 +554,15 @@ function goToSignUp() {
 
 
 <style>
+.guest-limit-note {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(230, 126, 34, 0.12);
+  border: 1px solid rgba(230, 126, 34, 0.45);
+  font-weight: 600;
+  text-align: center;
+}
 /* =========================
    AUTH PAGE BASE
 ========================= */

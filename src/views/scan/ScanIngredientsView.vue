@@ -221,7 +221,7 @@
         </div>
 
         <!-- Daily Scan Counter -->
-        <div style="margin-bottom: 8px;" v-if="todayScanCount !== null">
+        <div style="margin-bottom: 8px;" v-if="todayScanCount !== null && !isGuest">
           <ion-chip color="primary" style="width: 100%; justify-content: center; height: 32px;">
             <ion-icon :icon="scanOutline"></ion-icon>
             <ion-label>
@@ -294,12 +294,13 @@
                 <span class="mode-tile-name">{{ $t('scanIngredients.scan.gallery') }}</span>
                 <span class="mode-tile-hint">{{ $t('scanIngredients.scan.galleryHint') }}</span>
               </button>
-              <button type="button" class="mode-tile" @click="pickMethod('auto')">
+              <!-- A guest only gets the main scanner (camera / gallery). -->
+              <button v-if="!isGuest" type="button" class="mode-tile" @click="pickMethod('auto')">
                 <ion-icon :icon="scanOutline" />
                 <span class="mode-tile-name">{{ $t('scanIngredients.autoScan.label') }}</span>
                 <span class="mode-tile-hint">{{ $t('scanIngredients.scan.autoHint') }}</span>
               </button>
-              <button v-if="liveVerdictSupported" type="button" class="mode-tile" @click="pickMethod('live')">
+              <button v-if="liveVerdictSupported && !isGuest" type="button" class="mode-tile" @click="pickMethod('live')">
                 <span v-if="!isDonor" class="mode-tile-pro"><ion-icon :icon="lockClosedOutline" />PRO</span>
                 <ion-icon :icon="pulseOutline" />
                 <span class="mode-tile-name">{{ $t('scanIngredients.liveVerdict.label') }}</span>
@@ -319,7 +320,7 @@
               <span class="remember-note">{{ $t('scanIngredients.scan.rememberChoiceNote') }}</span>
             </label>
 
-            <div v-if="liveVerdictSupported" class="mode-help-row">
+            <div v-if="liveVerdictSupported && !isGuest" class="mode-help-row">
               <button type="button" class="mode-help-link" @click="liveHelpOpen = true">
                 {{ $t('scanIngredients.liveVerdict.help') }}
                 <ion-icon :icon="helpCircleOutline" />
@@ -398,7 +399,7 @@
           />
 
           <ion-button
-              v-if="ingredientsTextZh && !overallNote && !errorSummary && !showAiTeaser"
+              v-if="ingredientsTextZh && !overallNote && !errorSummary && !showAiTeaser && !isGuest"
               expand="block"
               color="carrot"
               :disabled="loadingSummary"
@@ -421,6 +422,9 @@
               :status="displayStatus"
               :highlights="sortedFlagged"
           />
+
+          <!-- A guest's free scan: the way to scan more is to sign in -->
+          <GuestSignInCard v-if="isGuest" />
 
           <!-- AI Summary -->
           <div v-if="isDonor &&(loadingSummary || overallNote || errorSummary)" class="ai-summary-card animate__animated animate__fadeInUp">
@@ -591,6 +595,7 @@
           </div>
 
           <ion-button
+            v-if="!isGuest"
             expand="block"
             fill="clear"
             color="primary"
@@ -836,6 +841,15 @@ import ScanResultsHero from '@/components/scan/ScanResultsHero.vue'
 import ScanPhotoViewer from '@/components/scan/ScanPhotoViewer.vue'
 import { useImmersiveResults } from '@/composables/useImmersiveResults'
 import AiExplanationTeaser from '@/components/scan/AiExplanationTeaser.vue'
+import GuestSignInCard from '@/components/scan/GuestSignInCard.vue'
+import { guestUser } from '@/composables/userProfile'
+import { isGuestUser } from '@/services/GuestScanService'
+import {
+  GUEST_LIMIT_LOGIN,
+  guestRefusalLogReason,
+  isGuestScanRefusedError,
+  type GuestScanRefusal,
+} from '@/utils/guestScanRefusal'
 import { canEarnMoreScans } from '@/services/ScanLimitService'
 import { buildScanDecisionNotice, type ScanDecisionChoice } from '@/utils/scanDecisionNotice'
 import { flaggedIngredientNames, type ScanLogId } from '@/utils/scanDecisionLog'
@@ -933,6 +947,7 @@ const onDecisionAnswered = (choice: ScanDecisionChoice) => {
   // not in the database has no public photo: the scan crop only exists on this device.
   const photo = productFoundInDb.value ? matchedDbProduct.value?.photo_front_url : null
   const image = photo && /^https?:\/\//.test(photo) ? photo : undefined
+  if (isGuest.value) return // notify-event refuses anonymous callers
   void notifyEvent('product_scan_decision', title, message, image, {}, ['discord']).catch(console.error)
 }
 const currentStep = ref(STEP_CAPTURE)
@@ -952,6 +967,8 @@ watch(decisionPromptKey, () => {
 
 /** Runs a scan method (also used to auto-launch the remembered one). */
 function startMethod(method: RememberedScanMethod) {
+  // A guest only gets the main scanner (the router sends them back from Auto Capture / Live Scan).
+  if (isGuest.value && (method === 'auto' || method === 'live')) return scanFromCamera()
   if (method === 'camera') scanFromCamera()
   else if (method === 'gallery') scanFromGallery()
   else if (method === 'auto') void router.push('/scan/auto')
@@ -1136,6 +1153,7 @@ const todayScanCount = ref(0)
 
 // Keep the home screen widget's "scans left today" line in sync.
 watch([todayScanCount, bonusScans, isDonor], ([count, bonus, donor]) => {
+  if (isGuest.value) return // the widget is for members (a guest has no daily count)
   syncScanWidget({
     loggedIn: true,
     unlimited: donor,
@@ -1148,6 +1166,34 @@ const scanMode = ref<'manual' | 'auto'>('manual')
 
 const router = useRouter()
 const { autoScanResult, clearResult } = useAutoScanStore()
+
+/** ---------- Guest (anonymous, one free scan, no account) ---------- */
+// guestUser is set on sign-in/boot; the session check covers a guest session created just now.
+const sessionIsGuest = ref(false)
+const isGuest = computed(() => !!guestUser.value || sessionIsGuest.value)
+
+async function refreshGuestState() {
+  try {
+    const { data } = await supabase.auth.getSession()
+    sessionIsGuest.value = isGuestUser(data.session?.user)
+  } catch {
+    sessionIsGuest.value = false
+  }
+}
+
+/** The server refused a guest's scan: never leave a spinner, and only send them to sign in when
+ *  they are out of scans (a 503 means "try again", so they stay here). */
+function handleGuestRefusal(refusal: GuestScanRefusal, source: string) {
+  isMovingToResults.value = false
+  closeScanOverlay(true)
+  ActivityLogService.log('guest_scan_blocked', { reason: guestRefusalLogReason(refusal), source })
+  if (refusal.kind === 'limit') {
+    clearAll()
+    void router.push(GUEST_LIMIT_LOGIN)
+  } else {
+    showScanFailure('error')
+  }
+}
 
 const isMovingToResults = ref(false)
 
@@ -1434,7 +1480,7 @@ const teaserIngredient = computed(() => {
   return h ? (h.keyword || h.keyword_zh || '') : ''
 })
 const showAiTeaser = computed(() =>
-  !isDonor.value && !!ingredientsTextZh.value && !overallNote.value && !errorSummary.value && !!teaserIngredient.value
+  !isGuest.value && !isDonor.value && !!ingredientsTextZh.value && !overallNote.value && !errorSummary.value && !!teaserIngredient.value
 )
 const hasFriendlyHighlights = computed(() => 
   ingredientHighlights.value.some((h: IngredientHighlight) => extractIonColor(h.color) === 'primary')
@@ -1644,7 +1690,7 @@ async function watchAdForExtraScans() {
       bonusScans.value += 1;
       dailyAdUses.value += 1;
       const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
+      if (user && !isGuestUser(user)) {
         await supabase
             .from("user_scan_bonus")
             .upsert({
@@ -1690,6 +1736,7 @@ async function fetchRandomReflection() {
 
 async function handleConfirmCrop() {
   scanFailure.value = null
+  if (isGuest.value) ActivityLogService.log('guest_scan_started', { source: currentSource.value || 'camera' })
   try {
     ocrStartTime.value = Date.now()
 
@@ -1733,7 +1780,7 @@ async function handleConfirmCrop() {
           auto_status: autoStatus.value,
           ingredient_count: ingredientHighlights.value?.length ?? 0,
         });
-        void celebrateFirstScan(autoStatus.value)
+        if (!isGuest.value) void celebrateFirstScan(autoStatus.value)
       }
 
 
@@ -1755,7 +1802,7 @@ async function handleConfirmCrop() {
         checkProductExistence(productName.value).then(exists => {
           productFoundInDb.value = exists
           showIngredientDetails.value = !exists
-          if (!exists) {
+          if (!exists && !isGuest.value) {
             console.log("🕵️‍♂️ Product not found in DB, showing contribution prompt")
             // Give the user time to actually read the results (status, product name,
             // ingredient highlights) before interrupting with this prompt — scale the
@@ -1788,6 +1835,10 @@ async function handleConfirmCrop() {
     }
 
   } catch (err: any) {
+    if (isGuestScanRefusedError(err)) {
+      handleGuestRefusal(err.refusal, currentSource.value || 'camera')
+      return
+    }
 
     closeScanOverlay(true)
     showScanFailure(isNetworkError(err) ? 'offline' : 'error')
@@ -1958,6 +2009,7 @@ async function handleAutoDetected(result: any) {
   const reflectionStart = Date.now()
   
   await ActivityLogService.log("scan_ingredients_start", {source: "auto_scan"});
+  if (isGuest.value) ActivityLogService.log('guest_scan_started', { source: 'auto_scan' })
 
   try {
       // 🔴 The live scanner already ran the full OCR/translation pipeline while the
@@ -2003,7 +2055,7 @@ async function handleAutoDetected(result: any) {
                 ingredient_count: ingredientHighlights.value?.length ?? 0,
                 source: "auto_scan"
               });
-              void celebrateFirstScan(autoStatus.value)
+              if (!isGuest.value) void celebrateFirstScan(autoStatus.value)
             }
 
             await loadTodayScanCount()
@@ -2021,6 +2073,10 @@ async function handleAutoDetected(result: any) {
           });
       }
   } catch (err: any) {
+      if (isGuestScanRefusedError(err)) {
+        handleGuestRefusal(err.refusal, 'auto_scan')
+        return
+      }
       showScanFailure(isNetworkError(err) ? 'offline' : 'error')
 
       await ActivityLogService.log("scan_ingredients_error", {
@@ -2043,7 +2099,12 @@ async function handleAutoDetected(result: any) {
 
 async function restoreBonusFromSupabase() {
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
+  // A guest has no bonus scans, and user_scan_bonus refuses their insert/update.
+  if (!user || isGuestUser(user)) {
+    bonusScans.value = 0;
+    dailyAdUses.value = 0;
+    return;
+  }
 
   const today = new Date().toISOString().split("T")[0];
 
@@ -2090,6 +2151,7 @@ async function restoreBonusFromSupabase() {
 }
 
 onIonViewWillEnter(async () => {
+  await refreshGuestState()
   if (maybeShowDisclaimer()) return
 
   await loadTodayScanCount();
