@@ -34,6 +34,19 @@ export interface Nav3d {
 
 const RAD = Math.PI / 180
 
+/**
+ * Real vehicles are a few pixels long at navigation zoom, far too small to see, so the models are
+ * drawn bigger than life: EXAGGERATION times their real size, but never smaller than `minPx` (what
+ * you see at ordinary zoom) and never bigger than MAX_GROW times that. Zoom in close and they grow
+ * with the map, the way real things would.
+ */
+const EXAGGERATION = 7
+const MAX_GROW = 2.4
+export function sizeOnMap(m: { minPx: number; meters: number }, metersPerPx: number): number {
+  const px = Math.min(m.minPx * MAX_GROW, Math.max(m.minPx, (m.meters * EXAGGERATION) / metersPerPx))
+  return px * metersPerPx // ground metres for the model's unit length
+}
+
 export function createNav3d(map: google.maps.Map): Nav3d {
   const scene = new Scene()
   buildLights().forEach((l) => scene.add(l))
@@ -68,7 +81,7 @@ export function createNav3d(map: google.maps.Map): Nav3d {
     if (!renderer || !model || !pose) return
     // The anchor is the user's position: the model sits at the origin, in metres east/north/up of it
     camera.projectionMatrix.fromArray(transformer.fromLatLngAltitude({ lat: pose.lat, lng: pose.lng, altitude: 0 }))
-    model.root.scale.setScalar(model.px * pose.metersPerPx)
+    model.root.scale.setScalar(sizeOnMap(model, pose.metersPerPx))
     model.root.rotation.z = -pose.headingDeg * RAD
     model.animate(performance.now() / 1000, pose.speed)
     renderer.resetState()

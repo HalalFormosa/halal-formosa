@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { Box3, Vector3, type Group, type Mesh } from 'three'
 import { NAV3D_IDS, buildNav3dModel, isNav3dId } from '@/utils/nav3d/models'
+import { sizeOnMap } from '@/utils/nav3d'
 
 const size = (root: Group) => new Box3().setFromObject(root).getSize(new Vector3())
 
@@ -32,7 +33,8 @@ describe('nav3d models', () => {
   it('every model can be given a size on screen and a pace without throwing', () => {
     for (const id of NAV3D_IDS) {
       const m = buildNav3dModel(id)
-      expect(m.px).toBeGreaterThan(20)
+      expect(m.minPx).toBeGreaterThan(20)
+      expect(m.meters).toBeGreaterThan(1)
       expect(() => { m.animate(1.234, 0); m.animate(2.5, 4) }).not.toThrow()
       m.dispose()
     }
@@ -59,5 +61,17 @@ describe('nav3d models', () => {
     const a = legs().join()
     bike.animate(0.4, 1)
     expect(legs().join()).not.toBe(a)
+  })
+
+  it('sizes: a fixed minimum at navigation zoom, growing with the map up close, never huge', () => {
+    const car = buildNav3dModel('car')
+    const px = (mpp: number) => sizeOnMap(car, mpp) / mpp
+    expect(px(0.76)).toBeCloseTo(car.minPx) // ordinary navigation zoom
+    expect(px(3)).toBeCloseTo(car.minPx) // zoomed out: still the minimum
+    expect(px(0.19)).toBeGreaterThan(car.minPx * 1.5) // zoomed in close: bigger
+    expect(px(0.01)).toBeCloseTo(car.minPx * 2.4) // capped
+    const walk = buildNav3dModel('walk')
+    expect(walk.minPx).toBeLessThan(car.minPx) // a person is smaller than a car
+    expect(buildNav3dModel('bike').minPx).toBeLessThan(car.minPx)
   })
 })

@@ -10,8 +10,8 @@ import {
  * brand's carrot orange.
  *
  * Every model: +Y is forward, +Z is up, x is the right-hand side, the origin is on the ground in the
- * middle. Size is normalised so the vehicle's LENGTH (the walker's HEIGHT) is 1 unit, and `px` says how
- * many screen pixels that should be (the caller scales by metres per pixel).
+ * middle. Size is normalised so the vehicle's LENGTH (the walker's HEIGHT) is 1 unit; `minPx` and `meters`
+ * say how big that unit should be on the map (see sizeOnMap in index.ts).
  */
 
 export type Nav3dId = 'arrow' | 'car' | 'scooter' | 'bike' | 'walk'
@@ -20,8 +20,10 @@ export const isNav3dId = (id: string): id is Nav3dId => (NAV3D_IDS as readonly s
 
 export interface Nav3dModel {
   root: Group
-  /** Target on-screen size of the unit length, in pixels. */
-  px: number
+  /** Smallest on-screen size of the unit length, in pixels (used at ordinary navigation zoom). */
+  minPx: number
+  /** The real-world length (height for the walker), in metres: the model grows with the map when zoomed in close. */
+  meters: number
   /** True while the model moves by itself and needs a redraw every frame. */
   animated: boolean
   /** Advances the animation. `t` is seconds, `speed` is metres per second. */
@@ -127,10 +129,11 @@ class Kit {
     this.root.add(m)
   }
 
-  finish(px: number, animate: Nav3dModel['animate'] = () => {}, animated = false): Nav3dModel {
+  finish(minPx: number, meters: number, animate: Nav3dModel['animate'] = () => {}, animated = false): Nav3dModel {
     return {
       root: this.root,
-      px,
+      minPx,
+      meters,
       animated,
       animate,
       dispose: () => {
@@ -168,7 +171,7 @@ function arrow(): Nav3dModel {
   body.frustumCulled = false
   k.root.add(body)
   k.shadow(0.9, 1.1)
-  const model = k.finish(76)
+  const model = k.finish(52, 4)
   const base = model.dispose
   model.dispose = () => { rimGeo.dispose(); bodyGeo.dispose(); base() }
   return model
@@ -186,7 +189,7 @@ function car(): Nav3dModel {
     k.box(0.07, 0.02, 0.04, LIGHT, sx * 0.13, 0.495, 0.17) // headlights
     k.box(0.07, 0.02, 0.04, RED, sx * 0.13, -0.495, 0.17) // tail lights
   }
-  return k.finish(140)
+  return k.finish(80, 4.5)
 }
 
 function motorcycle(): Nav3dModel {
@@ -208,7 +211,7 @@ function motorcycle(): Nav3dModel {
     k.fixedBar(0.02, DARK, V(sx * 0.09, -0.06, 0.6), V(sx * 0.15, 0.26, 0.5))
     k.fixedBar(0.025, DARK, V(sx * 0.07, -0.12, 0.45), V(sx * 0.09, 0.05, 0.3))
   }
-  return k.finish(120)
+  return k.finish(70, 2.1)
 }
 
 function bicycle(): Nav3dModel {
@@ -235,7 +238,7 @@ function bicycle(): Nav3dModel {
   const legs = [0, 1].map(() => k.bar(0.025, DARK))
   for (const sx of [-1, 1]) k.fixedBar(0.018, DARK, V(sx * 0.07, 0.04, 0.66), V(sx * 0.13, 0.27, 0.48)) // arms
   const feet = [V(0, 0, 0), V(0, 0, 0)]
-  return k.finish(112, (t, speed) => {
+  return k.finish(62, 1.8, (t, speed) => {
     const crank = t * (2 + speed * 1.4) // pedalling picks up with speed
     for (let i = 0; i < 2; i++) {
       const a = crank + i * Math.PI
@@ -271,7 +274,7 @@ function walker(): Nav3dModel {
   k.box(0.2, 0.2, 0.06, DARK, 0, 0.02, 0.29, upper) // cap
   upper.position.set(0, 0, 0.66)
   k.root.add(upper)
-  const model = k.finish(92, (t, speed) => {
+  const model = k.finish(46, 1.75, (t, speed) => {
     const moving = speed > 0.3
     const rate = 5.5 + Math.min(speed, 3) * 1.6
     const swing = moving ? Math.sin(t * rate) * 0.62 : 0
