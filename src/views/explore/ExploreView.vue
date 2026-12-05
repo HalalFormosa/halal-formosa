@@ -3539,6 +3539,15 @@ const selectPlace = (place: Place) => {
   // Calculate offset to center info card (~100px North)
   const latOffset = 100 * 360 / (256 * Math.pow(2, targetZoom))
   
+  // How long to wait for the map to move before the card opens. Nothing to wait for when the
+  // camera stays put (navigation mode) or the pin is already where the pan would put it.
+  let cardDelay = 0
+  if (!navActive.value) {
+    const centre = mapInstance.getCenter()
+    const mpp = 156543.03 * Math.cos(place.position.lat * Math.PI / 180) / Math.pow(2, currentZoom)
+    const offPx = centre ? metersBetween({ lat: centre.lat(), lng: centre.lng() }, { lat: place.position.lat + latOffset, lng: place.position.lng }) / mpp : Infinity
+    cardDelay = targetZoom !== currentZoom || offPx > 40 ? 200 : 0
+  }
   // In navigation mode the camera stays on the user: the pin's card opens where it is
   if (!navActive.value) {
     followUser.value = false
@@ -3565,7 +3574,7 @@ const selectPlace = (place: Place) => {
           if (selectedPlace.value?.id === place.id) bindInfoWindowActions(place)
         }, 50)
       }
-    }, 350)
+    }, cardDelay)
   } else if (infoWindow) {
     // Marker not in DOM yet (off-screen)? 
     // Set pending and let initMarkers pick it up after the pan
