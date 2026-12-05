@@ -3539,46 +3539,39 @@ const selectPlace = (place: Place) => {
   // Calculate offset to center info card (~100px North)
   const latOffset = 100 * 360 / (256 * Math.pow(2, targetZoom))
   
-  // How long to wait for the map to move before the card opens. Nothing to wait for when the
-  // camera stays put (navigation mode) or the pin is already where the pan would put it.
-  let cardDelay = 0
-  if (!navActive.value) {
-    const centre = mapInstance.getCenter()
-    const mpp = 156543.03 * Math.cos(place.position.lat * Math.PI / 180) / Math.pow(2, currentZoom)
-    const offPx = centre ? metersBetween({ lat: centre.lat(), lng: centre.lng() }, { lat: place.position.lat + latOffset, lng: place.position.lng }) / mpp : Infinity
-    cardDelay = targetZoom !== currentZoom || offPx > 40 ? 200 : 0
-  }
-  // In navigation mode the camera stays on the user: the pin's card opens where it is
-  if (!navActive.value) {
+  const m = markerMap.get(place.id)
+  const moveMap = () => {
+    if (navActive.value || !mapInstance) return // navigation mode: the camera stays on the user
     followUser.value = false
-    mapInstance.panTo({
-      lat: place.position.lat + latOffset,
-      lng: place.position.lng
-    })
+    mapInstance.panTo({ lat: place.position.lat + latOffset, lng: place.position.lng })
     mapInstance.setZoom(targetZoom)
   }
 
-  const m = markerMap.get(place.id)
   if (m && infoWindow && mapInstance) {
-    // SEQUENCE: Pan first, then show InfoWindow
+    // Card first, so the tap answers at once; the map then moves under it (the window is
+    // anchored to its pin and follows). Our own pan replaces the window's auto-pan.
+    if (!isCardShowingOn(m)) {
+      infoWindow.setOptions({ disableAutoPan: true })
+      infoWindow.setContent(buildInfoHtml(place))
+      infoWindow.open(mapInstance, m)
+      popInfoWindowIn()
+    }
+    // after the card has painted, so the zoom/re-cluster work cannot hold it back
+    requestAnimationFrame(() => setTimeout(() => {
+      if (selectedPlace.value?.id !== place.id) return
+      moveMap()
+      if (!navActive.value) infoWindow?.setOptions({ disableAutoPan: false })
+    }, 0))
+    // Wait for DOM to render to attach button listeners
     setTimeout(() => {
-      if (selectedPlace.value?.id === place.id && infoWindow && mapInstance) {
-        if (!isCardShowingOn(m)) {
-          infoWindow.setContent(buildInfoHtml(place))
-          infoWindow.open(mapInstance, m)
-          popInfoWindowIn()
-        }
-
-        // Wait for DOM to render to attach button listeners
-        setTimeout(() => {
-          if (selectedPlace.value?.id === place.id) bindInfoWindowActions(place)
-        }, 50)
-      }
-    }, cardDelay)
-  } else if (infoWindow) {
-    // Marker not in DOM yet (off-screen)? 
-    // Set pending and let initMarkers pick it up after the pan
-    pendingInfoWindowPlaceId.value = place.id
+      if (selectedPlace.value?.id === place.id) bindInfoWindowActions(place)
+    }, 50)
+  } else {
+    moveMap()
+    if (infoWindow) {
+      // Marker not in DOM yet (off-screen)? Set pending and let initMarkers pick it up after the pan
+      pendingInfoWindowPlaceId.value = place.id
+    }
   }
 }
 
