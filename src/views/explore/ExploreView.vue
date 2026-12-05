@@ -3515,7 +3515,7 @@ const showLonePinCard = () => {
   setTimeout(() => bindInfoWindowActions(place), 50)
 }
 
-const CARD_POP_MS = 260 // the card's spring-out (iw-pop-in is 0.32 s) is mostly done before the map moves
+const CARD_MOVE_MAX_MS = 450 // longest the card waits for the map to settle after a pin tap
 const selectPlace = (place: Place) => {
   nearbyActiveId = null // user took over the info window
   nearbyCloseToken++
@@ -3541,37 +3541,53 @@ const selectPlace = (place: Place) => {
   const latOffset = 100 * 360 / (256 * Math.pow(2, targetZoom))
   
   const m = markerMap.get(place.id)
+  // Does the camera have to move? (zoom in, or the pin is well off where the pan would put it)
+  let needMove = false
+  if (!navActive.value) {
+    const centre = mapInstance.getCenter()
+    const mpp = 156543.03 * Math.cos(place.position.lat * Math.PI / 180) / Math.pow(2, currentZoom)
+    const offPx = centre ? metersBetween({ lat: centre.lat(), lng: centre.lng() }, { lat: place.position.lat + latOffset, lng: place.position.lng }) / mpp : Infinity
+    needMove = targetZoom !== currentZoom || offPx > 40
+  }
   const moveMap = () => {
-    if (navActive.value || !mapInstance) return // navigation mode: the camera stays on the user
+    if (!mapInstance) return
     followUser.value = false
     mapInstance.panTo({ lat: place.position.lat + latOffset, lng: place.position.lng })
     mapInstance.setZoom(targetZoom)
   }
-
-  if (m && infoWindow && mapInstance) {
-    // Card first, so the tap answers at once; the map then moves under it (the window is
-    // anchored to its pin and follows). Our own pan replaces the window's auto-pan.
+  const openCard = () => {
+    if (selectedPlace.value?.id !== place.id || !infoWindow || !mapInstance || !m) return
     if (!isCardShowingOn(m)) {
-      infoWindow.setOptions({ disableAutoPan: true })
+      infoWindow.setOptions({ disableAutoPan: true }) // the pan above already framed it
       infoWindow.setContent(buildInfoHtml(place))
       infoWindow.open(mapInstance, m)
       popInfoWindowIn()
+      if (!navActive.value) infoWindow.setOptions({ disableAutoPan: false })
     }
-    // The pin answers the tap at once and the card springs out of it while the pin is still;
-    // the map moves only after that, so the card never grows from a pin that is sliding away.
-    const pinEl = (m.content as HTMLElement | null)?.querySelector?.('.pin') as HTMLElement | null
-    if (pinEl) { pinEl.classList.remove('pin-bump'); void pinEl.offsetWidth; pinEl.classList.add('pin-bump') }
-    setTimeout(() => {
-      if (selectedPlace.value?.id !== place.id) return
-      moveMap()
-      if (!navActive.value) infoWindow?.setOptions({ disableAutoPan: false })
-    }, CARD_POP_MS)
     // Wait for DOM to render to attach button listeners
     setTimeout(() => {
       if (selectedPlace.value?.id === place.id) bindInfoWindowActions(place)
     }, 50)
+  }
+
+  if (m && infoWindow && mapInstance) {
+    // The pin answers the tap at once. When the map has to move, the card waits until it has
+    // settled, so it springs out of the pin standing still (a card opened mid-move trails its
+    // pin). When nothing has to move the card opens straight away.
+    const pinEl = (m.content as HTMLElement | null)?.querySelector?.('.pin') as HTMLElement | null
+    if (pinEl) { pinEl.classList.remove('pin-bump'); void pinEl.offsetWidth; pinEl.classList.add('pin-bump') }
+    if (needMove) {
+      moveMap()
+      let opened = false
+      const go = () => { if (opened) return; opened = true; openCard() }
+      // 'idle' fires when the move ends; the short wait skips an idle left over from before it
+      setTimeout(() => { if (mapInstance) google.maps.event.addListenerOnce(mapInstance, 'idle', go) }, 120)
+      setTimeout(go, CARD_MOVE_MAX_MS) // never wait longer than this, whatever the map does
+    } else {
+      openCard()
+    }
   } else {
-    moveMap()
+    if (!navActive.value) moveMap()
     if (infoWindow) {
       // Marker not in DOM yet (off-screen)? Set pending and let initMarkers pick it up after the pan
       pendingInfoWindowPlaceId.value = place.id
