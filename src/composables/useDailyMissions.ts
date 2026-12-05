@@ -5,6 +5,7 @@ import utc from 'dayjs/plugin/utc'
 import timezone from 'dayjs/plugin/timezone'
 import { usePoints } from '@/composables/usePoints'
 import { ActivityLogService } from '@/services/ActivityLogService'
+import { isGuestUser } from '@/services/GuestScanService'
 
 dayjs.extend(utc)
 dayjs.extend(timezone)
@@ -113,7 +114,7 @@ export function useDailyMissions() {
         loading.value = true
         try {
             const { data: { user } } = await supabase.auth.getUser()
-            if (!user) return
+            if (!user || isGuestUser(user)) return // missions award points: members only
 
             // 🕒 Calculate "Today" in Taipei (+8)
             const today = dayjs().tz('Asia/Taipei').startOf('day').toISOString()
@@ -268,7 +269,7 @@ export function useDailyMissions() {
     async function checkAndAwardBonus() {
         if (allCompleted.value && !claimedBonus.value && !awardingMissions.has('daily_bonus')) {
             const { data: { user } } = await supabase.auth.getUser()
-            if (!user) return
+            if (!user || isGuestUser(user)) return
 
             console.log('[Missions] Awarding daily bonus...')
             awardingMissions.add('daily_bonus')

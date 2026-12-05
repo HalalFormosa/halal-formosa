@@ -1,4 +1,61 @@
 {
+  "guestScan": {
+    "notice": "Not signed in: {guest}. Signed in: {free}. Pro: unlimited.",
+    "perDay": "{n} scan a day | {n} scans a day",
+    "signInTitle": "Sign in to scan more",
+    "signInButton": "Sign in",
+    "limitReached": "You've reached today's free scan limit. Sign in to scan more."
+  },
+  "tabTour": {
+    "search": {
+      "barTitle": "Search products",
+      "barBody": "Type a product name or a barcode number to check its Halal status.",
+      "filterTitle": "Narrow it down",
+      "filterBody": "Filter by store, category or Halal status, and sort the list.",
+      "barcodeTitle": "Scan a barcode",
+      "barcodeBody": "Check a packaged product instantly."
+    },
+    "explore": {
+      "searchTitle": "Find places",
+      "searchBody": "Search for a place, an area or a kind of food.",
+      "locateTitle": "Find yourself",
+      "locateBody": "Tap once to find and follow you. Tap again for navigation mode: the map tilts and turns the way you move, and you can pick your map icon. Tap a third time to stop.",
+      "viewTitle": "Map or list",
+      "viewBody": "Switch between the map and a list of places."
+    },
+    "trip": {
+      "searchTitle": "Search trips",
+      "searchBody": "Search by trip, destination or theme.",
+      "filterTitle": "Filter and sort",
+      "filterBody": "Pick a category or city, and sort by New or Hot.",
+      "cardTitle": "Who runs the trip",
+      "cardBody": "Each trip says who provides it. Official partners carry an Official Partner tag."
+    },
+    "store": {
+      "testingTitle": "Store is a testing version",
+      "testingBody": "Store is in testing. Please don't make real purchases yet.",
+      "searchTitle": "Browse the store",
+      "searchBody": "Search items from our community stores.",
+      "actionsTitle": "Cart and chats",
+      "actionsBody": "Your cart is here, and so are your chats with the stores."
+    }
+  },
+  "tour": {
+    "stepLabel": "Step {n} of 3",
+    "stepOf": "Step {n} of {total}",
+    "next": "Next",
+    "skip": "Skip tour",
+    "gotIt": "Got it",
+    "homeTitle": "Scan your first label",
+    "homeBody": "Tap here to check the ingredients in seconds.",
+    "photoTitle": "Take a photo",
+    "photoBody": "Point the camera at the ingredient list on the pack, then tap the shutter.",
+    "verdictTitle": "What the colours mean",
+    "verdictHalal": "Halal: Verified halal.",
+    "verdictMuslimFriendly": "Muslim-friendly: No haram ingredients found. Not formally certified.",
+    "verdictSyubhah": "Syubhah: Doubtful. Check before you buy.",
+    "verdictHaram": "Haram: Contains haram ingredients."
+  },
   "common": {
     "or": "OR",
     "sessionExpired": "Your session has expired. Please sign in again.",
@@ -184,6 +241,8 @@
     "continueWithGoogle": "Continue with Google",
     "continueWithApple": "Continue with Apple",
     "continueWithLine": "Continue with LINE",
+    "continueWithEmail": "Continue with email",
+    "byContinuing": "By continuing, you agree to our {privacy} and {terms}.",
     "agreeToTerms": "I agree to the {privacy} and {terms}",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
@@ -200,7 +259,32 @@
     "confirmPassword": "Confirm Password",
     "signUpSuccessTitle": "Registration Successful",
     "signUpSuccessMessage": "Please check your email to confirm your account before logging in.",
-    "invalidCredentials": "That email or password doesn't look right. Try again or reset your password."
+    "invalidCredentials": "That email or password doesn't look right. Try again or reset your password.",
+    "gate": {
+      "scanLoginTitle": "Sign in to scan ingredients",
+      "scanSignUpTitle": "Create an account to scan",
+      "scanSubtitle": "Can't read the label? Point your camera at the ingredients and see the Halal status in seconds.",
+      "orUseEmail": "or use email"
+    },
+    "verifyEmail": {
+      "title": "Check your email",
+      "message": "We sent a code to {email}. Enter it here to finish signing up.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "Verification code",
+      "verify": "Verify and continue",
+      "resend": "Send a new code",
+      "resendIn": "Send a new code in {seconds}s",
+      "resent": "New code sent. Check your inbox and spam folder.",
+      "linkHint": "You can also tap the link in the email.",
+      "invalidCode": "That code didn't work. Check it, or send a new one.",
+      "notConfirmed": "Your email isn't confirmed yet.",
+      "enterCode": "Enter the code"
+    },
+    "passwordRules": {
+      "length": "At least {min} characters",
+      "notCommon": "Not a common password (like 12345678)",
+      "weak": "That password is too easy to guess. Try a longer one, or mix words and numbers."
+    }
   },
   "updatePassword": {
     "title": "Set New Password",
@@ -352,6 +436,14 @@
     "seeAllLocations": "See All Locations"
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "Why",
+      "whatToDo": "What to do",
+      "syubhahAction": "Look for a halal logo on the pack, or ask the shop before you buy.",
+      "haramAction": "Best to skip this one.",
+      "readAbout": "Read about {name}",
+      "generic": "Flagged because the label lists {names}."
+    },
     "title": "Scan Ingredients",
     "aiErrors": {
       "unavailable": "AI explanation is temporarily unavailable. Please try again later.",
@@ -360,6 +452,10 @@
       "signIn": "Please sign in to use AI explanations."
     },
     "todayScans": "Today Scans: {used} / {total}",
+    "firstScan": {
+      "title": "First scan done",
+      "message": "Nice work! Try it on the next label you can't read."
+    },
     "help": "How it works",
     "tips": {
       "title": "Tips: How to Scan Correctly",
@@ -436,6 +532,16 @@
       "finalizing": "Finalizing...",
       "failed": "Failed"
     },
+    "scanProgress": {
+      "s1": { "title": "Uploading photo", "sub": "Sending your cropped label for analysis" },
+      "s2": { "title": "Reading the label", "sub": "Scanning the image and extracting the text" },
+      "s3": { "title": "Understanding the text", "sub": "Cleaning and translating the ingredients" },
+      "s4": {
+        "title": "Checking ingredients",
+        "sub": "Comparing the text with known ingredients",
+        "subCount": "Comparing the text with {count} known ingredients"
+      }
+    },
     "aiSummary": {
       "title": "AI Analysis Summary",
       "preparing": "Preparing Analysis...",
@@ -476,7 +582,8 @@
       "tip1": "Fill the frame with the ingredient list only",
       "tip2": "Use good light and hold the phone steady",
       "tip3": "Avoid glare on shiny packaging",
-      "retry": "Try again"
+      "retry": "Try again",
+      "tryBarcode": "Scan the barcode instead"
     },
     "errors": {
       "ocrFailed": "OCR analysis failed. Please try again with a clearer photo.",
@@ -541,6 +648,11 @@
       "ingredientsEn": "Translated Ingredients (English)",
       "originalImage": "Original Image",
       "tapToEnlarge": "Pinch or double-tap to zoom in",
+      "tapForFullscreen": "Tap for fullscreen, pinch or double-tap to zoom",
+      "viewFullscreen": "View photo in fullscreen",
+      "closeFullscreen": "Close fullscreen photo",
+      "showMore": "Show {count} more",
+      "showLess": "Show less",
       "share": "Share",
       "clear": "Scan Again",
       "cropTitle": "Crop Ingredients",
@@ -560,7 +672,6 @@
       }
     },
     "toast": {
-      "ok": "✅ Ingredients extracted!",
       "error": "Something went wrong.",
       "copied": "Copied to clipboard"
     }
@@ -732,6 +843,9 @@
     "results": "Results",
     "showResults": "Show {count} results",
     "showingResults": "Showing {count} of {total} locations",
+    "mapLoadFailed": "The map couldn't load. Places are still listed below.",
+    "mapRetry": "Retry map",
+    "slowConnection": "Slow connection, retrying…",
     "noPlacesInView": "No other places in this map area. Pan or zoom out to see more.",
     "loadingMoreLocations": "Loading more locations...",
     "details": {
@@ -781,6 +895,18 @@
     "campusRadiusTitle": "{name} Muslim-friendly Campus",
     "walkingRadius": "3 km (~40 min walk)",
     "userLocationTitle": "You are here",
+    "navModeSwitching": "Switching to navigation mode",
+    "navModeStart": "Start navigation mode",
+    "navModeExit": "Exit navigation mode",
+    "navIconTitle": "Map icon",
+    "navIcon": {
+      "arrow": "Arrow",
+      "dot": "Dot",
+      "car": "Car",
+      "scooter": "Scooter",
+      "bike": "Bicycle",
+      "walk": "Walking"
+    },
     "locating": "Locating you...",
     "gettingFix": "Getting fix...",
     "searchWait": "Please wait...",
@@ -876,10 +1002,24 @@
     }
   },
   "settings": {
+    "replayTour": "Replay tutorial",
+    "adminTools": "Admin testing tools",
+    "adminResetTutorial": "Reset tutorial",
+    "adminResetTutorialNote": "Brings the first-scan tour back to step 1. Stays on this screen.",
+    "adminResetTutorialDone": "Tutorial reset. Open Home to see step 1.",
+    "adminResetNewInstall": "Reset to new-install state",
+    "adminResetNewInstallNote": "This device counts as a fresh install: tour from step 1, old announcements skipped. Opens Home.",
+    "adminResetNewInstallDone": "Reset to a new-install state.",
     "title": "Settings",
     "appearance": "Appearance",
     "privacy": "Privacy",
     "darkMode": "Dark Mode",
+    "mapColor": "Map color",
+    "mapColorAuto": "Automatic (dark after sunset)",
+    "mapColorApp": "Same as app",
+    "mapColorLight": "Always light",
+    "mapColorDark": "Always dark",
+    "mapColorNote": "Changes to the map show the next time you open the app.",
     "publicProfile": "Public Profile",
     "publicProfileNote": "Show name and bio on leaderboards and contributions. Otherwise, you will appear as anonymous.",
     "showLastSeen": "Show Last Active Status",
@@ -1130,6 +1270,10 @@
       "phonePlaceholder": "09xxxxxxxx",
       "phoneHint": "Used for store delivery notifications, never shared publicly.",
       "consentTitle": "I understand that:",
+      "quickSetupTitle": "Almost there",
+      "quickSetupSubtitle": "One quick step, then you're in.",
+      "quickSetupLaterHint": "You can add a photo, bio and more later in Edit Profile.",
+      "quickSetupContinue": "Continue",
       "consentContentPhone": "Phone number is only used for orders and store deliveries.",
       "consentContentStats": "DOB, nationality, and gender are kept private for statistics.",
       "consentContentBio": "Bio is only visible if you enable Public Profile.",
@@ -1206,7 +1350,25 @@
       "unsaved": "Unsaved"
     },
     "defaultName": "User",
-    "anonymous": "Anonymous"
+    "anonymous": "Anonymous",
+    "itemsCount": "Items",
+    "placesCount": "Places",
+    "contributor": {
+      "title": "Become a Dedicated Contributor",
+      "subtitle": "Help the community & get unlimited contributions",
+      "pendingShort": "⏳ Application pending review",
+      "modalTitle": "Become a Contributor",
+      "heading": "Dedicated Contributor",
+      "intro": "Apply to become a verified contributor. You'll get unlimited daily product & location contributions, and auto-approved submissions!",
+      "pendingTitle": "⏳ Application Pending",
+      "pendingBody": "We are currently reviewing your application. Thank you for your patience!",
+      "declinedTitle": "❌ Previous Application Declined",
+      "declinedBody": "Your previous application was not approved. You can submit a new request below if your circumstances have changed.",
+      "reasonLabel": "Why do you want to contribute more to Halal Formosa?",
+      "reasonPlaceholder": "Let us know how you plan to help (e.g. 'I want to translate ingredients for local stores' or 'I buy many foreign items and scan daily').",
+      "submit": "Submit Application",
+      "submitted": "✅ Application submitted successfully!"
+    }
   },
   "achievements": {
     "title": "My Achievements",
@@ -1316,6 +1478,7 @@
     "thankYou": "We sincerely thank all community members, testers, and supporters who helped make Halal Formosa possible. May Allah SWT reward your contributions with abundant goodness."
   },
   "addProduct": {
+    "retake": "Retake",
     "title": "Add Product",
     "editTitle": "Edit Product",
     "sections": {
@@ -1375,6 +1538,13 @@
     "otherStoreNamePlaceholder": "Which store sells this? e.g. Carrefour Zhongshan",
     "frontImage": "Front Image",
     "backImage": "Back Image",
+    "backPhoto": {
+      "title": "Back photo (saved with the product)",
+      "label": "Back photo",
+      "edit": "Edit back photo",
+      "add": "Add back photo",
+      "empty": "No back photo yet. Add one to save the product."
+    },
     "photoActions": {
       "takePhoto": "Camera",
       "uploadPhoto": "Upload",
@@ -1404,7 +1574,6 @@
     "update": "Update",
     "submitting": "Submitting product...",
     "submitSuccess": "Product submitted successfully!",
-    "ocrSuccess": "✅ Ingredients successfully extracted!",
     "errors": {
       "loginRequired": "You must be logged in to submit a product.",
       "nameRequired": "Product name is required.",
@@ -1559,7 +1728,38 @@
     "enableButton": "Enable Compass",
     "error": "Unable to initialize compass.",
     "facing": "You are facing Qibla",
-    "noSensor": "Compass hardware is not active on this device. Use the degree heading above."
+    "noSensor": "Compass hardware is not active on this device. Use the degree heading above.",
+    "turnRight": "Turn right {deg}°",
+    "turnLeft": "Turn left {deg}°",
+    "locating": "Finding your location…",
+    "locationError": "We need your location to calculate the Qibla.",
+    "retry": "Try again",
+    "denied": "Motion access was declined. Allow it in Settings, or use the sun on the dial to find the Qibla.",
+    "manualHint": "No compass detected. Drag the dial until the sun marker points at the real sun.",
+    "manualNoSun": "No compass detected. Face {deg}° from north using a map or a landmark.",
+    "distance": "Distance to Kaaba",
+    "correction": "Magnetic correction",
+    "accuracy": "Compass accuracy",
+    "accHigh": "High",
+    "accMedium": "Medium",
+    "accLow": "Low",
+    "location": "Location",
+    "locGps": "GPS ±{m} m",
+    "locCached": "Last known",
+    "calibrateTitle": "Calibrate your compass",
+    "calibrateBody": "Move your phone in a figure-8 a few times, away from metal and magnets.",
+    "dismiss": "Done",
+    "sunCheck": "Sun check: the sun on the dial should point at the real sun. If it doesn't, move away from metal or magnets.",
+    "tip": "For best accuracy, remove magnetic cases and keep away from metal, speakers and cars.",
+    "dialLabel": "Qibla compass",
+    "refresh": "Refresh compass",
+    "tapToStart": "Tap anywhere to start the compass",
+    "arButton": "AR view",
+    "arTitle": "AR Qibla",
+    "arMatHint": "Lay your prayer mat along the arrow",
+    "arCameraError": "camera unavailable",
+    "arMakkah": "Makkah",
+    "arClose": "Close"
   },
   "savedItems": {
     "freeTier": "Free Tier Usage",
@@ -1764,9 +1964,12 @@
     "redeem": {
       "title": "Redeem a code",
       "action": "Redeem codes",
-      "hint": "Type or scan the customer's code to mark it as used. The store is detected from the code.",
+      "hint": "Type or scan the customer's code. Check the details, then mark it as used.",
       "placeholder": "e.g. MRMO-7K4Q-X9MP",
-      "button": "Redeem",
+      "check": "Check",
+      "checkFailed": "Could not check the code. Please try again.",
+      "valid": "Valid code, not used yet.",
+      "confirm": "Mark as used",
       "scan": "Scan QR",
       "stopScan": "Stop scanning",
       "success": "Code accepted",
@@ -1781,8 +1984,10 @@
       "generic": "Could not redeem the code. Please try again.",
       "cameraDenied": "Camera unavailable. Type the code instead.",
       "undo": "Undo",
-      "undoTitle": "Undo this redemption?",
-      "undoBody": "{code} will become usable again. Only do this if it was redeemed by mistake.",
+      "undoTitle": "Mark this code as unused?",
+      "undoBody": "Only do this if it was redeemed by mistake. The customer will be able to use {code} again.",
+      "undoKeep": "Keep as used",
+      "undoConfirm": "Mark as unused",
       "undone": "Redemption undone",
       "undoneDetail": "{code} can be used again.",
       "errWindow": "The undo window (10 minutes) has passed. Contact Halal Formosa to fix it.",
@@ -2045,6 +2250,16 @@
         "review": "Please confirm your details before submitting.",
         "reviewNote": "By submitting, you confirm the information is accurate and you're authorized to represent this business."
       }
+    },
+    "tiers": {
+      "free": "Free",
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold"
+    },
+    "roles": {
+      "owner": "Owner",
+      "manager": "Manager"
     }
   },
   "admin": {
@@ -2838,6 +3053,207 @@
     "later": "Maybe later",
     "notAvailable": "The survey isn't available for your account yet. Please check back in a few weeks."
   },
+  "events": {
+    "mine": {
+      "title": "My communities",
+      "menuSubtitle": "Apply for a community or manage events",
+      "empty": "You don't manage a community yet",
+      "emptyHint": "Mosques, student associations, study circles and Islamic organizations can apply to post events.",
+      "apply": "Apply for a community",
+      "foot": "We check every community before it can post. Verified communities show a badge."
+    },
+    "type": {
+      "mosque": "Mosque or prayer room",
+      "student_association": "Student association",
+      "study_circle": "Study circle",
+      "islamic_org": "Islamic organization",
+      "community": "Community group"
+    },
+    "typeHelp": {
+      "mosque": "A mosque or prayer room, ideally already on the map.",
+      "student_association": "A Muslim student group registered with its university.",
+      "study_circle": "Runs under a verified mosque or community, with the teacher named.",
+      "islamic_org": "A registered Islamic organization or association.",
+      "community": "A worker, national or women's community group."
+    },
+    "status": {
+      "pending": "Waiting for review",
+      "verified": "Verified",
+      "rejected": "Not approved",
+      "suspended": "Suspended",
+      "draft": "Draft",
+      "approved": "Live",
+      "cancelled": "Cancelled",
+      "hidden": "Hidden"
+    },
+    "plan": { "free": "Free plan", "plus": "Plus plan", "campus": "Campus plan" },
+    "audience": { "mixed": "Mixed", "brothers": "Brothers", "sisters": "Sisters", "family": "Family" },
+    "audienceHelp": {
+      "mixed": "Open to everyone, with separate seating.",
+      "brothers": "Brothers only.",
+      "sisters": "Sisters only. Needs a female contact in your community. The exact room is shown only to people who RSVP, and only your female contact sees names.",
+      "family": "Open to families."
+    },
+    "food": { "halal_certified": "Halal-certified food", "muslim_owned": "Muslim-owned food", "byo": "Bring your own food", "none": "No food" },
+    "language": { "en": "English", "zh": "Chinese", "id": "Bahasa Indonesia", "ms": "Bahasa Melayu", "ar": "Arabic", "ur": "Urdu", "bn": "Bengali", "th": "Thai", "vi": "Vietnamese", "tr": "Turkish" },
+    "prayer": { "fajr": "Fajr", "dhuhr": "Dhuhr", "asr": "Asr", "maghrib": "Maghrib", "isha": "Isha" },
+    "flags": {
+      "first_event": "First event from this community",
+      "lucky_draw_text": "Wording mentions a lucky draw or raffle",
+      "alcohol_text": "Wording mentions alcohol",
+      "unlisted_venue": "Venue is not a listed place",
+      "cover_image": "Has a cover image to check"
+    },
+    "apply": {
+      "title": "Apply for a community",
+      "intro": "Tell us who you are. We check every community before it can post events, usually within 24 hours.",
+      "name": "Community name",
+      "type": "What kind of community is it?",
+      "parent": "Under which mosque or community?",
+      "parentHelp": "A study circle must run under a verified mosque or community.",
+      "teacher": "Teacher's name",
+      "city": "City",
+      "cityHint": "Taipei, New Taipei…",
+      "campus": "University or campus",
+      "languages": "Languages used",
+      "about": "About your community",
+      "contactTitle": "Official contact",
+      "contactHelp": "Members reach you through your official pages. There is no chat inside the app. Add at least one.",
+      "website": "Website",
+      "proofTitle": "Proof (private)",
+      "proofHelp": "A photo or PDF that shows who you are, such as a registration letter, a university club page or an official post. Only our team can see it.",
+      "submit": "Send for review",
+      "doneTitle": "Application sent",
+      "doneText": "We will check it and let you know. You can follow the status under My communities.",
+      "doneButton": "Back to my communities"
+    },
+    "community": {
+      "title": "Community",
+      "notFound": "We could not find this community.",
+      "verified": "Verified",
+      "teacher": "Teacher: {name}",
+      "followers": "{n} followers",
+      "follow": "Follow",
+      "following": "Following",
+      "manage": "Manage",
+      "noChat": "No chat inside the app. Please use the community's official pages above.",
+      "upcoming": "Upcoming events",
+      "noEvents": "No events scheduled yet."
+    },
+    "manage": {
+      "title": "Manage community",
+      "upcomingOf": "{used} of {limit} upcoming events",
+      "newEvent": "New event",
+      "noEvents": "You have no events yet. Create the first one.",
+      "weekly": "Weekly",
+      "going": "{n} going",
+      "pendingHint": "Waiting for review. We usually reply within 24 hours.",
+      "submit": "Submit",
+      "cancel": "Cancel event",
+      "cancelTitle": "Cancel this event?",
+      "cancelReason": "Reason, shown to people who said they are going",
+      "cancelled": "Event cancelled"
+    },
+    "form": {
+      "newTitle": "New event",
+      "editTitle": "Edit event",
+      "lockedNote": "This event is live. The title, time, audience and venue are locked because people have already said they are going. To change them, cancel it and create a new event.",
+      "title": "Event title",
+      "description": "Description",
+      "starts": "Starts",
+      "ends": "Ends",
+      "repeat": "Repeat",
+      "repeatNone": "Does not repeat",
+      "repeatWeeks": "Every week, {n} times in total",
+      "repeatHelp": "Weekly series, such as a study circle, are not counted in your upcoming events limit.",
+      "venue": "Venue",
+      "venueHint": "Name and address",
+      "prayerTitle": "Prayer during the event",
+      "prayerFalls": "falls during this event.",
+      "prayerBreak": "Prayer break",
+      "prayerHelp": "Say when the break is. It is shown on the event page.",
+      "prayerSuggestion": "Break for {prayer} at {time}",
+      "audience": "Who is it for?",
+      "room": "Exact room",
+      "roomHelp": "Shown only to sisters who RSVP.",
+      "food": "Food",
+      "fee": "Fee",
+      "feeHint": "Free, or e.g. NT$100",
+      "feeHelp": "Shown as text. Any fee is paid to you directly, not in the app.",
+      "languages": "Languages",
+      "teacher": "Teacher",
+      "confirmTitle": "Please confirm",
+      "confirmAlcohol": "There is no alcohol at this event or its venue.",
+      "confirmDraw": "There are no paid lucky draws or raffles. Free door prizes are fine.",
+      "reviewNote": "We check events before they go live. Communities with 3 clean events can post without waiting.",
+      "saveDraft": "Save draft",
+      "submitReview": "Submit for review",
+      "saved": "Saved",
+      "sentForReview": "Sent for review",
+      "publishedNow": "Your event is live"
+    },
+    "admin": {
+      "communitiesTitle": "Verify communities",
+      "communitiesEmpty": "Nothing here.",
+      "eventsTitle": "Review events",
+      "eventsEmpty": "No events waiting for review.",
+      "applicant": "Applicant",
+      "proof": "Proof {n}",
+      "noProof": "No proof uploaded",
+      "plan": "Plan",
+      "planSaved": "Plan saved",
+      "verify": "Verify",
+      "verified": "Community verified",
+      "reject": "Reject",
+      "suspend": "Suspend",
+      "approve": "Approve",
+      "approved": "Event approved",
+      "restore": "Restore",
+      "hide": "Hide",
+      "reasonHint": "Reason (the organizer will see it)",
+      "femaleOk": "Female contact on file",
+      "femaleMissing": "Sisters-only event but no female contact on file",
+      "audienceOk": "Audience stated",
+      "prayerNone": "No prayer falls during the event",
+      "prayerHandled": "Prayer break set: {text}",
+      "prayerMissing": "A prayer falls during the event but no break is set",
+      "reports": "{n} open reports"
+    },
+    "errors": {
+      "not_authenticated": "Please sign in first.",
+      "not_allowed": "You can't do that here.",
+      "community_not_found": "Community not found.",
+      "community_not_verified": "This community is not verified yet.",
+      "invalid_name": "Please enter a name between 2 and 120 characters.",
+      "invalid_type": "Please choose a type.",
+      "too_many_applications": "You already have 3 applications waiting. Please wait for a reply.",
+      "parent_required": "Choose the verified mosque or community this study circle runs under.",
+      "teacher_required": "Please add the teacher's name.",
+      "invalid_proof_path": "A proof file could not be used. Please upload it again.",
+      "reason_required": "Please add a reason.",
+      "invalid_status": "That status is not valid.",
+      "invalid_plan": "That plan is not valid.",
+      "manager_limit_reached": "You have reached the manager limit for your plan.",
+      "user_not_found": "User not found.",
+      "last_owner": "A community needs at least one owner.",
+      "event_not_found": "Event not found.",
+      "event_limit_reached": "You have reached the limit of upcoming events for your plan.",
+      "event_locked": "This event can't be changed any more.",
+      "locked_after_approval": "A live event's title, time, audience and venue can't be changed. Cancel it and create a new one.",
+      "invalid_title": "The title must be between 3 and 140 characters.",
+      "audience_required": "Please choose who the event is for.",
+      "invalid_food": "Please choose a food option.",
+      "invalid_times": "Please check the start and end time. The event must be in the future and last less than 24 hours.",
+      "venue_required": "Please add a venue.",
+      "venue_not_found": "That venue was not found.",
+      "invalid_cover_path": "The cover image could not be used.",
+      "confirmation_required": "Please confirm the rules first.",
+      "prayer_break_required": "A prayer falls during the event. Please say when the break is.",
+      "female_contact_required": "Sisters-only events need a female contact. Ask an admin to add one for your community.",
+      "not_a_draft": "This event was already submitted.",
+      "invalid_decision": "That decision is not valid."
+    }
+  },
   "adminPages": {
     "common": {
       "all": "All",
@@ -2865,7 +3281,16 @@
         "release": "Releases",
         "health": "Health",
         "business": "Business",
-        "content": "Content and community"
+        "content": "Content and community",
+        "events": "Communities and events"
+      },
+      "communities": {
+        "name": "Verify communities",
+        "desc": "Applications from mosques, student groups and study circles"
+      },
+      "eventReview": {
+        "name": "Review events",
+        "desc": "Events waiting for review, and events hidden by reports"
       },
       "versions": {
         "name": "App versions",
@@ -2941,7 +3366,24 @@
       "ocrOff": "Turn the sign-in requirement OFF? Anyone could use the text-reading service without an account.",
       "storeLinks": "Store links",
       "readOnly": "Other settings",
-      "readOnlyHelp": "Read only here."
+      "readOnlyHelp": "Read only here.",
+      "guestScan": "Guest scan",
+      "guestEnabledTitle": "Guest scan (one free scan without an account)",
+      "guestEnabledHelp": "Each guest scan spends real money (Google text reading and translation, up to the daily cap). Turn on only after the owner's fee confirmation.",
+      "guestOn": "Turn guest scans ON? Every guest scan costs real money, up to the daily cap. Continue only if the owner has confirmed the fees.",
+      "guestOff": "Turn guest scans off? Visitors will be asked to sign in before scanning.",
+      "guestCapTitle": "Daily cap, all guests together",
+      "guestCapHelp": "Most paid guest text-reading calls per UTC day across all guests. 0 means none. This is the spend ceiling.",
+      "guestPerDayTitle": "Scans per guest per day",
+      "guestPerDayHelp": "Successful scans per guest and per device each UTC day, 1 to 5. Shown to users in the scan limits line.",
+      "guestIpTitle": "Scans per network per day",
+      "guestIpHelp": "Successful guest scans per network address each UTC day.",
+      "wholeNumberInvalid": "Use a whole number, 0 or more",
+      "perDayInvalid": "Use a whole number from 1 to 5",
+      "default": "Default: {v}",
+      "off": "off",
+      "guestMissing": "Not set up yet. These settings appear after the guest scan database change is applied.",
+      "confirmNumber": "Set \"{label}\" to {value}?"
     },
     "health": {
       "title": "System health",

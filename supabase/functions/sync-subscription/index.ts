@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { GUEST_NOT_ALLOWED } from '../_shared/guestScan.ts'
 
 // Mirrors the caller's own Pro entitlement into user_subscriptions + user_profiles.is_donor/donor_type.
 // The client-supplied body is IGNORED: the caller's identity comes from their verified JWT and the
@@ -39,6 +40,7 @@ Deno.serve(async (req: Request) => {
   const { data: userData, error: authError } = await admin.auth.getUser(token)
   const userId = userData?.user?.id
   if (authError || !userId) return json({ error: 'Unauthorized' }, 401)
+  if (userData.user?.is_anonymous === true) return json(GUEST_NOT_ALLOWED, 403) // guests have no subscription
 
   if (RC_SECRET_API_KEY === '') return json({ error: 'REVENUECAT_SECRET_KEY not configured' }, 500)
 

@@ -21,6 +21,25 @@
             {{ $t('settings.darkMode') }}
           </ion-toggle>
         </ion-item>
+        <ion-item lines="full" style="--border-radius: 12px;">
+          <div style="width: 100%; padding: 8px 0;">
+            <ion-select
+                :label="$t('settings.mapColor')"
+                label-placement="stacked"
+                interface="popover"
+                :value="mapColorMode"
+                @ionChange="(e) => onMapColorChange(e.detail.value)"
+            >
+              <ion-select-option value="app">{{ $t('settings.mapColorApp') }}</ion-select-option>
+              <ion-select-option value="auto">{{ $t('settings.mapColorAuto') }}</ion-select-option>
+              <ion-select-option value="light">{{ $t('settings.mapColorLight') }}</ion-select-option>
+              <ion-select-option value="dark">{{ $t('settings.mapColorDark') }}</ion-select-option>
+            </ion-select>
+            <ion-note style="display: block; margin-top: 8px; font-size: 0.85rem;">
+              {{ $t('settings.mapColorNote') }}
+            </ion-note>
+          </div>
+        </ion-item>
       </ion-list>
 
       <!-- 📷 Scanning -->
@@ -45,6 +64,32 @@
               {{ $t('settings.scanMethodNote') }}
             </ion-note>
           </div>
+        </ion-item>
+      </ion-list>
+
+      <!-- 🧭 Tutorial -->
+      <ion-list style="border-radius: 12px; margin-top: 20px;">
+        <ion-item button lines="none" style="--border-radius: 12px;" @click="replayTour">
+          <ion-label>{{ $t('settings.replayTour') }}</ion-label>
+        </ion-item>
+      </ion-list>
+
+      <!-- 🛠️ Admin testing tools (admins only) -->
+      <ion-list v-if="isAdmin" style="border-radius: 12px; margin-top: 20px;">
+        <ion-list-header>
+          <ion-label>{{ $t('settings.adminTools') }}</ion-label>
+        </ion-list-header>
+        <ion-item button :detail="false" lines="full" @click="adminResetTutorial">
+          <ion-label>
+            <h3>{{ $t('settings.adminResetTutorial') }}</h3>
+            <p>{{ $t('settings.adminResetTutorialNote') }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item button :detail="false" lines="none" @click="adminResetNewInstall">
+          <ion-label>
+            <h3>{{ $t('settings.adminResetNewInstall') }}</h3>
+            <p>{{ $t('settings.adminResetNewInstallNote') }}</p>
+          </ion-label>
         </ion-item>
       </ion-list>
 
@@ -175,6 +220,7 @@ import {
 } from '@ionic/vue'
 import { ref, onMounted, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { setAppLocale } from '@/i18n'
 import LanguagePicker from '@/components/LanguagePicker.vue'
 import {
   currentUser,
@@ -188,16 +234,21 @@ import {
   researchOptOut,
   setResearchParticipation,
   donorType,
-  userRole
+  userRole,
+  isAdmin
 } from '@/composables/userProfile'
 import { useTheme } from '@/composables/useTheme'
 import { defaultScanMethod, setDefaultScanMethod, type DefaultScanMethod } from '@/composables/useDefaultScanMethod'
+import { mapColorMode, setMapColorMode, type MapColorMode } from '@/composables/useMapColorScheme'
 import { isLiveVerdictSupported } from '@/utils/liveScanPlatform'
 import { useProximityPrompt } from '@/composables/useProximityPrompt'
 import { useNotifier } from '@/composables/useNotifier'
 import { keyOutline, trashOutline, sparkles, chatboxEllipsesOutline } from 'ionicons/icons'
 import { useRouter } from 'vue-router'
-import { supabase } from '@/plugins/supabaseClient'
+import { resetTour } from '@/utils/tourState'
+import { resetTabTours } from '@/utils/tabTourState'
+import { markAsNewInstall } from '@/utils/firstOpen'
+import { supabase, signOutExplicitly } from '@/plugins/supabaseClient'
 import { ActivityLogService } from '@/services/ActivityLogService'
 
 const { locale, t } = useI18n()
@@ -205,12 +256,48 @@ const lang = ref(locale.value)
 
 // Default scan method (remembered choice for Scan Ingredients)
 const liveSupported = isLiveVerdictSupported()
+const onMapColorChange = (value: MapColorMode) => {
+  if (!value || value === mapColorMode.value) return
+  setMapColorMode(value)
+  void ActivityLogService.log('settings_map_color', { mode: value })
+}
+
 const onScanMethodChange = (value: DefaultScanMethod) => {
   if (!value || value === defaultScanMethod.value) return
   setDefaultScanMethod(value)
   ActivityLogService.log('settings_scan_method_change', { method: value })
 }
 const router = useRouter()
+
+// Restarts the first-scan tour and the four tab tutorials; shows the Home tour straight away
+function replayTour() {
+  resetTour()
+  resetTabTours()
+  router.push('/home')
+}
+
+// Admin testing tools. The toast says what was reset, because nothing else on screen changes.
+async function adminToast(message: string) {
+  const toast = await toastController.create({ message, duration: 3500, position: 'bottom' })
+  await toast.present()
+}
+
+// Tour back to step 1 (marked as a replay, so it shows for any account age), stay on this screen.
+async function adminResetTutorial() {
+  resetTour()
+  resetTabTours()
+  void ActivityLogService.log('admin_reset_tutorial')
+  await adminToast(String(t('settings.adminResetTutorialDone')))
+}
+
+// This device counts as a brand-new install: tour from step 1, and old Home announcements are
+// skipped like on a fresh install. Opens Home so the first step shows straight away.
+async function adminResetNewInstall() {
+  markAsNewInstall()
+  void ActivityLogService.log('admin_reset_new_install')
+  await adminToast(String(t('settings.adminResetNewInstallDone')))
+  router.push('/home')
+}
 
 const isSocialLogin = computed(() => {
   return currentUser.value?.app_metadata?.provider !== 'email'
@@ -219,8 +306,7 @@ const isSocialLogin = computed(() => {
 const changeLanguage = (newLang: string) => {
   if (!newLang) return
   lang.value = newLang
-  locale.value = newLang
-  localStorage.setItem('lang', newLang)
+  void setAppLocale(newLang)
   ActivityLogService.log('settings_language_change', { language: newLang })
 }
 
@@ -273,7 +359,7 @@ const executeDeleteAccount = async () => {
     const { error } = await supabase.rpc('delete_user_account')
     if (error) throw error
 
-    await supabase.auth.signOut()
+    await signOutExplicitly()
     resetUserProfileState()
 
     const alert = await alertController.create({

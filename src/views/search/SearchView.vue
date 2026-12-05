@@ -119,11 +119,12 @@
             fill="clear"
             @click="expandSearch"
             class="classic-action-btn search-toggle-btn"
+            data-tour="search-bar"
         >
           <ion-icon :icon="searchOutline" />
         </ion-button>
 
-        <div v-else class="searchbar-wrap inline-searchbar">
+        <div v-else class="searchbar-wrap inline-searchbar" data-tour="search-bar">
           <ion-searchbar
               ref="searchbarEl"
               :placeholder="$t('search.placeholder')"
@@ -156,7 +157,7 @@
           </ion-button>
 
           <!-- 🎚️ Filter Toggle (sort now lives inside here too) -->
-          <ion-button fill="clear" @click="toggleFilters" class="classic-action-btn">
+          <ion-button fill="clear" @click="toggleFilters" class="classic-action-btn" data-tour="search-filters">
             <ion-icon :icon="optionsOutline" />
             <div v-if="activeFiltersCount > 0" class="badge-dot">
               <span class="badge-count">{{ activeFiltersCount }}</span>
@@ -286,7 +287,7 @@
             </ion-card>
 
             <!-- 🏆 FEATURED GOLD PARTNERS (Horizontal Scroll) -->
-            <div v-if="goldProducts.length > 0 && !searchQuery" class="featured-partners-container">
+            <div v-if="goldProducts.length > 0 && !searchQuery" class="featured-partners-container" v-reveal>
             
               <div class="horizontal-scroller no-scrollbar" ref="goldScroller">
                 <div 
@@ -447,6 +448,7 @@
                 <!-- LIST MODE -->
                 <div
                     v-if="viewMode === 'list'"
+                    v-reveal
                     :class="[
                       'modern-product-card', 
                       getStatusClass(product.status),
@@ -519,6 +521,7 @@
                 <!-- GRID MODE -->
                 <div
                     v-else
+                    v-reveal
                     :class="[
                       'grid-product-card', 
                       getStatusClass(product.status),
@@ -592,7 +595,7 @@
         <ion-fab-button v-if="isAuthenticated" color="carrot" @click="goToAddProduct">
           <ion-icon :icon="addOutline"/>
         </ion-fab-button>
-        <ion-fab-button color="carrot" @click="goToBarcodeScan">
+        <ion-fab-button color="carrot" @click="goToBarcodeScan" data-tour="search-barcode">
           <ion-icon :icon="barcodeOutline"/>
         </ion-fab-button>
       </div>
@@ -607,11 +610,15 @@
           {{ $t('search.showingResults', {count: results.length, total: totalProductsCount}) }}
         </small>
       </div>
+
+      <!-- First-open tutorial for this tab (new installs, and after Replay tutorial) -->
+      <TabTour tab="search" :steps="searchTourSteps" :ready="searchTourReady" />
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import { vReveal } from '@/directives/reveal';
 
 /* ---------------- Imports ---------------- */
 import {
@@ -625,6 +632,7 @@ import { ref, onMounted, onUnmounted, nextTick, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
 import {supabase} from '@/plugins/supabaseClient'
+import { isMemberSession } from '@/utils/guestAwareness'
 import {notifyFetchError} from '@/utils/offlineFeedback'
 import {
   barcodeOutline,
@@ -664,10 +672,13 @@ import { useRecaptcha } from '@/composables/useRecaptcha';
 
 import AppHeader from '@/components/AppHeader.vue'
 import FilterContent from '@/components/FilterContent.vue'
+import TabTour, { type TabTourStepDef } from '@/components/tour/TabTour.vue'
+import { useTabTourReady } from '@/composables/useTabTourReady'
 
 
 import StoreLogoBar from "@/components/StoreLogoBar.vue";
 import {ActivityLogService} from "@/services/ActivityLogService";
+import { handOffProduct } from "@/services/detailHandoff";
 import { presentProPaywall } from '@/utils/proPaywall'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import HouseAdCard from '@/components/ads/HouseAdCard.vue'
@@ -675,7 +686,7 @@ import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/useAdFallback'
 import {isDonor, refreshSubscriptionStatus} from "@/composables/useSubscriptionStatus";
 import {Purchases} from "@revenuecat/purchases-capacitor";
-import {getOptimizedImageUrl, onProductImageError} from "@/utils/imageHelpers";
+import {getOptimizedImageUrl, onProductImageError, productThumbUrl} from "@/utils/imageHelpers";
 
 
 /* ---------------- Day.js ---------------- */
@@ -785,6 +796,14 @@ const activeStores = ref<{ id: string; name: string }[]>([])
 const loadingStores = ref(true)
 const showFilters = ref(false)
 const isFilterModalOpen = ref(false)
+
+// First-open tutorial: shown while the tab is on screen and the filter sheet is not covering it
+const searchTourSteps: TabTourStepDef[] = [
+  { selector: '[data-tour="search-bar"]', title: 'tabTour.search.barTitle', body: 'tabTour.search.barBody' },
+  { selector: '[data-tour="search-filters"]', title: 'tabTour.search.filterTitle', body: 'tabTour.search.filterBody' },
+  { selector: '[data-tour="search-barcode"]', title: 'tabTour.search.barcodeTitle', body: 'tabTour.search.barcodeBody' },
+]
+const searchTourReady = useTabTourReady(isFilterModalOpen)
 const isSmallScreen = ref(window.innerWidth < 768)
 
 function updateScreenSize() {
@@ -1527,6 +1546,10 @@ const openDetails = async (product: Product) => {
     result_count: results.value.length
   });
 
+  // Lets the detail page paint the name, photo and verdict at once. The card shows the stored
+  // thumbnail for front.jpg photos, so that one is already in the browser cache.
+  const thumb = productThumbUrl(product.photo_front_url)
+  handOffProduct(product, thumb !== product.photo_front_url ? thumb : null)
   router.push({path: `/item/${product.barcode}`})
 }
 
@@ -1596,9 +1619,10 @@ onMounted(async () => {
   // 🔹 Auth/session setup
   const {data: {session}} = await supabase.auth.getSession()
 
-  isAuthenticated.value = !!session
+  // A guest (anonymous scan session) is treated like a visitor
+  isAuthenticated.value = isMemberSession(session)
   supabase.auth.onAuthStateChange((_event, session) => {
-    isAuthenticated.value = !!session
+    isAuthenticated.value = isMemberSession(session)
   })
 
   // 🔹 Ingredient dictionary preload

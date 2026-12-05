@@ -1,4 +1,61 @@
 {
+  "guestScan": {
+    "notice": "Hindi naka-sign in: {guest}. Naka-sign in: {free}. Pro: walang limit.",
+    "perDay": "{n} scan bawat araw",
+    "signInTitle": "Mag-sign in para mag-scan pa",
+    "signInButton": "Mag-sign in",
+    "limitReached": "Naubos mo na ang libreng scan ngayong araw. Mag-sign in para mag-scan pa."
+  },
+  "tabTour": {
+    "search": {
+      "barTitle": "Maghanap ng produkto",
+      "barBody": "I-type ang pangalan ng produkto o numero ng barcode para tingnan ang Halal status nito.",
+      "filterTitle": "Paliitin ang resulta",
+      "filterBody": "Mag-filter ayon sa tindahan, kategorya o Halal status, at ayusin ang listahan.",
+      "barcodeTitle": "Mag-scan ng barcode",
+      "barcodeBody": "Agad na suriin ang nakabalot na produkto."
+    },
+    "explore": {
+      "searchTitle": "Maghanap ng lugar",
+      "searchBody": "Maghanap ng lugar, lugar sa paligid, o uri ng pagkain.",
+      "locateTitle": "Hanapin ang sarili mo",
+      "locateBody": "Pindutin nang isang beses para hanapin at sundan ka. Pindutin muli para sa navigation mode: tumitilt at umiikot ang mapa ayon sa direksyon ng galaw mo, at maaari kang pumili ng icon ng mapa. Pindutin sa ikatlong beses para huminto.",
+      "viewTitle": "Mapa o listahan",
+      "viewBody": "Magpalit sa pagitan ng mapa at listahan ng mga lugar."
+    },
+    "trip": {
+      "searchTitle": "Maghanap ng biyahe",
+      "searchBody": "Maghanap ayon sa biyahe, destinasyon o tema.",
+      "filterTitle": "I-filter at ayusin",
+      "filterBody": "Pumili ng kategorya o lungsod, at ayusin ayon sa Bago o Hot.",
+      "cardTitle": "Sino ang nagpapatakbo ng biyahe",
+      "cardBody": "Sinasabi ng bawat biyahe kung sino ang nagbibigay nito. May tag na Official Partner ang mga opisyal na partner."
+    },
+    "store": {
+      "testingTitle": "Testing version ang Store",
+      "testingBody": "Sinusubukan pa ang Store. Pakiusap, huwag munang bumili nang totoo.",
+      "searchTitle": "I-browse ang store",
+      "searchBody": "Maghanap ng mga item mula sa mga community store namin.",
+      "actionsTitle": "Cart at mga chat",
+      "actionsBody": "Narito ang iyong cart, pati ang mga chat mo sa mga tindahan."
+    }
+  },
+  "tour": {
+    "stepLabel": "Hakbang {n} sa 3",
+    "stepOf": "Hakbang {n} sa {total}",
+    "next": "Susunod",
+    "skip": "Laktawan ang tour",
+    "gotIt": "Nakuha ko",
+    "homeTitle": "I-scan ang una mong label",
+    "homeBody": "I-tap dito para suriin ang mga sangkap sa loob ng ilang segundo.",
+    "photoTitle": "Kumuha ng litrato",
+    "photoBody": "Itutok ang camera sa listahan ng sangkap sa pakete, saka pindutin ang shutter.",
+    "verdictTitle": "Ibig sabihin ng mga kulay",
+    "verdictHalal": "Halal: Napatunayang halal.",
+    "verdictMuslimFriendly": "Muslim-friendly: Walang nakitang haram na sangkap. Hindi pormal na sertipikado.",
+    "verdictSyubhah": "takipsilim: Kaduda-duda. Suriin bago bumili.",
+    "verdictHaram": "Haram: May haram na sangkap."
+  },
   "common": {
     "or": "O",
     "underConstruction": "Under Construction",
@@ -116,6 +173,8 @@
     "loggingIn": "Nagla-log in...",
     "continueWithGoogle": "Magpatuloy sa Google",
     "continueWithLine": "Magpatuloy sa LINE",
+    "continueWithEmail": "Magpatuloy gamit ang email",
+    "byContinuing": "Sa pagpapatuloy, sumasang-ayon ka sa aming {privacy} at {terms}.",
     "agreeToTerms": "Sumasang-ayon ako sa {privacy} at {terms}",
     "privacyPolicy": "Patakaran sa Privacy",
     "termsOfService": "Mga Tuntunin ng Serbisyo",
@@ -131,7 +190,32 @@
     "confirmPassword": "Kumpirmahin ang Password",
     "signUpSuccessTitle": "Matagumpay ang Pagpaparehistro",
     "signUpSuccessMessage": "Mangyaring suriin ang iyong email upang kumpirmahin ang iyong account bago mag-log in.",
-    "invalidCredentials": "Mukhang mali ang email o password na iyan. Subukan muli o i-reset ang iyong password."
+    "invalidCredentials": "Mukhang mali ang email o password na iyan. Subukan muli o i-reset ang iyong password.",
+    "gate": {
+      "scanLoginTitle": "Mag-sign in para i-scan ang mga sangkap",
+      "scanSignUpTitle": "Gumawa ng account para mag-scan",
+      "scanSubtitle": "Hindi mabasa ang label? Itutok ang camera sa listahan ng sangkap at makita ang Halal status sa loob ng ilang segundo.",
+      "orUseEmail": "o gumamit ng email"
+    },
+    "verifyEmail": {
+      "title": "Tingnan ang iyong email",
+      "message": "Nagpadala kami ng code sa {email}. Ilagay ito rito para matapos ang pag-sign up.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "Verification code",
+      "verify": "I-verify at magpatuloy",
+      "resend": "Magpadala ng bagong code",
+      "resendIn": "Magpadala ng bagong code sa loob ng {seconds}s",
+      "resent": "Naipadala na ang bagong code. Tingnan ang inbox at spam folder.",
+      "linkHint": "Puwede mo ring i-tap ang link sa email.",
+      "invalidCode": "Hindi gumana ang code na iyon. Suriin ito, o magpadala ng bago.",
+      "notConfirmed": "Hindi pa kumpirmado ang iyong email.",
+      "enterCode": "Ilagay ang code"
+    },
+    "passwordRules": {
+      "length": "Hindi bababa sa {min} character",
+      "notCommon": "Hindi karaniwang password (gaya ng 12345678)",
+      "weak": "Masyadong madaling hulaan ang password na iyan. Subukan ang mas mahaba, o paghaluin ang mga salita at numero."
+    }
   },
   "updatePassword": {
     "subtitle": "Mangyaring magpasok ng malakas na password upang ma-secure ang iyong account.",
@@ -236,8 +320,20 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "Bakit",
+      "whatToDo": "Ano ang gagawin",
+      "syubhahAction": "Maghanap ng halal logo sa pakete, o magtanong sa tindahan bago bumili.",
+      "haramAction": "Mas mabuting huwag na itong bilhin.",
+      "readAbout": "Basahin ang tungkol sa {name}",
+      "generic": "Namarkahan dahil nakalista sa label ang {names}."
+    },
     "title": "I-scan ang mga sangkap",
     "todayScans": "Mga Pag-scan Ngayon: {used} / {total}",
+    "firstScan": {
+      "title": "Tapos na ang unang scan",
+      "message": "Magaling! Subukan ito sa susunod na label na hindi mo mabasa."
+    },
     "help": "Paano ito gumagana",
     "tips": {
       "title": "Mga Tip: Paano Mag-scan ng Tama",
@@ -339,7 +435,6 @@
       }
     },
     "toast": {
-      "ok": "✅ Nakuha ang mga sangkap!",
       "error": "Nagkaproblema.",
       "copied": "Kinopya sa clipboard"
     },
@@ -520,6 +615,18 @@
     "campusRadiusTitle": "{pangalan} Muslim-friendly na Campus",
     "walkingRadius": "3 km (~40 minutong lakad)",
     "userLocationTitle": "Nandito ka",
+    "navModeSwitching": "Lumilipat sa navigation mode",
+    "navModeStart": "Simulan ang navigation mode",
+    "navModeExit": "Lumabas sa navigation mode",
+    "navIconTitle": "Icon sa mapa",
+    "navIcon": {
+      "arrow": "Arrow",
+      "dot": "Tuldok",
+      "car": "Kotse",
+      "scooter": "Scooter",
+      "bike": "Bisikleta",
+      "walk": "Naglalakad"
+    },
     "locating": "Hinahanap ka...",
     "gettingFix": "Nag-aayos...",
     "searchWait": "Mangyaring maghintay...",
@@ -583,10 +690,17 @@
     "loadingMoreNews": "Naglo-load ng higit pang balita..."
   },
   "settings": {
+    "replayTour": "Panoorin muli ang tutorial",
     "title": "Mga setting",
     "appearance": "Hitsura",
     "privacy": "Pagkapribado",
     "darkMode": "Dark Mode",
+    "mapColor": "Kulay ng mapa",
+    "mapColorAuto": "Awtomatiko (madilim pagkalubog ng araw)",
+    "mapColorApp": "Kapareho ng app",
+    "mapColorLight": "Laging maliwanag",
+    "mapColorDark": "Laging madilim",
+    "mapColorNote": "Makikita ang pagbabago sa mapa sa susunod na buksan mo ang app.",
     "publicProfile": "Pampublikong Profile",
     "publicProfileNote": "Ipapakita ang iyong pangalan sa leaderboard at sa content na iyong iniambag (mga produkto, lokasyon, balita, atbp.).",
     "showLastSeen": "Ipakita ang Huling Aktibong Katayuan",
@@ -707,6 +821,10 @@
       "bio": "Bio",
       "bioPlaceholder": "Sumulat ng maikling bio...",
       "consentTitle": "Naiintindihan ko na:",
+      "quickSetupTitle": "Malapit na",
+      "quickSetupSubtitle": "Isang mabilis na hakbang na lang.",
+      "quickSetupLaterHint": "Puwede kang magdagdag ng larawan, bio at iba pa mamaya sa I-edit ang Profile.",
+      "quickSetupContinue": "Magpatuloy",
       "consentContent1": "Ang petsa ng kapanganakan, nasyonalidad, at kasarian ay ginagamit lamang para sa mga hindi kilalang istatistika at hindi kailanman ibinahagi sa publiko.",
       "consentContent2": "Maaaring makita ng publiko ang Aking Bio kung ie-enable ko ang \"Ipakita ang aking pangalan sa leaderboard\" sa Mga Setting.",
       "save": "I-save",
@@ -917,7 +1035,6 @@
     "update": "Update",
     "submitting": "Nagsusumite ng produkto...",
     "submitSuccess": "Matagumpay na naisumite ang produkto!",
-    "ocrSuccess": "✅ Matagumpay na nakuha ang mga sangkap!",
     "errors": {
       "loginRequired": "Dapat kang naka-log in upang magsumite ng produkto.",
       "nameRequired": "Kinakailangan ang pangalan ng produkto.",
@@ -1080,7 +1197,38 @@
     "needsPermission": "Kailangan ang pag-access sa compass upang ipakita ang direksyon.",
     "enableButton": "I-enable ang Compass",
     "error": "Hindi ma-initialize ang compass.",
-    "facing": "Nakaharap ka sa Qibla"
+    "facing": "Nakaharap ka sa Qibla",
+    "turnRight": "Pumihit pakanan {deg}°",
+    "turnLeft": "Pumihit pakaliwa {deg}°",
+    "locating": "Hinahanap ang iyong lokasyon…",
+    "locationError": "Kailangan namin ang iyong lokasyon para makalkula ang Qibla.",
+    "retry": "Subukan muli",
+    "denied": "Tinanggihan ang motion access. Payagan ito sa Settings, o gamitin ang araw sa dial para mahanap ang Qibla.",
+    "manualHint": "Walang nakitang compass. I-drag ang dial hanggang tumuro ang marka ng araw sa totoong araw.",
+    "manualNoSun": "Walang nakitang compass. Humarap sa {deg}° mula sa hilaga gamit ang mapa o palatandaan.",
+    "distance": "Layo sa Kaaba",
+    "correction": "Magnetic na pagwawasto",
+    "accuracy": "Katumpakan ng compass",
+    "accHigh": "Mataas",
+    "accMedium": "Katamtaman",
+    "accLow": "Mababa",
+    "location": "Lokasyon",
+    "locGps": "GPS ±{m} m",
+    "locCached": "Huling alam",
+    "calibrateTitle": "I-calibrate ang iyong compass",
+    "calibrateBody": "Igalaw ang telepono nang pa-figure-8 nang ilang beses, malayo sa metal at magnet.",
+    "dismiss": "Tapos",
+    "sunCheck": "Sun check: dapat nakaturo ang araw sa dial sa totoong araw. Kung hindi, lumayo sa metal o magnet.",
+    "tip": "Para sa pinakamahusay na katumpakan, tanggalin ang magnetic na case at lumayo sa metal, speaker at sasakyan.",
+    "dialLabel": "Qibla compass",
+    "refresh": "I-refresh ang compass",
+    "tapToStart": "Mag-tap kahit saan para simulan ang compass",
+    "arButton": "AR view",
+    "arTitle": "AR Qibla",
+    "arMatHint": "Ilatag ang banig pandasal ayon sa direksyon ng palaso",
+    "arCameraError": "hindi magamit ang camera",
+    "arMakkah": "Makkah",
+    "arClose": "Isara"
   },
   "savedItems": {
     "freeTier": "Libreng Paggamit ng Tier",

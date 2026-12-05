@@ -2,6 +2,9 @@ import { Ref, ref, nextTick } from 'vue'
 import type { IngredientHighlight, OcrWord, HighlightBox } from '@/types/Ingredient'
 import { extractIonColor } from '@/utils/ingredientHelpers'
 import { supabase, invokeFunction } from '@/plugins/supabaseClient'
+import { deviceIdHeaders } from '@/utils/deviceIdHeader'
+import { GuestScanRefusedError, guestRefusalLogReason, guestScanRefusalFromError, isGuestScanRefusedError } from '@/utils/guestScanRefusal'
+import { ActivityLogService } from '@/services/ActivityLogService'
 
 export interface BlacklistPattern {
     pattern: string
@@ -48,7 +51,6 @@ export default function useOcrPipeline(options: OcrPipelineOptions) {
     const autoStatus = ref('')
     const productName = ref('')
     const ingredientsText = ref('')
-    const showOk = ref(false)
     const detectedLanguage = ref<'chinese' | 'english' | 'mixed' | 'unknown'>('unknown')
     const ocrRawText = ref('')
     // 📍 raw OCR words (with pixel-space bounding boxes) for the exact image sent to Vision,
@@ -219,13 +221,15 @@ export default function useOcrPipeline(options: OcrPipelineOptions) {
             }
 
             progress.value = 1
-            showOk.value = true;
         } catch (e: any) {
 
             console.error("❌ OCR pipeline error:", e);
 
             progress.value = 0
             progressLabel.value = t('scanIngredients.progress.failed')
+
+            // A guest refusal is not an error message to show: the scan screen handles it.
+            if (isGuestScanRefusedError(e)) throw e
 
             // if the error already has a message, keep it
             const message = e?.message || t('scanIngredients.errors.ocrFailed');
@@ -308,16 +312,22 @@ export default function useOcrPipeline(options: OcrPipelineOptions) {
     async function extractTextFromImage(file: File) {
         try {
             const base64 = await fileToBase64(file)
+            const headers = await deviceIdHeaders()
             const [res, dims] = await Promise.all([
                 withTimeout(
                     invokeFunction('google-ocr', {
-                        body: { imageBase64: base64, translate: true }
+                        body: { imageBase64: base64, translate: true },
+                        headers
                     }),
                     20000
                 ),
                 getImageDimensions(file).catch(() => ({ width: 0, height: 0 }))
             ])
             const { data, error } = res
+            // A guest with no free scan left (429) or a server that cannot tell (503): stop here,
+            // the scan screen decides what to show.
+            const refusal = error ? await guestScanRefusalFromError(error) : null
+            if (refusal) throw new GuestScanRefusedError(refusal, 'google-ocr')
             if (error || !data) {
                 setError(`OCR failed: ${error?.message || 'Google OCR server error'}`)
                 return { text: '', translatedText: '', words: [] as OcrWord[], imageWidth: 0, imageHeight: 0 }
@@ -341,6 +351,7 @@ export default function useOcrPipeline(options: OcrPipelineOptions) {
                 imageHeight: dims.height
             }
         } catch (e: any) {
+            if (isGuestScanRefusedError(e)) throw e
             if (e.message === 'timeout') {
                 setError('OCR server is busy, please try again later.')
             } else {
@@ -366,13 +377,23 @@ export default function useOcrPipeline(options: OcrPipelineOptions) {
     async function translateToEnglish(text: string, attempt = 1): Promise<string | null> {
         try {
             // 1. Try secure Edge Function first
+            const headers = await deviceIdHeaders()
             const { data, error } = await withTimeout(
                 invokeFunction('google-translate', {
-                    body: { text, target: 'en' }
+                    body: { text, target: 'en' },
+                    headers
                 }),
                 12000
             );
 
+            // A guest's translation was refused after their OCR succeeded: keep the scan. Return no
+            // translation (no retry) so the caller falls back to the OCR-provided text, as for any
+            // failed translation.
+            const refusal = error ? await guestScanRefusalFromError(error) : null
+            if (refusal) {
+                ActivityLogService.log('guest_scan_blocked', { reason: guestRefusalLogReason(refusal), stage: 'translate' })
+                return null
+            }
             if (error || !data) {
                 throw new Error(error?.message || 'Empty translation');
             }
@@ -779,7 +800,6 @@ export default function useOcrPipeline(options: OcrPipelineOptions) {
         autoStatus,
         productName,
         ingredientsText,
-        showOk,
         checkingIngredients,
         detectedLanguage,
         cleanChineseOcrText,

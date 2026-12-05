@@ -173,7 +173,7 @@
                 v-for="saved in activeFolder.saved_locations" 
                 :key="saved.id" 
                 class="location-card"
-                @click="goToLocation(saved.location_id)"
+                @click="goToLocation(saved.location_id, saved.locations)"
               >
                 <!-- Move button -->
                 <ion-button 
@@ -218,7 +218,7 @@
                 v-for="saved in activeFolder.saved_locations" 
                 :key="saved.id" 
                 button 
-                @click="goToLocation(saved.location_id)"
+                @click="goToLocation(saved.location_id, saved.locations)"
                 class="location-list-item"
                 lines="none"
               >
@@ -282,6 +282,7 @@ import type { SavedLocationFolder } from '@/types/SavedLocation';
 // Subscription Logic
 import { isDonor } from '@/composables/useSubscriptionStatus';
 import { presentProPaywall } from '@/utils/proPaywall';
+import { handOffPlace } from '@/services/detailHandoff';
 
 const router = useRouter();
 const { t } = useI18n();
@@ -354,7 +355,8 @@ async function promptCreateFolder() {
   await alert.present();
 }
 
-function goToLocation(locationId: number) {
+function goToLocation(locationId: number, location?: any) {
+  handOffPlace(location) // the card shows the full photo, already cached for the detail page
   router.push(`/place/${locationId}`);
 }
 

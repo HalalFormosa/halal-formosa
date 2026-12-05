@@ -28,7 +28,7 @@
     </ion-title>
 
     <!-- Custom end actions -->
-    <ion-buttons slot="end">
+    <ion-buttons slot="end" :class="{ 'end-contrast': contrast }">
       <slot name="end"></slot>
     </ion-buttons>
 
@@ -48,7 +48,7 @@
 
     <!-- Notifications bell (optional, follows showProfile unless overridden) -->
     <ion-buttons slot="end" v-if="isAuthenticated && showNotifications && showProfile">
-      <ion-button fill="clear" class="header-notif-button" @click="navigateToNotifications">
+      <ion-button fill="clear" :class="['header-notif-button', { 'contrast': contrast }]" @click="navigateToNotifications">
         <div class="header-notif-icon-wrapper">
           <ion-icon :icon="notificationsOutline" />
           <div v-if="displayBadgeCount > 0" class="header-notif-badge">{{ displayBadgeCount > 9 ? '9+' : displayBadgeCount }}</div>
@@ -78,6 +78,7 @@ import { IonToolbar, IonButton, IonTitle, IonButtons, IonIcon, IonBackButton, Io
 import { useRouter } from 'vue-router'
 import {arrowBackOutline, ellipsisVerticalOutline, personCircle, notificationsOutline} from 'ionicons/icons'
 import { supabase } from '@/plugins/supabaseClient'
+import { isMemberSession } from '@/utils/guestAwareness'
 import { useNotifications } from '@/composables/useNotifications'
 import { useDailyMissions } from '@/composables/useDailyMissions'
 
@@ -126,17 +127,21 @@ function navigateToNotifications() {
   router.push('/notifications')
 }
 
+// A guest (anonymous scan session) sees the sign-in button, like a visitor
+function applySession(session: any) {
+  isAuthenticated.value = isMemberSession(session)
+  profilePic.value = isAuthenticated.value ? session?.user?.user_metadata?.avatar_url || null : null
+}
+
 async function checkSession() {
   const { data: { session } } = await supabase.auth.getSession()
-  isAuthenticated.value = !!session
-  profilePic.value = session?.user?.user_metadata?.avatar_url || null
+  applySession(session)
 }
 
 onMounted(async () => {
   await checkSession()
   supabase.auth.onAuthStateChange((_event, session) => {
-    isAuthenticated.value = !!session
-    profilePic.value = session?.user?.user_metadata?.avatar_url || null
+    applySession(session)
   })
 })
 </script>
@@ -245,6 +250,19 @@ onMounted(async () => {
   border-color: transparent;
 }
 
+/* Buttons views pass into #end get the same look as back and the 3 dots over a photo */
+.end-contrast :deep(ion-button) {
+  --color: white !important;
+  --background: rgba(0, 0, 0, 0.25) !important;
+  --background-hover: rgba(0, 0, 0, 0.25) !important;
+  --background-activated: rgba(0, 0, 0, 0.25) !important;
+  --background-focused: rgba(0, 0, 0, 0.25) !important;
+  color: white !important;
+  border-color: transparent;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
 /* Same Ionic default-solid-fill trap as the chip buttons above: without
    these overrides ion-button renders its own solid background box around
    the (smaller) avatar ring, making the photo look tiny inside a dark
@@ -289,6 +307,30 @@ onMounted(async () => {
 .profile-placeholder {
   font-size: 38px;
   color: var(--ion-color-medium);
+}
+
+/* The count badge hangs outside the button; don't let the button clip it */
+:deep(.header-notif-button)::part(native) {
+  overflow: visible;
+}
+
+/* Over a photo: the same dark circle and white icon as the other header buttons */
+:deep(.header-notif-button.contrast) {
+  --background: rgba(0, 0, 0, 0.25) !important;
+  --background-hover: rgba(0, 0, 0, 0.25) !important;
+  --background-activated: rgba(0, 0, 0, 0.25) !important;
+  --background-focused: rgba(0, 0, 0, 0.25) !important;
+  --border-radius: 50%;
+  border-radius: 50%;
+}
+
+:deep(.header-notif-button.contrast) ion-icon {
+  color: white;
+}
+
+:deep(.header-notif-button.contrast) .header-notif-badge {
+  border-color: white;
+  text-shadow: none;
 }
 
 .header-notif-icon-wrapper {

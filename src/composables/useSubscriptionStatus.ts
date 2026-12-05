@@ -4,6 +4,7 @@ import { Capacitor } from "@capacitor/core";
 import { supabase } from "@/plugins/supabaseClient";
 import { withTimeout } from "@/plugins/RevenueCat";
 import { isDeviceOnline } from "@/utils/connectivity";
+import { isMemberSession } from "@/utils/guestAwareness";
 
 const SUB_CACHE_KEY = "user_pro_status";
 const REFRESH_TIMEOUT_MS = 6000;
@@ -74,7 +75,12 @@ export async function refreshSubscriptionStatus(options?: {
         /* ---------------------------------------------
          * Optional backend sync
          * --------------------------------------------- */
-        if (options?.syncToServer) {
+        // The server copy of Pro status is per member: sync-subscription refuses a guest
+        // (anonymous scan session), so a guest only keeps the on-device answer above.
+        const syncAllowed = options?.syncToServer
+            && isMemberSession((await supabase.auth.getSession()).data.session);
+
+        if (syncAllowed) {
             console.log("🚀 [Sub] Calling sync-subscription Edge Function");
 
             const { data, error } = await supabase.functions.invoke(
