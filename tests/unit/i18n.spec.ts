@@ -48,7 +48,7 @@ describe('i18n lazy locales', () => {
         for (const code of codes) await loadLocaleMessages(code)
         expect([...i18n.global.availableLocales].sort()).toEqual([...codes].sort())
         for (const code of codes) expect(i18n.global.t('home.prayerTimes', {}, { locale: code })).not.toBe('home.prayerTimes')
-    })
+    }, 30000) // loads all 16 files; the default 5 s is too tight on a slow CI runner
 
     it('keeps the last language asked for when switches overlap', async () => {
         const { i18n, setAppLocale } = await load()
