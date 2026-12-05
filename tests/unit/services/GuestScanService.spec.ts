@@ -3,6 +3,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 const rpc = vi.fn()
 const getSession = vi.fn()
 const signInAnonymously = vi.fn()
+const deviceIdHeaders = vi.fn()
+
+vi.mock('@/utils/deviceIdHeader', () => ({ deviceIdHeaders: () => deviceIdHeaders() }))
 
 vi.mock('@/plugins/supabaseClient', () => ({
     supabase: { rpc: (...a: unknown[]) => rpc(...a), auth: { getSession: () => getSession(), signInAnonymously: () => signInAnonymously() } },
@@ -14,6 +17,8 @@ beforeEach(() => {
     rpc.mockReset()
     getSession.mockReset()
     signInAnonymously.mockReset()
+    deviceIdHeaders.mockReset()
+    deviceIdHeaders.mockResolvedValue({})
 })
 
 describe('decideScanAccess', () => {
@@ -53,7 +58,21 @@ describe('getGuestScanStatus', () => {
     it('maps the snake_case response', async () => {
         rpc.mockResolvedValue({ data: { enabled: true, available_today: true, per_day: 2 }, error: null })
         expect(await getGuestScanStatus()).toEqual({ enabled: true, availableToday: true, perDay: 2 })
-        expect(rpc).toHaveBeenCalledWith('guest_scan_status')
+        expect(rpc).toHaveBeenCalledWith('guest_scan_status', {})
+    })
+
+    it('sends this device id so a second scan on the same phone is refused before the photo', async () => {
+        deviceIdHeaders.mockResolvedValue({ 'x-device-id': 'abc-123' })
+        rpc.mockResolvedValue({ data: { enabled: true, available_today: false, per_day: 1 }, error: null })
+        expect(await getGuestScanStatus()).toEqual({ enabled: true, availableToday: false, perDay: 1 })
+        expect(rpc).toHaveBeenCalledWith('guest_scan_status', { p_device: 'abc-123' })
+    })
+
+    it('still asks without a device id when the lookup fails', async () => {
+        deviceIdHeaders.mockRejectedValue(new Error('no plugin'))
+        rpc.mockResolvedValue({ data: { enabled: true, available_today: true, per_day: 1 }, error: null })
+        expect((await getGuestScanStatus()).availableToday).toBe(true)
+        expect(rpc).toHaveBeenCalledWith('guest_scan_status', {})
     })
 })
 

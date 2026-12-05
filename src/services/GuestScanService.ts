@@ -1,4 +1,5 @@
 import { supabase } from '@/plugins/supabaseClient'
+import { deviceIdHeaders } from '@/utils/deviceIdHeader'
 
 export interface GuestScanStatus {
     enabled: boolean
@@ -13,7 +14,11 @@ const DISABLED: GuestScanStatus = { enabled: false, availableToday: false, perDa
 /** Asks the server whether guest scans are switched on and whether this device still has one today. */
 export async function getGuestScanStatus(): Promise<GuestScanStatus> {
     try {
-        const { data, error } = await supabase.rpc('guest_scan_status')
+        // The device id lets the server refuse a second guest scan on this phone before the photo is
+        // taken (it cannot see the device otherwise). Native only; no id means the old, weaker check.
+        const device = await deviceIdHeaders().catch(() => ({}) as Record<string, string>)
+        const id = device['x-device-id']
+        const { data, error } = await supabase.rpc('guest_scan_status', id ? { p_device: id } : {})
         if (error || !data) return { ...DISABLED }
         return {
             enabled: data.enabled === true,
