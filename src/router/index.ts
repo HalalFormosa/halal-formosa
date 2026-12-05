@@ -7,6 +7,7 @@ import { isDeviceOnline } from '@/utils/connectivity';
 import { canManageLocation } from '@/composables/useStoreAccess';
 import { toastController } from '@ionic/vue';
 import { i18n } from '@/i18n';
+import { resolveGuestScanAccess } from '@/router/guestScanGuard';
 
 const isIos = Capacitor.getPlatform() === 'ios';
 // LevelPlay mediation (ironSource, with AdMob wired in as one of its mediated
@@ -263,6 +264,8 @@ const routes: Array<RouteRecordRaw> = [
       },
       meta: {
         requiresAuth: true,
+        // Only this route may be opened by an anonymous guest (see guestScanGuard.ts).
+        guestScan: true,
         adSpaceId: 'ad-space-scan-results',
         levelPlayAdId: getLevelPlayAdId(import.meta.env.VITE_LEVELPLAY_IOS_SCAN_RESULTS_BANNER_ID, import.meta.env.VITE_LEVELPLAY_ANDROID_SCAN_RESULTS_BANNER_ID)
       }
@@ -638,6 +641,15 @@ router.beforeEach(async (to, from, next) => {
         if (stored?.user) {
             session = { user: stored.user } as any;
         }
+    }
+
+    // 👤 Guest scan: only routes marked meta.guestScan consult the guest status. Members
+    // pass through untouched; a freshly created guest returns here, before the profile
+    // checks below (Task 6 owns exempting guests from the profile redirect).
+    if (to.meta.guestScan) {
+        const guestResult = await resolveGuestScanAccess(session, to.fullPath)
+        if (guestResult.kind === 'redirect') return next(guestResult.to)
+        if (guestResult.kind === 'guest') return next()
     }
 
     // 🚫 Needs auth but not logged in
