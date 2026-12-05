@@ -1,6 +1,7 @@
 import {supabase} from '@/plugins/supabaseClient'
 import SessionService from '@/services/SessionService'
 import { useDailyMissions } from '@/composables/useDailyMissions'
+import { isGuestUser } from '@/services/GuestScanService'
 
 // Activity types useDailyMissions.fetchProgress() actually scores (see its
 // switch statement). Re-checking mission progress right after one of these
@@ -648,11 +649,12 @@ function resolveEntity(activity: string, rawDetail: any): EntityResult {
  * This is for analytics attribution only. If the session cannot be read the event is still logged
  * as anonymous rather than lost.
  */
-async function currentUserId(): Promise<string | null> {
+async function currentActor(): Promise<{ userId: string | null; guest: boolean }> {
     try {
-        return (await supabase.auth.getSession()).data.session?.user?.id ?? null
+        const user = (await supabase.auth.getSession()).data.session?.user
+        return { userId: user?.id ?? null, guest: isGuestUser(user) }
     } catch {
-        return null
+        return { userId: null, guest: false }
     }
 }
 
@@ -1103,10 +1105,15 @@ function carriesInstallId(activity: string, userId: string | null): boolean {
 }
 
 /** One activity_log row. Shared by log() and logMany() so both store identical fields. */
-function buildRow(activity: string, rawDetail: any, userId: string | null, session_id: string) {
-    const detail = carriesInstallId(activity, userId)
-        ? { ...normalizeDetail(rawDetail), install_id: SessionService.getInstallId() }
-        : rawDetail
+function buildRow(activity: string, rawDetail: any, userId: string | null, session_id: string, guest = false) {
+    // A guest (anonymous scan user) keeps their own user_id so the row passes the insert guard,
+    // but is tagged guest: true and carries the install id, so analytics never count them as a
+    // member and can still join them to the account they may create later.
+    const detail = guest
+        ? { ...normalizeDetail(rawDetail), guest: true, install_id: SessionService.getInstallId() }
+        : carriesInstallId(activity, userId)
+            ? { ...normalizeDetail(rawDetail), install_id: SessionService.getInstallId() }
+            : rawDetail
     const { entity_type, entity_id } = resolveEntity(activity, detail)
 
     const skipWarn = activity === 'add_product_start' || activity === 'add_product_ocr_start'; if (entity_type && !entity_id && !skipWarn) {
@@ -1149,10 +1156,10 @@ export class ActivityLogService {
             return
         }
 
-        const userId = await currentUserId()
+        const { userId, guest } = await currentActor()
         const session_id = SessionService.getSessionId()
 
-        const payload = buildRow(activity, detail, userId, session_id)
+        const payload = buildRow(activity, detail, userId, session_id, guest)
 
         const { error } = await supabase
             .from('activity_log')
@@ -1163,7 +1170,8 @@ export class ActivityLogService {
             return
         }
 
-        if (payload.user_id && MISSION_ACTIVITY_TYPES.has(activity)) {
+        // Missions award points: members only
+        if (payload.user_id && !guest && MISSION_ACTIVITY_TYPES.has(activity)) {
             // Fire-and-forget: don't make every log() call across the app
             // wait on a full mission re-check + potential award/celebration
             // round-trip.
@@ -1188,10 +1196,10 @@ export class ActivityLogService {
     private static async writeMany(activity: string, details: any[]) {
         if (!ACTIVITY_LOG_ENABLED || !details.length) return
 
-        const userId = await currentUserId()
+        const { userId, guest } = await currentActor()
         const session_id = SessionService.getSessionId()
 
-        const rows = details.map(detail => buildRow(activity, detail, userId, session_id))
+        const rows = details.map(detail => buildRow(activity, detail, userId, session_id, guest))
 
         const { error } = await supabase
             .from('activity_log')
@@ -1202,7 +1210,7 @@ export class ActivityLogService {
             return
         }
 
-        if (userId && MISSION_ACTIVITY_TYPES.has(activity)) {
+        if (userId && !guest && MISSION_ACTIVITY_TYPES.has(activity)) {
             useDailyMissions().fetchProgress() // once per batch, not once per row
         }
     }

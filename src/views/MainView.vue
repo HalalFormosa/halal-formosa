@@ -68,6 +68,7 @@ import {
   bagHandleOutline
 } from 'ionicons/icons'
 import { supabase } from '@/plugins/supabaseClient'
+import { isMemberSession } from '@/utils/guestAwareness'
 import { useDailyMissions } from '@/composables/useDailyMissions'
 import { useNotifications } from '@/composables/useNotifications'
 import { scheduleExploreWarmUp } from '@/services/explorePlaces'
@@ -99,8 +100,9 @@ async function syncSession(session?: any) {
     session = res.data.session
   }
 
-  isAuthenticated.value = !!session
-  profilePic.value = session?.user?.user_metadata?.avatar_url ?? null
+  // A guest (anonymous scan session) is shown and treated like a visitor (no missions or points)
+  isAuthenticated.value = isMemberSession(session)
+  profilePic.value = isAuthenticated.value ? session?.user?.user_metadata?.avatar_url ?? null : null
 
   if (isAuthenticated.value) {
     fetchProgress()

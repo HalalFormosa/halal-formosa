@@ -993,6 +993,7 @@
 import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useRouter} from "vue-router";
 import {supabase, signOutExplicitly} from "@/plugins/supabaseClient";
+import { isMemberUser } from "@/utils/guestAwareness";
 import {MERCHANT_STORE_PUBLIC_COLUMNS} from "@/utils/merchantStore";
 
 // ✅ Ionic components
@@ -1637,14 +1638,14 @@ async function refreshAllData(userId: string) {
 // ✅ Always refresh when ProfileView becomes active
 onIonViewWillEnter(async () => {
   const { data } = await supabase.auth.getUser()
-  if (!data?.user) return
+  if (!data?.user || !isMemberUser(data.user)) return // a guest sees the signed-out Profile
   
   refreshAllData(data.user.id);
 })
 
 onIonViewDidEnter(async () => {
   const { data } = await supabase.auth.getUser()
-  if (!data?.user) return
+  if (!data?.user || !isMemberUser(data.user)) return
 
   if (isNative) {
     refreshCustomerInfo().catch(() => {});
@@ -1682,7 +1683,7 @@ onMounted(async () => {
     loadReferralConfig();
 
     const {data} = await supabase.auth.getUser();
-    if (data?.user) {
+    if (data?.user && isMemberUser(data.user)) {
       user.value = data.user;
       userEmail.value = user.value.email || "";
       userDisplayName.value = user.value.user_metadata?.full_name || user.value.user_metadata?.display_name || "";
@@ -1694,8 +1695,10 @@ onMounted(async () => {
     const {
       data: {subscription: authSub},
     } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (!session?.user) {
-        resetUserProfileState();
+      // A guest (anonymous scan session) sees the signed-out Profile, like a visitor. Only this
+      // page's fields are cleared for a guest: main.ts owns the shared guest profile state.
+      if (!session?.user || !isMemberUser(session.user)) {
+        if (!session?.user) resetUserProfileState();
         userEmail.value = "";
         userDisplayName.value = "";
         userAvatar.value = "";
@@ -1704,7 +1707,9 @@ onMounted(async () => {
         return;
       }
 
-      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+      // USER_UPDATED while the page shows the signed-out view = a guest just linked Google/email
+      const upgradedFromGuest = event === 'USER_UPDATED' && !userEmail.value
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || upgradedFromGuest) {
         const u = session.user;
         userEmail.value = u.email || "";
         userDisplayName.value = u.user_metadata?.full_name || u.user_metadata?.display_name || "";

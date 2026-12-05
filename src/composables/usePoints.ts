@@ -6,6 +6,7 @@ import { useAchievements } from "@/composables/useAchievements";
 import { i18n } from "@/i18n";
 import { Capacitor } from "@capacitor/core";
 import { ActivityLogService } from "@/services/ActivityLogService";
+import { isGuestUser } from "@/services/GuestScanService";
 import { getLevelFromPoints } from "@/utils/xp";
 
 const EDGE_BASE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
@@ -114,6 +115,11 @@ export function usePoints() {
 
         // 🔑 Get session for avatar
         const session = (await supabase.auth.getSession()).data.session;
+
+        // A guest (anonymous scan session) earns no points: no popup, no award-points call
+        if (isGuestUser(session?.user)) {
+            return { success: false, error: "guest_not_allowed" };
+        }
         const avatar = session?.user?.user_metadata?.avatar_url || "";
 
         // Show optimistic popup

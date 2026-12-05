@@ -1157,6 +1157,7 @@ import {
 } from '@ionic/vue'
 import { useRouter } from 'vue-router'
 import { supabase } from '@/plugins/supabaseClient'
+import { isMemberSession } from '@/utils/guestAwareness'
 import { isOlderThanInstall } from '@/utils/firstOpen'
 import AppHeader from "@/components/AppHeader.vue"
 import relativeTime from 'dayjs/plugin/relativeTime'
@@ -2932,7 +2933,7 @@ onIonViewWillEnter(async () => {
   }, 2500)
   
   const { data } = await supabase.auth.getSession()
-  isAuthenticated.value = !!data.session
+  isAuthenticated.value = isMemberSession(data.session) // a guest sees Home as a visitor
 
   refreshAllData()
   fetchPrayerTimes()

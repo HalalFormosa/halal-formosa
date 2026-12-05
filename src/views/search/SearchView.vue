@@ -628,6 +628,7 @@ import { ref, onMounted, onUnmounted, nextTick, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
 import {supabase} from '@/plugins/supabaseClient'
+import { isMemberSession } from '@/utils/guestAwareness'
 import {notifyFetchError} from '@/utils/offlineFeedback'
 import {
   barcodeOutline,
@@ -1604,9 +1605,10 @@ onMounted(async () => {
   // 🔹 Auth/session setup
   const {data: {session}} = await supabase.auth.getSession()
 
-  isAuthenticated.value = !!session
+  // A guest (anonymous scan session) is treated like a visitor
+  isAuthenticated.value = isMemberSession(session)
   supabase.auth.onAuthStateChange((_event, session) => {
-    isAuthenticated.value = !!session
+    isAuthenticated.value = isMemberSession(session)
   })
 
   // 🔹 Ingredient dictionary preload

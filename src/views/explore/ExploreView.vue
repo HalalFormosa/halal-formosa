@@ -1119,6 +1119,7 @@ import { failedAdSpaceId } from '@/composables/useAdFallback'
 import {Geolocation} from '@capacitor/geolocation'
 import { StatusBar, Style } from '@capacitor/status-bar'
 import {supabase} from '@/plugins/supabaseClient'
+import { isMemberSession } from '@/utils/guestAwareness'
 import {notifyFetchError, notifySlowConnection} from '@/utils/offlineFeedback'
 import {withTimeoutRetry} from '@/utils/requestTimeout'
 import {getPlaceCardImage, placeThumbFallbackUrl} from '@/utils/imageHelpers'
@@ -2705,7 +2706,7 @@ const scrollCardIntoView = async (id: number) => {
 // isContributor flag nothing reads.)
 const loadRole = async () => {
   const { data: { session } } = await supabase.auth.getSession()
-  isLoggedIn.value = !!session?.user
+  isLoggedIn.value = isMemberSession(session) // a guest is treated like a visitor
 }
 
 /* ---------------- Data ---------------- */

@@ -1014,6 +1014,7 @@ import {useI18n} from 'vue-i18n'
 import {onIonViewWillEnter} from '@ionic/vue'
 import {useRoute, useRouter} from 'vue-router'
 import {supabase} from '@/plugins/supabaseClient'
+import { isMemberUser } from '@/utils/guestAwareness'
 import {Share} from '@capacitor/share'
 import {Swiper, SwiperSlide} from 'swiper/vue'
 import {Pagination, Zoom} from 'swiper/modules'
@@ -1667,7 +1668,9 @@ const loadPlace = async () => {
     return
   }
 
-  const user = userResult?.data?.user || null
+  // A guest (anonymous scan session) is treated like a visitor: no check-in, save or claim
+  const rawUser = userResult?.data?.user || null
+  const user = isMemberUser(rawUser) ? rawUser : null
 
   const locationType = Array.isArray(data.location_types)
       ? data.location_types[0]

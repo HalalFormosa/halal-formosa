@@ -8,6 +8,7 @@ import { canManageLocation } from '@/composables/useStoreAccess';
 import { toastController } from '@ionic/vue';
 import { i18n } from '@/i18n';
 import { resolveGuestScanAccess } from '@/router/guestScanGuard';
+import { guestBlockedFromRoute, needsProfileSetup } from '@/utils/guestAwareness';
 
 const isIos = Capacitor.getPlatform() === 'ios';
 // LevelPlay mediation (ironSource, with AdMob wired in as one of its mediated
@@ -645,15 +646,16 @@ router.beforeEach(async (to, from, next) => {
 
     // 👤 Guest scan: only routes marked meta.guestScan consult the guest status. Members
     // pass through untouched; a freshly created guest returns here, before the profile
-    // checks below (Task 6 owns exempting guests from the profile redirect).
+    // checks below. A guest is never sent to the profile wizard (needsProfileSetup).
     if (to.meta.guestScan) {
         const guestResult = await resolveGuestScanAccess(session, to.fullPath)
         if (guestResult.kind === 'redirect') return next(guestResult.to)
         if (guestResult.kind === 'guest') return next()
     }
 
-    // 🚫 Needs auth but not logged in
-    if (to.meta.requiresAuth && !session) {
+    // 🚫 Needs auth but not logged in. A guest (anonymous scan session) counts as not logged
+    // in here, except on the scanner screens.
+    if (to.meta.requiresAuth && (!session || guestBlockedFromRoute(to.path, to.meta, session.user))) {
         return next({
             path: '/login',
             query: { redirect: to.fullPath }
@@ -680,17 +682,14 @@ router.beforeEach(async (to, from, next) => {
         return next('/home')
     }
 
-    // ⏳ Wait until profile is loaded
-    if (session?.user && !profileLoaded.value) {
-        return next()
-    }
-
-    // 🚨 Enforce profile completion
-    if (
-        session?.user &&
-        !isProfileComplete.value &&
-        !profileSkipped.value
-    ) {
+    // 🚨 Enforce profile completion: members only, once their profile has loaded (a guest has no
+    // profile to complete and is never sent to the wizard)
+    if (needsProfileSetup({
+        user: session?.user,
+        profileLoaded: profileLoaded.value,
+        profileComplete: isProfileComplete.value,
+        profileSkipped: profileSkipped.value,
+    })) {
         const allowedWithoutCompletion = ['/profile/edit', '/logout'];
         if (!allowedWithoutCompletion.includes(to.path)) {
             return next({

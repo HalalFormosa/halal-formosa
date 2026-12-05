@@ -649,6 +649,7 @@ import { useIonRouter } from '@ionic/vue'
 import { Capacitor } from '@capacitor/core'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import { supabase } from '@/plugins/supabaseClient'
+import { isGuestUser } from '@/services/GuestScanService'
 import {Swiper, SwiperSlide} from "swiper/vue";
 import {Pagination, Zoom} from "swiper/modules";
 import 'swiper/css'
@@ -1540,8 +1541,12 @@ async function loadProductData() {
 
       // 📝 Silently log the unknown scan. The weekly `scan-digest` function
       // aggregates & ranks these — no per-scan Discord spam.
-      const { error: logScanError } = await supabase.rpc('log_unknown_scan', { p_barcode: barcode })
-      if (logScanError) console.error('log_unknown_scan failed:', logScanError)
+      // log_unknown_scan refuses a guest (anonymous scan session), so skip it for them.
+      const { data: { session: scanSession } } = await supabase.auth.getSession()
+      if (!isGuestUser(scanSession?.user)) {
+        const { error: logScanError } = await supabase.rpc('log_unknown_scan', { p_barcode: barcode })
+        if (logScanError) console.error('log_unknown_scan failed:', logScanError)
+      }
     }
 
   } catch (err) {

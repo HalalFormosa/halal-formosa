@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { ActivityLogService } from '@/services/ActivityLogService'
+import { isMemberSession } from '@/utils/guestAwareness'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 
 export interface AppNotification {
@@ -258,7 +259,12 @@ async function initNotifications() {
   initialized = true
 
   const { data: { session } } = await supabase.auth.getSession()
-  if (!session) return
+  // Members only: a guest (anonymous scan session) has no notifications and no push. Not marked
+  // initialized, so the member sign-in that may follow sets everything up.
+  if (!session || !isMemberSession(session)) {
+    initialized = false
+    return
+  }
 
   await refreshAll()
 
@@ -289,7 +295,7 @@ async function initNotifications() {
   broadcastChannel = channel.subscribe()
 
   supabase.auth.onAuthStateChange((_event, newSession) => {
-    if (!newSession) {
+    if (!isMemberSession(newSession)) {
       personalNotifications.value = []
       categoryBadges.value = []
       unreadPersonalCount.value = 0

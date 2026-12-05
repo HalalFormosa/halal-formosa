@@ -43,8 +43,11 @@ import {
     loadPublicLeaderboardFromCache,
     loadNearbyPromptsFromCache,
     loadUserProfile,
-    currentUser, resetUserProfileState
+    currentUser, resetUserProfileState,
+    applyGuestProfileState, reloadMemberProfile, profileLoaded, guestUser
 } from "@/composables/userProfile"
+import { authSetupFor, isMemberUser, pushExternalId, revenueCatAppUserId } from '@/utils/guestAwareness'
+import { isGuestUser } from '@/services/GuestScanService'
 
 import { loadCountriesFromCache } from "@/composables/useCountries"
 import OneSignal from 'onesignal-cordova-plugin';
@@ -192,6 +195,12 @@ if (Capacitor.isNativePlatform()) {
 
                 console.info('[Resume] Session restored for', session.user.id, 'after', elapsed, 'ms');
 
+                // A guest has no member profile to refresh
+                if (!isMemberUser(session.user)) {
+                    applyGuestProfileState(session.user);
+                    return;
+                }
+
                 currentUser.value = session.user;
 
                 // ⛔ do NOT await — just react if it fails
@@ -209,7 +218,9 @@ if (Capacitor.isNativePlatform()) {
 // ✅ Restore session once on boot (non-blocking)
 supabase.auth.getSession().then(({ data }) => {
     const session = data.session;
-    if (session?.user) {
+    if (session?.user && !isMemberUser(session.user)) {
+        applyGuestProfileState(session.user);
+    } else if (session?.user) {
         currentUser.value = session.user;
         loadDonorFromCache(session.user.id);
         loadUserRoleFromCache(session.user.id);
@@ -223,7 +234,8 @@ supabase.auth.getSession().then(({ data }) => {
         readStoredSession().then((stored) => {
             if (stored?.user) {
                 console.warn('[Auth] getSession empty but a saved login exists — keeping user logged in');
-                currentUser.value = stored.user;
+                if (isGuestUser(stored.user)) applyGuestProfileState(stored.user);
+                else currentUser.value = stored.user;
                 return;
             }
             currentUser.value = null;
@@ -236,6 +248,8 @@ let isOneSignalInitialized = false;
 
 async function syncOneSignalUser(user: any) {
     if (!Capacitor.isNativePlatform() || !isOneSignalInitialized) return;
+    // A guest is never logged in to OneSignal (push lists are for members)
+    if (user && !pushExternalId(user)) return;
     if (user) {
         try {
             console.log('🔑 Logging in to OneSignal with External ID:', user.id);
@@ -360,6 +374,8 @@ async function syncOneSignalUser(user: any) {
 
 async function syncRevenueCatUser(user: any) {
     if (!Capacitor.isNativePlatform()) return;
+    // A guest stays an anonymous RevenueCat customer: no attributes, no profile reads
+    if (user && !revenueCatAppUserId(user)) return;
     if (user) {
         try {
             console.log('💎 Syncing subscriber attributes to RevenueCat for user:', user.id);
@@ -495,14 +511,39 @@ supabase.auth.onAuthStateChange(async (event, session) => {
         return
     }
 
-    if (session?.user) {
+    // Decide before currentUser changes: a guest who links Google/email keeps the same id but is
+    // no longer anonymous, which must run the full member setup below.
+    const previousUser = currentUser.value ?? guestUser.value
+    const setup = authSetupFor(event, previousUser, session?.user)
+
+    // currentUser is the signed-in member only; a guest is kept in guestUser (see userProfile.ts)
+    if (session?.user && isMemberUser(session.user)) {
         currentUser.value = session.user
+        guestUser.value = null
         syncScanWidget({ loggedIn: true }).catch(() => {})
     }
 
-    if (event === 'SIGNED_IN' && session?.user) {
+    // 👤 Guest (anonymous scan session): not a member. No profile, RevenueCat, push, referral code
+    // or redirect; the profile counts as loaded so route guards never wait on it.
+    if (setup === 'guest' && session?.user) {
+        applyGuestProfileState(session.user)
+        return
+    }
+
+    if (setup === 'member' && session?.user) {
         // ✅ always set immediately
         currentUser.value = session.user
+
+        // Coming from a guest session the profile state is the empty guest one: load the real
+        // profile (resets profileLoaded first so the wizard redirect waits for it). Deferred a tick:
+        // auth-js holds its lock while notifying, so no supabase call from inside this callback.
+        if (isGuestUser(previousUser)) {
+            const upgraded = session.user
+            profileLoaded.value = false
+            setTimeout(() => {
+                reloadMemberProfile(upgraded).catch((e) => console.warn('[Auth] profile load after guest upgrade failed', e))
+            }, 0)
+        }
 
         // ✅ redirect IMMEDIATELY (don’t wait for RevenueCat/network)
         if (['/login', '/signup'].includes(router.currentRoute.value.path)) {
@@ -527,8 +568,9 @@ supabase.auth.onAuthStateChange(async (event, session) => {
         })
 
         // Native plugins: never block
-        if (Capacitor.isNativePlatform()) {
-            Purchases.logIn({ appUserID: session.user.id })
+        const rcUserId = revenueCatAppUserId(session.user)
+        if (Capacitor.isNativePlatform() && rcUserId) {
+            Purchases.logIn({ appUserID: rcUserId })
                 .then(() => syncRevenueCatUser(session.user))
                 .catch(console.warn);
             refreshSubscriptionStatus({ syncToServer: true }).catch(console.warn)
@@ -717,6 +759,17 @@ async function bootstrap() {
         const raced = await Promise.race([sessionPromise, timeoutPromise]);
 
         const applySession = (session: any) => {
+            // 👤 Guest: no member profile, RevenueCat stays anonymous, no referral code
+            if (!isMemberUser(session.user)) {
+                applyGuestProfileState(session.user);
+                if (Capacitor.isNativePlatform()) {
+                    initRevenueCat()
+                        .then(() => refreshSubscriptionStatus())
+                        .catch(e => console.warn('Anon RevenueCat init failed:', e));
+                }
+                return;
+            }
+
             currentUser.value = session.user;
             loadDonorFromCache(session.user.id);
             loadUserRoleFromCache(session.user.id);

@@ -4,6 +4,11 @@ import { Geolocation } from '@capacitor/geolocation'
 import { supabase } from '@/plugins/supabaseClient'
 import { useLocation } from '@/composables/useLocation'
 import { nearbyPromptsEnabled, currentUser } from '@/composables/userProfile'
+import { memberIdOf } from '@/utils/guestAwareness'
+
+// A guest (anonymous scan session) is treated like a visitor here: record_visit and
+// location_visits writes refuse guests.
+const memberId = () => memberIdOf(currentUser.value)
 
 // Helper function to calculate distance in meters (Euclidean approximation for short distances)
 export function getDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -99,7 +104,7 @@ export function useProximityPrompt() {
   // The DB functions already filter these out; this is a client-side backstop
   // so an owner never sees the prompt even against a stale RPC.
   const loadOwnedLocations = async () => {
-    const userId = currentUser.value?.id || null
+    const userId = memberId()
 
     if (!userId) {
       ownedLocationIds.value = new Set()
@@ -149,12 +154,13 @@ export function useProximityPrompt() {
     }
 
     // If logged in, record dismissal in DB
-    if (currentUser.value?.id) {
+    const dismissingUserId = memberId()
+    if (dismissingUserId) {
       try {
         await supabase
           .from('location_visits')
           .update({ dismissed: true })
-          .eq('user_id', currentUser.value.id)
+          .eq('user_id', dismissingUserId)
           .eq('location_id', prompt.id)
       } catch (err) {
         console.warn('[Proximity] Failed to update visit dismissal in DB', err)
@@ -197,7 +203,7 @@ export function useProximityPrompt() {
             p_lat: loc.lat,
             p_lng: loc.lng,
             p_radius_m: DWELL_RADIUS_M,
-            p_user_id: currentUser.value?.id || null
+            p_user_id: memberId()
           })
           if (!error && Array.isArray(data)) {
             nearbyLocations.value = (data as ReviewableLocation[])
@@ -234,7 +240,7 @@ export function useProximityPrompt() {
               console.log(`[Proximity] Dwell threshold met for candidate: ${closest.name}`)
               
               // Call DB RPC to record visit
-              if (currentUser.value?.id) {
+              if (memberId()) {
                 try {
                   await supabase.rpc('record_visit', { p_location_id: closest.id })
                 } catch (err) {

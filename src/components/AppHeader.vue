@@ -78,6 +78,7 @@ import { IonToolbar, IonButton, IonTitle, IonButtons, IonIcon, IonBackButton, Io
 import { useRouter } from 'vue-router'
 import {arrowBackOutline, ellipsisVerticalOutline, personCircle, notificationsOutline} from 'ionicons/icons'
 import { supabase } from '@/plugins/supabaseClient'
+import { isMemberSession } from '@/utils/guestAwareness'
 import { useNotifications } from '@/composables/useNotifications'
 import { useDailyMissions } from '@/composables/useDailyMissions'
 
@@ -126,17 +127,21 @@ function navigateToNotifications() {
   router.push('/notifications')
 }
 
+// A guest (anonymous scan session) sees the sign-in button, like a visitor
+function applySession(session: any) {
+  isAuthenticated.value = isMemberSession(session)
+  profilePic.value = isAuthenticated.value ? session?.user?.user_metadata?.avatar_url || null : null
+}
+
 async function checkSession() {
   const { data: { session } } = await supabase.auth.getSession()
-  isAuthenticated.value = !!session
-  profilePic.value = session?.user?.user_metadata?.avatar_url || null
+  applySession(session)
 }
 
 onMounted(async () => {
   await checkSession()
   supabase.auth.onAuthStateChange((_event, session) => {
-    isAuthenticated.value = !!session
-    profilePic.value = session?.user?.user_metadata?.avatar_url || null
+    applySession(session)
   })
 })
 </script>
