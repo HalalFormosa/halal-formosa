@@ -350,6 +350,9 @@ export async function reloadMemberProfile(user: any) {
 }
 
 export function resetUserProfileState() {
+    // Nobody's profile is loaded after a reset: a later member sign-in must load before the wizard
+    // redirect decides on (empty) fields. applyGuestProfileState sets it back to true for a guest.
+    profileLoaded.value = false
     userRole.value = null
     donorType.value = "Free"
     isPublicProfile.value = false

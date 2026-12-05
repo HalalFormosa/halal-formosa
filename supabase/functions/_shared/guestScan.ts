@@ -6,10 +6,24 @@
 
 export type GuestReason = 'ok' | 'disabled' | 'used' | 'attempts' | 'device' | 'ip' | 'cap'
 
-// The caller's network address: first entry of x-forwarded-for (the Supabase edge sets it), '' when missing.
+// The caller's network address, '' when none is found. Order: cf-connecting-ip, then x-real-ip, then the LAST
+// non-empty x-forwarded-for entry. Never the FIRST x-forwarded-for entry: a client can send its own
+// x-forwarded-for header, and proxies append to it, so the first entry is whatever the client chose.
+//
+// UNVERIFIED: which header Supabase's edge proxy actually sets (and whether it appends the real address as the
+// last x-forwarded-for entry or overwrites the header) cannot be checked from the repo. Before switching guest
+// scan on, call google-ocr once as a test guest with a fake X-Forwarded-For and log the headers to confirm the
+// value used here is the real address (see the owner checklist).
 export function clientIp(headers: Headers): string {
-  const raw = headers.get('x-forwarded-for') ?? ''
-  return (raw.split(',')[0] ?? '').trim()
+  for (const name of ['cf-connecting-ip', 'x-real-ip']) {
+    const v = (headers.get(name) ?? '').trim()
+    if (v) return v
+  }
+  const entries = (headers.get('x-forwarded-for') ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  return entries[entries.length - 1] ?? ''
 }
 
 // Hex SHA-256 of `salt:ip`, so the database only ever stores a salted hash of a network address.

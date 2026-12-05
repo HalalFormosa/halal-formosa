@@ -13,14 +13,39 @@ const fakeJwt = (payload: unknown) =>
   ['e30', Buffer.from(JSON.stringify(payload)).toString('base64url'), 'sig'].join('.')
 
 describe('guestScan helpers', () => {
-  it('clientIp takes the first address', () => {
-    const h = new Headers({ 'x-forwarded-for': ' 203.0.113.7 , 10.0.0.1, 10.0.0.2' })
+  it('clientIp takes the last x-forwarded-for address (the one our proxy appended)', () => {
+    const h = new Headers({ 'x-forwarded-for': ' 10.0.0.1, 10.0.0.2 , 203.0.113.7 ' })
     expect(clientIp(h)).toBe('203.0.113.7')
   })
 
-  it('clientIp is empty without the header', () => {
+  it('clientIp ignores a spoofed first x-forwarded-for entry', () => {
+    const h = new Headers({ 'x-forwarded-for': '1.1.1.1, 203.0.113.7' })
+    expect(clientIp(h)).toBe('203.0.113.7')
+  })
+
+  it('clientIp prefers cf-connecting-ip over x-real-ip and x-forwarded-for', () => {
+    const h = new Headers({
+      'cf-connecting-ip': ' 198.51.100.9 ',
+      'x-real-ip': '198.51.100.20',
+      'x-forwarded-for': '1.1.1.1, 203.0.113.7',
+    })
+    expect(clientIp(h)).toBe('198.51.100.9')
+  })
+
+  it('clientIp prefers x-real-ip over x-forwarded-for', () => {
+    const h = new Headers({ 'x-real-ip': ' 198.51.100.20 ', 'x-forwarded-for': '1.1.1.1, 203.0.113.7' })
+    expect(clientIp(h)).toBe('198.51.100.20')
+  })
+
+  it('clientIp skips blank preferred headers', () => {
+    const h = new Headers({ 'cf-connecting-ip': '  ', 'x-real-ip': '', 'x-forwarded-for': '1.1.1.1, 203.0.113.7' })
+    expect(clientIp(h)).toBe('203.0.113.7')
+  })
+
+  it('clientIp is empty without the headers', () => {
     expect(clientIp(new Headers())).toBe('')
     expect(clientIp(new Headers({ 'x-forwarded-for': '  ' }))).toBe('')
+    expect(clientIp(new Headers({ 'x-forwarded-for': '203.0.113.7, ' }))).toBe('203.0.113.7')
   })
 
   it('hashIp is stable and salted', async () => {

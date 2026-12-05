@@ -13,7 +13,7 @@ vi.mock('@/services/GuestScanService', async () => {
 })
 vi.mock('@/plugins/supabaseClient', () => ({ supabase: {} }))
 
-import { resolveGuestScanAccess } from '@/router/guestScanGuard'
+import { GUEST_STATUS_TIMEOUT_MS, resolveGuestScanAccess } from '@/router/guestScanGuard'
 
 const LOGIN = { path: '/login', query: { redirect: '/scan' } }
 const member = { user: { id: 'u1', is_anonymous: false } }
@@ -63,6 +63,28 @@ describe('resolveGuestScanAccess', () => {
     it('a guest with allowance left proceeds', async () => {
         getGuestScanStatus.mockResolvedValue({ enabled: true, availableToday: true, perDay: 1 })
         expect(await resolveGuestScanAccess(guest, '/scan')).toEqual({ kind: 'proceed' })
+    })
+
+    it('a status call that never answers falls back to disabled after the timeout (login, no throw, no retry)', async () => {
+        vi.useFakeTimers()
+        try {
+            getGuestScanStatus.mockReturnValue(new Promise(() => { /* never settles */ }))
+            const pending = resolveGuestScanAccess(null, '/scan')
+            let settled = false
+            void pending.then(() => { settled = true })
+            await vi.advanceTimersByTimeAsync(GUEST_STATUS_TIMEOUT_MS - 1)
+            expect(settled).toBe(false)
+            await vi.advanceTimersByTimeAsync(1)
+            expect(await pending).toEqual({ kind: 'redirect', to: LOGIN })
+            expect(getGuestScanStatus).toHaveBeenCalledTimes(1)
+            expect(ensureGuestSession).not.toHaveBeenCalled()
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+
+    it('the status timeout is about 2.5 seconds', () => {
+        expect(GUEST_STATUS_TIMEOUT_MS).toBe(2500)
     })
 
     it('a guest while the switch is off goes to plain login', async () => {

@@ -3,11 +3,19 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // --- supabase mock shared by the helper module and the activity log flow --------------------------
 const getSession = vi.fn()
 const insert = vi.fn()
+// user_profiles row returned by loadUserProfile's select (a member whose profile is complete)
+const profileRow = vi.fn()
 vi.mock('@/plugins/supabaseClient', () => ({
     supabase: {
         auth: { getSession: () => getSession() },
-        from: () => ({ insert: (row: unknown) => insert(row) }),
+        from: () => ({
+            insert: (row: unknown) => insert(row),
+            select: () => ({ eq: () => ({ maybeSingle: async () => profileRow() }) }),
+        }),
     },
+}))
+vi.mock('@/services/PrivateProfileService', () => ({
+    getMyPrivateProfile: async () => null,
 }))
 vi.mock('@/services/SessionService', () => ({
     default: { getSessionId: () => 'session-1', getInstallId: () => 'install-1' },
@@ -22,8 +30,11 @@ import {
     guestBlockedFromRoute,
     isMemberSession,
     needsProfileSetup,
+    profileLoadOnMemberSignIn,
     pushExternalId,
+    redirectToLoginOnSignOut,
     revenueCatAppUserId,
+    shouldFetchGuestScanStatus,
 } from '@/utils/guestAwareness'
 import { ActivityLogService } from '@/services/ActivityLogService'
 
@@ -60,6 +71,81 @@ describe('profile setup redirect', () => {
         profile.resetUserProfileState()
         expect(profile.guestUser.value).toBeNull()
     })
+
+    it('resetting the profile state marks the profile as not loaded', async () => {
+        const profile = await import('@/composables/userProfile')
+        profile.profileLoaded.value = true
+        profile.resetUserProfileState()
+        expect(profile.profileLoaded.value).toBe(false)
+    })
+
+    it('guest session dropped, then Google sign-in: a complete member is not pushed to the wizard', async () => {
+        const profile = await import('@/composables/userProfile')
+        profileRow.mockReturnValue({
+            data: { donor_type: 'Free', display_name: 'Aisha', consent_acknowledged: true, user_roles: null },
+            error: null,
+        })
+        const wizard = () => needsProfileSetup({
+            user: profile.currentUser.value,
+            profileLoaded: profile.profileLoaded.value,
+            profileComplete: profile.isProfileComplete.value,
+            profileSkipped: profile.profileSkipped.value,
+        })
+
+        // a guest session is running
+        profile.applyGuestProfileState(guest)
+        expect(profile.profileLoaded.value).toBe(true)
+
+        // the guest session is dropped (handleSignedOut): state is reset, the visitor is NOT sent to /login
+        const dropped = profile.currentUser.value ?? profile.guestUser.value
+        expect(redirectToLoginOnSignOut(dropped)).toBe(false)
+        profile.resetUserProfileState()
+        expect(profile.profileLoaded.value).toBe(false)
+
+        // the visitor signs in with Google: SIGNED_IN arrives with no previous user
+        const previousUser = profile.currentUser.value ?? profile.guestUser.value
+        expect(previousUser).toBeNull()
+        profile.currentUser.value = member
+        expect(wizard()).toBe(false) // profile not loaded yet: nothing decides on empty fields
+        expect(profileLoadOnMemberSignIn(previousUser, member)).toBe('load')
+
+        // the sign-in path loads the profile, which ends loaded and complete: no wizard
+        await profile.loadUserProfile(member.id)
+        expect(profile.profileLoaded.value).toBe(true)
+        expect(profile.isProfileComplete.value).toBe(true)
+        expect(wizard()).toBe(false)
+        profile.resetUserProfileState()
+    })
+})
+
+describe('sign-in profile load and sign-out redirect', () => {
+    it('a guest who upgrades reloads the profile; a visitor who signs in loads it', () => {
+        expect(profileLoadOnMemberSignIn(guest, { id: 'g1', is_anonymous: false })).toBe('upgrade')
+        expect(profileLoadOnMemberSignIn(null, member)).toBe('load')
+        expect(profileLoadOnMemberSignIn(undefined, member)).toBe('load')
+        expect(profileLoadOnMemberSignIn({ id: 'other', is_anonymous: false }, member)).toBe('load')
+    })
+
+    it('a repeated SIGNED_IN for the same member does not reload', () => {
+        expect(profileLoadOnMemberSignIn(member, member)).toBe('none')
+    })
+
+    it('only a guest or a visitor asks guest_scan_status; a member (Free or Pro) never does', () => {
+        expect(shouldFetchGuestScanStatus(guest)).toBe(true)
+        expect(shouldFetchGuestScanStatus(null)).toBe(true)
+        expect(shouldFetchGuestScanStatus(undefined)).toBe(true)
+        expect(shouldFetchGuestScanStatus(member)).toBe(false)
+    })
+
+    it('a dropped guest is not sent to sign-in; a member or visitor still is', () => {
+        expect(redirectToLoginOnSignOut(guest)).toBe(false)
+        expect(redirectToLoginOnSignOut(member)).toBe(true)
+        expect(redirectToLoginOnSignOut(null)).toBe(true)
+    })
+})
+
+describe('profile setup redirect (members)', () => {
+    const incomplete = { profileLoaded: true, profileComplete: false, profileSkipped: false }
 
     it('a normal user is unchanged', () => {
         expect(needsProfileSetup({ user: member, ...incomplete })).toBe(true)

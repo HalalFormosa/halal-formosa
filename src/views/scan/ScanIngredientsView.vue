@@ -850,7 +850,8 @@ import { useImmersiveResults } from '@/composables/useImmersiveResults'
 import AiExplanationTeaser from '@/components/scan/AiExplanationTeaser.vue'
 import GuestSignInCard from '@/components/scan/GuestSignInCard.vue'
 import ScanLimitsNotice from '@/components/scan/ScanLimitsNotice.vue'
-import { guestUser } from '@/composables/userProfile'
+import { currentUser, guestUser } from '@/composables/userProfile'
+import { shouldFetchGuestScanStatus } from '@/utils/guestAwareness'
 import { getGuestScanStatus, isGuestUser, type GuestScanStatus } from '@/services/GuestScanService'
 import {
   GUEST_LIMIT_LOGIN,
@@ -2163,8 +2164,8 @@ async function restoreBonusFromSupabase() {
 onIonViewWillEnter(async () => {
   await refreshGuestState()
   // The guest number in the limits notice comes from the setting that enforces it. Not awaited: the notice
-  // simply appears once the answer arrives.
-  void getGuestScanStatus().then((s) => { guestScanStatus.value = s })
+  // simply appears once the answer arrives. Members (Free or Pro) never ask: the notice is for guests/visitors.
+  if (shouldFetchGuestScanStatus(currentUser.value)) void getGuestScanStatus().then((s) => { guestScanStatus.value = s })
   if (maybeShowDisclaimer()) return
 
   await loadTodayScanCount();

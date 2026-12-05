@@ -233,6 +233,8 @@ import { useAuthGate, saveAppleName } from '@/composables/useAuthGate'
 import VerifyEmailCodeModal from '@/components/auth/VerifyEmailCodeModal.vue'
 import ScanLimitsNotice from '@/components/scan/ScanLimitsNotice.vue'
 import { getGuestScanStatus, type GuestScanStatus } from '@/services/GuestScanService'
+import { currentUser } from '@/composables/userProfile'
+import { shouldFetchGuestScanStatus } from '@/utils/guestAwareness'
 import { DAILY_SCAN_LIMIT } from '@/services/ScanLimitService'
 
 type Theme = 'dark' | 'light'
@@ -293,7 +295,8 @@ const showLimitsNotice = computed(() =>
 onMounted(async () => {
   // How often each wall is seen (and why), so its conversion can be measured.
   ActivityLogService.log('auth_gate_view', { screen: 'login', reason: reason.value, redirect: redirect.value });
-  if (guestLimitReached.value || reason.value === 'scan') void getGuestScanStatus().then((s) => { guestScanStatus.value = s });
+  // Members (Free or Pro) never ask guest_scan_status: the limits line is for guests and visitors.
+  if ((guestLimitReached.value || reason.value === 'scan') && shouldFetchGuestScanStatus(currentUser.value)) void getGuestScanStatus().then((s) => { guestScanStatus.value = s });
   // Coming from email sign-up (closed the code sheet): show the email fields straight away.
   if (route.query.method === 'email') showEmailForm.value = true;
   if (isCaptchaEnabled) {

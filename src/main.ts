@@ -46,7 +46,9 @@ import {
     currentUser, resetUserProfileState,
     applyGuestProfileState, reloadMemberProfile, profileLoaded, guestUser
 } from "@/composables/userProfile"
-import { authSetupFor, isMemberUser, pushExternalId, revenueCatAppUserId } from '@/utils/guestAwareness'
+import {
+    authSetupFor, isMemberUser, profileLoadOnMemberSignIn, pushExternalId, redirectToLoginOnSignOut, revenueCatAppUserId
+} from '@/utils/guestAwareness'
 import { isGuestUser } from '@/services/GuestScanService'
 
 import { loadCountriesFromCache } from "@/composables/useCountries"
@@ -476,12 +478,15 @@ async function handleSignedOut() {
         return
     }
     console.warn(`🚪 [Auth] Signing out (${outcome})`)
+    // Read before the reset clears it: a dropped guest session leaves a visitor, not a logged-out member
+    const droppedUser = currentUser.value ?? guestUser.value
     try { await Purchases.logOut() } catch { /* empty */ }
     syncOneSignalUser(null).catch(console.warn)
     resetUserProfileState()
     currentUser.value = null
     syncScanWidget({ loggedIn: false }).catch(() => {})
-    router.replace('/login')
+    // A visitor (dropped guest) is never bounced to the sign-in page
+    if (redirectToLoginOnSignOut(droppedUser)) router.replace('/login')
 }
 
 // ✅ Auth events (still needed for sign-in/out within app)
@@ -535,13 +540,17 @@ supabase.auth.onAuthStateChange(async (event, session) => {
         currentUser.value = session.user
 
         // Coming from a guest session the profile state is the empty guest one: load the real
-        // profile (resets profileLoaded first so the wizard redirect waits for it). Deferred a tick:
-        // auth-js holds its lock while notifying, so no supabase call from inside this callback.
-        if (isGuestUser(previousUser)) {
-            const upgraded = session.user
+        // profile (resets profileLoaded first so the wizard redirect waits for it). A fresh sign-in
+        // (nobody signed in before, e.g. after a guest session was dropped) also loads it, so
+        // profileLoaded always ends true for a member. Deferred a tick: auth-js holds its lock while
+        // notifying, so no supabase call from inside this callback.
+        const profileLoad = profileLoadOnMemberSignIn(previousUser, session.user)
+        if (profileLoad !== 'none') {
+            const signedIn = session.user
             profileLoaded.value = false
             setTimeout(() => {
-                reloadMemberProfile(upgraded).catch((e) => console.warn('[Auth] profile load after guest upgrade failed', e))
+                const load = profileLoad === 'upgrade' ? reloadMemberProfile(signedIn) : loadUserProfile(signedIn.id)
+                load.catch((e) => console.warn('[Auth] profile load after sign-in failed', e))
             }, 0)
         }
 
