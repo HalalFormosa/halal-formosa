@@ -4,6 +4,9 @@ Date: 2026-12-05. Status: code finished on branch `guest-scan`, switched off. St
 
 e2 result (2026-12-05): called google-ocr as a test guest with a fake `X-Forwarded-For: 1.2.3.4`. Supabase's proxy sets `cf-connecting-ip` to the real caller address; the fake value did not reach the function at all, and `x-forwarded-for` held the real address plus a proxy address. `clientIp` picked the `cf-connecting-ip` value. The limit cannot be dodged with a fake header. Temporary log line removed (google-ocr v69), test guest deleted. Spec: `2026-12-05-guest-first-scan-design.md`. Audit: `2026-12-05-guest-scan-audit.md`.
 
+## Change record (the database audit triggers skip changes made through SQL, so this is the only record)
+- 2026-12-05 about 12:30 UTC: for the real-device test the owner confirmed the three fee confirmations (about $0.011 per scan, cap 2, switch on). `guest_scan_daily_cap` set to `'2'`, then `guest_scan_enabled` set to `'true'`, by SQL through the Supabase connector. To be switched off after the test: `guest_scan_enabled` back to `'false'` and cap back to `'0'`.
+
 ## Where production stands today
 - `enforce_ocr_auth` is `'true'`. Leave it as it is.
 - 0 anonymous users exist.

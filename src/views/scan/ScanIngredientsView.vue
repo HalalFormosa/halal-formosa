@@ -1265,29 +1265,6 @@ const matchedDbProduct = ref<MatchedDbProduct | null>(null)
 // way but let the user expand it if they want to double-check.
 const showIngredientDetails = ref(true)
 
-// When the scanned product is already listed, the database's own (admin-reviewed)
-// status is authoritative — prefer it over the AI's fresh-scan ingredient analysis,
-// which can disagree with the verified listing.
-const displayStatus = computed(() => {
-  return (productFoundInDb.value && matchedDbProduct.value?.status) || autoStatus.value
-})
-
-// Step 3 waits until the verdict has finished animating, so the bubble does not talk over it.
-// A result that arrives while the tour is still on step 2 (a remembered scan method skipped the
-// picker) moves the tour on quietly, so the colours step is not lost.
-watch([currentStep, displayStatus], ([step, status]) => {
-  if (tourColorsTimer) {
-    clearTimeout(tourColorsTimer)
-    tourColorsTimer = null
-  }
-  tourColorsReady.value = false
-  if (step === STEP_RESULTS && status) {
-    advanceTour('scan-photo')
-    tourColorsTimer = setTimeout(() => { tourColorsReady.value = true }, 1500)
-  }
-})
-
-
 function toPercent(ratio: number | null | undefined): number {
   return Math.round(Math.min(1, Math.max(0, ratio ?? 0)) * 100)
 }
@@ -1464,6 +1441,29 @@ const {
   setError,
   t,
   waitForAnimation: () => scanCardRef.value?.whenDone() ?? Promise.resolve(),
+})
+
+// displayStatus reads autoStatus, which comes from useCropperOcr above: it and the watch on it must stay below that call
+// When the scanned product is already listed, the database's own (admin-reviewed)
+// status is authoritative — prefer it over the AI's fresh-scan ingredient analysis,
+// which can disagree with the verified listing.
+const displayStatus = computed(() => {
+  return (productFoundInDb.value && matchedDbProduct.value?.status) || autoStatus.value
+})
+
+// Step 3 waits until the verdict has finished animating, so the bubble does not talk over it.
+// A result that arrives while the tour is still on step 2 (a remembered scan method skipped the
+// picker) moves the tour on quietly, so the colours step is not lost.
+watch([currentStep, displayStatus], ([step, status]) => {
+  if (tourColorsTimer) {
+    clearTimeout(tourColorsTimer)
+    tourColorsTimer = null
+  }
+  tourColorsReady.value = false
+  if (step === STEP_RESULTS && status) {
+    advanceTour('scan-photo')
+    tourColorsTimer = setTimeout(() => { tourColorsReady.value = true }, 1500)
+  }
 })
 
 const dangerousHighlights = computed(() =>
