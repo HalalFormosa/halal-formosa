@@ -104,15 +104,36 @@ export function useNavigationMode(opts: NavigationModeOptions) {
   const isVector = (map: google.maps.Map) =>
     (map as any).getRenderingType?.() === google.maps.RenderingType.VECTOR
 
+  // Some phones report no speed while walking: then it is worked out from how far the last two
+  // fixes are apart (tiny hops inside the GPS error circle are ignored, so standing still stays still)
+  let prevFix: { lat: number; lng: number; at: number } | null = null
+  let estSpeed = 0
+  let estAt = 0
+  function estimateSpeed(c: typeof userCourse.value) {
+    if (c.lat == null || c.lng == null) return
+    const fix = { lat: c.lat, lng: c.lng, at: c.at }
+    if (c.speed == null && prevFix) {
+      const dt = (fix.at - prevFix.at) / 1000
+      if (dt >= 0.4 && dt <= 10) {
+        const d = metersBetween(prevFix, fix)
+        const noise = Math.max(2, (c.accuracy ?? 0) * 0.5)
+        estSpeed = d > noise ? d / dt : 0
+        estAt = fix.at
+      }
+    }
+    if (!prevFix || fix.at - prevFix.at >= 400) prevFix = fix
+  }
+
   function freshSpeed(): number {
     const c = userCourse.value
-    return c.speed != null && Date.now() - c.at < COURSE_MAX_AGE_MS ? c.speed : 0
+    if (c.speed != null) return Date.now() - c.at < COURSE_MAX_AGE_MS ? c.speed : 0
+    return Date.now() - estAt < COURSE_MAX_AGE_MS ? estSpeed : 0
   }
 
   // Direction of travel from GPS fixes (kept up even before navigation starts,
   // so the first seconds already know which way the user is walking)
   const travel = createTravelHeading()
-  watch(userCourse, (c) => travel.push(c))
+  watch(userCourse, (c) => { travel.push(c); estimateSpeed(c) })
 
   function targetHeading(): number {
     const t = travel.get(Date.now())
