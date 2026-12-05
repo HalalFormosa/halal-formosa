@@ -42,6 +42,13 @@
           <p v-if="guestLimitReached" class="guest-limit-note" role="status" data-testid="guest-limit-note">
             {{ $t('guestScan.limitReached', 'Sign in to scan more') }}
           </p>
+          <!-- The scan limits, for a guest who used their scan and for a visitor sent here by Scan while guest scans are on -->
+          <ScanLimitsNotice
+              v-if="showLimitsNotice"
+              class="login-limits-notice"
+              :guest-per-day="guestScanStatus?.perDay ?? 1"
+              :free-per-day="DAILY_SCAN_LIMIT"
+          />
           <form @submit.prevent="login">
             <!-- Agreement by continuing (owner decision 2026-12-05): nothing to tick
                  before the sign-in buttons work. -->
@@ -224,6 +231,9 @@ import { useRecaptcha } from '@/composables/useRecaptcha'
 import { startLineLogin } from '@/composables/useLineLogin'
 import { useAuthGate, saveAppleName } from '@/composables/useAuthGate'
 import VerifyEmailCodeModal from '@/components/auth/VerifyEmailCodeModal.vue'
+import ScanLimitsNotice from '@/components/scan/ScanLimitsNotice.vue'
+import { getGuestScanStatus, type GuestScanStatus } from '@/services/GuestScanService'
+import { DAILY_SCAN_LIMIT } from '@/services/ScanLimitService'
 
 type Theme = 'dark' | 'light'
 
@@ -272,11 +282,18 @@ const route = useRoute();
 const { reason, redirect } = useAuthGate(route);
 // Sent here by the scanner after a guest's free scan was used (see GUEST_LIMIT_LOGIN).
 const guestLimitReached = computed(() => route.query.reason === 'guest_limit');
+// guest_scan_status(): null until it answers. A guest who hit the limit always sees the limits line (the
+// number falls back to 1); a visitor sent here by Scan sees it only while guest scans are switched on.
+const guestScanStatus = ref<GuestScanStatus | null>(null);
+const showLimitsNotice = computed(() =>
+  guestLimitReached.value || (reason.value === 'scan' && guestScanStatus.value?.enabled === true)
+);
 
 // Initialize hCaptcha on mount
 onMounted(async () => {
   // How often each wall is seen (and why), so its conversion can be measured.
   ActivityLogService.log('auth_gate_view', { screen: 'login', reason: reason.value, redirect: redirect.value });
+  if (guestLimitReached.value || reason.value === 'scan') void getGuestScanStatus().then((s) => { guestScanStatus.value = s });
   // Coming from email sign-up (closed the code sheet): show the email fields straight away.
   if (route.query.method === 'email') showEmailForm.value = true;
   if (isCaptchaEnabled) {
@@ -562,6 +579,9 @@ function goToSignUp() {
   border: 1px solid rgba(230, 126, 34, 0.45);
   font-weight: 600;
   text-align: center;
+}
+.login-limits-notice {
+  margin: 0 0 12px;
 }
 /* =========================
    AUTH PAGE BASE

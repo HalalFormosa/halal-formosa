@@ -328,6 +328,13 @@
             </div>
             <LiveVerdictHelpModal v-if="liveVerdictSupported" v-model:open="liveHelpOpen" />
 
+            <!-- "Not signed in: 1 scan a day. Signed in: 5 scans a day. Pro: unlimited." (hidden for Pro) -->
+            <ScanLimitsNotice
+                v-if="guestScanStatus?.enabled"
+                :guest-per-day="guestScanStatus.perDay"
+                :free-per-day="DAILY_SCAN_LIMIT"
+            />
+
             <!-- First-scan tour, step 2: points at Take photo while the method picker is on screen -->
             <TourStep
                 step="scan-photo"
@@ -842,8 +849,9 @@ import ScanPhotoViewer from '@/components/scan/ScanPhotoViewer.vue'
 import { useImmersiveResults } from '@/composables/useImmersiveResults'
 import AiExplanationTeaser from '@/components/scan/AiExplanationTeaser.vue'
 import GuestSignInCard from '@/components/scan/GuestSignInCard.vue'
+import ScanLimitsNotice from '@/components/scan/ScanLimitsNotice.vue'
 import { guestUser } from '@/composables/userProfile'
-import { isGuestUser } from '@/services/GuestScanService'
+import { getGuestScanStatus, isGuestUser, type GuestScanStatus } from '@/services/GuestScanService'
 import {
   GUEST_LIMIT_LOGIN,
   guestRefusalLogReason,
@@ -1171,6 +1179,8 @@ const { autoScanResult, clearResult } = useAutoScanStore()
 // guestUser is set on sign-in/boot; the session check covers a guest session created just now.
 const sessionIsGuest = ref(false)
 const isGuest = computed(() => !!guestUser.value || sessionIsGuest.value)
+// guest_scan_status(): null until it answers. The limits notice is shown only while guest scans are on.
+const guestScanStatus = ref<GuestScanStatus | null>(null)
 
 async function refreshGuestState() {
   try {
@@ -2152,6 +2162,9 @@ async function restoreBonusFromSupabase() {
 
 onIonViewWillEnter(async () => {
   await refreshGuestState()
+  // The guest number in the limits notice comes from the setting that enforces it. Not awaited: the notice
+  // simply appears once the answer arrives.
+  void getGuestScanStatus().then((s) => { guestScanStatus.value = s })
   if (maybeShowDisclaimer()) return
 
   await loadTodayScanCount();

@@ -1,4 +1,11 @@
 {
+  "guestScan": {
+    "notice": "Hindi naka-sign in: {guest}. Naka-sign in: {free}. Pro: walang limit.",
+    "perDay": "{n} scan bawat araw",
+    "signInTitle": "Mag-sign in para mag-scan pa",
+    "signInButton": "Mag-sign in",
+    "limitReached": "Naubos mo na ang libreng scan ngayong araw. Mag-sign in para mag-scan pa."
+  },
   "tour": {
     "stepLabel": "Hakbang {n} sa 3",
     "next": "Susunod",

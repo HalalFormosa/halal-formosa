@@ -1,4 +1,11 @@
 {
+  "guestScan": {
+    "notice": "未登入：{guest}。已登入：{free}。Pro：無限次。",
+    "perDay": "每天 {n} 次掃描",
+    "signInTitle": "登入即可繼續掃描",
+    "signInButton": "登入",
+    "limitReached": "今天的免費掃描次數已用完。登入即可繼續掃描。"
+  },
   "tour": {
     "stepLabel": "第 {n} 步，共 3 步",
     "next": "下一步",
@@ -2658,7 +2665,24 @@
       "ocrOff": "要關閉登入要求嗎？任何人都能不登入使用文字辨識服務。",
       "storeLinks": "商店連結",
       "readOnly": "其他設定",
-      "readOnlyHelp": "此處僅供檢視。"
+      "readOnlyHelp": "此處僅供檢視。",
+      "guestScan": "訪客掃描",
+      "guestEnabledTitle": "訪客掃描（不需帳號即可免費掃描一次）",
+      "guestEnabledHelp": "每次訪客掃描都會產生實際費用（Google 文字辨識與翻譯，最多到每日上限）。須經擁有者確認費用後才能開啟。",
+      "guestOn": "要開啟訪客掃描嗎？每次訪客掃描都會產生實際費用，最多到每日上限。只有擁有者已確認費用時才繼續。",
+      "guestOff": "要關閉訪客掃描嗎？訪客需先登入才能掃描。",
+      "guestCapTitle": "每日上限（所有訪客合計）",
+      "guestCapHelp": "所有訪客每個 UTC 日最多可使用的付費文字辨識次數。0 表示不允許。這是費用上限。",
+      "guestPerDayTitle": "每位訪客每日掃描次數",
+      "guestPerDayHelp": "每位訪客及每台裝置每個 UTC 日的成功掃描次數，1 到 5。會顯示在使用者看到的掃描限制說明中。",
+      "guestIpTitle": "每個網路每日掃描次數",
+      "guestIpHelp": "每個網路位址每個 UTC 日的訪客成功掃描次數。",
+      "wholeNumberInvalid": "請輸入 0 或以上的整數",
+      "perDayInvalid": "請輸入 1 到 5 的整數",
+      "default": "預設：{v}",
+      "off": "關閉",
+      "guestMissing": "尚未設定。套用訪客掃描的資料庫變更後才會出現這些設定。",
+      "confirmNumber": "要將「{label}」設為 {value} 嗎？"
     },
     "health": {
       "title": "系統狀態",

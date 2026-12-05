@@ -1,4 +1,11 @@
 {
+  "guestScan": {
+    "notice": "Not signed in: {guest}. Signed in: {free}. Pro: unlimited.",
+    "perDay": "{n} scan a day | {n} scans a day",
+    "signInTitle": "Sign in to scan more",
+    "signInButton": "Sign in",
+    "limitReached": "You've reached today's free scan limit. Sign in to scan more."
+  },
   "tour": {
     "stepLabel": "Step {n} of 3",
     "next": "Next",
@@ -3317,7 +3324,24 @@
       "ocrOff": "Turn the sign-in requirement OFF? Anyone could use the text-reading service without an account.",
       "storeLinks": "Store links",
       "readOnly": "Other settings",
-      "readOnlyHelp": "Read only here."
+      "readOnlyHelp": "Read only here.",
+      "guestScan": "Guest scan",
+      "guestEnabledTitle": "Guest scan (one free scan without an account)",
+      "guestEnabledHelp": "Each guest scan spends real money (Google text reading and translation, up to the daily cap). Turn on only after the owner's fee confirmation.",
+      "guestOn": "Turn guest scans ON? Every guest scan costs real money, up to the daily cap. Continue only if the owner has confirmed the fees.",
+      "guestOff": "Turn guest scans off? Visitors will be asked to sign in before scanning.",
+      "guestCapTitle": "Daily cap, all guests together",
+      "guestCapHelp": "Most paid guest text-reading calls per UTC day across all guests. 0 means none. This is the spend ceiling.",
+      "guestPerDayTitle": "Scans per guest per day",
+      "guestPerDayHelp": "Successful scans per guest and per device each UTC day, 1 to 5. Shown to users in the scan limits line.",
+      "guestIpTitle": "Scans per network per day",
+      "guestIpHelp": "Successful guest scans per network address each UTC day.",
+      "wholeNumberInvalid": "Use a whole number, 0 or more",
+      "perDayInvalid": "Use a whole number from 1 to 5",
+      "default": "Default: {v}",
+      "off": "off",
+      "guestMissing": "Not set up yet. These settings appear after the guest scan database change is applied.",
+      "confirmNumber": "Set \"{label}\" to {value}?"
     },
     "health": {
       "title": "System health",

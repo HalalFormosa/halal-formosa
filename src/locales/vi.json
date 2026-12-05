@@ -1,4 +1,11 @@
 {
+  "guestScan": {
+    "notice": "Chưa đăng nhập: {guest}. Đã đăng nhập: {free}. Pro: không giới hạn.",
+    "perDay": "{n} lượt quét mỗi ngày",
+    "signInTitle": "Đăng nhập để quét thêm",
+    "signInButton": "Đăng nhập",
+    "limitReached": "Bạn đã dùng hết lượt quét miễn phí hôm nay. Đăng nhập để quét thêm."
+  },
   "tour": {
     "stepLabel": "Bước {n}/3",
     "next": "Tiếp",

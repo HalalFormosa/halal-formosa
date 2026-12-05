@@ -1,4 +1,11 @@
 {
+  "guestScan": {
+    "notice": "로그인 전: {guest}. 로그인 후: {free}. Pro: 무제한.",
+    "perDay": "하루 {n}회 스캔",
+    "signInTitle": "로그인하고 더 스캔하기",
+    "signInButton": "로그인",
+    "limitReached": "오늘의 무료 스캔 횟수를 모두 사용했어요. 로그인하면 더 스캔할 수 있어요."
+  },
   "tour": {
     "stepLabel": "{n}/3단계",
     "next": "다음",

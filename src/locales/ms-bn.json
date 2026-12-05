@@ -1,4 +1,11 @@
 {
+  "guestScan": {
+    "notice": "Belum log masuk: {guest}. Sudah log masuk: {free}. Pro: tanpa had.",
+    "perDay": "{n} imbasan sehari",
+    "signInTitle": "Log masuk untuk imbas lagi",
+    "signInButton": "Log masuk",
+    "limitReached": "Had imbasan percuma hari ini sudah dicapai. Log masuk untuk imbas lagi."
+  },
   "tour": {
     "stepLabel": "Langkah {n} daripada 3",
     "next": "Seterusnya",

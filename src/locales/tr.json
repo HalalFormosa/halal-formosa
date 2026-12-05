@@ -1,4 +1,11 @@
 {
+  "guestScan": {
+    "notice": "Giriş yapmadan: {guest}. Giriş yapınca: {free}. Pro: sınırsız.",
+    "perDay": "günde {n} tarama",
+    "signInTitle": "Daha fazla tarama için giriş yap",
+    "signInButton": "Giriş yap",
+    "limitReached": "Bugünkü ücretsiz tarama hakkını kullandın. Daha fazla tarama için giriş yap."
+  },
   "tour": {
     "stepLabel": "Adım {n}/3",
     "next": "İleri",

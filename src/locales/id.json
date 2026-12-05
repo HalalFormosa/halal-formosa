@@ -1,4 +1,11 @@
 {
+  "guestScan": {
+    "notice": "Belum masuk: {guest}. Sudah masuk: {free}. Pro: tanpa batas.",
+    "perDay": "{n} scan sehari",
+    "signInTitle": "Masuk untuk scan lagi",
+    "signInButton": "Masuk",
+    "limitReached": "Jatah scan gratis hari ini sudah habis. Masuk untuk scan lagi."
+  },
   "tour": {
     "stepLabel": "Langkah {n} dari 3",
     "next": "Lanjut",
@@ -2901,7 +2908,24 @@
       "ocrOff": "MATIKAN kewajiban login? Siapa pun bisa memakai layanan pembaca teks tanpa akun.",
       "storeLinks": "Tautan toko",
       "readOnly": "Pengaturan lain",
-      "readOnlyHelp": "Hanya baca di sini."
+      "readOnlyHelp": "Hanya baca di sini.",
+      "guestScan": "Scan tamu",
+      "guestEnabledTitle": "Scan tamu (satu scan gratis tanpa akun)",
+      "guestEnabledHelp": "Setiap scan tamu memakai uang sungguhan (pembaca teks dan terjemahan Google, sampai batas harian). Nyalakan hanya setelah pemilik mengonfirmasi biayanya.",
+      "guestOn": "NYALAKAN scan tamu? Setiap scan tamu memakai uang sungguhan, sampai batas harian. Lanjutkan hanya jika pemilik sudah mengonfirmasi biayanya.",
+      "guestOff": "Matikan scan tamu? Pengunjung akan diminta masuk sebelum scan.",
+      "guestCapTitle": "Batas harian, semua tamu",
+      "guestCapHelp": "Jumlah maksimum panggilan pembaca teks berbayar dari tamu per hari UTC untuk semua tamu. 0 berarti tidak ada. Ini batas pengeluaran.",
+      "guestPerDayTitle": "Scan per tamu per hari",
+      "guestPerDayHelp": "Scan berhasil per tamu dan per perangkat setiap hari UTC, 1 sampai 5. Ditampilkan ke pengguna di baris batas scan.",
+      "guestIpTitle": "Scan per jaringan per hari",
+      "guestIpHelp": "Scan tamu berhasil per alamat jaringan setiap hari UTC.",
+      "wholeNumberInvalid": "Gunakan bilangan bulat, 0 atau lebih",
+      "perDayInvalid": "Gunakan bilangan bulat dari 1 sampai 5",
+      "default": "Bawaan: {v}",
+      "off": "mati",
+      "guestMissing": "Belum disiapkan. Pengaturan ini muncul setelah perubahan database scan tamu diterapkan.",
+      "confirmNumber": "Ubah \"{label}\" menjadi {value}?"
     },
     "health": {
       "title": "Kesehatan sistem",
