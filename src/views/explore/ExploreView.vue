@@ -1281,6 +1281,7 @@ type LocationRow = {
   description?: string | null
   foodpanda_url?: string | null
   ubereats_url?: string | null
+  google_maps_url?: string | null
 }
 
 // Local type for ion-content (no external import needed)
@@ -2988,7 +2989,8 @@ async function fetchPartnerLocationsInRadius() {
       tags: loc.tags || [],
       opening_hours: loc.opening_hours,
       foodpanda_url: loc.foodpanda_url ?? null,
-      ubereats_url: loc.ubereats_url ?? null
+      ubereats_url: loc.ubereats_url ?? null,
+      google_maps_url: loc.google_maps_url ?? null
     }
     p.isOpen = calculateIsOpenStatus(p)
     p.createdFromNow = fromNowToTaipei(loc.created_at)
@@ -3877,6 +3879,7 @@ const runRemoteLocationSearchInner = async (q: string, logQuery: boolean): Promi
       opening_hours,
       foodpanda_url,
       ubereats_url,
+      google_maps_url,
       location_types(name),
       partner:partners(partner_tier)
     `)
@@ -3903,7 +3906,8 @@ const runRemoteLocationSearchInner = async (q: string, logQuery: boolean): Promi
         tags: loc.tags || [],
         opening_hours: loc.opening_hours,
         foodpanda_url: loc.foodpanda_url ?? null,
-        ubereats_url: loc.ubereats_url ?? null
+        ubereats_url: loc.ubereats_url ?? null,
+        google_maps_url: loc.google_maps_url ?? null
       }
       p.isOpen = calculateIsOpenStatus(p)
       p.createdFromNow = fromNowToTaipei(loc.created_at)
@@ -4534,7 +4538,7 @@ const goToDetail = async (id: number) => {
 const openNavigation = (place: Place) => {
   ActivityLogService.log("explore_navigate_click", { id: place.id, name: place.name });
   // By name and address, like Place details' Open button; bare coordinates can land on the wrong spot
-  window.open(placeMapsUrl({ name: place.name, address: place.address, lat: place.position.lat, lng: place.position.lng }), '_blank');
+  window.open(placeMapsUrl({ name: place.name, address: place.address, lat: place.position.lat, lng: place.position.lng, google_maps_url: place.google_maps_url }), '_blank');
 };
 
 const openSaveModal = (place: Place) => {

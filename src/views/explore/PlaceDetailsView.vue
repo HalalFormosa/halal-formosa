@@ -1104,6 +1104,7 @@ type PlaceDetail = {
   hiddenQuickActions?: string[]
   foodpanda_url?: string | null
   ubereats_url?: string | null
+  google_maps_url?: string | null
   price_range?: string | null
   opening_hours?: OpeningHours | null
   created_at?: string
@@ -1492,7 +1493,7 @@ const todayDayLabel = computed(() => {
 
 // same link as the Explore card arrow: name searched around the saved pin
 const mapsUrl = computed(() => place.value
-  ? placeMapsUrl({ name: place.value.name, address: place.value.address, lat: place.value.lat, lng: place.value.lng })
+  ? placeMapsUrl({ name: place.value.name, address: place.value.address, lat: place.value.lat, lng: place.value.lng, google_maps_url: place.value.google_maps_url })
   : '')
 
 
@@ -1549,6 +1550,7 @@ const PLACE_SELECT = `
         hidden_quick_actions,
         foodpanda_url,
         ubereats_url,
+        google_maps_url,
         price_range,
         opening_hours,
         created_at,
@@ -1693,6 +1695,7 @@ const loadPlace = async () => {
     hiddenQuickActions: data.hidden_quick_actions ?? [],
     foodpanda_url: data.foodpanda_url,
     ubereats_url: data.ubereats_url,
+    google_maps_url: data.google_maps_url,
     price_range: data.price_range,
     opening_hours: data.opening_hours,
     created_at: data.created_at,

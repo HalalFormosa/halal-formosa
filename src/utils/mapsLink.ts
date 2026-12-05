@@ -15,7 +15,13 @@ export function districtOf(address?: string | null): string {
     return zh ? zh[0] : ''
 }
 
-export function placeMapsUrl(p: { name: string; address?: string | null; lat: number; lng: number }): string {
+/** Only real Google Maps links are trusted (the field is typed by hand). */
+export function isGoogleMapsUrl(u?: string | null): u is string {
+    return !!u && /^https:\/\/((www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(u.trim())
+}
+
+export function placeMapsUrl(p: { name: string; address?: string | null; lat: number; lng: number; google_maps_url?: string | null }): string {
+    if (isGoogleMapsUrl(p.google_maps_url)) return p.google_maps_url.trim()
     const text = [p.name.trim(), districtOf(p.address)].filter(Boolean).join(' ')
     const query = encodeURIComponent(text)
     return `https://www.google.com/maps/search/${query}/@${p.lat},${p.lng},18z`

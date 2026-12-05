@@ -35,6 +35,7 @@ export type ExplorePlace = {
   createdFromNow?: string
   foodpanda_url?: string | null
   ubereats_url?: string | null
+  google_maps_url?: string | null
   opening_hours?: {
     periods?: Array<{ open: { day: number; time: string }; close: { day: number; time: string } }>
     weekday_text?: string[]
@@ -109,6 +110,7 @@ const PLACES_SELECT = `
     is_claimed,
     foodpanda_url,
     ubereats_url,
+    google_maps_url,
     location_types(name),
     partner:partners(partner_tier)
   `
@@ -147,7 +149,8 @@ export function placeFromRow(loc: any): ExplorePlace {
     tags: loc.tags || [],
     opening_hours: loc.opening_hours,
     foodpanda_url: loc.foodpanda_url ?? null,
-    ubereats_url: loc.ubereats_url ?? null
+    ubereats_url: loc.ubereats_url ?? null,
+    google_maps_url: loc.google_maps_url ?? null
   }
 }
 

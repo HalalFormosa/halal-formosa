@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { placeMapsUrl, districtOf } from './mapsLink'
+import { placeMapsUrl, districtOf, isGoogleMapsUrl } from './mapsLink'
 
 describe('placeMapsUrl', () => {
     it('searches the name around the saved pin when the address has no district', () => {
@@ -22,5 +22,16 @@ describe('placeMapsUrl', () => {
         expect(districtOf('台北市信義區松高路')).toBe('信義區')
         expect(districtOf('1 Main St')).toBe('')
         expect(districtOf(null)).toBe('')
+    })
+
+    it('uses the saved Google Maps link when there is one', () => {
+        const link = 'https://maps.app.goo.gl/abc123'
+        expect(placeMapsUrl({ name: 'X', lat: 1, lng: 2, google_maps_url: ` ${link} ` })).toBe(link)
+    })
+
+    it('ignores a saved link that is not a Google Maps link', () => {
+        expect(placeMapsUrl({ name: 'X', lat: 1, lng: 2, google_maps_url: 'https://evil.example/maps' })).toContain('/search/X/@1,2,')
+        expect(isGoogleMapsUrl('javascript:alert(1)')).toBe(false)
+        expect(isGoogleMapsUrl('')).toBe(false)
     })
 })
