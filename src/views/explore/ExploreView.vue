@@ -1847,6 +1847,7 @@ watch(userLocation, (loc) => {
   nearbyShownAt = Date.now()
   if (nearbyTimer) clearTimeout(nearbyTimer)
   infoWindow.setContent(buildInfoHtml(place))
+  resetCardFlip()
   infoWindow.open(mapInstance, markerMap.get(place.id))
   nearbyCloseToken++ // cancels any pending pop-out close
   setTimeout(applyInfoWindowDarkClass, 50)
@@ -2299,6 +2300,7 @@ const geocodeAddress = async (query: string) => {
       infoWindow.setContent(`
         <strong>📍 ${place.formatted_address}</strong>
       `)
+      resetCardFlip()
       infoWindow.open(mapInstance, addressMarker.value!)
     }
 
@@ -2765,10 +2767,22 @@ let stripIdleTimer: ReturnType<typeof setTimeout> | null = null
 const returnStripToStart = () => {
   stripIdleTimer = null
   const el = contentRef.value as HTMLElement | null
-  if (!el || !followUser.value || pinnedPlaceId.value !== null || el.scrollLeft < 8) return
+  if (!el || !followUser.value || pinnedPlaceId.value !== null) return
+  // The nearest regular place: the strip is sorted by distance, but tiered partners are pinned
+  // in front of it. Fall back to the very first card when every card is a partner's.
+  const nearest = visibleMapLocations.value.find(p => !p.partner_tier) ?? visibleMapLocations.value[0]
+  const cardEl = nearest ? getDomEl(cardRefs.value[nearest.id]) as HTMLElement | null : null
+  let target = 0
+  if (cardEl) {
+    const left = el.getBoundingClientRect().left
+    // line the card up with the strip's own left padding (where the first card normally sits)
+    const pad = parseFloat(getComputedStyle(el).paddingLeft) || 0
+    target = Math.max(0, el.scrollLeft + (cardEl.getBoundingClientRect().left - left) - pad)
+  }
+  if (Math.abs(el.scrollLeft - target) < 8) return
   if (isUserScrollingList.value) { onStripScroll(); return } // still touching: wait again
   isProgrammaticScroll = true
-  el.scrollTo({ left: 0, behavior: 'smooth' })
+  el.scrollTo({ left: target, behavior: 'smooth' })
   setTimeout(() => { isProgrammaticScroll = false }, 800)
 }
 const onStripScroll = () => {
@@ -3388,6 +3402,7 @@ const initMarkers = (places: Place[] = sortedLocations.value) => {
     // Check for pending info window (reliability fix)
     if (loc.id === pendingInfoWindowPlaceId.value && infoWindow && mapInstance) {
       infoWindow.setContent(buildInfoHtml(loc))
+      resetCardFlip()
       infoWindow.open(mapInstance, marker)
       popInfoWindowIn()
       setTimeout(applyInfoWindowDarkClass, 50)
@@ -3509,12 +3524,37 @@ const showLonePinCard = () => {
   lastPannedId = place.id
   void scrollCardIntoView(place.id)
   infoWindow.setContent(buildInfoHtml(place))
+  resetCardFlip()
   infoWindow.open(mapInstance, marker)
   lonePinCardOpen = true
   popInfoWindowIn()
   setTimeout(() => bindInfoWindowActions(place), 50)
 }
 
+// In navigation mode the camera stays on the user, so a pin near the top of the screen would open
+// its card above the visible area (under the top bar, or off screen). Put the card just below the
+// pin instead (no tail, which only points the right way when the card is above).
+const resetCardFlip = () => {
+  document.body.classList.remove('iw-flipped')
+  document.body.style.setProperty('--iw-flip-shift', '0px')
+}
+const flipCardBelowIfCut = (marker: google.maps.marker.AdvancedMarkerElement) => {
+  if (!navActive.value) return
+  setTimeout(() => { // after Google has laid the card out
+    const card = document.querySelector<HTMLElement>('.gm-style-iw-c')
+    const pinEl = (marker.content as HTMLElement | null)?.querySelector?.('.pin') as HTMLElement | null
+    if (!card || !pinEl || !infoWindow) return
+    const pin = pinEl.getBoundingClientRect()
+    const barBottom = (searchRowRef.value as HTMLElement | null)?.getBoundingClientRect().bottom ?? 120
+    // The card normally sits ~11px above the pin's top; the pin is 46px tall. (The pin's bottom
+    // edge stays put while the tap bump scales it, so measure from there.)
+    const cardTop = pin.bottom - 46 - 11 - card.offsetHeight
+    if (cardTop >= barBottom + 8) return
+    // slide the card (CSS only, Google's own positioning is not touched) to just below the pin
+    document.body.style.setProperty('--iw-flip-shift', `${46 + 22 + card.offsetHeight}px`)
+    document.body.classList.add('iw-flipped')
+  }, 120)
+}
 // A small burst of four-point sparkles around the tapped pin (carrot and gold only, brand palette).
 // Skipped when the device asks for reduced motion. They remove themselves after the animation.
 const SPARKLE_COLORS = ['#E67E22', '#EA9550', '#FACC15', '#F59E0B']
@@ -3591,8 +3631,10 @@ const selectPlace = (place: Place) => {
     if (selectedPlace.value?.id !== place.id || !infoWindow || !mapInstance || !m) return
     if (!isCardShowingOn(m)) {
       infoWindow.setOptions({ disableAutoPan: needMove }) // when we moved the map it is already framed
+      resetCardFlip()
       infoWindow.setContent(buildInfoHtml(place))
       infoWindow.open(mapInstance, m)
+      flipCardBelowIfCut(m)
       popInfoWindowIn()
       if (!navActive.value) setTimeout(() => infoWindow?.setOptions({ disableAutoPan: false }), 600)
     }
@@ -3680,6 +3722,7 @@ const initCardObserver = () => {
                        // Final check: only open if this card is still the selected one
                        if (selectedPlace.value?.id === p.id && infoWindow && mapInstance) {
                          infoWindow.setContent(buildInfoHtml(p))
+                         resetCardFlip()
                          infoWindow.open(mapInstance, m)
                          popInfoWindowIn()
                          setTimeout(applyInfoWindowDarkClass, 50)
@@ -4584,17 +4627,20 @@ const openSaveModal = (place: Place) => {
 .gm-style .gm-style-iw-c { transform-origin: 50% calc(100% + 30px); }
 .gm-style .gm-style-iw-tc { transform-origin: 50% calc(100% + 18px); }
 @keyframes iw-pop-in {
-  0%   { scale: 0.25; translate: 0 14px; rotate: -3deg; opacity: 0; filter: blur(7px); }
+  0%   { scale: 0.25; translate: 0 calc(14px + var(--iw-flip-shift, 0px)); rotate: -3deg; opacity: 0; filter: blur(7px); }
   18%  { opacity: 1; }
-  45%  { scale: 1.05; translate: 0 -3px; rotate: 0.8deg; opacity: 1; filter: blur(1px); }
-  75%  { scale: 0.99; translate: 0 1px; rotate: -0.2deg; filter: blur(0); }
-  100% { scale: 1; translate: 0 0; rotate: 0deg; opacity: 1; filter: blur(0); }
+  45%  { scale: 1.05; translate: 0 calc(-3px + var(--iw-flip-shift, 0px)); rotate: 0.8deg; opacity: 1; filter: blur(1px); }
+  75%  { scale: 0.99; translate: 0 calc(1px + var(--iw-flip-shift, 0px)); rotate: -0.2deg; filter: blur(0); }
+  100% { scale: 1; translate: 0 var(--iw-flip-shift, 0px); rotate: 0deg; opacity: 1; filter: blur(0); }
 }
 @keyframes iw-pop-out {
-  from { scale: 1; opacity: 1; filter: blur(0); }
-  to { scale: 0.3; opacity: 0; filter: blur(4px); }
+  from { scale: 1; translate: 0 var(--iw-flip-shift, 0px); opacity: 1; filter: blur(0); }
+  to { scale: 0.3; translate: 0 var(--iw-flip-shift, 0px); opacity: 0; filter: blur(4px); }
 }
 
+/* card placed below its pin (navigation mode, pin near the top): grow from the pin above it, no tail */
+body.iw-flipped .gm-style .gm-style-iw-c { transform-origin: 50% -30px; }
+body.iw-flipped .gm-style .gm-style-iw-tc { display: none; }
 .gm-style .gm-style-iw-c.dark-infowindow {
   color: var(--ion-color-light);
 }
