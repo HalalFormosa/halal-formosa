@@ -1,4 +1,61 @@
 {
+  "guestScan": {
+    "notice": "로그인 전: {guest}. 로그인 후: {free}. Pro: 무제한.",
+    "perDay": "하루 {n}회 스캔",
+    "signInTitle": "로그인하고 더 스캔하기",
+    "signInButton": "로그인",
+    "limitReached": "오늘의 무료 스캔 횟수를 모두 사용했어요. 로그인하면 더 스캔할 수 있어요."
+  },
+  "tabTour": {
+    "search": {
+      "barTitle": "제품 검색",
+      "barBody": "제품 이름이나 바코드 번호를 입력해 할랄 여부를 확인하세요.",
+      "filterTitle": "범위 좁히기",
+      "filterBody": "매장, 카테고리, 할랄 상태로 필터링하고 목록을 정렬하세요.",
+      "barcodeTitle": "바코드 스캔",
+      "barcodeBody": "포장 제품을 바로 확인하세요."
+    },
+    "explore": {
+      "searchTitle": "장소 찾기",
+      "searchBody": "장소, 지역 또는 음식 종류를 검색하세요.",
+      "locateTitle": "내 위치 찾기",
+      "locateBody": "한 번 탭하면 내 위치를 찾아 따라갑니다. 다시 탭하면 내비게이션 모드: 지도가 기울어지고 이동 방향에 맞춰 회전하며, 지도 아이콘도 고를 수 있어요. 세 번째 탭하면 멈춥니다.",
+      "viewTitle": "지도 또는 목록",
+      "viewBody": "지도와 장소 목록을 전환하세요."
+    },
+    "trip": {
+      "searchTitle": "여행 검색",
+      "searchBody": "여행, 목적지 또는 테마로 검색하세요.",
+      "filterTitle": "필터와 정렬",
+      "filterBody": "카테고리나 도시를 고르고 '최신' 또는 '인기'순으로 정렬하세요.",
+      "cardTitle": "누가 운영하는 여행인가요",
+      "cardBody": "각 여행에는 제공자가 표시됩니다. 공식 파트너에는 '공식 파트너' 태그가 붙습니다."
+    },
+    "store": {
+      "testingTitle": "스토어는 테스트 버전입니다",
+      "testingBody": "스토어는 테스트 중입니다. 아직 실제 구매는 하지 마세요.",
+      "searchTitle": "스토어 둘러보기",
+      "searchBody": "커뮤니티 스토어의 상품을 검색하세요.",
+      "actionsTitle": "장바구니와 채팅",
+      "actionsBody": "장바구니와 스토어와의 채팅이 여기에 있습니다."
+    }
+  },
+  "tour": {
+    "stepLabel": "{n}/3단계",
+    "stepOf": "{n}/{total}단계",
+    "next": "다음",
+    "skip": "둘러보기 건너뛰기",
+    "gotIt": "알겠어요",
+    "homeTitle": "첫 라벨 스캔하기",
+    "homeBody": "여기를 눌러 몇 초 만에 성분을 확인하세요.",
+    "photoTitle": "사진 찍기",
+    "photoBody": "포장지의 성분 목록에 카메라를 향한 뒤 셔터를 누르세요.",
+    "verdictTitle": "색상의 의미",
+    "verdictHalal": "할랄: 할랄로 확인됨.",
+    "verdictMuslimFriendly": "무슬림 친화적: 하람 성분이 발견되지 않았습니다. 공식 인증은 아닙니다.",
+    "verdictSyubhah": "황혼: 의심스러운 성분이 있습니다. 구매 전에 확인하세요.",
+    "verdictHaram": "하람: 하람 성분이 들어 있습니다."
+  },
   "common": {
     "or": "또는",
     "underConstruction": "공사중",
@@ -116,6 +173,8 @@
     "loggingIn": "로그인 중...",
     "continueWithGoogle": "Google로 계속하기",
     "continueWithLine": "LINE으로 계속하기",
+    "continueWithEmail": "이메일로 계속하기",
+    "byContinuing": "계속하면 {privacy} 및 {terms}에 동의하는 것으로 간주됩니다.",
     "agreeToTerms": "{privacy} 및 {terms}에 동의합니다",
     "privacyPolicy": "개인정보처리방침",
     "termsOfService": "서비스 약관",
@@ -131,7 +190,32 @@
     "confirmPassword": "비밀번호 확인",
     "signUpSuccessTitle": "등록 성공",
     "signUpSuccessMessage": "로그인하기 전에 이메일을 확인하여 계정을 확인하세요.",
-    "invalidCredentials": "이메일 또는 비밀번호가 올바르지 않은 것 같습니다. 다시 시도하거나 비밀번호를 재설정하세요."
+    "invalidCredentials": "이메일 또는 비밀번호가 올바르지 않은 것 같습니다. 다시 시도하거나 비밀번호를 재설정하세요.",
+    "gate": {
+      "scanLoginTitle": "로그인하고 성분 스캔하기",
+      "scanSignUpTitle": "계정을 만들고 스캔하기",
+      "scanSubtitle": "라벨을 읽을 수 없나요? 성분표에 카메라를 대면 몇 초 만에 할랄 상태를 확인할 수 있어요.",
+      "orUseEmail": "또는 이메일 사용"
+    },
+    "verifyEmail": {
+      "title": "이메일을 확인하세요",
+      "message": "{email}(으)로 코드를 보냈어요. 여기에 입력하면 가입이 완료돼요.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "인증 코드",
+      "verify": "인증하고 계속하기",
+      "resend": "새 코드 보내기",
+      "resendIn": "{seconds}초 후 새 코드 보내기",
+      "resent": "새 코드를 보냈어요. 받은편지함과 스팸함을 확인하세요.",
+      "linkHint": "이메일의 링크를 눌러도 돼요.",
+      "invalidCode": "코드가 맞지 않아요. 다시 확인하거나 새 코드를 받으세요.",
+      "notConfirmed": "이메일 인증이 아직 완료되지 않았어요.",
+      "enterCode": "코드 입력"
+    },
+    "passwordRules": {
+      "length": "{min}자 이상",
+      "notCommon": "흔한 비밀번호가 아님 (예: 12345678)",
+      "weak": "너무 쉽게 추측할 수 있는 비밀번호예요. 더 길게 만들거나 단어와 숫자를 섞어 보세요."
+    }
   },
   "updatePassword": {
     "subtitle": "계정을 보호하려면 강력한 비밀번호를 입력하세요.",
@@ -236,8 +320,20 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "이유",
+      "whatToDo": "해야 할 일",
+      "syubhahAction": "포장지의 할랄 로고를 찾아보거나, 구매 전에 매장에 문의하세요.",
+      "haramAction": "이 제품은 피하는 것이 좋습니다.",
+      "readAbout": "{name} 알아보기",
+      "generic": "라벨에 {names}이(가) 적혀 있어 표시되었습니다."
+    },
     "title": "성분 스캔",
     "todayScans": "오늘 스캔: {used} / {total}",
+    "firstScan": {
+      "title": "첫 스캔 완료",
+      "message": "잘하셨어요! 다음에 읽기 어려운 라벨이 있으면 또 스캔해 보세요."
+    },
     "help": "작동 원리",
     "tips": {
       "title": "팁: 올바르게 스캔하는 방법",
@@ -339,7 +435,6 @@
       }
     },
     "toast": {
-      "ok": "✅성분을 추출했어요!",
       "error": "문제가 발생했습니다.",
       "copied": "클립보드에 복사됨"
     },
@@ -520,6 +615,18 @@
     "campusRadiusTitle": "{name} 무슬림 친화적인 캠퍼스",
     "walkingRadius": "3km(도보 약 40분)",
     "userLocationTitle": "당신은 여기에 있습니다",
+    "navModeSwitching": "내비게이션 모드로 전환 중",
+    "navModeStart": "내비게이션 모드 시작",
+    "navModeExit": "내비게이션 모드 종료",
+    "navIconTitle": "지도 아이콘",
+    "navIcon": {
+      "arrow": "화살표",
+      "dot": "점",
+      "car": "자동차",
+      "scooter": "스쿠터",
+      "bike": "자전거",
+      "walk": "도보"
+    },
     "locating": "당신을 찾는 중...",
     "gettingFix": "문제를 해결하는 중...",
     "searchWait": "기다리세요...",
@@ -583,10 +690,17 @@
     "loadingMoreNews": "더 많은 뉴스 로드 중..."
   },
   "settings": {
+    "replayTour": "튜토리얼 다시 보기",
     "title": "설정",
     "appearance": "모습",
     "privacy": "은둔",
     "darkMode": "다크 모드",
+    "mapColor": "지도 색상",
+    "mapColorAuto": "자동(일몰 후 어둡게)",
+    "mapColorApp": "앱과 동일",
+    "mapColorLight": "항상 밝게",
+    "mapColorDark": "항상 어둡게",
+    "mapColorNote": "지도 변경 사항은 다음에 앱을 열 때 적용됩니다.",
     "publicProfile": "공개 프로필",
     "publicProfileNote": "귀하의 이름은 리더보드와 귀하가 제공한 콘텐츠(제품, 위치, 뉴스 등)에 표시됩니다.",
     "showLastSeen": "마지막 활성 상태 표시",
@@ -707,6 +821,10 @@
       "bio": "바이오",
       "bioPlaceholder": "짧은 약력을 쓰세요...",
       "consentTitle": "나는 다음을 이해합니다:",
+      "quickSetupTitle": "거의 다 됐어요",
+      "quickSetupSubtitle": "간단한 한 단계만 남았어요.",
+      "quickSetupLaterHint": "사진, 소개 등은 나중에 프로필 편집에서 추가할 수 있어요.",
+      "quickSetupContinue": "계속",
       "consentContent1": "생년월일, 국적, 성별은 익명 통계로만 사용되며 공개적으로 공유되지 않습니다.",
       "consentContent2": "설정에서 \"리더보드에 내 이름 표시\"를 활성화하면 내 약력이 공개적으로 표시될 수 있습니다.",
       "save": "구하다",
@@ -917,7 +1035,6 @@
     "update": "업데이트",
     "submitting": "제품 제출 중...",
     "submitSuccess": "제품이 성공적으로 제출되었습니다!",
-    "ocrSuccess": "✅ 성분 추출 성공!",
     "errors": {
       "loginRequired": "로그인을 하셔야 상품을 제출하실 수 있습니다.",
       "nameRequired": "제품 이름이 필요합니다.",
@@ -1080,7 +1197,38 @@
     "needsPermission": "방향을 표시하려면 나침반 접근 권한이 필요합니다.",
     "enableButton": "나침반 활성화",
     "error": "나침반을 초기화할 수 없습니다.",
-    "facing": "당신은 Qibla를 직면하고 있습니다"
+    "facing": "당신은 Qibla를 직면하고 있습니다",
+    "turnRight": "오른쪽으로 {deg}° 회전",
+    "turnLeft": "왼쪽으로 {deg}° 회전",
+    "locating": "위치를 찾는 중…",
+    "locationError": "키블라를 계산하려면 위치 정보가 필요합니다.",
+    "retry": "다시 시도",
+    "denied": "동작 접근이 거부되었습니다. 설정에서 허용하거나 다이얼의 태양을 이용해 키블라를 찾으세요.",
+    "manualHint": "나침반이 감지되지 않았습니다. 태양 표시가 실제 태양을 가리킬 때까지 다이얼을 드래그하세요.",
+    "manualNoSun": "나침반이 감지되지 않았습니다. 지도나 랜드마크를 이용해 북쪽에서 {deg}° 방향을 바라보세요.",
+    "distance": "카바까지 거리",
+    "correction": "자기 보정",
+    "accuracy": "나침반 정확도",
+    "accHigh": "높음",
+    "accMedium": "보통",
+    "accLow": "낮음",
+    "location": "위치",
+    "locGps": "GPS ±{m} m",
+    "locCached": "마지막 위치",
+    "calibrateTitle": "나침반 보정",
+    "calibrateBody": "금속과 자석에서 떨어진 곳에서 휴대폰을 8자 모양으로 몇 번 움직이세요.",
+    "dismiss": "완료",
+    "sunCheck": "태양 확인: 다이얼의 태양이 실제 태양을 가리켜야 합니다. 그렇지 않다면 금속이나 자석에서 멀어지세요.",
+    "tip": "최상의 정확도를 위해 자석 케이스를 빼고 금속, 스피커, 자동차에서 멀리 떨어지세요.",
+    "dialLabel": "키블라 나침반",
+    "refresh": "나침반 새로고침",
+    "tapToStart": "아무 곳이나 탭하여 나침반 시작",
+    "arButton": "AR 보기",
+    "arTitle": "AR 키블라",
+    "arMatHint": "화살표 방향으로 기도 매트를 까세요",
+    "arCameraError": "카메라를 사용할 수 없음",
+    "arMakkah": "메카",
+    "arClose": "닫기"
   },
   "savedItems": {
     "freeTier": "프리 티어 사용량",

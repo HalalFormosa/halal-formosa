@@ -3,6 +3,7 @@ import { supabase } from '@/plugins/supabaseClient'
 import { usePoints, currentPoints } from '@/composables/usePoints'
 import { openReward } from '@/composables/useRewardOverlay'
 import { ActivityLogService } from '@/services/ActivityLogService'
+import { isGuestUser } from '@/services/GuestScanService'
 import {
   SurveyService,
   type SurveyAnswer,
@@ -51,6 +52,12 @@ export function useYearlySurvey() {
     if (loaded.value || loading.value) return
     loading.value = true
     try {
+      // The survey is for members: survey_* RPCs refuse a guest (anonymous scan session). Not marked
+      // loaded, so the card loads if the guest signs in during this app session.
+      if (isGuestUser((await supabase.auth.getSession()).data.session?.user)) {
+        card.value = null
+        return
+      }
       card.value = await SurveyService.getCard()
       loaded.value = true
       if (card.value.state === 'question') {

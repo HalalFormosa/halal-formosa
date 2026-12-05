@@ -1,5 +1,5 @@
 <template>
-  <ion-page>
+  <ion-page :class="{ 'explore-nav': navActive }">
     <ion-header ref="exploreHeaderRef" class="explore-header" :class="{ 'is-native': isNative && !isDonor, 'solid-bg': viewMode === 'list', 'house-ad-top': houseAdAtTop }">
       <!-- Native AdMob banner. When it fails and the house ad takes over,
            shrink the reserved 65px slot to just the status-bar inset so the
@@ -16,12 +16,23 @@
       <ion-toolbar class="header-search-toolbar">
         <!-- Search & Add Row -->
         <div class="search-row-container" ref="searchRowRef">
-          <div class="search-bar-wrapper">
+          <div class="search-bar-wrapper" :class="{ 'nav-collapsed': navSearchCollapsed }">
+            <!-- Navigation mode: the search bar becomes a round search button, like the two beside it -->
+            <button
+                v-if="navSearchCollapsed"
+                type="button"
+                class="nav-search-btn"
+                :aria-label="$t('explore.placeholder')"
+                @click="openNavSearch"
+            >
+              <ion-icon :icon="searchOutline" />
+            </button>
             <ion-searchbar
                 class="compact-searchbar"
+                data-tour="explore-search"
                 v-model="searchQuery"
                 @ionInput="onSearchInput"
-                @ionFocus="isSearchFocused = true"
+                @ionFocus="isSearchFocused = true; preloadRecaptcha()"
                 @ionBlur="onSearchBlur"
                 @ionSearch="onSearchCommit"
                 @keyup.enter.capture="onSearchCommit"
@@ -78,6 +89,7 @@
                 @click="viewMode = viewMode === 'map' ? 'list' : 'map'"
                 class="header-btn"
                 color="carrot"
+                data-tour="explore-view"
             >
               <ion-icon :icon="viewMode === 'map' ? listOutline : mapOutline"/>
             </ion-button>
@@ -132,6 +144,8 @@
         <div
           v-if="isSmallScreen && !loadingCategories && visibleCategories.length > 0"
           class="quick-filters-bar"
+          :class="{ 'nav-collapsed': navActive }"
+          :style="{ transformOrigin: quickBarOrigin }"
         >
           <div class="quick-filters-scroll">
             <ion-chip
@@ -251,8 +265,8 @@
             </div>
           </div>
 
-          <!-- Campus row (new) -->
-          <div v-if="campusPartners.length > 0" class="campus-bar-row">
+          <!-- Campus + government partner row -->
+          <div v-if="campusPartners.length > 0 || govPartnerCategories.length > 0" class="campus-bar-row">
             <div class="category-bar">
               <!-- Campus Filter Buttons -->
               <div
@@ -269,6 +283,27 @@
                 >
                   <ion-icon :icon="school" class="category-icon" />
                   <ion-label>{{ $t('explore.campusFilter', { name: campus.slug.toUpperCase() }) }}</ion-label>
+                </ion-chip>
+              </div>
+
+              <!-- Government partner filters (in the filter sheet on small screens) -->
+              <div
+                  v-for="cat in govPartnerCategories"
+                  :key="cat.id"
+                  class="campus-filter-wrapper"
+              >
+                <ion-chip
+                    class="modern-category-chip campus-chip"
+                    :class="{ active: activeCategoryIds.includes(cat.id) }"
+                    style="--cat-color: var(--ion-color-tertiary); --cat-bg: var(--ion-color-tertiary);"
+                    @click="toggleCategory(cat)"
+                >
+                  <img v-if="categoryImageMap[cat.name]" :src="categoryImageMap[cat.name]" class="category-image" :alt="cat.name" />
+                  <span v-else-if="typeof categoryIconMap[cat.name] === 'string' && categoryIconMap[cat.name].length === 2" class="category-emoji">
+                    {{ categoryIconMap[cat.name] }}
+                  </span>
+                  <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
+                  <ion-label>{{ cat.name }}</ion-label>
                 </ion-chip>
               </div>
             </div>
@@ -297,10 +332,20 @@
       />
     </div>
 
+    <!-- Map failed to load or timed out (map view only; list view has its own banner) -->
+    <div v-if="mapLoadFailed && viewMode === 'map'" class="map-load-error" role="alert">
+      <p>{{ $t('explore.mapLoadFailed') }}</p>
+      <ion-button size="small" color="carrot" @click="retryMap">{{ $t('explore.mapRetry') }}</ion-button>
+    </div>
+
     <!-- 4. List View Overlay -->
     <transition name="fade-slide">
       <div v-if="viewMode === 'list'" class="list-view-overlay" :style="{ paddingTop: listPaddingTop }">
         <div class="list-container">
+          <div v-if="mapLoadFailed" class="map-load-error inline" role="alert">
+            <p>{{ $t('explore.mapLoadFailed') }}</p>
+            <ion-button size="small" color="carrot" @click="retryMap">{{ $t('explore.mapRetry') }}</ion-button>
+          </div>
           <div v-if="!isSmallScreen" class="list-header">
             <div class="list-sort-container">
               <ion-button
@@ -434,7 +479,7 @@
                  before fading the new one in. Simultaneous fade instead —
                  the leaving card is pulled out of flow (position: absolute)
                  so it overlaps the incoming one instead of leaving a gap. -->
-            <div class="featured-fade-wrapper">
+            <div v-reveal class="featured-fade-wrapper">
             <Transition name="featured-fade">
               <div
                 v-if="listLocations[0]"
@@ -447,7 +492,9 @@
                   <div class="card-image-section" :class="{ 'brand-image': listLocations[0].partner_tier && listLocations[0].image }" :style="brandImageStyle(listLocations[0])">
                     <img
                       loading="lazy"
-                      :src="listLocations[0].image || PLACEHOLDER"
+                      decoding="async"
+                      fetchpriority="low"
+                      :src="getPlaceCardImage(listLocations[0].image) || PLACEHOLDER"
                       :alt="listLocations[0].name"
                       @error="onImageError"
                     />
@@ -512,6 +559,7 @@
 
             <template v-for="(place, placeIndex) in listLocations.slice(1)" :key="place.id">
             <div
+              v-reveal
               class="modern-location-card list-mode-card"
               :class="['tier-' + String(place.partner_tier || 'basic').toLowerCase()]"
               @click="goToDetail(place.id)"
@@ -520,7 +568,9 @@
                 <div class="card-image-section" :class="{ 'brand-image': place.partner_tier && place.image }" :style="brandImageStyle(place)">
                   <img
                     loading="lazy"
-                    :src="place.image || PLACEHOLDER"
+                    decoding="async"
+                    fetchpriority="low"
+                    :src="getPlaceCardImage(place.image) || PLACEHOLDER"
                     :alt="place.name"
                     @error="onImageError"
                   />
@@ -615,10 +665,58 @@
         <ion-icon :icon="addOutline" />
       </ion-button>
       
-      <ion-button v-if="viewMode === 'map'" class="floating-action-btn locate-me-btn" color="carrot" @click="centerOnUser">
-        <ion-icon :icon="navigateCircleOutline" />
+      <!-- Navigation mode: pick the map icon -->
+      <transition name="nav-avatar-pop">
+        <div v-if="navActive" class="nav-avatar-picker-anchor">
+          <transition name="nav-avatar-tray">
+            <div v-if="showAvatarPicker" class="nav-avatar-tray" role="dialog" :aria-label="$t('explore.navIconTitle')">
+              <div class="nav-avatar-tray-title">{{ $t('explore.navIconTitle') }}</div>
+              <div class="nav-avatar-grid">
+                <button
+                  v-for="opt in navAvatarOptions"
+                  :key="opt.id"
+                  type="button"
+                  class="nav-avatar-option"
+                  :class="{ selected: nav.avatarId.value === opt.id }"
+                  :aria-pressed="nav.avatarId.value === opt.id"
+                  @click="chooseNavAvatar(opt.id)"
+                >
+                  <span class="nav-avatar-preview" v-html="opt.svg" />
+                  <span class="nav-avatar-label">{{ $t(`explore.navIcon.${opt.id}`) }}</span>
+                </button>
+              </div>
+            </div>
+          </transition>
+          <ion-button
+            class="floating-action-btn nav-avatar-btn"
+            :aria-label="$t('explore.navIconTitle')"
+            :aria-expanded="showAvatarPicker"
+            @click="showAvatarPicker = !showAvatarPicker"
+          >
+            <span class="nav-avatar-btn-icon" v-html="currentNavAvatarSvg" />
+          </ion-button>
+        </div>
+      </transition>
+
+      <ion-button
+        v-if="viewMode === 'map'"
+        class="floating-action-btn locate-me-btn"
+        data-tour="explore-locate"
+        :class="{ following: followUser, navigating: navActive }"
+        color="carrot"
+        :aria-label="navActive ? $t('explore.navModeExit') : followUser ? $t('explore.navModeStart') : $t('explore.userLocationTitle')"
+        @click="centerOnUser"
+      >
+        <ion-icon :icon="navActive ? navigate : followUser ? navigateCircle : navigateCircleOutline" />
       </ion-button>
     </div>
+
+    <transition name="nav-mode-pill">
+      <div v-if="navPillTop !== null" class="nav-mode-pill" :style="{ top: navPillTop + 'px', left: navPillLeft + 'px', maxWidth: navPillMaxW + 'px' }" role="status">
+        <ion-icon :icon="navigate" />
+        <span>{{ $t('explore.navModeSwitching') }}</span>
+      </div>
+    </transition>
 
     <!-- 6. Bottom Results Slider (Map Only) -->
     <div 
@@ -638,6 +736,7 @@
       <div 
         ref="contentRef" 
         class="horizontal-scroll-wrapper"
+        @scroll.passive="onStripScroll"
         @touchstart="isUserScrollingList = true"
         @touchend="isUserScrollingList = false"
         @mousedown="isUserScrollingList = true"
@@ -652,7 +751,10 @@
                card's own overflow:hidden. Every line below sets margin:0
                explicitly and mirrors the real card's actual single-row
                metas layout instead of an extra fake line. -->
-          <template v-if="!locationAttemptFinished || loadingPlaces">
+          <!-- Places already loaded are shown without waiting for the first GPS
+               fix (which can take seconds on a fresh install); they re-sort
+               when it arrives. -->
+          <template v-if="loadingPlaces || (!locationAttemptFinished && !visibleMapLocations.length)">
             <div v-for="n in 5" :key="'skeleton-map-' + n" class="modern-location-card">
               <div class="card-inner">
                 <div class="card-image-section">
@@ -692,7 +794,7 @@
                  (.featured-map-slot) since it's no longer a direct flex
                  child of .cards-track, so it needs to hold that spot in the
                  horizontal scroll itself. -->
-            <div class="featured-fade-wrapper featured-map-slot">
+            <div v-reveal class="featured-fade-wrapper featured-map-slot">
             <Transition name="featured-fade">
               <div
                   v-if="visibleMapLocations[0]"
@@ -711,7 +813,9 @@
                   <div class="card-image-section" :class="{ 'brand-image': visibleMapLocations[0].partner_tier && visibleMapLocations[0].image }" :style="brandImageStyle(visibleMapLocations[0])">
                     <img
                         loading="lazy"
-                        :src="visibleMapLocations[0].image || PLACEHOLDER"
+                        decoding="async"
+                        fetchpriority="low"
+                        :src="getPlaceCardImage(visibleMapLocations[0].image) || PLACEHOLDER"
                         :alt="visibleMapLocations[0].name"
                         @error="onImageError"
                     />
@@ -797,8 +901,9 @@
             </div>
 
             <div
-                v-for="place in visibleMapLocations.slice(1)"
+                v-for="place in visibleMapLocations.slice(1, stripRenderLimit)"
                 :key="place.id"
+                v-reveal
                 :data-id="place.id"
                 :ref="setCardRef(place.id)"
                 :class="[
@@ -812,7 +917,9 @@
                 <div class="card-image-section" :class="{ 'brand-image': place.partner_tier && place.image }" :style="brandImageStyle(place)">
                   <img
                       loading="lazy"
-                      :src="place.image || PLACEHOLDER"
+                      decoding="async"
+                      fetchpriority="low"
+                      :src="getPlaceCardImage(place.image) || PLACEHOLDER"
                       :alt="place.name"
                       @error="onImageError"
                   />
@@ -985,11 +1092,16 @@
     </ion-popover>
 
 
+
+    <!-- First-open tutorial for this tab (new installs, and after Replay tutorial) -->
+    <TabTour tab="explore" :steps="exploreTourSteps" :ready="exploreTourReady" />
   </ion-page>
 </template>
 
 
 <script setup lang="ts">
+import { vReveal } from '@/directives/reveal';
+import { animateClusterChanges } from '@/utils/clusterBurst';
 
 import {
   IonPage, IonContent, IonToolbar, IonSearchbar, IonIcon, IonFab, IonFabButton,
@@ -1003,28 +1115,48 @@ import type { InfiniteScrollCustomEvent } from '@ionic/vue'
 import { useI18n } from 'vue-i18n'
 import {
   navigateCircleOutline,
+  navigateCircle,
+  navigate,
   addOutline,
   restaurant, informationCircleOutline, chevronUpOutline, chevronDownOutline, restaurantOutline, leaf, home,
   layersOutline, listOutline, gridOutline, mapOutline, sparkles, shieldCheckmarkOutline, checkmarkCircle,
   trendingUpOutline, flameOutline, timeOutline, locationOutline, filterOutline,
-  eyeOutline, shareSocialOutline, navigateOutline, closeCircleOutline,
+  eyeOutline, shareSocialOutline, navigateOutline, closeCircleOutline, searchOutline,
   calendarOutline, pricetagOutline, school, optionsOutline,
   bookmarkOutline, bookmark,
   sparklesOutline, bicycleOutline, ticketOutline
 } from 'ionicons/icons'
-import { ref, onMounted, onUnmounted, nextTick, watch, computed } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick, watch, computed, defineAsyncComponent } from 'vue'
 import type {ComponentPublicInstance, VNodeRef} from 'vue'
 import {useRouter} from 'vue-router'
 import ExploreFilterContent from '@/components/ExploreFilterContent.vue'
 import mapsLoader from '@/plugins/googleMapsLoader'
 import {Capacitor} from '@capacitor/core'
 import HouseAdCard from '@/components/ads/HouseAdCard.vue'
+import TabTour, { type TabTourStepDef } from '@/components/tour/TabTour.vue'
+import { useTabTourReady } from '@/composables/useTabTourReady'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import { failedAdSpaceId } from '@/composables/useAdFallback'
 import {Geolocation} from '@capacitor/geolocation'
 import { StatusBar, Style } from '@capacitor/status-bar'
 import {supabase} from '@/plugins/supabaseClient'
-import {notifyFetchError} from '@/utils/offlineFeedback'
+import { isMemberSession } from '@/utils/guestAwareness'
+import {notifyFetchError, notifySlowConnection} from '@/utils/offlineFeedback'
+import { placeMapsUrl } from '@/utils/mapsLink'
+import { metersBetween } from '@/utils/navHeading'
+import {withTimeoutRetry} from '@/utils/requestTimeout'
+import {getPlaceCardImage, placeThumbFallbackUrl} from '@/utils/imageHelpers'
+import { handOffPlace } from '@/services/detailHandoff'
+import {loadExploreCache, saveExploreCache} from '@/utils/exploreCache'
+import {
+  type ExplorePlace, type MapBounds, EXPLORE_DEFAULT_CENTER, LOCATION_TYPES_CACHE_KEY,
+  boundsContainBounds, boundsContainPoint, exploreStartBounds, exploreStartCenter, exploreStartZoom,
+  loadCachedPlaces, markExploreOpened, padBounds, persistPlacesCache, placeFromRow, queryPlacesInBounds,
+  takePrefetchedPlaces
+} from '@/services/explorePlaces'
+import { markOnce } from '@/utils/perfMarks'
+markOnce('explore:setup')
+markExploreOpened()
 import { delayForHuman } from '@/utils/interactionShield'
 import { useRecaptcha } from '@/composables/useRecaptcha'
 
@@ -1039,13 +1171,18 @@ import { Motion } from '@capacitor/motion'
 
 import useSharePlace from '@/composables/useSharePlace'
 import { useLocation } from '@/composables/useLocation'
+import { useNavigationMode } from '@/composables/useNavigationMode'
+import { wantsDarkMap } from '@/composables/useMapColorScheme'
+import { NAV_AVATAR_IDS, navAvatarPreview, type NavAvatarId } from '@/utils/navAvatars'
 import {ActivityLogService} from "@/services/ActivityLogService";
 import { OfferService } from "@/services/OfferService";
 
 import {isDonor} from "@/composables/useSubscriptionStatus";
 import { isDark } from "@/composables/useTheme";
 import { useSavedLocations } from '@/composables/useSavedLocations';
-import SaveLocationModal from '@/components/SaveLocationModal.vue';
+// Async so the modal (and ion-input behind it) is not part of the startup bundle;
+// it loads when Explore first renders, long before anyone taps "save".
+const SaveLocationModal = defineAsyncComponent(() => import('@/components/SaveLocationModal.vue'));
 
 const ionIconMap: Record<string, any> = {
   restaurant,
@@ -1061,11 +1198,18 @@ const {
   userLocation, 
   locationAttemptFinished, 
   hasAutoCentered,
-  startWatching 
+  startWatching,
+  setHighAccuracy
 } = useLocation()
 
 const locations = ref<Place[]>([])
 const selectedPlace = ref<Place | null>(null)
+// The place the user picked by tapping its pin or card. Only that card is kept
+// in the map strip when its place leaves the map view. A card merely scrolled
+// into sight also becomes selectedPlace (the highlight), but must not be kept:
+// while following the user the map keeps moving, and such a card kept jumping
+// into the first slot and pushing out the featured partner.
+const pinnedPlaceId = ref<number | null>(null)
 const focusedPlaceId = ref<number | null>(null)
 // Gold partner locations within PARTNER_RADIUS_KM of the user — kept separate
 // from the viewport-bound `locations` fetch and re-merged into it on every
@@ -1088,7 +1232,11 @@ const searchQuery = ref('')
 // The query actually filtered on — only updates when the user commits a
 // search (presses "Go" / Enter), so typing alone never re-filters results.
 const committedSearchQuery = ref('')
-const sortBy = ref<'nearest' | 'recent' | 'popular' | 'trending' | 'for_you'>(userLocation.value ? 'nearest' : 'recent')
+// Locate-me works like Google Maps: first tap centers and locks onto the user
+// (the map follows GPS updates); tapping again, or dragging the map, releases it.
+const followUser = ref(false)
+
+const sortBy = ref<'nearest' | 'recent' | 'popular' | 'trending' | 'for_you'>('nearest')
 const listLimit = ref(20)
 // locations moved up
 const loadingPlaces = ref(true)
@@ -1114,36 +1262,7 @@ type LocationType = {
 }
 
 
-type Place = {
-  id: number
-  name: string
-  address?: string | null
-  position: { lat: number; lng: number }
-  image?: string | null
-  typeId: number | null
-  type: string
-  view_count?: number
-  partner_tier?: 'Gold' | 'Silver' | 'Bronze'
-  is_claimed?: boolean
-  created_at?: string
-  tags?: string[]
-  description?: string | null
-  isOpen?: boolean
-  createdFromNow?: string
-  foodpanda_url?: string | null
-  ubereats_url?: string | null
-  opening_hours?: {
-    periods?: Array<{ open: { day: number; time: string }; close: { day: number; time: string } }>
-    weekday_text?: string[]
-    mon?: { active: boolean; open: string; close: string }
-    tue?: { active: boolean; open: string; close: string }
-    wed?: { active: boolean; open: string; close: string }
-    thu?: { active: boolean; open: string; close: string }
-    fri?: { active: boolean; open: string; close: string }
-    sat?: { active: boolean; open: string; close: string }
-    sun?: { active: boolean; open: string; close: string }
-  } | null
-}
+type Place = ExplorePlace
 
 
 type LocationRow = {
@@ -1175,7 +1294,10 @@ const isPageActive = ref(false)
 
 /* ---------------- Constants ---------------- */
 const MAP_ID = 'a40f1ec0ad0afbbb12694f19'
-const DEFAULT_CENTER: LatLng = {lat: 25.0343, lng: 121.5645}
+// Vector, for everyone: navigation mode needs it to tilt and turn the map.
+// See the renderingType note in initMap() before changing this.
+const USE_VECTOR_MAP = true
+const DEFAULT_CENTER: LatLng = EXPLORE_DEFAULT_CENTER
 const PLACEHOLDER = 'https://placehold.co/200x100'
 
 // Partner cards usually carry a wide banner/logo. Cropping it to the 100px
@@ -1195,11 +1317,12 @@ const PARTNER_RADIUS_KM = 30
 /* ---------------- State ---------------- */
 const router = useRouter()
 const { t } = useI18n()
-const { execute: executeRecaptcha, isCaptchaEnabled } = useRecaptcha()
+// Loaded on first use (search focus), not on open: see useRecaptcha's preload.
+const { execute: executeRecaptcha, isCaptchaEnabled, loadScript: loadRecaptcha } = useRecaptcha({ preload: false })
+const preloadRecaptcha = () => { if (isCaptchaEnabled) loadRecaptcha().catch(() => {}) }
 
 
 const isLoggedIn = ref(false)
-const isContributor = ref(false)
 
 // Use shared location logic
 const cardRefs = ref<Record<number, Element | ComponentPublicInstance | null>>({})
@@ -1219,6 +1342,16 @@ const loading = ref(true)
 const campusPartners = ref<{ id: string; name: string; slug: string }[]>([])
 const trendingPlaceIds = ref<number[]>([])
 const isFilterModalOpen = ref(false)
+
+// First-open tutorial. Locate-me comes before the map/list button because tapping map/list
+// hides locate-me (it only exists on the map). Shown while the tab is on screen and the filter
+// sheet is closed.
+const exploreTourSteps: TabTourStepDef[] = [
+  { selector: '[data-tour="explore-search"]', title: 'tabTour.explore.searchTitle', body: 'tabTour.explore.searchBody' },
+  { selector: '[data-tour="explore-locate"]', title: 'tabTour.explore.locateTitle', body: 'tabTour.explore.locateBody' },
+  { selector: '[data-tour="explore-view"]', title: 'tabTour.explore.viewTitle', body: 'tabTour.explore.viewBody' },
+]
+const exploreTourReady = useTabTourReady(computed(() => isFilterModalOpen.value))
 const currentZoom = ref(14)
 const forYouPlaceIds = ref<number[]>([])
 const forYouReason = ref<string | null>(null)
@@ -1268,6 +1401,15 @@ onUnmounted(() => {
   headerObserver = null
 })
 
+// Plain viewport boxes (MapBounds, padBounds, ... in services/explorePlaces)
+// are deliberately free of the `google` global so place data can be fetched
+// and listed before (or without) the Google Maps script.
+function toPlainBounds(b: google.maps.LatLngBounds): MapBounds {
+  const ne = b.getNorthEast()
+  const sw = b.getSouthWest()
+  return { south: sw.lat(), west: sw.lng(), north: ne.lat(), east: ne.lng() }
+}
+
 const boundsFilteredLocations = computed(() => {
   const bounds = currentMapBounds.value
   if (!bounds) {
@@ -1275,22 +1417,13 @@ const boundsFilteredLocations = computed(() => {
   }
 
   // Filter by map bounds (with a 10% buffer for smooth scrolling feel)
-  const ne = bounds.getNorthEast()
-  const sw = bounds.getSouthWest()
-  const latDiff = Math.abs(ne.lat() - sw.lat())
-  const lngDiff = Math.abs(ne.lng() - sw.lng())
-  const buffer = 0.10 // 10% buffer
-
-  const extendedBounds = new google.maps.LatLngBounds(
-    { lat: sw.lat() - latDiff * buffer, lng: sw.lng() - lngDiff * buffer },
-    { lat: ne.lat() + latDiff * buffer, lng: ne.lng() + lngDiff * buffer }
-  )
+  const extendedBounds = padBounds(bounds, 0.10)
 
   // Gold partners bypass the viewport entirely (that's the whole point of
   // the city-wide radius fetch) — everything else still respects it so the
   // map and list stay in sync.
   return displayedLocations.value.filter(p =>
-    p.partner_tier?.toLowerCase() === 'gold' || extendedBounds.contains(p.position)
+    p.partner_tier?.toLowerCase() === 'gold' || boundsContainPoint(extendedBounds, p.position)
   )
 })
 
@@ -1306,13 +1439,15 @@ function scheduleImpressionLog() {
   if (impressionTimer) clearTimeout(impressionTimer)
   impressionTimer = setTimeout(() => {
     const q = searchQuery.value?.trim() || null
-    let logged = 0
+    const burst: { id: number; q: string | null }[] = []
     for (const p of listLocations.value) {
       if (impressedThisSession.has(p.id)) continue
       impressedThisSession.add(p.id)
-      ActivityLogService.log('explore_place_impression', { id: p.id, q })
-      if (++logged >= 30) break // cap burst size
+      burst.push({ id: p.id, q })
+      if (burst.length >= 30) break // cap burst size
     }
+    // One INSERT for the whole burst (was one HTTP request per place).
+    if (burst.length) void ActivityLogService.logMany('explore_place_impression', burst)
   }, 1500)
 }
 // NOTE: watch(listLocations, ...) is registered in onMounted (see below), not here.
@@ -1400,11 +1535,114 @@ let isProgrammaticScroll = false
 /* Google Maps runtime objects */
 let mapInstance: google.maps.Map | null = null
 const mapReady = ref(false)
+/** The map was created dark ("Map color" setting; fixed for the map's lifetime). */
+const mapIsDark = ref(false)
+const mapLoadFailed = ref(false)
+const MAP_LOAD_TIMEOUT_MS = 10000
 let advancedMarkerLib: typeof google.maps.marker | null = null
 let infoWindow: google.maps.InfoWindow | null = null
 let geocoder: google.maps.Geocoder | null = null
 const markerMap = new Map<number, google.maps.marker.AdvancedMarkerElement>()
 const userMarker = ref<google.maps.marker.AdvancedMarkerElement | null>(null)
+
+/* ---------------- Navigation mode ----------------
+ * Locate-me locked on = navigation mode: tilted, heading-up camera with the
+ * user's chosen map icon low on the screen (see useNavigationMode). */
+// Locate-me: first tap follows you (flat, north-up); a second tap turns that
+// into navigation mode; a third tap, or dragging the map, ends both.
+const navMode = ref(false)
+watch(followUser, (on) => {
+  if (!on) navMode.value = false
+  else pinnedPlaceId.value = null // following the user: the strip follows them, not an earlier tap
+})
+const navActive = computed(() => navMode.value && followUser.value && isPageActive.value && viewMode.value === 'map' && mapReady.value)
+// "Switching to navigation mode" label, shown briefly under the header
+const navPillTop = ref<number | null>(null)
+const navPillLeft = ref(16)
+const navPillMaxW = ref(200)
+let navPillTimer: ReturnType<typeof setTimeout> | null = null
+const flashNavPill = () => {
+  if (navPillTimer) clearTimeout(navPillTimer)
+  // Where the search bar was: left of the round search, filter and list buttons, level with them
+  const row = searchRowRef.value
+  const actions = row?.querySelector<HTMLElement>('.header-actions')?.getBoundingClientRect()
+  const rowRect = row?.getBoundingClientRect()
+  const left = Math.round((rowRect?.left ?? 0) + 16)
+  navPillLeft.value = left
+  // The round search button (46px + two 10px gaps) sits between the label and the other buttons
+  navPillMaxW.value = Math.max(120, Math.round((actions?.left ?? 280) - 46 - 20 - left))
+  navPillTop.value = Math.round(actions ? actions.top + actions.height / 2 : (rowRect?.bottom ?? 110) - 27)
+  navPillTimer = setTimeout(() => { navPillTop.value = null }, 1800)
+}
+watch(navActive, (on) => { if (!on) navPillTop.value = null })
+const showAvatarPicker = ref(false)
+watch(navActive, (on) => { if (!on) showAvatarPicker.value = false })
+
+// Navigation mode clears the screen for the road: the quick filters fold into the filter button and the
+// tab bar slides down. Both come back when navigation ends.
+const quickBarOrigin = ref('100% 0%')
+watch(navActive, (on) => {
+  if (on) {
+    // Shrink toward the filter button: aim the scale origin at its centre
+    const header = exploreHeaderRef.value?.$el as HTMLElement | undefined
+    const bar = header?.querySelector<HTMLElement>('.quick-filters-bar')
+    const btn = header?.querySelector<HTMLElement>('.filter-toggle-btn')
+    if (bar && btn) {
+      const b = bar.getBoundingClientRect()
+      const f = btn.getBoundingClientRect()
+      quickBarOrigin.value = `${Math.round(f.left + f.width / 2 - b.left)}px ${Math.round(f.top + f.height / 2 - b.top)}px`
+    }
+  }
+  document.body.classList.toggle('explore-nav-active', on)
+  // A pin's card must not pan the map away from the user
+  infoWindow?.setOptions({ disableAutoPan: on })
+})
+onUnmounted(() => document.body.classList.remove('explore-nav-active'))
+
+// The search bar folds into a round button too; tapping it opens the bar again until it is left.
+const navSearchOpen = ref(false)
+const navSearchCollapsed = computed(() => navActive.value && !navSearchOpen.value)
+watch(navActive, () => { navSearchOpen.value = false })
+const openNavSearch = () => {
+  navSearchOpen.value = true
+  void nextTick(() => {
+    searchRowRef.value?.querySelector<HTMLIonSearchbarElement>('ion-searchbar')?.setFocus()
+  })
+}
+
+// In navigation mode the card strip lists only places really near the user (tiered partners still show)
+const NAV_NEAR_M = 500
+
+// Where the icon sits: three quarters of the way down the part of the map
+// that is not covered by the header or the place cards.
+const navAvatarY = (): number | null => {
+  const mapEl = mapInstance?.getDiv()
+  if (!mapEl) return null
+  const m = mapEl.getBoundingClientRect()
+  const headerEl = exploreHeaderRef.value?.$el as HTMLElement | undefined
+  const top = Math.max(m.top, headerEl?.getBoundingClientRect().bottom ?? m.top)
+  const bar = document.querySelector<HTMLElement>('.floating-results-bar')
+  const barTop = bar?.getBoundingClientRect().top
+  const bottom = Math.min(m.bottom, barTop && barTop > top + 120 ? barTop : m.bottom - 90)
+  return top + (bottom - top) * 0.75 - m.top
+}
+
+const nav = useNavigationMode({
+  active: navActive,
+  getMap: () => mapInstance,
+  getMarker: () => userMarker.value,
+  avatarY: navAvatarY,
+  onMovingTick: () => onMapSettled(),
+  onStopped: (p) => { if (p) lastStableLoc.value = p },
+})
+
+const navAvatarOptions = NAV_AVATAR_IDS.map((id) => ({ id, svg: navAvatarPreview(id) }))
+const currentNavAvatarSvg = computed(() => navAvatarPreview(nav.avatarId.value))
+const chooseNavAvatar = (id: NavAvatarId) => {
+  nav.setAvatar(id)
+  showAvatarPicker.value = false
+  void ActivityLogService.log('explore_nav_avatar', { avatar: id })
+}
 const userArrowEl = ref<HTMLElement | null>(null)
 let lastRotationUpdate = 0
 const ROTATION_THROTTLE_MS = 66 // ~15fps
@@ -1414,7 +1652,7 @@ const pendingInfoWindowPlaceId = ref<number | null>(null)
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const hasAutoSelected = ref(false)
 let clusterer: MarkerClusterer | null = null
-const currentMapBounds = ref<google.maps.LatLngBounds | null>(null)
+const currentMapBounds = ref<MapBounds | null>(null)
 let locationWatchId: string | null = null
 
 // Saved Locations State
@@ -1424,9 +1662,12 @@ const selectedLocationForSave = ref<{ id: number; name: string } | null>(null)
 
 const lastStableLoc = ref<LatLng | null>(null)
 const lastCalcLocation = ref<LatLng | null>(null)
+// Without a GPS fix the "nearest" order is measured from the middle of the map
+const mapCenter = ref<LatLng | null>(null)
 
 // Interaction States for Map/List Sync
 const isUserPanningMap = ref(false)
+const nearbyCardId = ref<number | null>(null)
 const isUserScrollingList = ref(false)
 let lastPannedId: number | null = null
 
@@ -1457,13 +1698,24 @@ watch(userLocation, (newLoc) => {
   }
 }, { immediate: true })
 
+// Taiwan is UTC+8 all year (no daylight saving), so Taipei wall-clock time is
+// plain arithmetic. dayjs().tz() goes through toLocaleString and cost about a
+// millisecond per place on mid-range phones, run for every place on every load.
+const TAIPEI_OFFSET_MS = 8 * 60 * 60 * 1000
+const taipeiClock = () => {
+  const d = new Date(Date.now() + TAIPEI_OFFSET_MS)
+  const hh = String(d.getUTCHours()).padStart(2, '0')
+  const mm = String(d.getUTCMinutes()).padStart(2, '0')
+  return { day: d.getUTCDay(), hhmm: hh + mm, hhColonMm: `${hh}:${mm}` }
+}
+
 // Check if a place is currently open based on opening hours
 const calculateIsOpenStatus = (place: Place): boolean => {
   if (!place.opening_hours) return false
   
-  const now = dayjs().tz('Asia/Taipei')
-  const currentDay = now.day() // 0 = Sunday, 1 = Monday, etc.
-  const currentTime = now.format('HHmm')
+  const now = taipeiClock()
+  const currentDay = now.day // 0 = Sunday, 1 = Monday, etc.
+  const currentTime = now.hhmm
   
   // Google Places format (periods array)
   if (place.opening_hours.periods && Array.isArray(place.opening_hours.periods)) {
@@ -1506,13 +1758,113 @@ const calculateIsOpenStatus = (place: Place): boolean => {
   
   if (!todayHours || !todayHours.active) return false
   
-  const currentTimeFormatted = now.format('HH:mm')
+  const currentTimeFormatted = now.hhColonMm
   return currentTimeFormatted >= todayHours.open && currentTimeFormatted <= todayHours.close
 }
 
 const isOpenNow = (place: Place): boolean => {
   return place.isOpen ?? false
 }
+
+// ---- Nearby place pop-up ----
+// While the user is on the map, pop the place's own info bubble open at its
+// marker when they pass within NEARBY_RADIUS_M of it. The map is not moved.
+// Each place is announced once per session; the bubble closes by itself.
+const NEARBY_RADIUS_M = 80
+const NEARBY_MIN_HOLD_MS = 4000 // a bubble can't be swapped out before this
+let nearbyShownAt = 0
+const NEARBY_AUTO_HIDE_MS = 9000
+const nearbyAnnounced = new Set<number>()
+let nearbyActiveId: number | null = null
+let nearbyTimer: ReturnType<typeof setTimeout> | null = null
+
+// Pop animation: Google owns the info window's own transform for positioning,
+// so we animate the individual `scale` property on the card and its tail.
+const NEARBY_POP_OUT_MS = 200
+let nearbyCloseToken = 0
+const infoWindowPopEls = () =>
+  Array.from(document.querySelectorAll<HTMLElement>('.gm-style-iw-c, .gm-style-iw-tc'))
+
+// The CSS animation plays by itself when Google creates the window; this
+// replays it when the same window is reused (switching place, reopening).
+const popInfoWindowIn = () => {
+  setTimeout(() => {
+    infoWindowPopEls().forEach(el => {
+      el.classList.remove('iw-pop-out')
+      el.style.animation = 'none'
+      void el.offsetWidth // restart the animation
+      el.style.animation = ''
+    })
+  }, 30)
+}
+
+const dismissNearbyBubble = () => {
+  if (nearbyTimer) { clearTimeout(nearbyTimer); nearbyTimer = null }
+  if (nearbyActiveId === null || !infoWindow) { nearbyActiveId = null; return }
+  nearbyActiveId = null
+  const token = ++nearbyCloseToken
+  const els = infoWindowPopEls()
+  els.forEach(el => { el.classList.add('iw-pop-out') })
+  setTimeout(() => {
+    els.forEach(el => el.classList.remove('iw-pop-out'))
+    // a newer open / a user selection took over the window: don't close it
+    if (token === nearbyCloseToken) infoWindow?.close()
+  }, NEARBY_POP_OUT_MS)
+}
+
+watch(viewMode, (m) => {
+  if (isPageActive.value) void setHighAccuracy(m === 'map')
+})
+
+watch(userLocation, (loc) => {
+  if (!loc || !isPageActive.value || viewMode.value !== 'map') return
+  if (!mapInstance || !infoWindow) return
+
+  // Distance to the place currently shown (if any), so a closer one can replace it
+  let activeDist = Infinity
+  if (nearbyActiveId !== null) {
+    const ap = locations.value.find(p => p.id === nearbyActiveId)
+    activeDist = ap ? distanceInMeters(loc, ap.position) : Infinity
+    if (activeDist > NEARBY_RADIUS_M) dismissNearbyBubble() // already passed it
+  }
+  if (isUserPanningMap.value) return // don't open new bubbles while the user drags the map
+
+  let best: { place: Place; meters: number } | null = null
+  for (const p of locations.value) {
+    if (nearbyAnnounced.has(p.id) || !markerMap.get(p.id)) continue
+    const d = distanceInMeters(loc, p.position)
+    if (d <= NEARBY_RADIUS_M && (!best || d < best.meters)) best = { place: p, meters: d }
+  }
+  if (!best) return
+  if (nearbyActiveId !== null) {
+    if (best.meters >= activeDist) return // current one is still closest
+    if (Date.now() - nearbyShownAt < NEARBY_MIN_HOLD_MS) return // let it be read first
+  }
+
+  const place = best.place
+  nearbyAnnounced.add(place.id)
+  nearbyActiveId = place.id
+  nearbyShownAt = Date.now()
+  if (nearbyTimer) clearTimeout(nearbyTimer)
+  infoWindow.setContent(buildInfoHtml(place))
+  infoWindow.open(mapInstance, markerMap.get(place.id))
+  nearbyCloseToken++ // cancels any pending pop-out close
+  setTimeout(applyInfoWindowDarkClass, 50)
+  popInfoWindowIn()
+  // While following the user, the card strip tracks the bubble too
+  if (followUser.value) {
+    nearbyCardId.value = place.id
+    void scrollCardIntoView(place.id)
+    // The map pan re-filters the strip a moment later and can shift the
+    // cards; re-center once the list has settled
+    setTimeout(() => {
+      if (followUser.value && nearbyActiveId === place.id) void scrollCardIntoView(place.id)
+    }, 1100)
+  }
+  nearbyTimer = setTimeout(() => {
+    if (nearbyActiveId === place.id) dismissNearbyBubble()
+  }, NEARBY_AUTO_HIDE_MS)
+})
 
 // Re-run the partner-radius lookup once real GPS resolves, since the very
 // first call (at map init) may have used DEFAULT_CENTER as a fallback.
@@ -1524,20 +1876,42 @@ watch(userLocation, (loc) => {
   }
 })
 
+let sortChosenByUser = false
+let settingSortAutomatically = false
+
 // Sorting logic: if GPS succeeded, default to 'nearest'
 watch(locationAttemptFinished, (finished) => {
+  settingSortAutomatically = true
   if (finished && userLocation.value) {
     sortBy.value = 'nearest'
   } else if (finished) {
-    sortBy.value = 'recent'
+    sortBy.value = 'nearest' // no GPS: nearest to the map center
   }
+  void nextTick(() => { settingSortAutomatically = false })
 }, { immediate: true })
+
+// A fix that arrives after the first attempt already gave up (fell back to
+// 'recent') must still make the default order tier-first-then-nearest, unless
+// the user chose a sort themselves.
+watch(sortBy,() => { if (!settingSortAutomatically) sortChosenByUser = true })
+watch(() => !!userLocation.value, (hasLoc) => {
+  if (hasLoc && !sortChosenByUser && sortBy.value !== 'nearest') {
+    settingSortAutomatically = true
+    sortBy.value = 'nearest'
+    void nextTick(() => { settingSortAutomatically = false })
+  }
+})
 
 // Center map & Update User Marker (Blue Dot) Reactively
 watch([userLocation, mapReady], ([newLoc, isReady]) => {
   if (!newLoc || !isReady || !mapInstance || !advancedMarkerLib) return
 
   const userLoc = { lat: newLoc.lat, lng: newLoc.lng }
+
+  // In navigation mode (vector map) the navigation loop moves both the camera
+  // and the icon every frame; this watcher only creates the marker then.
+  const navOwnsMarker = nav.drivesCamera.value
+  if (followUser.value && !navOwnsMarker) mapInstance.panTo(userLoc)
 
   // 1. 🔥 CENTER MAP ON FIRST FIX — this is the initial focus: the user's
   // own location, at a wider zoom so their surroundings are visible before
@@ -1550,6 +1924,7 @@ watch([userLocation, mapReady], ([newLoc, isReady]) => {
 
   // 2. 🟦 UPDATE OR CREATE MARKER
   if (userMarker.value) {
+    if (navOwnsMarker) return
     // Smoothly interpolate position (lerp)
     const prevPos = userMarker.value.position
     if (!prevPos) return
@@ -1585,18 +1960,29 @@ watch([userLocation, mapReady], ([newLoc, isReady]) => {
 }, { immediate: true })
 
 
-const fetchLocationTypes = async () => {
-  if (locationTypes.value.length > 0) return
-  loadingCategories.value = true
+// Categories shown from the local cache are refreshed once from the network.
+let typesFromCache = false
 
-  const {data, error} = await supabase
+const fetchLocationTypes = async () => {
+  if (locationTypes.value.length > 0 && !typesFromCache) return
+  if (!typesFromCache) loadingCategories.value = true
+
+  const {data, error} = await withTimeoutRetry<LocationType[]>((signal) =>
+    supabase
       .from('location_types')
       .select('id, name, color, emoji, icon, icon_url')
       .eq('is_active', true)
       .order('sort_order', {ascending: true})
       .order('name', {ascending: true})
+      .abortSignal(signal) as any,
+    {onRetry: notifySlowConnection}
+  )
 
-  if (!error && data) locationTypes.value = data
+  if (!error && data) {
+    locationTypes.value = data
+    typesFromCache = false
+    saveExploreCache(LOCATION_TYPES_CACHE_KEY, data)
+  }
 
   loadingCategories.value = false
 }
@@ -1698,6 +2084,8 @@ onUnmounted(() => {
 
 const onSearchBlur = () => {
   isSearchFocused.value = false
+  // Back to the round button once the field is left empty, while navigating
+  if (navSearchOpen.value && !searchQuery.value) setTimeout(() => { navSearchOpen.value = false }, 250)
 }
 
 // Guards against out-of-order responses: if the user types fast enough that
@@ -1883,6 +2271,7 @@ const geocodeAddress = async (query: string) => {
     const latLng = {lat: loc.lat(), lng: loc.lng()}
 
     // Move map
+    followUser.value = false
     mapInstance!.panTo(latLng)
     mapInstance!.setZoom(17)
 
@@ -2044,14 +2433,15 @@ const markerStyles = computed<Record<string, {
 const getDomEl = (node: Element | ComponentPublicInstance | null | undefined) =>
     ((node as ComponentPublicInstance | null)?.$el ?? node) as HTMLElement | null
 
-const formatKm = (n: number) => (Number.isFinite(n) ? n.toFixed(2) : '–')
+// Distances are only shown when measured from the user, not from the map center
+const formatKm = (n: number) => (Number.isFinite(n) && lastCalcLocation.value ? n.toFixed(2) : '–')
 
 const MAX_VISIBLE_TAGS = 2
 const visibleTags = (tags: string[] | undefined | null) => (tags || []).slice(0, MAX_VISIBLE_TAGS)
 const extraTagsCount = (tags: string[] | undefined | null) => Math.max(0, (tags || []).length - MAX_VISIBLE_TAGS)
 
 const getDistanceInKm = (locPos: LatLng) => {
-  const refLoc = lastCalcLocation.value
+  const refLoc = lastCalcLocation.value ?? mapCenter.value
   if (!refLoc || refLoc.lat === undefined || refLoc.lng === undefined) return Number.POSITIVE_INFINITY
   const lat1 = Number(refLoc.lat)
   const lng1 = Number(refLoc.lng)
@@ -2077,7 +2467,9 @@ dayjs.extend(timezone)
 
 function fromNowToTaipei(dateString?: string) {
   if (!dateString) return ''
-  return dayjs.utc(dateString).tz('Asia/Taipei').fromNow()
+  // A relative time ("3 days ago") is the same in every time zone, so no .tz()
+  // conversion (the slow part) is needed.
+  return dayjs.utc(dateString).fromNow()
 }
 
 const displayedLocations = computed(() => {
@@ -2092,31 +2484,36 @@ const displayedLocations = computed(() => {
 // viewport has no regular places.
 const mapShowsGoldOnly = computed(() =>
   viewMode.value === 'map' &&
-  !!mapInstance &&
+  mapReady.value &&
   !!currentMapBounds.value &&
   visibleMapLocations.value.length > 0 &&
   visibleMapLocations.value.every(p => p.partner_tier?.toLowerCase() === 'gold')
 )
 
+const MAP_STRIP_MAX_CARDS = 25
+
+// Ionic shows an entering page only once every Ionic component inside it has
+// initialized; 25 cards' worth of icons and buttons held the first open for
+// about a second on mid-range phones. Only ~2 cards fit on screen, so the
+// first frame renders a few and the rest follow once the page is in.
+const STRIP_FIRST_PAINT_CARDS = 4
+const stripRenderLimit = ref(STRIP_FIRST_PAINT_CARDS)
+const renderFullStrip = () => { stripRenderLimit.value = MAP_STRIP_MAX_CARDS + 2 }
+
 const visibleMapLocations = computed(() => {
-  if (viewMode.value !== 'map' || !mapInstance) {
+  if (viewMode.value !== 'map') {
     return displayedLocations.value
   }
+  // Before the map (or its first bounds) exists, show the first cards only.
+  // This used to return every loaded place when the map wasn't there yet
+  // (`mapInstance` isn't reactive), rendering 150-400 cards on open and
+  // blocking the first paint for seconds on mid-range phones.
   const bounds = currentMapBounds.value
-  if (!bounds) {
-    return displayedLocations.value.slice(0, 25)
+  if (!mapReady.value || !bounds) {
+    return displayedLocations.value.slice(0, MAP_STRIP_MAX_CARDS)
   }
 
-  const ne = bounds.getNorthEast()
-  const sw = bounds.getSouthWest()
-  const latDiff = Math.abs(ne.lat() - sw.lat())
-  const lngDiff = Math.abs(ne.lng() - sw.lng())
-  const buffer = 0.15 // 15% buffer
-
-  const extendedBounds = new google.maps.LatLngBounds(
-    { lat: sw.lat() - latDiff * buffer, lng: sw.lng() - lngDiff * buffer },
-    { lat: ne.lat() + latDiff * buffer, lng: ne.lng() + lngDiff * buffer }
-  )
+  const extendedBounds = padBounds(bounds, 0.15) // 15% buffer
 
   // Gold partners bypass the viewport here too (same rule as the list
   // view's boundsFilteredLocations) — otherwise whichever gold partner the
@@ -2129,17 +2526,24 @@ const visibleMapLocations = computed(() => {
   // places actually on screen.
   let outOfViewGoldKept = false
   let filtered = displayedLocations.value.filter(p => {
-    if (extendedBounds.contains(p.position)) return true
+    if (boundsContainPoint(extendedBounds, p.position)) return true
     if (p.partner_tier?.toLowerCase() !== 'gold' || outOfViewGoldKept) return false
     outOfViewGoldKept = true
     return true
   })
 
-  // Limit to max 25 cards to keep DOM lightweight
-  const maxCards = 25
+  // Navigation mode: only places really near the user, plus tiered partners
+  const me = userLocation.value
+  if (navActive.value && me) {
+    filtered = filtered.filter(p => p.partner_tier || metersBetween(me, p.position) <= NAV_NEAR_M)
+  }
 
-  // Always include the selectedPlace if it exists, so the highlighted card doesn't disappear
-  if (selectedPlace.value) {
+  // Limit to max 25 cards to keep DOM lightweight
+  const maxCards = MAP_STRIP_MAX_CARDS
+
+  // Keep the card of a place the user tapped, so it doesn't disappear when its
+  // place is outside the map view (not one only highlighted by scrolling)
+  if (selectedPlace.value && selectedPlace.value.id === pinnedPlaceId.value) {
     const isSelectedVisible = filtered.some(p => p.id === selectedPlace.value!.id)
     if (!isSelectedVisible) {
       const selPlace = displayedLocations.value.find(p => p.id === selectedPlace.value!.id)
@@ -2149,7 +2553,16 @@ const visibleMapLocations = computed(() => {
     }
   }
 
-  return filtered.slice(0, maxCards)
+  filtered = filtered.slice(0, maxCards)
+
+  // The place the follow-mode bubble is showing always gets a card, even when
+  // it falls outside the 25-card cap, so the strip can scroll to it
+  const nearbyId = nearbyCardId.value
+  if (nearbyId !== null && !filtered.some(p => p.id === nearbyId)) {
+    const np = displayedLocations.value.find(p => p.id === nearbyId)
+    if (np) filtered = [np, ...filtered]
+  }
+  return filtered
 })
 
 
@@ -2161,6 +2574,13 @@ const setCardRef = (id: number): VNodeRef =>
 const onImageError = (e: Event) => {
   const img = e.currentTarget as HTMLImageElement | null
   if (!img) return
+  // A new-style place photo whose thumbnail is missing: retry once with the full image.
+  const fullUrl = placeThumbFallbackUrl(img.src)
+  if (fullUrl && img.dataset.thumbFallback !== '1') {
+    img.dataset.thumbFallback = '1'
+    img.src = fullUrl
+    return
+  }
   img.onerror = null
   img.src = PLACEHOLDER
 }
@@ -2337,6 +2757,27 @@ const asEl = (node: unknown): HTMLElement | null => {
   return ((maybeCmp && '$el' in maybeCmp && (maybeCmp.$el as unknown)) ? maybeCmp.$el : (node as Element)) as HTMLElement
 }
 
+// While following the user (or navigating), the strip drifts to a card far from the front when the "you're
+// near" bubble or a swipe moves it. After a few quiet seconds it slides back to the first, nearest card.
+// A card the user picked (tapped pin, search result) is left alone.
+const STRIP_IDLE_RETURN_MS = 5000
+let stripIdleTimer: ReturnType<typeof setTimeout> | null = null
+const returnStripToStart = () => {
+  stripIdleTimer = null
+  const el = contentRef.value as HTMLElement | null
+  if (!el || !followUser.value || pinnedPlaceId.value !== null || el.scrollLeft < 8) return
+  if (isUserScrollingList.value) { onStripScroll(); return } // still touching: wait again
+  isProgrammaticScroll = true
+  el.scrollTo({ left: 0, behavior: 'smooth' })
+  setTimeout(() => { isProgrammaticScroll = false }, 800)
+}
+const onStripScroll = () => {
+  if (!followUser.value) return
+  if (stripIdleTimer) clearTimeout(stripIdleTimer)
+  stripIdleTimer = setTimeout(returnStripToStart, STRIP_IDLE_RETURN_MS)
+}
+onUnmounted(() => { if (stripIdleTimer) clearTimeout(stripIdleTimer) })
+
 const scrollCardIntoView = async (id: number) => {
   await nextTick()
 
@@ -2365,108 +2806,91 @@ const scrollCardIntoView = async (id: number) => {
 }
 
 /* ---------------- Roles ---------------- */
+// Only "is someone signed in" is needed here (the save button), so read the
+// local session instead of getUser(), which is a network round trip to the auth
+// server on every Explore open. (A user_roles lookup that used to follow fed an
+// isContributor flag nothing reads.)
 const loadRole = async () => {
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) {
-    isLoggedIn.value = false
-    return
-  }
-
-  isLoggedIn.value = true
-
-  const { data, error } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', user.id)
-      .single()
-
-  if (!error && (data?.role === 'admin' || data?.role === 'contributor')) {
-    isContributor.value = true
-  }
+  const { data: { session } } = await supabase.auth.getSession()
+  isLoggedIn.value = isMemberSession(session) // a guest is treated like a visitor
 }
 
 /* ---------------- Data ---------------- */
-const lastFetchedBounds = ref<google.maps.LatLngBounds | null>(null)
+const lastFetchedBounds = ref<MapBounds | null>(null)
 const wasLocationsCacheHit = ref(false)
+let locationsFetchSeq = 0   // id of the latest fetch started
+let appliedFetchSeq = 0     // id of the latest fetch whose response was applied
 
-const fetchLocations = async (mapBounds?: google.maps.LatLngBounds | null, force = false) => {
-  if (!mapInstance) return
+// The box the map will show when it opens, known before the map exists (see
+// exploreStartBounds), so the places query starts right away.
+const initialDataBounds = (): MapBounds => exploreStartBounds(userLocation.value)
 
-  const boundsToUse = mapBounds || mapInstance.getBounds()
+// ---- Local cache of the user's home-area places (stale-while-revalidate) ----
+const showingCachedPlaces = ref(false)
+
+const homeCenter = () => exploreStartCenter(userLocation.value)
+
+/** Render last session's places/categories immediately; fresh fetches replace them. */
+function hydrateFromCache() {
+  const cachedPlaces = loadCachedPlaces(homeCenter())
+  if (cachedPlaces?.length && !locations.value.length) {
+    locations.value = cachedPlaces.map(p => ({
+      ...p,
+      isOpen: calculateIsOpenStatus(p),
+      createdFromNow: fromNowToTaipei(p.created_at)
+    }))
+    showingCachedPlaces.value = true
+    loadingPlaces.value = false
+    markOnce('explore:data')
+    markOnce('explore:data-cache')
+  }
+  const cachedTypes = loadExploreCache<LocationType[]>(LOCATION_TYPES_CACHE_KEY)
+  if (cachedTypes?.length && !locationTypes.value.length) {
+    locationTypes.value = cachedTypes
+    typesFromCache = true
+    loadingCategories.value = false
+  }
+}
+
+const fetchLocations = async (mapBounds?: MapBounds | null, force = false) => {
+  const boundsToUse = mapBounds || (mapInstance?.getBounds() ? toPlainBounds(mapInstance.getBounds()!) : null)
   if (!boundsToUse) {
     loadingPlaces.value = false
     return
   }
 
-  const ne = boundsToUse.getNorthEast()
-  const sw = boundsToUse.getSouthWest()
-  const latDiff = Math.abs(ne.lat() - sw.lat())
-  const lngDiff = Math.abs(ne.lng() - sw.lng())
-  const buffer = 0.50 // 50% buffer
-
-  const paddedSw = { lat: sw.lat() - latDiff * buffer, lng: sw.lng() - lngDiff * buffer }
-  const paddedNe = { lat: ne.lat() + latDiff * buffer, lng: ne.lng() + lngDiff * buffer }
-  const paddedBounds = new google.maps.LatLngBounds(paddedSw, paddedNe)
+  const paddedBounds = padBounds(boundsToUse, 0.50) // 50% buffer
 
   // Cache check: if not forcing, and new bounds are fully contained within lastFetchedBounds
-  if (!force && lastFetchedBounds.value && lastFetchedBounds.value.contains(ne) && lastFetchedBounds.value.contains(sw)) {
+  if (!force && lastFetchedBounds.value && boundsContainBounds(lastFetchedBounds.value, boundsToUse)) {
     wasLocationsCacheHit.value = true
     return
   }
   wasLocationsCacheHit.value = false
-  loadingPlaces.value = true
+  // Cached places are already on screen: refresh them quietly, no skeleton.
+  loadingPlaces.value = !showingCachedPlaces.value
+  const seq = ++locationsFetchSeq
 
-  const { data, error } = await supabase
-      .from('locations')
-      .select(`
-    id,
-    name,
-    lat,
-    lng,
-    image,
-    type_id,
-    address,
-    view_count,
-    created_at,
-    tags,
-    opening_hours,
-    is_claimed,
-    foodpanda_url,
-    ubereats_url,
-    location_types(name),
-    partner:partners(partner_tier)
-  `)
-      .eq('approved', true)
-      .eq('is_archived', false)
-      .gte('lat', paddedSw.lat)
-      .lte('lat', paddedNe.lat)
-      .gte('lng', paddedSw.lng)
-      .lte('lng', paddedNe.lng)
+  // The warm-up (started while the user was on another tab) may already hold
+  // these places: use them instead of downloading the same rows again.
+  const warmed = force ? null : await takePrefetchedPlaces(boundsToUse)
+  const { data, error } = warmed
+    ? { data: warmed.rows, error: null }
+    : await queryPlacesInBounds(paddedBounds, notifySlowConnection)
+  const coveredBounds = warmed ? warmed.covered : paddedBounds
 
+  // Out-of-order guard: drop this response only if a NEWER fetch's response has
+  // already been applied. A merely newer fetch still in flight must not discard
+  // it — the early pre-map fetch usually returns before the map's own first
+  // fetch does, and showing its places immediately is the whole point.
+  if (seq < appliedFetchSeq) return
 
   if (!error && data) {
-    //@ts-expect-error LocationRow
-    const typedData = data as LocationRow[]
+    appliedFetchSeq = seq
+    const typedData = data as unknown as LocationRow[]
 
     const mapped = typedData.map((loc: any) => {
-      const p: Place = {
-        id: loc.id,
-        name: loc.name,
-        address: loc.address ?? null,
-        position: {lat: loc.lat, lng: loc.lng},
-        image: loc.image,
-        typeId: loc.type_id,
-        type: loc.location_types?.name ?? '',
-        view_count: loc.view_count ?? 0,
-        partner_tier: Array.isArray(loc.partner) ? loc.partner[0]?.partner_tier : loc.partner?.partner_tier,
-        is_claimed: loc.is_claimed ?? false,
-        created_at: loc.created_at,
-        tags: loc.tags || [],
-        opening_hours: loc.opening_hours,
-        foodpanda_url: loc.foodpanda_url ?? null,
-        ubereats_url: loc.ubereats_url ?? null
-      }
+      const p: Place = placeFromRow(loc)
       p.isOpen = calculateIsOpenStatus(p)
       p.createdFromNow = fromNowToTaipei(loc.created_at)
       return p
@@ -2497,14 +2921,18 @@ const fetchLocations = async (mapBounds?: google.maps.LatLngBounds | null, force
     }
 
     locations.value = mapped
-    lastFetchedBounds.value = paddedBounds
+    lastFetchedBounds.value = coveredBounds
+    showingCachedPlaces.value = false
+    markOnce('explore:data')
+    markOnce('explore:data-network')
+    persistPlacesCache(mapped, coveredBounds, homeCenter())
   } else if (error) {
     // Keep whatever markers are already on the map (e.g. offline) instead of
     // clearing them — just let the user know the refresh didn't go through.
     notifyFetchError(error)
   }
 
-  initMarkers()
+  initMarkers() // no-op until the map exists; initMap() builds them on ready
   loadingPlaces.value = false
 }
 
@@ -2513,11 +2941,14 @@ async function fetchPartnerLocationsInRadius() {
       ? { lat: userLocation.value.lat, lng: userLocation.value.lng }
       : (mapInstance?.getCenter() ? { lat: mapInstance.getCenter()!.lat(), lng: mapInstance.getCenter()!.lng() } : DEFAULT_CENTER)
 
-  const { data, error } = await supabase.rpc('nearby_partner_locations', {
-    center_lat: center.lat,
-    center_lng: center.lng,
-    radius_km: PARTNER_RADIUS_KM
-  })
+  const { data, error } = await withTimeoutRetry<any[]>((signal) =>
+    supabase.rpc('nearby_partner_locations', {
+      center_lat: center.lat,
+      center_lng: center.lng,
+      radius_km: PARTNER_RADIUS_KM
+    }).abortSignal(signal) as any,
+    {onRetry: notifySlowConnection}
+  )
 
   if (error || !data) return
 
@@ -2556,7 +2987,28 @@ async function fetchPartnerLocationsInRadius() {
   }
 }
 
+// Work the first paint doesn't need waits until the places and the map are up
+// (or 2.5 s at most), so on a slow connection it doesn't compete with them.
+let deferredWorkStarted = false
+function scheduleDeferredWork() {
+  const run = () => {
+    if (deferredWorkStarted) return
+    deferredWorkStarted = true
+    stopWatchingReady()
+    clearTimeout(fallbackTimer)
+    void fetchCampusPartners()
+  }
+  const fallbackTimer = setTimeout(run, 2500)
+  const stopWatchingReady = watch(
+    () => mapReady.value && !loadingPlaces.value,
+    (ready) => { if (ready) setTimeout(run, 300) }
+  )
+}
+
+// Trending order is only needed once someone picks the Trending sort.
+let trendingFetched = false
 const fetchTrendingPlaces = async () => {
+  trendingFetched = true
   const oneDayAgo = Date.now() - (24 * 60 * 60 * 1000);
   const yesterday = new Date(oneDayAgo).toISOString();
   
@@ -2580,6 +3032,9 @@ const fetchTrendingPlaces = async () => {
       .map(id => parseInt(id))
   }
 }
+watch(sortBy, (sort) => {
+  if (sort === 'trending' && !trendingFetched) void fetchTrendingPlaces()
+}, { immediate: true })
 
 const categories = computed(() => locationTypes.value)
 
@@ -2588,6 +3043,7 @@ const categories = computed(() => locationTypes.value)
 // modal, not in the regular Categories chip rows.
 const GOV_PARTNER_CATEGORY_NAMES = ['Halal Indonesian Restaurant', 'Muslim-friendly Indonesian Restaurant']
 const visibleCategories = computed(() => categories.value.filter(c => !GOV_PARTNER_CATEGORY_NAMES.includes(c.name)))
+const govPartnerCategories = computed(() => categories.value.filter(c => GOV_PARTNER_CATEGORY_NAMES.includes(c.name)))
 
 // Halal Restaurant (3) -> Halal Indonesian Restaurant (16)
 // Muslim-friendly Restaurant (6) -> Muslim-friendly Indonesian Restaurant (17)
@@ -2616,6 +3072,42 @@ const toggleCategory = (cat: LocationType) => {
 
 
 /* ---------------- Map ---------------- */
+/** Run `fn` once the browser has painted a frame (two rAFs, then a task). */
+function afterNextPaint(fn: () => void) {
+  let done = false
+  const run = () => { if (!done) { done = true; fn() } }
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(run, 0)))
+  setTimeout(run, 250) // rAF doesn't fire in a hidden/background page
+}
+
+let mapStartRequested = false
+function startMapOnce() {
+  if (mapStartRequested) return
+  mapStartRequested = true
+  afterNextPaint(initMap)
+}
+
+// The map stopped moving (its debounced idle event), or navigation mode has
+// been gliding for a while: refresh the viewport bounds and load its places.
+function onMapSettled() {
+  if (mapInstance) {
+    const gBounds = mapInstance.getBounds()
+    const bounds = gBounds ? toPlainBounds(gBounds) : null
+    currentMapBounds.value = bounds
+    // Only re-anchor on the user's own pans/zooms (and the first idle), so
+    // the strip doesn't re-sort while it drives programmatic map pans
+    const c = mapInstance.getCenter()
+    if (c && (isUserPanningMap.value || !mapCenter.value)) {
+      mapCenter.value = { lat: c.lat(), lng: c.lng() }
+    }
+    if (bounds) {
+      fetchLocations(bounds)
+    }
+    showLonePinCard()
+  }
+  isUserPanningMap.value = false // User finished manual interaction
+}
+
 const initMap = async () => {
   if (mapInstance) return   // guard
 
@@ -2629,25 +3121,63 @@ const initMap = async () => {
   }
 
   loading.value = true
+  mapLoadFailed.value = false
 
-  const [{Map}, marker] = await Promise.all([
-    mapsLoader.importLibrary('maps'),
-    mapsLoader.importLibrary('marker')
-  ])
+  let Map: typeof google.maps.Map
+  let marker: google.maps.MarkerLibrary
+  let timeoutId: ReturnType<typeof setTimeout> | undefined
+  try {
+    // A dead or very slow connection must not leave the skeleton up forever.
+    const timeout = new Promise<never>((_, reject) => {
+      timeoutId = setTimeout(() => reject(new Error('Google Maps load timed out')), MAP_LOAD_TIMEOUT_MS)
+    })
+    const libs = await Promise.race([
+      Promise.all([mapsLoader.importLibrary('maps'), mapsLoader.importLibrary('marker')]),
+      timeout
+    ])
+    Map = libs[0].Map
+    marker = libs[1]
+  } catch (err) {
+    console.warn('[Map] Google Maps failed to load:', err)
+    loading.value = false
+    mapLoadFailed.value = true
+    viewMode.value = 'list' // places still load without the map
+    if (!locations.value.length) fetchLocations(initialDataBounds())
+    return
+  } finally {
+    clearTimeout(timeoutId)
+  }
   advancedMarkerLib = marker
 
   // Check for pre-existing fix to provide an "instant" map center
-  const initialCenter = userLocation.value ? { lat: userLocation.value.lat, lng: userLocation.value.lng } : DEFAULT_CENTER
-  const initialZoom = userLocation.value ? 14 : 13
+  const initialCenter = exploreStartCenter(userLocation.value)
+  const initialZoom = exploreStartZoom(userLocation.value)
+
+  // Light or dark map: Google only allows choosing this when the map is created
+  // (see useMapColorScheme), so it is decided once, here.
+  mapIsDark.value = wantsDarkMap(initialCenter, isDark.value)
 
   mapInstance = new Map(el, {
     center: initialCenter,
     zoom: initialZoom,
+    // Keeps a fast pinch from flinging the map out to a repeating world view
+    // it's hard to get back from. 6 still shows all of Taiwan and its islands.
+    minZoom: 6,
     disableDefaultUI: true,
     mapId: MAP_ID,
+    // Vector map (owner's choice, 2026-12-04): navigation mode tilts and turns
+    // the map, which only the vector map can do. Raster tiles would arrive
+    // 25-35% sooner (benchmarked 2026-12-03 with scripts/bench-explore.mjs:
+    // 12.2 s -> 9.0 s on a first open over slow 4G), but then navigation mode
+    // stays flat. Switching map type later means creating a second map, which
+    // Google bills as an extra map load, so the type is chosen once, here.
+    // Both types cost the same per load.
+    ...(USE_VECTOR_MAP ? {} : { renderingType: google.maps.RenderingType.RASTER }),
+    colorScheme: mapIsDark.value ? 'DARK' : 'LIGHT', // google.maps.ColorScheme values
     clickableIcons: false,
     gestureHandling: 'greedy'
   })
+  if (mapIsDark.value) applyExploreStatusBar()
 
   // 🟦 IMMEDIATELY create user marker if loc is ready
   if (userLocation.value) {
@@ -2673,6 +3203,7 @@ const initMap = async () => {
     renderer: carrotRippleClusterRenderer,
     algorithm: new SuperClusterAlgorithm({ radius: 80, maxZoom: 15 })
   })
+  animateClusterChanges(mapInstance, clusterer)
 
   window.addEventListener('resize', handleResize)
   
@@ -2681,6 +3212,7 @@ const initMap = async () => {
   })
   // ✅ Interaction Tracking: Stop list-to-map sync if user is touching map
   mapInstance.addListener('dragstart', () => {
+    followUser.value = false // like Google Maps: dragging releases the lock
     isUserPanningMap.value = true
   })
   mapInstance.addListener('zoom_changed', () => {
@@ -2692,25 +3224,28 @@ const initMap = async () => {
   let idleTimeout: any = null;
   mapInstance.addListener('idle', () => {
     if (idleTimeout) clearTimeout(idleTimeout);
-    idleTimeout = setTimeout(() => {
-      if (mapInstance) {
-        const bounds = mapInstance.getBounds()
-        currentMapBounds.value = bounds || null
-        if (bounds) {
-          fetchLocations(bounds)
-        }
-      }
-      isUserPanningMap.value = false // User finished manual interaction
-    }, 200);
+    idleTimeout = setTimeout(onMapSettled, 200);
   });
 
   loading.value = false
   mapReady.value = true
+  markOnce('explore:map-ready')
+  google.maps.event.addListenerOnce(mapInstance, 'tilesloaded', () => markOnce('explore:tiles'))
 
-  if (mapInstance) {
-    fetchLocations(mapInstance.getBounds())
-  }
+  // Data may already be in `locations` from the early pre-map fetch: build
+  // its markers now, then fetch for the real viewport (a cache hit if the
+  // early box already covers it).
+  initMarkers()
+  // (Skip if bounds aren't ready yet: the first idle event fetches instead,
+  // and calling now would clear the loading state of an in-flight early fetch.)
+  if (mapInstance.getBounds()) fetchLocations(null)
   fetchPartnerLocationsInRadius()
+}
+
+const retryMap = () => {
+  mapLoadFailed.value = false
+  loading.value = true
+  initMap()
 }
 
 /**
@@ -2854,6 +3389,7 @@ const initMarkers = (places: Place[] = sortedLocations.value) => {
     if (loc.id === pendingInfoWindowPlaceId.value && infoWindow && mapInstance) {
       infoWindow.setContent(buildInfoHtml(loc))
       infoWindow.open(mapInstance, marker)
+      popInfoWindowIn()
       setTimeout(applyInfoWindowDarkClass, 50)
       pendingInfoWindowPlaceId.value = null
     }
@@ -2861,9 +3397,13 @@ const initMarkers = (places: Place[] = sortedLocations.value) => {
 
   // 3. Update the clusterer's markers natively
   if (clusterer) {
-    clusterer.clearMarkers()
+    // One redraw, not two: clearing with a redraw drew an empty map in between,
+    // so every pin looked newly arrived and popped up again on each data
+    // refresh (3-4 times while Explore opened).
+    clusterer.clearMarkers(true)
     clusterer.addMarkers(markersToCluster)
   }
+  if (markersToCluster.length) markOnce('explore:pins')
 
   // 4. Fit bounds ONLY for a text search
   // Category/tag pills only filter what is in the current view; they never move the map.
@@ -2905,8 +3445,83 @@ watch(searchQuery, q => {
 })
 
 /* ---------------- Interactions ---------------- */
-const selectPlace = (place: Place) => {
+// Is the card already up on this pin? Reopening it would replay the pop-in.
+const isCardShowingOn = (marker: google.maps.marker.AdvancedMarkerElement) =>
+  infoWindow?.get('anchor') === marker &&
+  infoWindowPopEls().some(el => el.isConnected && !el.classList.contains('iw-pop-out'))
+
+const bindInfoWindowActions = (place: Place) => {
+  applyInfoWindowDarkClass()
+
+  // Bind once per rendered card, so a second tap doesn't double the handlers
+  const shareBtn = document.querySelector<HTMLElement>('.share-btn')
+  const navigateBtn = document.querySelector<HTMLElement>('.navigate-btn')
+  if (shareBtn?.dataset.bound || navigateBtn?.dataset.bound) return
+  if (shareBtn) shareBtn.dataset.bound = '1'
+  if (navigateBtn) navigateBtn.dataset.bound = '1'
+
+  shareBtn?.addEventListener('click', () => {
+    ActivityLogService.log("explore_share_place", { id: place.id, name: place.name });
+    sharePlace({
+      name: place.name,
+      type: place.type,
+      imageUrl: place.image || 'https://placehold.co/200x100',
+      lat: place.position.lat,
+      lng: place.position.lng
+    })
+  })
+
+  navigateBtn?.addEventListener('click', () => {
+    ActivityLogService.log("explore_navigate_click", { id: place.id, name: place.name });
+  })
+}
+
+// When a single pin is left on screen, open its card without a tap. The id is
+// remembered so a card the user closed doesn't keep coming back.
+let lonePinId: number | null = null
+let lonePinCardOpen = false // false once the user picks a place themselves
+const showLonePinCard = () => {
+  if (!mapInstance || !infoWindow || viewMode.value !== 'map') return
+  const bounds = mapInstance.getBounds()
+  if (!bounds) return
+
+  const inView: number[] = []
+  markerMap.forEach((marker, id) => {
+    if (marker.position && bounds.contains(marker.position)) inView.push(id)
+  })
+  const id = inView.length === 1 ? inView[0] : null
+  if (id === lonePinId) return
+
+  // Close the card we opened, unless something else has taken over the window
+  const previous = lonePinId === null ? undefined : markerMap.get(lonePinId)
+  if (lonePinCardOpen && previous && infoWindow.get('anchor') === previous) {
+    infoWindow.close()
+  }
+  lonePinId = id
+  lonePinCardOpen = false
+
+  const place = id === null ? undefined : locations.value.find(p => p.id === id)
+  const marker = id === null ? undefined : markerMap.get(id)
+  // The "you're near" bubble has priority over this
+  if (!place || !marker || nearbyActiveId !== null || isCardShowingOn(marker)) return
+
   selectedPlace.value = place
+  lastPannedId = place.id
+  void scrollCardIntoView(place.id)
+  infoWindow.setContent(buildInfoHtml(place))
+  infoWindow.open(mapInstance, marker)
+  lonePinCardOpen = true
+  popInfoWindowIn()
+  setTimeout(() => bindInfoWindowActions(place), 50)
+}
+
+const selectPlace = (place: Place) => {
+  nearbyActiveId = null // user took over the info window
+  nearbyCloseToken++
+  if (nearbyTimer) { clearTimeout(nearbyTimer); nearbyTimer = null }
+  lonePinCardOpen = false
+  selectedPlace.value = place
+  pinnedPlaceId.value = place.id
   lastPannedId = place.id
   
   // Track this place as visited for For You recommendations
@@ -2924,46 +3539,30 @@ const selectPlace = (place: Place) => {
   // Calculate offset to center info card (~100px North)
   const latOffset = 100 * 360 / (256 * Math.pow(2, targetZoom))
   
-  mapInstance.panTo({
-    lat: place.position.lat + latOffset,
-    lng: place.position.lng
-  })
-  mapInstance.setZoom(targetZoom)
+  // In navigation mode the camera stays on the user: the pin's card opens where it is
+  if (!navActive.value) {
+    followUser.value = false
+    mapInstance.panTo({
+      lat: place.position.lat + latOffset,
+      lng: place.position.lng
+    })
+    mapInstance.setZoom(targetZoom)
+  }
 
   const m = markerMap.get(place.id)
   if (m && infoWindow && mapInstance) {
     // SEQUENCE: Pan first, then show InfoWindow
     setTimeout(() => {
       if (selectedPlace.value?.id === place.id && infoWindow && mapInstance) {
-        infoWindow.setContent(buildInfoHtml(place))
-        infoWindow.open(mapInstance, m)
+        if (!isCardShowingOn(m)) {
+          infoWindow.setContent(buildInfoHtml(place))
+          infoWindow.open(mapInstance, m)
+          popInfoWindowIn()
+        }
 
         // Wait for DOM to render to attach button listeners
         setTimeout(() => {
-          if (selectedPlace.value?.id !== place.id) return;
-          
-          applyInfoWindowDarkClass()
-
-          const shareBtn = document.querySelector('.share-btn')
-          if (shareBtn) {
-            shareBtn.addEventListener('click', () => {
-              ActivityLogService.log("explore_share_place", { id: place.id, name: place.name });
-              sharePlace({
-                name: place.name,
-                type: place.type,
-                imageUrl: place.image || 'https://placehold.co/200x100',
-                lat: place.position.lat,
-                lng: place.position.lng
-              })
-            })
-          }
-
-          const navigateBtn = document.querySelector('.navigate-btn')
-          if (navigateBtn) {
-            navigateBtn.addEventListener('click', () => {
-              ActivityLogService.log("explore_navigate_click", { id: place.id, name: place.name });
-            })
-          }
+          if (selectedPlace.value?.id === place.id) bindInfoWindowActions(place)
         }, 50)
       }
     }, 350)
@@ -3015,7 +3614,10 @@ const initCardObserver = () => {
                 if (mapInstance && isUserScrollingList.value) {
                    const currentZoom = mapInstance.getZoom() || 14
                    const latOffset = 100 * 360 / (256 * Math.pow(2, currentZoom))
-                   mapInstance.panTo({ lat: p.position.lat + latOffset, lng: p.position.lng });
+                   if (!navActive.value) {
+                     followUser.value = false
+                     mapInstance.panTo({ lat: p.position.lat + latOffset, lng: p.position.lng });
+                   }
                    
                    const m = markerMap.get(p.id)
                    if (m && infoWindow && mapInstance) {
@@ -3024,6 +3626,7 @@ const initCardObserver = () => {
                        if (selectedPlace.value?.id === p.id && infoWindow && mapInstance) {
                          infoWindow.setContent(buildInfoHtml(p))
                          infoWindow.open(mapInstance, m)
+                         popInfoWindowIn()
                          setTimeout(applyInfoWindowDarkClass, 50)
                        }
                      }, 350)
@@ -3047,11 +3650,31 @@ const initCardObserver = () => {
   })
 }
 
-const centerOnUser = async () => {
-  await ActivityLogService.log("explore_center_user")
+const centerOnUser = () => {
+  void ActivityLogService.log("explore_center_user")
+
+  // Third tap: leave navigation mode and stop following
+  if (navMode.value) {
+    followUser.value = false
+    return
+  }
+
+  // Second tap: following -> navigation mode
+  if (followUser.value) {
+    // Navigation mode turns the map with the compass when standing still; iOS
+    // only lets us ask for compass access inside this tap.
+    nav.primeCompass()
+    navMode.value = true
+    showAvatarPicker.value = false
+    flashNavPill()
+    void ActivityLogService.log('explore_nav_mode')
+    return
+  }
 
   if (!userLocation.value || !mapInstance) return
 
+  // First tap: find me and follow, flat and north-up
+  followUser.value = true
   mapInstance.panTo(userLocation.value)
 
   // Optional: gentle zoom only if far
@@ -3101,6 +3724,7 @@ const runRemoteLocationSearchInner = async (q: string, logQuery: boolean): Promi
   let captchaToken = 'disabled';
   if (isCaptchaEnabled) {
     try {
+      await loadRecaptcha();
       captchaToken = await executeRecaptcha('explore');
     } catch (e) {
       console.warn('reCAPTCHA token unavailable in explore:', e);
@@ -3342,7 +3966,7 @@ const sortedLocations = computed(() => {
 
   // Hybrid Sorting Strategy
   const mapped = base.map(p => {
-    const distance = lastCalcLocation.value ? getDistanceInKm(p.position) : Number.POSITIVE_INFINITY;
+    const distance = getDistanceInKm(p.position);
     return { ...p, distance };
   });
 
@@ -3554,32 +4178,49 @@ const initCategoryBarDrag = () => {
 }
 
 /* ---------------- Lifecycle ---------------- */
-onMounted(async () => {
+// The strip re-sorts by distance as the user moves, which shifts cards under a
+// finished scroll: keep the bubble's card centered whenever the order changes.
+// Registered on mount because the computeds it reads are declared further down.
+onMounted(() => watch(
+  () => visibleMapLocations.value.map(p => p.id).join(','),
+  () => {
+    if (followUser.value && nearbyActiveId !== null) void scrollCardIntoView(nearbyActiveId)
+  }
+))
 
+onMounted(async () => {
+  markOnce('explore:mounted')
+  setTimeout(renderFullStrip, 1500) // in case the enter event never comes (e.g. opened outside the tabs)
 
   isPageActive.value = true
 
   // START GPS WATCH IMMEDIATELY (Non-blocking)
   startWatching()
 
-  await ActivityLogService.log("explore_page_open")
+  // Fire-and-forget: analytics must never delay the map (log() never throws).
+  void ActivityLogService.log("explore_page_open")
 
-  // Parallelize basic data and map init
-  initMap()
-  loadRole()
+  // Show last session's places/categories instantly (refreshed below).
+  hydrateFromCache()
+
+  // Start the place query right away, in parallel with the (much heavier)
+  // Google Maps script, instead of waiting for the map's first idle event.
+  fetchLocations(initialDataBounds())
+
+  // Paint the page (header, cached cards) first, then build the map. With the
+  // Maps library already warmed up, initMap() would otherwise run its ~0.5 s
+  // of map + pin setup before the page's first frame and hold the tab blank.
+  // The map starts once Ionic has shown the page (onIonViewDidEnter) and a
+  // frame is on screen; the timer covers an enter event that never comes.
+  setTimeout(startMapOnce, 800)
+  void loadRole()
+  scheduleDeferredWork()
   await fetchLocationTypes()
-  
-  // These are more critical for the list, but let's fire them
-  fetchCampusPartners()
-  
-  // Viewport bounds fetching will trigger automatically once map is initialized
-  
-  // Await secondary data
-  await Promise.allSettled([
-    fetchTrendingPlaces(),
-    refreshViewCounts()
-  ])
-  
+
+  // Viewport bounds fetching will trigger automatically once map is initialized.
+  // (No refreshViewCounts() here: the places query that is already running
+  // returns fresh view counts.)
+
   if (viewMode.value === 'map') {
     nextTick(() => initCardObserver())
   } else {
@@ -3594,22 +4235,18 @@ onMounted(async () => {
 })
 
 const processUrlParams = () => {
+  const consumed: string[] = []
   const focusId = Number(router.currentRoute.value.query.focus)
   if (focusId) {
     const p = locations.value.find(l => l.id === focusId)
     if (p) selectPlace(p)
-
-    const query = { ...router.currentRoute.value.query }
-    delete query.focus
-    router.replace({ query })
+    consumed.push('focus')
   }
 
   const tagParam = router.currentRoute.value.query.tag as string
   if (tagParam) {
     activeTag.value = tagParam
-    const query = { ...router.currentRoute.value.query }
-    delete query.tag
-    router.replace({ query })
+    consumed.push('tag')
   }
 
   const typeParam = router.currentRoute.value.query.type as string
@@ -3618,8 +4255,15 @@ const processUrlParams = () => {
     if (cat) {
       activeCategoryIds.value = [cat.id]
     }
+    consumed.push('type')
+  }
+
+  // Strip every consumed param in ONE replace. Back-to-back router.replace calls
+  // during the enter transition leave Ionic's outlet looking up a route that has
+  // already been superseded (TypeError on ionPageElement / pushedByRoute).
+  if (consumed.length) {
     const query = { ...router.currentRoute.value.query }
-    delete query.type
+    for (const key of consumed) delete query[key]
     router.replace({ query })
   }
 }
@@ -3645,9 +4289,10 @@ let firstEnter = true
 async function applyExploreStatusBar() {
   if (!Capacitor.isNativePlatform()) return
   try {
-    // Map mode: the Google map is always light -> dark icons regardless of theme.
+    // Map mode: icons contrast with the map (light map -> dark icons; it can be
+    // dark at night, see the "Map color" setting).
     // List mode: the overlay uses the app background -> follow the theme.
-    const wantDarkIcons = viewMode.value === 'map' ? true : !isDark.value
+    const wantDarkIcons = viewMode.value === 'map' ? !mapIsDark.value : !isDark.value
     await StatusBar.setStyle({ style: wantDarkIcons ? Style.Light : Style.Dark })
   } catch (e) {
     console.warn('[Explore] status bar style failed', e)
@@ -3670,6 +4315,7 @@ watch(viewMode, () => { if (isPageActive.value) applyExploreStatusBar() })
 
 onIonViewWillEnter(async () => {
   isPageActive.value = true
+  void setHighAccuracy(viewMode.value === 'map')
   applyExploreStatusBar()
   hasAutoSelected.value = false; // allow re-highlighting when returning
   hasCenteredInitiallyVisible = false;
@@ -3684,9 +4330,8 @@ onIonViewWillEnter(async () => {
     return
   }
 
-  if (mapInstance) {
-    fetchLocations(mapInstance.getBounds())
-  }
+  // With no map (failed to load), fall back to the initial box.
+  fetchLocations(mapInstance ? null : initialDataBounds())
   await fetchLocationTypes()
   await fetchCampusPartners()
   await nextTick()
@@ -3699,12 +4344,23 @@ onIonViewWillEnter(async () => {
 })
 
 
+let didEnterOnce = false
 onIonViewDidEnter(async () => {
+  // The first enter just fetched every place (view counts included).
+  if (!didEnterOnce) {
+    didEnterOnce = true
+    startMapOnce()
+    // The rest of the card strip once the map has had its turn.
+    setTimeout(renderFullStrip, 400)
+    return
+  }
   await refreshViewCounts();  // refresh again when user returns
 });
 
 onIonViewWillLeave(() => {
   isPageActive.value = false
+  void setHighAccuracy(false)
+  dismissNearbyBubble()
   restoreThemeStatusBar()
   clearCampusOverlays()
   lastStableLoc.value = null   // REQUIRED
@@ -3757,13 +4413,15 @@ const goToDetail = async (id: number) => {
     type: place?.type || null
   });
 
+  // Lets the detail page paint the name, photo and type at once.
+  if (place) handOffPlace(place, getPlaceCardImage(place.image))
   router.push(`/place/${id}`);
 };
 
 const openNavigation = (place: Place) => {
   ActivityLogService.log("explore_navigate_click", { id: place.id, name: place.name });
-  const url = `https://www.google.com/maps/dir/?api=1&destination=${place.position.lat},${place.position.lng}`;
-  window.open(url, '_blank');
+  // By name and address, like Place details' Open button; bare coordinates can land on the wrong spot
+  window.open(placeMapsUrl({ name: place.name, address: place.address, lat: place.position.lat, lng: place.position.lng }), '_blank');
 };
 
 const openSaveModal = (place: Place) => {
@@ -3814,6 +4472,34 @@ const openSaveModal = (place: Place) => {
   pointer-events: none;
 }
 
+/* Shown when Google Maps fails to load / times out */
+.map-load-error {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+  background: var(--ion-background-color, #fff);
+  color: var(--ion-text-color, #222);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+}
+.map-load-error p { margin: 0; font-size: 14px; }
+.map-load-error.inline {
+  position: static;
+  transform: none;
+  margin: 8px 0 12px;
+  box-shadow: none;
+  border: 1px solid var(--ion-border-color, rgba(0, 0, 0, 0.12));
+}
+
 
 /*********************************************
  * GOOGLE MAPS UI OVERRIDES
@@ -3824,6 +4510,28 @@ const openSaveModal = (place: Place) => {
 
 .gm-style .gm-style-iw-c {
   color: var(--ion-color-dark);
+}
+
+/* The info window pops in from its pin every time Google creates it */
+.gm-style .gm-style-iw-c,
+.gm-style .gm-style-iw-tc {
+  animation: iw-pop-in 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.gm-style .gm-style-iw-c.iw-pop-out,
+.gm-style .gm-style-iw-tc.iw-pop-out {
+  animation: iw-pop-out 0.2s ease-in both;
+}
+/* scale from the middle of the pin head: the tail tip sits 12px below the card
+   and the 46px pin's head centre is a further ~18px below that tip */
+.gm-style .gm-style-iw-c { transform-origin: 50% calc(100% + 30px); }
+.gm-style .gm-style-iw-tc { transform-origin: 50% calc(100% + 18px); }
+@keyframes iw-pop-in {
+  from { scale: 0.2; opacity: 0; }
+  to { scale: 1; opacity: 1; }
+}
+@keyframes iw-pop-out {
+  from { scale: 1; opacity: 1; }
+  to { scale: 0.2; opacity: 0; }
 }
 
 .gm-style .gm-style-iw-c.dark-infowindow {
@@ -3854,6 +4562,58 @@ button.gm-ui-hover-effect > span {
   pointer-events: auto;
   z-index: 1001;
   position: relative;
+  max-height: 80px;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease,
+    max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s ease;
+}
+
+/* Navigation mode: the search bar is a round 46px button, same as the filter and list buttons */
+.search-bar-wrapper {
+  transition: flex-basis 0.35s ease, max-width 0.35s ease;
+}
+.search-bar-wrapper.nav-collapsed {
+  flex: 0 0 46px;
+  min-width: 46px;
+  max-width: 46px;
+  height: 46px;
+  overflow: hidden;
+  margin-left: auto;
+}
+.search-bar-wrapper.nav-collapsed .compact-searchbar {
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-search-btn {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ion-color-carrot);
+  color: var(--ion-color-carrot-contrast); /* same as the filter and list buttons, in light and dark */
+  font-size: 22px;
+  box-shadow: var(--card-shadow-hover);
+  cursor: pointer;
+}
+
+/* Navigation mode: fold into the filter button (the origin is set from its position) */
+.quick-filters-bar.nav-collapsed {
+  transform: scale(0.04);
+  opacity: 0;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  pointer-events: none;
+}
+
+/* Navigation mode: the tab bar slides away, so the cards and buttons drop to the bottom edge */
+.explore-nav {
+  --floating-tab-bar-offset: calc(12px + var(--safe-area-inset-bottom));
 }
 
 .quick-filters-scroll {
@@ -4068,6 +4828,171 @@ button.gm-ui-hover-effect > span {
   border-radius: 50%;
   box-shadow: 0 0 6px white;
   display: none; /* Keep it clean for now */
+}
+
+/*********************************************
+ * NAVIGATION MODE: map icon (marker content, built in utils/navAvatars.ts)
+ *********************************************/
+.nav-avatar {
+  width: 50px;
+  height: 50px;
+  pointer-events: none;
+}
+.nav-avatar-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  will-change: transform;
+}
+.nav-avatar-badge,
+.nav-avatar-body {
+  position: absolute;
+  inset: 0;
+}
+.nav-avatar-body {
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+/* No heading yet (no GPS course, no compass): hide the direction cue of the dot */
+.nav-avatar-dot.no-heading .nav-avatar-beam,
+.nav-avatar.is-badge.no-heading .nav-avatar-body { opacity: 0; }
+
+/* Picker: a round button above locate-me, opening a small card of icons */
+.nav-avatar-picker-anchor {
+  position: relative;
+}
+.nav-avatar-btn {
+  --background: #ffffff;
+}
+.ion-palette-dark .nav-avatar-btn {
+  --background: #18181a;
+}
+.nav-avatar-btn-icon {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+.nav-avatar-tray {
+  position: absolute;
+  right: 60px;
+  bottom: 0;
+  width: 232px;
+  padding: 12px;
+  border-radius: 22px;
+  /* Explicit colours, never the browser defaults: the page allows both colour
+     schemes, so with the phone in dark mode and the app in light mode the
+     default text colour is white. */
+  --nav-tray-bg: #ffffff;
+  --nav-tray-text: #111111;
+  --nav-tray-border: rgba(0, 0, 0, 0.07);
+  background: var(--nav-tray-bg);
+  color: var(--nav-tray-text);
+  border: 1px solid var(--nav-tray-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  transform-origin: 100% 100%;
+}
+.ion-palette-dark .nav-avatar-tray {
+  --nav-tray-bg: #18181a;
+  --nav-tray-text: #ffffff;
+  --nav-tray-border: rgba(255, 255, 255, 0.07);
+}
+.nav-avatar-tray-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 4px 8px;
+  color: var(--nav-tray-text);
+}
+.nav-avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.nav-avatar-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 2px 6px;
+  border-radius: 16px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--nav-tray-text);
+  font: inherit;
+  cursor: pointer;
+}
+.nav-avatar-option.selected {
+  border-color: var(--ion-color-carrot);
+  background: rgba(var(--ion-color-carrot-rgb), 0.1);
+}
+.nav-avatar-option:active {
+  transform: scale(0.95);
+}
+.nav-avatar-preview {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+.nav-avatar-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+.nav-avatar-pop-enter-active,
+.nav-avatar-pop-leave-active,
+.nav-avatar-tray-enter-active,
+.nav-avatar-tray-leave-active {
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.nav-avatar-pop-enter-from,
+.nav-avatar-pop-leave-to {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.nav-avatar-tray-enter-from,
+.nav-avatar-tray-leave-to {
+  opacity: 0;
+  transform: scale(0.85);
+}
+
+/* Locate-me while in navigation mode: solid carrot, black icon (brand pairing) */
+.locate-me-btn.navigating {
+  --background: var(--ion-color-carrot);
+  --color: #000;
+}
+
+/* "Switching to navigation mode": brief label under the header */
+.nav-mode-pill {
+  position: absolute;
+  transform: translateY(-50%);
+  z-index: 1002;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ion-color-carrot);
+  color: #000;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: normal;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+}
+.nav-mode-pill ion-icon {
+  font-size: 16px;
+}
+.nav-mode-pill-enter-active,
+.nav-mode-pill-leave-active {
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.nav-mode-pill-enter-from,
+.nav-mode-pill-leave-to {
+  opacity: 0;
+  transform: translateY(-50%) scale(0.9);
 }
 
 @keyframes pulse-gpu {
@@ -4680,6 +5605,7 @@ button.gm-ui-hover-effect > span {
 /* FLOATING RESULTS BAR (HORIZONTAL SLIDER) */
 .floating-results-bar {
   position: absolute;
+  transition: bottom 0.35s ease;
   bottom: var(--floating-tab-bar-offset);
   left: 0;
   right: 0;

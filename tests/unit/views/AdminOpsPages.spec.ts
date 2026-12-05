@@ -144,6 +144,92 @@ describe('AppSettingsView', () => {
         expect(w.text()).toContain('business_plan_features')
         expect(w.find('[data-testid="setting-business_plan_features"]').exists()).toBe(false)
     })
+
+    describe('guest scan switches', () => {
+        const guestConfig = [
+            ...config,
+            { key: 'guest_scan_daily_cap', value: '0', description: null, updated_at: null },
+            { key: 'guest_scan_enabled', value: 'false', description: null, updated_at: null },
+            { key: 'guest_scan_ip_per_day', value: '3', description: null, updated_at: null },
+            { key: 'guest_scan_per_day', value: '1', description: null, updated_at: null },
+        ]
+        async function openGuest(cfg = guestConfig) {
+            A.appConfig.mockResolvedValue(cfg as any)
+            A.versionBreakdown.mockResolvedValue(versions)
+            const w = show(AppSettingsView)
+            await flushPromises()
+            return w
+        }
+        const typeInto = async (w: any, key: string, value: string) => {
+            emitIonic(w.find(`[data-testid="input-${key}"]`).element, 'ionInput', { value })
+            await flushPromises()
+        }
+        const saveOff = (w: any, key: string) => w.find(`[data-testid="save-${key}"]`).attributes('disabled') !== undefined
+
+        it('shows the four keys as editable, with defaults and the money warning, not as read-only text', async () => {
+            const w = await openGuest()
+            for (const k of ['guest_scan_enabled', 'guest_scan_daily_cap', 'guest_scan_per_day', 'guest_scan_ip_per_day']) {
+                expect(w.find(`[data-testid="setting-${k}"]`).exists(), k).toBe(true)
+            }
+            const enabled = w.find('[data-testid="setting-guest_scan_enabled"]').text()
+            expect(enabled).toContain('real money')
+            expect(enabled).toContain("owner's fee confirmation")
+            expect(enabled).toContain('Default: off')
+            expect(w.find('[data-testid="setting-guest_scan_daily_cap"]').text()).toContain('Default: 0')
+            expect(w.find('[data-testid="setting-guest_scan_per_day"]').text()).toContain('Default: 1')
+            expect(w.find('[data-testid="setting-guest_scan_ip_per_day"]').text()).toContain('Default: 3')
+            expect(w.find('[data-testid="readonly-guest_scan_daily_cap"]').exists()).toBe(false)
+        })
+
+        it('accepts only whole numbers of 0 or more for the cap and the network limit', async () => {
+            const w = await openGuest()
+            for (const key of ['guest_scan_daily_cap', 'guest_scan_ip_per_day']) {
+                await typeInto(w, key, '-1')
+                expect(saveOff(w, key), `${key} -1`).toBe(true)
+                expect(w.find(`[data-testid="setting-${key}"]`).text()).toContain('Use a whole number, 0 or more')
+                await typeInto(w, key, '2.5')
+                expect(saveOff(w, key), `${key} 2.5`).toBe(true)
+                await typeInto(w, key, '1234567')
+                expect(saveOff(w, key), `${key} 7 digits`).toBe(true)
+                await typeInto(w, key, '100')
+                expect(saveOff(w, key), `${key} 100`).toBe(false)
+            }
+        })
+
+        it('accepts only 1 to 5 scans per guest', async () => {
+            const w = await openGuest()
+            for (const bad of ['0', '6', '1.5', 'x']) {
+                await typeInto(w, 'guest_scan_per_day', bad)
+                expect(saveOff(w, 'guest_scan_per_day'), bad).toBe(true)
+            }
+            expect(w.find('[data-testid="setting-guest_scan_per_day"]').text()).toContain('Use a whole number from 1 to 5')
+            await typeInto(w, 'guest_scan_per_day', '2')
+            expect(saveOff(w, 'guest_scan_per_day')).toBe(false)
+        })
+
+        it('saves a number after confirmation, trimmed', async () => {
+            A.setAppConfig.mockResolvedValue({ key: 'guest_scan_daily_cap', old: '0', new: '100' })
+            const w = await openGuest()
+            await typeInto(w, 'guest_scan_daily_cap', ' 100 ')
+            await w.find('[data-testid="save-guest_scan_daily_cap"]').trigger('click')
+            await flushPromises()
+            expect(A.setAppConfig).toHaveBeenCalledWith('guest_scan_daily_cap', '100')
+        })
+
+        it('turns guest scans on after confirmation, as the text true', async () => {
+            A.setAppConfig.mockResolvedValue({ key: 'guest_scan_enabled', old: 'false', new: 'true' })
+            const w = await openGuest()
+            emitIonic(w.find('[data-testid="toggle-guest_scan_enabled"]').element, 'ionChange', { checked: true })
+            await flushPromises()
+            expect(A.setAppConfig).toHaveBeenCalledWith('guest_scan_enabled', 'true')
+        })
+
+        it('says so when the guest scan settings are not in the database yet', async () => {
+            const w = await openGuest(config)
+            expect(w.find('[data-testid="guest-scan-missing"]').exists()).toBe(true)
+            expect(w.find('[data-testid="setting-guest_scan_enabled"]').exists()).toBe(false)
+        })
+    })
 })
 
 describe('SubscriptionsView', () => {
@@ -290,7 +376,7 @@ describe('Operations tools hub', () => {
         const hub = readFileSync('src/views/admin/AdminToolsView.vue', 'utf-8')
         const router = readFileSync('src/router/index.ts', 'utf-8')
         const paths = [...hub.matchAll(/path: '(\/admin\/[a-z-]+)'/g)].map((m) => m[1])
-        expect(paths.length).toBe(10)
+        expect(paths.length).toBe(12)
         for (const p of paths) expect(router).toContain(`path: '${p}'`)
     })
 

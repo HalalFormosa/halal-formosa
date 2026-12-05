@@ -1,4 +1,61 @@
 {
+  "guestScan": {
+    "notice": "Giriş yapmadan: {guest}. Giriş yapınca: {free}. Pro: sınırsız.",
+    "perDay": "günde {n} tarama",
+    "signInTitle": "Daha fazla tarama için giriş yap",
+    "signInButton": "Giriş yap",
+    "limitReached": "Bugünkü ücretsiz tarama hakkını kullandın. Daha fazla tarama için giriş yap."
+  },
+  "tabTour": {
+    "search": {
+      "barTitle": "Ürün ara",
+      "barBody": "Helal durumunu görmek için ürün adını veya barkod numarasını yazın.",
+      "filterTitle": "Sonuçları daralt",
+      "filterBody": "Mağazaya, kategoriye veya Helal durumuna göre filtreleyin ve listeyi sıralayın.",
+      "barcodeTitle": "Barkod tara",
+      "barcodeBody": "Paketli bir ürünü anında kontrol edin."
+    },
+    "explore": {
+      "searchTitle": "Yer bul",
+      "searchBody": "Bir yer, bölge veya yemek türü arayın.",
+      "locateTitle": "Konumunu bul",
+      "locateBody": "Konumunuzu bulup takip etmek için bir kez dokunun. Gezinme modu için tekrar dokunun: harita yatar ve hareket yönünüze göre döner, harita simgenizi de seçebilirsiniz. Durdurmak için üçüncü kez dokunun.",
+      "viewTitle": "Harita veya liste",
+      "viewBody": "Harita ile yer listesi arasında geçiş yapın."
+    },
+    "trip": {
+      "searchTitle": "Gezi ara",
+      "searchBody": "Gezi, varış noktası veya temaya göre arayın.",
+      "filterTitle": "Filtrele ve sırala",
+      "filterBody": "Bir kategori veya şehir seçin, Yeni ya da Popüler'e göre sıralayın.",
+      "cardTitle": "Geziyi kim düzenliyor",
+      "cardBody": "Her gezi, sağlayıcısını belirtir. Resmi ortaklarda Resmi Ortak etiketi bulunur."
+    },
+    "store": {
+      "testingTitle": "Mağaza test sürümüdür",
+      "testingBody": "Mağaza test aşamasındadır. Lütfen şimdilik gerçek alışveriş yapmayın.",
+      "searchTitle": "Mağazaya göz at",
+      "searchBody": "Topluluk mağazalarımızdaki ürünleri arayın.",
+      "actionsTitle": "Sepet ve sohbetler",
+      "actionsBody": "Sepetiniz burada, mağazalarla sohbetleriniz de burada."
+    }
+  },
+  "tour": {
+    "stepLabel": "Adım {n}/3",
+    "stepOf": "Adım {n}/{total}",
+    "next": "İleri",
+    "skip": "Turu atla",
+    "gotIt": "Anladım",
+    "homeTitle": "İlk etiketini tara",
+    "homeBody": "İçindekileri saniyeler içinde kontrol etmek için buraya dokun.",
+    "photoTitle": "Fotoğraf çek",
+    "photoBody": "Kamerayı paketteki içindekiler listesine doğrultun, sonra deklanşöre dokunun.",
+    "verdictTitle": "Renkler ne anlama geliyor",
+    "verdictHalal": "Helal: Helal olduğu doğrulandı.",
+    "verdictMuslimFriendly": "Müslüman dostu: Haram içerik bulunamadı. Resmî olarak belgelenmiş değil.",
+    "verdictSyubhah": "Alacakaranlık: Şüpheli. Satın almadan önce kontrol edin.",
+    "verdictHaram": "Haram: Haram içerik barındırıyor."
+  },
   "common": {
     "or": "VEYA",
     "underConstruction": "Yapım halinde",
@@ -116,6 +173,8 @@
     "loggingIn": "Giriş yapılıyor...",
     "continueWithGoogle": "Google ile devam et",
     "continueWithLine": "LINE ile devam et",
+    "continueWithEmail": "E-posta ile devam et",
+    "byContinuing": "Devam ederek {privacy} ve {terms} metinlerini kabul etmiş olursun.",
     "agreeToTerms": "{privacy} ve {terms} kabul ediyorum",
     "privacyPolicy": "Gizlilik Politikası",
     "termsOfService": "Hizmet Şartları",
@@ -131,7 +190,32 @@
     "confirmPassword": "Şifreyi Onayla",
     "signUpSuccessTitle": "Kayıt Başarılı",
     "signUpSuccessMessage": "Lütfen giriş yapmadan önce hesabınızı onaylamak için e-postanızı kontrol edin.",
-    "invalidCredentials": "Bu e-posta veya şifre doğru görünmüyor. Tekrar deneyin veya şifrenizi sıfırlayın."
+    "invalidCredentials": "Bu e-posta veya şifre doğru görünmüyor. Tekrar deneyin veya şifrenizi sıfırlayın.",
+    "gate": {
+      "scanLoginTitle": "Malzemeleri taramak için giriş yap",
+      "scanSignUpTitle": "Taramak için hesap oluştur",
+      "scanSubtitle": "Etiketi okuyamıyor musun? Kamerayı içindekiler listesine tut ve Helal durumunu saniyeler içinde gör.",
+      "orUseEmail": "veya e-posta kullan"
+    },
+    "verifyEmail": {
+      "title": "E-postanı kontrol et",
+      "message": "{email} adresine bir kod gönderdik. Kaydı tamamlamak için buraya gir.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "Doğrulama kodu",
+      "verify": "Doğrula ve devam et",
+      "resend": "Yeni kod gönder",
+      "resendIn": "{seconds} sn sonra yeni kod gönder",
+      "resent": "Yeni kod gönderildi. Gelen kutunu ve spam klasörünü kontrol et.",
+      "linkHint": "E-postadaki bağlantıya da dokunabilirsin.",
+      "invalidCode": "Bu kod çalışmadı. Kontrol et veya yeni bir kod gönder.",
+      "notConfirmed": "E-postan henüz doğrulanmadı.",
+      "enterCode": "Kodu gir"
+    },
+    "passwordRules": {
+      "length": "En az {min} karakter",
+      "notCommon": "Yaygın bir şifre değil (12345678 gibi)",
+      "weak": "Bu şifre tahmin edilmesi çok kolay. Daha uzun bir şifre dene veya kelime ve rakamları karıştır."
+    }
   },
   "updatePassword": {
     "subtitle": "Hesabınızın güvenliğini sağlamak için lütfen güçlü bir şifre girin.",
@@ -236,8 +320,20 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "Neden",
+      "whatToDo": "Ne yapmalı",
+      "syubhahAction": "Ambalajda helal logosu arayın veya almadan önce satıcıya sorun.",
+      "haramAction": "Bu ürünü almamak en iyisi.",
+      "readAbout": "{name} hakkında okuyun",
+      "generic": "Etiketinde {names} yazdığı için işaretlendi."
+    },
     "title": "Malzemeleri Tara",
     "todayScans": "Bugünkü Taramalar: {used} / {total}",
+    "firstScan": {
+      "title": "İlk tarama tamamlandı",
+      "message": "Harika! Okuyamadığın bir sonraki etikette de dene."
+    },
     "help": "Nasıl çalışır?",
     "tips": {
       "title": "İpuçları: Doğru Tarama Nasıl Yapılır?",
@@ -339,7 +435,6 @@
       }
     },
     "toast": {
-      "ok": "✅Malzemeler çıkarıldı!",
       "error": "Bir şeyler ters gitti.",
       "copied": "Panoya kopyalandı"
     },
@@ -520,6 +615,18 @@
     "campusRadiusTitle": "{name} Müslüman Dostu Kampüs",
     "walkingRadius": "3 km (~40 dk yürüme)",
     "userLocationTitle": "Buradasınız",
+    "navModeSwitching": "Navigasyon moduna geçiliyor",
+    "navModeStart": "Navigasyon modunu başlat",
+    "navModeExit": "Navigasyon modundan çık",
+    "navIconTitle": "Harita simgesi",
+    "navIcon": {
+      "arrow": "Ok",
+      "dot": "Nokta",
+      "car": "Araba",
+      "scooter": "Scooter",
+      "bike": "Bisiklet",
+      "walk": "Yürüyüş"
+    },
     "locating": "Bulunuyor...",
     "gettingFix": "Düzeltiliyor...",
     "searchWait": "Lütfen bekleyin...",
@@ -583,10 +690,17 @@
     "loadingMoreNews": "Daha fazla haber yükleniyor..."
   },
   "settings": {
+    "replayTour": "Eğitimi tekrar oynat",
     "title": "Ayarlar",
     "appearance": "Dış görünüş",
     "privacy": "Mahremiyet",
     "darkMode": "Karanlık Mod",
+    "mapColor": "Harita rengi",
+    "mapColorAuto": "Otomatik (gün batımından sonra koyu)",
+    "mapColorApp": "Uygulamayla aynı",
+    "mapColorLight": "Her zaman açık",
+    "mapColorDark": "Her zaman koyu",
+    "mapColorNote": "Haritadaki değişiklikler uygulamayı bir sonraki açışınızda görünür.",
     "publicProfile": "Genel Profil",
     "publicProfileNote": "Adınız skor tablosunda ve katkıda bulunduğunuz içerikte (ürünler, konumlar, haberler vb.) gösterilecektir.",
     "showLastSeen": "Son Aktif Durumu Göster",
@@ -707,6 +821,10 @@
       "bio": "Biyografi",
       "bioPlaceholder": "Kısa bir biyografi yazın...",
       "consentTitle": "Bunu anlıyorum:",
+      "quickSetupTitle": "Neredeyse bitti",
+      "quickSetupSubtitle": "Kısa bir adım daha, sonra hazırsın.",
+      "quickSetupLaterHint": "Fotoğraf, biyografi ve diğerlerini daha sonra Profili Düzenle'den ekleyebilirsin.",
+      "quickSetupContinue": "Devam et",
       "consentContent1": "Doğum tarihi, uyruk ve cinsiyet yalnızca anonim istatistikler için kullanılır ve asla kamuya açıklanmaz.",
       "consentContent2": "Ayarlar'da \"Adımı skor tablosunda göster\" seçeneğini etkinleştirirsem Biyografim herkese açık olarak görünebilir.",
       "save": "Kaydetmek",
@@ -917,7 +1035,6 @@
     "update": "Güncelleme",
     "submitting": "Ürün gönderiliyor...",
     "submitSuccess": "Ürün başarıyla gönderildi!",
-    "ocrSuccess": "✅ Malzemeler başarıyla çıkarıldı!",
     "errors": {
       "loginRequired": "Ürün göndermek için giriş yapmalısınız.",
       "nameRequired": "Ürün adı gerekli.",
@@ -1080,7 +1197,38 @@
     "needsPermission": "Yönü göstermek için pusula erişimi gereklidir.",
     "enableButton": "Pusulayı Etkinleştir",
     "error": "Pusula başlatılamadı.",
-    "facing": "Kıbleye dönüksün"
+    "facing": "Kıbleye dönüksün",
+    "turnRight": "Sağa dön {deg}°",
+    "turnLeft": "Sola dön {deg}°",
+    "locating": "Konumunuz bulunuyor…",
+    "locationError": "Kıbleyi hesaplamak için konumunuza ihtiyacımız var.",
+    "retry": "Tekrar dene",
+    "denied": "Hareket erişimi reddedildi. Ayarlar'dan izin verin veya kıbleyi bulmak için kadrandaki güneşi kullanın.",
+    "manualHint": "Pusula algılanmadı. Güneş işareti gerçek güneşi gösterene kadar kadranı sürükleyin.",
+    "manualNoSun": "Pusula algılanmadı. Bir harita veya yer işareti yardımıyla kuzeyden {deg}° yöne dönün.",
+    "distance": "Kâbe'ye uzaklık",
+    "correction": "Manyetik düzeltme",
+    "accuracy": "Pusula doğruluğu",
+    "accHigh": "Yüksek",
+    "accMedium": "Orta",
+    "accLow": "Düşük",
+    "location": "Konum",
+    "locGps": "GPS ±{m} m",
+    "locCached": "Son bilinen",
+    "calibrateTitle": "Pusulanızı kalibre edin",
+    "calibrateBody": "Telefonunuzu metal ve mıknatıslardan uzakta birkaç kez 8 şeklinde hareket ettirin.",
+    "dismiss": "Tamam",
+    "sunCheck": "Güneş kontrolü: kadrandaki güneş gerçek güneşi göstermeli. Göstermiyorsa metal veya mıknatıslardan uzaklaşın.",
+    "tip": "En iyi doğruluk için mıknatıslı kılıfları çıkarın; metal, hoparlör ve arabalardan uzak durun.",
+    "dialLabel": "Kıble pusulası",
+    "refresh": "Pusulayı yenile",
+    "tapToStart": "Pusulayı başlatmak için herhangi bir yere dokunun",
+    "arButton": "AR görünümü",
+    "arTitle": "AR Kıble",
+    "arMatHint": "Seccadenizi okun yönünde serin",
+    "arCameraError": "kamera kullanılamıyor",
+    "arMakkah": "Mekke",
+    "arClose": "Kapat"
   },
   "savedItems": {
     "freeTier": "Ücretsiz Katman Kullanımı",

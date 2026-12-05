@@ -150,6 +150,8 @@ import { extractIonColor } from '@/utils/ingredientHelpers'
 import { getScanStatus, type ScanStatus } from '@/services/ScanLimitService'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { supabase } from '@/plugins/supabaseClient'
+import { deviceIdHeaders } from '@/utils/deviceIdHeader'
+import { guestRefusalLogReason, readGuestScanRefusal } from '@/utils/guestScanRefusal'
 
 const props = defineProps<{
   active: boolean
@@ -457,10 +459,21 @@ async function startAnalysis() {
           method: 'POST',
           headers: {
               Authorization: `Bearer ${session?.access_token ?? import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-              'Content-Type': 'application/json'
+              'Content-Type': 'application/json',
+              ...(await deviceIdHeaders())
           },
           body: JSON.stringify({ imageBase64: base64, includeAnnotations: true })
       })
+
+      // A guest is normally kept off this screen (router); if one gets here and is refused,
+      // stop the camera instead of retrying every frame.
+      const refusal = await readGuestScanRefusal(res)
+      if (refusal) {
+        ActivityLogService.log('guest_scan_blocked', { reason: guestRefusalLogReason(refusal), source: 'auto_scan' })
+        stopCamera()
+        emit('error', t('scanIngredients.errors.ocrFailed'))
+        return
+      }
 
       const json = await res.json()
       const text = json.text || ''

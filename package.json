@@ -2,12 +2,13 @@
   "name": "halal-formosa",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "type": "module",
   "scripts": {
     "dev": "vite --mode development",
     "build": "vue-tsc && vite build --mode production",
     "build:dev": "vue-tsc && vite build --mode development",
+    "ionic:build": "vite build",
     "preview": "vite preview",
     "test:unit": "vitest",
     "lint": "eslint .",
@@ -101,6 +102,7 @@
   "devDependencies": {
     "@capacitor/cli": "^8.0.0",
     "@eslint/js": "^10.0.1",
+    "@intlify/unplugin-vue-i18n": "^11.2.9",
     "@types/canvas-confetti": "^1.9.0",
     "@types/google.maps": "^3.58.1",
     "@types/qrcode": "^1.5.6",

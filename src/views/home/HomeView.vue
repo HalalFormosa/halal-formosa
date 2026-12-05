@@ -6,7 +6,7 @@
 
     <ion-content class="ion-padding">
       <!-- === Prayer Times Horizontal === -->
-      <ion-card class="prayer-hero-card">
+      <ion-card v-reveal class="prayer-hero-card">
         <div class="prayer-hero-glow" aria-hidden="true"></div>
         <ion-card-header>
           <div class="prayer-header-row">
@@ -131,7 +131,7 @@
       <YearlySurveyCard v-if="isAuthenticated" />
 
       <!-- === Our Partner=== -->
-      <ion-card>
+      <ion-card v-reveal>
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title>
@@ -161,7 +161,14 @@
             </ion-card>
           </div>
 
-          <transition-group v-else name="partner-list" tag="div" class="discover-grid compact-grid">
+          <!-- v-memo: Home stays mounted (hidden) while other tabs are open, and
+               any re-render of Home (e.g. a new GPS fix when Explore starts
+               watching location) made this transition-group measure every card
+               (getBoundingClientRect, a forced layout) right while the next tab
+               was opening: ~0.6 s on a mid-range phone. Only re-render it when
+               the partners or the language actually change. -->
+          <template v-else>
+          <transition-group v-memo="[halalPartners, locale]" name="partner-list" tag="div" class="discover-grid compact-grid">
             <ion-card
                 v-for="partner in halalPartners"
                 :key="partner.id"
@@ -184,7 +191,7 @@
 
 
               <img
-                  :src="partner.logo"
+                  v-visible-src="partner.logo"
                   :alt="partner.name"
                   class="discover-img discover-img--compact"
               />
@@ -199,15 +206,16 @@
             </ion-card>
 
           </transition-group>
+          </template>
         </ion-card-content>
 
       </ion-card>
 
 
       <!-- === Main Feature: Scan === -->
-      <ion-card class="main-feature-section clear-card">
+      <ion-card v-reveal class="main-feature-section clear-card">
         <div class="main-features-grid">
-          <button class="feature-card feature-primary" @click="goScan">
+          <button class="feature-card feature-primary" data-tour="home-scan" @click="goScan">
             <div class="feature-icon-wrapper">
               <ion-icon :icon="scanOutline" />
             </div>
@@ -242,7 +250,7 @@
 
 
       <!-- === Discover Products === -->
-      <ion-card>
+      <ion-card v-reveal>
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title>{{ $t('home.discoverProducts') }}</ion-card-title>
@@ -274,6 +282,7 @@
                  Discover Locations' featured-fade above. -->
             <div
                 v-if="featuredProduct"
+                v-reveal
                 :class="[
                   'featured-fade-wrapper',
                   'discover-item',
@@ -293,7 +302,7 @@
               <!-- Inner Content Crossfade -->
               <Transition name="featured-content-fade">
                 <div :key="featuredProduct.barcode" class="featured-inner-content">
-                  <img :src="featuredProduct.image || 'https://placehold.co/200x200'" :alt="$t('home.altProduct')" class="discover-img" loading="lazy" />
+                  <img v-visible-src="productThumbUrl(featuredProduct.image) || 'https://placehold.co/200x200'" :alt="$t('home.altProduct')" class="discover-img" @error="onProductImageError" />
                   <ion-label class="discover-label">
                     <div class="name-row">
                       <h3 class="discover-name">
@@ -325,6 +334,7 @@
 
             <ion-card
                 v-for="p in otherProducts"
+                v-reveal
                 :key="p.barcode"
                 :class="[
                   'discover-item',
@@ -345,7 +355,7 @@
               <!-- Shine Effect (Gold ONLY) -->
               <div v-if="['gold', 'silver'].includes(String(p.partner_tier || '').toLowerCase())" class="premium-flare"></div>
 
-              <img :src="p.image || 'https://placehold.co/200x200'" :alt="$t('home.altProduct')" class="discover-img" loading="lazy" />
+              <img v-visible-src="productThumbUrl(p.image) || 'https://placehold.co/200x200'" :alt="$t('home.altProduct')" class="discover-img" @error="onProductImageError" />
               <ion-label class="discover-label">
                 <div class="name-row">
                   <h3 class="discover-name">
@@ -377,7 +387,7 @@
 
       <!-- === Discover Locations === -->
       <LazySection placeholderHeight="200px" @load="fetchRecentLocations">
-        <ion-card>
+        <ion-card v-reveal>
           <ion-card-header>
             <div class="card-header-row">
               <ion-card-title>{{ $t('home.discoverLocations') }}</ion-card-title>
@@ -408,6 +418,7 @@
                  v-for below so swapping it never reflows the rest of the grid. -->
             <div
                 v-if="featuredLocation"
+                v-reveal
                 :class="[
                   'featured-fade-wrapper',
                   'discover-item',
@@ -428,10 +439,9 @@
               <Transition name="featured-content-fade">
                 <div :key="featuredLocation.id" class="featured-inner-content">
                   <img
-                      :src="featuredLocation.image || 'https://placehold.co/200x200'"
+                      v-visible-src="featuredLocation.image || 'https://placehold.co/200x200'"
                       :alt="$t('home.altLocation')"
                       class="discover-img"
-                      loading="lazy"
                   />
                   <ion-label class="discover-label">
                     <div class="name-row">
@@ -458,6 +468,7 @@
 
             <ion-card
                 v-for="loc in otherLocations"
+                v-reveal
                 :key="loc.id"
                 :class="[
                   'discover-item',
@@ -479,10 +490,9 @@
               <div v-if="['gold', 'silver'].includes(String(loc.partner_tier || '').toLowerCase())" class="premium-flare"></div>
 
               <img
-                  :src="loc.image || 'https://placehold.co/200x200'"
+                  v-visible-src="loc.image || 'https://placehold.co/200x200'"
                   :alt="$t('home.altLocation')"
                   class="discover-img"
-                  loading="lazy"
               />
               <ion-label class="discover-label">
                 <div class="name-row">
@@ -508,7 +518,7 @@
 
       <!-- === Discover Trips === -->
       <LazySection placeholderHeight="200px" @load="fetchTrips">
-      <ion-card>
+      <ion-card v-reveal>
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title>{{ $t('home.discoverTrips') }}</ion-card-title>
@@ -549,7 +559,7 @@
               </div>
               <div v-if="['gold', 'silver'].includes(String(trip.provider?.partner_tier || '').toLowerCase())" class="premium-flare"></div>
 
-              <img :src="trip.cover_url || 'https://placehold.co/400x250?text=Trip'" class="discover-img" alt="trip" loading="lazy" />
+              <img v-visible-src="trip.cover_url || 'https://placehold.co/400x250?text=Trip'" class="discover-img" alt="trip" />
               <ion-label class="discover-label">
                 <h3 class="discover-name">{{ localized(trip.title_zh, trip.title) }}</h3>
                 <p>{{ trip.duration }} • {{ trip.provider?.name }}</p>
@@ -562,7 +572,7 @@
 
       <!-- === Store === -->
       <LazySection placeholderHeight="200px" @load="fetchMarketplaceProducts">
-      <ion-card style="position: relative;">
+      <ion-card v-reveal style="position: relative;">
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title>{{ $t('home.marketplace') }}</ion-card-title>
@@ -593,7 +603,7 @@
                 button
                 @click="openMarketplaceProduct(p)"
             >
-              <img :src="(p.images && p.images[0]) || 'https://placehold.co/200x200?text=Product'" class="discover-img" alt="product" loading="lazy" />
+              <img v-visible-src="(p.images && p.images[0]) || 'https://placehold.co/200x200?text=Product'" class="discover-img" alt="product" />
               <ion-label class="discover-label">
                 <h3 class="discover-name">{{ localized(p.name_zh, p.name) }}</h3>
                 <p class="marketplace-price">{{ $t('store.twd') }}{{ p.price?.toLocaleString() }}</p>
@@ -606,7 +616,7 @@
 
       <!-- === Community Buzz (Instagram & TikTok) === -->
       <LazySection placeholderHeight="250px" @load="fetchCommunityReels">
-      <ion-card class="reels-section">
+      <ion-card v-reveal class="reels-section">
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title class="section-title">{{ $t('home.whatsNew') || "What's New" }}</ion-card-title>
@@ -633,7 +643,7 @@
 
       <!-- === Latest News === -->
       <LazySection placeholderHeight="200px" @load="fetchRecentNews">
-      <ion-card>
+      <ion-card v-reveal>
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title>
@@ -675,10 +685,9 @@
                 @click="openNews(news)"
             >
               <img
-                  :src="news.cover || 'https://placehold.co/400x250?text=News'"
+                  v-visible-src="news.cover || 'https://placehold.co/400x250?text=News'"
                   class="discover-img"
                   :alt="$t('home.altNews')"
-                  loading="lazy"
               />
 
               <ion-label class="discover-label">
@@ -697,7 +706,10 @@
       </LazySection>
 
       <!-- === Halal Card Feature === -->
-      <ion-card>
+      <!-- Lazy like the sections above: the phrase list (~60 KB) is only fetched when this card
+           comes near the screen, not at launch. -->
+      <LazySection placeholderHeight="300px" @load="initPhrases">
+      <ion-card v-reveal>
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title>Halalify</ion-card-title>
@@ -804,11 +816,12 @@
           </div>
         </ion-card-content>
       </ion-card>
+      </LazySection>
 
 
       <!-- === Insights Horizontal Scroll === -->
       <LazySection placeholderHeight="120px" rootMargin="1000px" @load="() => { fetchStats(); fetchLocationCategoryStats(); }">
-      <div class="insights-container">
+      <div v-reveal class="insights-container">
         <div class="insights-scroll">
           <!-- Card 1: Total Products -->
           <div class="insight-card stat-card">
@@ -836,8 +849,8 @@
       </LazySection>
 
       <!-- === Leaderboard === -->
-      <LazySection placeholderHeight="300px" rootMargin="1000px" @load="fetchLeaderboard(leaderboardType, 10)">
-      <ion-card >
+      <LazySection placeholderHeight="300px" rootMargin="1000px" @load="onLeaderboardSectionLoad">
+      <ion-card v-reveal>
         <ion-card-header>
           <div class="card-header-row">
             <ion-card-title>{{ $t('home.leaderboard') }}</ion-card-title>
@@ -1118,6 +1131,17 @@
 
     <scan-milestone-sheet v-model:open="milestoneOpen" />
 
+    <!-- First-scan tour, step 1: points at the Scan card. Next goes to the scanner like a tap does. -->
+    <TourStep
+        step="home-scan"
+        :ready="tourHomeReady"
+        selector='[data-tour="home-scan"]'
+        :n="1"
+        title="tour.homeTitle"
+        body="tour.homeBody"
+        @next="goScan"
+    />
+
   </ion-page>
 </template>
 
@@ -1133,6 +1157,8 @@ import {
 } from '@ionic/vue'
 import { useRouter } from 'vue-router'
 import { supabase } from '@/plugins/supabaseClient'
+import { isMemberSession } from '@/utils/guestAwareness'
+import { isOlderThanInstall } from '@/utils/firstOpen'
 import AppHeader from "@/components/AppHeader.vue"
 import relativeTime from 'dayjs/plugin/relativeTime'
 import dayjs from 'dayjs'
@@ -1169,6 +1195,8 @@ import {getLevelFromPoints} from "@/utils/xp";
 import {formatDisplayName} from "@/utils/nameHelpers";
 import { isPublicProfile, currentUser } from '@/composables/userProfile';
 import {ActivityLogService} from "@/services/ActivityLogService";
+import { handOffPlace, handOffProduct } from "@/services/detailHandoff";
+import { primeMotionPermission } from "@/composables/useQiblaCompass";
 import {SocialMediaService} from "@/services/SocialMediaService";
 import { isDonor, refreshSubscriptionStatus } from "@/composables/useSubscriptionStatus";
 import { presentProPaywall } from '@/utils/proPaywall';
@@ -1183,10 +1211,14 @@ import { syncPrayerWidget } from '@/composables/useWidgetSync'
 import { usePrayerSettings } from '@/composables/usePrayerSettings'
 import PrayerSettingsSheet from '@/components/PrayerSettingsSheet.vue'
 import LazySection from '@/components/LazySection.vue'
+import { visibleSrc as vVisibleSrc } from '@/directives/visibleSrc'
+import { vReveal } from '@/directives/reveal'
+import { productThumbUrl, onProductImageError } from '@/utils/imageHelpers'
 import DailyMissions from "@/components/DailyMissions.vue"
 import YearlySurveyCard from "@/components/survey/YearlySurveyCard.vue"
 import ScanMilestoneSheet from "@/components/scan/ScanMilestoneSheet.vue"
 import { useScanMilestone } from "@/composables/useScanMilestone"
+import TourStep from "@/components/tour/TourStep.vue"
 import { useDailyMissions } from '@/composables/useDailyMissions'
 
 const { withCache } = useHomeData()
@@ -1879,6 +1911,9 @@ async function fetchLatestAnnouncement() {
       .maybeSingle()
 
     if (error || !data) return
+    // Posted before this install existed (e.g. "Update 2.1.0 is here!"): old news for a new
+    // user, and it would cover the Scan button on their very first screen.
+    if (isOlderThanInstall(data.created_at)) return
 
     const dismissedId = localStorage.getItem('last_dismissed_announcement')
     if (dismissedId !== data.id) {
@@ -1924,7 +1959,6 @@ const isDark = ref(document.documentElement.classList.contains('ion-palette-dark
 
 onMounted(async () => {
   loadFavorites()
-  initPhrases()
   startWatching()
   fetchLatestAnnouncement()
   
@@ -2086,7 +2120,8 @@ async function fetchPrayerTimes() {
 
   loadingPrayerTimes.value = false
 
-  syncPrayerWidget(prayerTimes.value)
+  // Only a real position gets a Qibla bearing; the Taipei fallback would show a wrong one.
+  syncPrayerWidget(prayerTimes.value, sharedLocation.value)
 }
 
 const { settings: prayerSettings } = usePrayerSettings()
@@ -2297,6 +2332,19 @@ async function showPrivateInfoAlert(ev?: Event) {
 }
 
 /* ---------------- Data Fetching ---------------- */
+const preloadedImages = new Set<string>()
+// Warms the cache for the next featured card's photo a few seconds into its 10 s turn, so the
+// crossfade is instant without competing with the first screen's own downloads.
+function preloadImageSoon(url: string | null | undefined) {
+  if (!url || preloadedImages.has(url)) return
+  preloadedImages.add(url)
+  setTimeout(() => {
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = url
+  }, 5000)
+}
+
 async function fetchRecentProducts() {
   loadingProducts.value = true
   const data = await withCache('recent_products', async () => {
@@ -2373,11 +2421,6 @@ async function fetchRecentProducts() {
   }
   if (goldData) {
     goldProductPool.value = goldData
-    // Warm the cache for every gold candidate's photo up front, so rotating
-    // the featured slot never shows a blank card while a fresh image loads.
-    goldData.forEach((p: any) => {
-      if (p.image) { const img = new Image(); img.src = p.image }
-    })
   }
   if (data || goldData) {
     updateProductRotation()
@@ -2412,6 +2455,9 @@ function updateProductRotation() {
 
   recentProducts.value = [featured, ...rest]
   localStorage.setItem('home_product_rotation_index', (rotationIndex + 1).toString())
+  // Warm the cache for the next featured photo only, so the crossfade never shows a blank
+  // card. (Warming every gold candidate at once cost a full-size photo each at launch.)
+  if (goldPool.length > 1) preloadImageSoon(productThumbUrl(goldPool[(rotationIndex + 1) % goldPool.length]?.image))
 
   productRotationTimer.value = setTimeout(() => {
     updateProductRotation()
@@ -2494,13 +2540,6 @@ async function fetchRecentLocations() {
   }
   if (goldData) {
     goldLocationPool.value = goldData
-    // Warm the browser cache for every gold candidate's photo up front, so
-    // rotating the featured slot never shows a blank card while a fresh
-    // image loads over the network — by the time its turn comes up the
-    // image is already cached and the crossfade is instant.
-    goldData.forEach((l: any) => {
-      if (l.image) { const img = new Image(); img.src = l.image }
-    })
   }
   if (data || goldData) {
     updateLocationRotation()
@@ -2537,6 +2576,8 @@ function updateLocationRotation() {
 
   recentLocations.value = [featured, ...rest]
   localStorage.setItem('home_location_rotation_index', (rotationIndex + 1).toString())
+  // Warm the cache for the next featured photo only, so its crossfade is instant.
+  if (goldPool.length > 1) preloadImageSoon(goldPool[(rotationIndex + 1) % goldPool.length]?.image)
 
   locationRotationTimer.value = setTimeout(() => {
     updateLocationRotation()
@@ -2810,15 +2851,23 @@ function localized(zh: string | null | undefined, en: string | null | undefined)
 
 /* ---------------- Lifecycle ---------------- */
 
+let leaderboardSectionLoaded = false
+function onLeaderboardSectionLoad() {
+  leaderboardSectionLoaded = true
+  fetchLeaderboard(leaderboardType.value, 10)
+}
+
 async function refreshAllData() {
   console.log('🏠 [Home] Refreshing Priority Data...')
   
   // 🚀 PRIORITY: Load top-of-page content immediately
-  const priorityTasks = [
+  const priorityTasks: Promise<unknown>[] = [
     fetchRecentProducts(),
     fetchHomePartners(),
-    fetchLeaderboard(leaderboardType.value, 10)
   ]
+  // The leaderboard sits at the bottom of Home: its LazySection fetches it the first time it
+  // comes near the screen; after that, coming back to Home refreshes it here.
+  if (leaderboardSectionLoaded) priorityTasks.push(fetchLeaderboard(leaderboardType.value, 10))
   
   if (isAuthenticated.value) {
     priorityTasks.push(fetchProgress())
@@ -2843,9 +2892,29 @@ function clearMilestoneTimer() {
   }
 }
 
+// First-scan tour: shown once Home has settled (the announcement and "10 scans" sheets get
+// their chance first) and only while no sheet covers the Scan card.
+const tourHomeActive = ref(false)
+const tourHomeSettled = ref(false)
+let tourSettleTimer: ReturnType<typeof setTimeout> | null = null
+const tourHomeReady = computed(() =>
+  tourHomeActive.value && tourHomeSettled.value
+  && !(showAnnouncement.value && !!announcement.value)
+  && !showPrayerSettings.value && !selectedUser.value && !milestoneOpen.value)
+
+function clearTourSettleTimer() {
+  if (tourSettleTimer) {
+    clearTimeout(tourSettleTimer)
+    tourSettleTimer = null
+  }
+}
+
 onIonViewDidLeave(() => {
   homeActive = false
   clearMilestoneTimer()
+  tourHomeActive.value = false
+  tourHomeSettled.value = false
+  clearTourSettleTimer()
 })
 
 onIonViewWillEnter(async () => {
@@ -2853,6 +2922,9 @@ onIonViewWillEnter(async () => {
   ActivityLogService.log("home_page_open");
 
   homeActive = true
+  tourHomeActive.value = true
+  clearTourSettleTimer()
+  tourSettleTimer = setTimeout(() => { tourHomeSettled.value = true }, 3000)
   clearMilestoneTimer()
   milestoneTimer = setTimeout(() => {
     void maybeShowScanMilestone({
@@ -2861,7 +2933,7 @@ onIonViewWillEnter(async () => {
   }, 2500)
   
   const { data } = await supabase.auth.getSession()
-  isAuthenticated.value = !!data.session
+  isAuthenticated.value = isMemberSession(data.session) // a guest sees Home as a visitor
 
   refreshAllData()
   fetchPrayerTimes()
@@ -2910,6 +2982,8 @@ function goToSearchAndScan() {
 }
 
 function goQibla() {
+  // iOS only allows motion access from a tap: ask now so the compass starts by itself
+  primeMotionPermission()
   ActivityLogService.log("home_find_qibla_click")
   router.push({ path: '/qibla', query: { from: 'home' } })
 }
@@ -2963,6 +3037,9 @@ async function openProduct(p: any) {
     status: p.status
   });
 
+  // Lets the detail page paint the name, photo and verdict at once (the card shows the thumbnail).
+  const thumb = productThumbUrl(p.image)
+  handOffProduct(p, thumb !== p.image ? thumb : null)
   router.push(`/item/${p.barcode}`);
 }
 
@@ -2974,6 +3051,7 @@ async function openLocation(loc: any) {
     type: loc.type
   });
 
+  handOffPlace(loc) // the card shows the full photo, so the detail page's hero is already cached
   router.push(`/place/${loc.id}`);
 }
 

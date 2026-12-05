@@ -1,4 +1,61 @@
 {
+  "guestScan": {
+    "notice": "Belum masuk: {guest}. Sudah masuk: {free}. Pro: tanpa batas.",
+    "perDay": "{n} scan sehari",
+    "signInTitle": "Masuk untuk scan lagi",
+    "signInButton": "Masuk",
+    "limitReached": "Jatah scan gratis hari ini sudah habis. Masuk untuk scan lagi."
+  },
+  "tabTour": {
+    "search": {
+      "barTitle": "Cari produk",
+      "barBody": "Ketik nama produk atau nomor barcode untuk memeriksa status Halal-nya.",
+      "filterTitle": "Persempit hasil",
+      "filterBody": "Saring menurut toko, kategori atau status Halal, lalu urutkan daftar.",
+      "barcodeTitle": "Pindai barcode",
+      "barcodeBody": "Periksa produk kemasan seketika."
+    },
+    "explore": {
+      "searchTitle": "Cari tempat",
+      "searchBody": "Cari tempat, kawasan, atau jenis makanan.",
+      "locateTitle": "Temukan posisimu",
+      "locateBody": "Ketuk sekali untuk menemukan dan mengikuti posisimu. Ketuk lagi untuk mode navigasi: peta miring dan berputar mengikuti arah gerakmu, dan kamu bisa memilih ikon petamu. Ketuk ketiga kali untuk berhenti.",
+      "viewTitle": "Peta atau daftar",
+      "viewBody": "Beralih antara peta dan daftar tempat."
+    },
+    "trip": {
+      "searchTitle": "Cari perjalanan",
+      "searchBody": "Cari berdasarkan perjalanan, tujuan, atau tema.",
+      "filterTitle": "Saring dan urutkan",
+      "filterBody": "Pilih kategori atau kota, lalu urutkan menurut Baru atau Populer.",
+      "cardTitle": "Siapa penyelenggara perjalanan",
+      "cardBody": "Setiap perjalanan menyebutkan penyedianya. Mitra resmi memiliki label Mitra Resmi."
+    },
+    "store": {
+      "testingTitle": "Toko masih versi uji coba",
+      "testingBody": "Toko sedang diuji coba. Mohon jangan melakukan pembelian sungguhan dulu.",
+      "searchTitle": "Jelajahi toko",
+      "searchBody": "Cari barang dari toko-toko komunitas kami.",
+      "actionsTitle": "Keranjang dan obrolan",
+      "actionsBody": "Keranjangmu ada di sini, begitu juga obrolanmu dengan toko."
+    }
+  },
+  "tour": {
+    "stepLabel": "Langkah {n} dari 3",
+    "stepOf": "Langkah {n} dari {total}",
+    "next": "Lanjut",
+    "skip": "Lewati panduan",
+    "gotIt": "Mengerti",
+    "homeTitle": "Pindai label pertamamu",
+    "homeBody": "Ketuk di sini untuk memeriksa bahan dalam hitungan detik.",
+    "photoTitle": "Ambil foto",
+    "photoBody": "Arahkan kamera ke daftar bahan di kemasan, lalu ketuk tombol rana.",
+    "verdictTitle": "Arti warnanya",
+    "verdictHalal": "Halal: Terverifikasi halal.",
+    "verdictMuslimFriendly": "Ramah Muslim: Tidak ditemukan bahan haram. Belum bersertifikat resmi.",
+    "verdictSyubhah": "Syubhah: Meragukan. Periksa dulu sebelum membeli.",
+    "verdictHaram": "Haram: Mengandung bahan haram."
+  },
   "business": {
     "claim": {
       "action": "Klaim bisnis ini",
@@ -400,6 +457,8 @@
     "continueWithGoogle": "Lanjutkan dengan Google",
     "continueWithApple": "Lanjutkan dengan Apple",
     "continueWithLine": "Lanjutkan dengan LINE",
+    "continueWithEmail": "Lanjutkan dengan email",
+    "byContinuing": "Dengan melanjutkan, kamu menyetujui {privacy} dan {terms} kami.",
     "agreeToTerms": "Saya menyetujui {privacy} dan {terms}",
     "privacyPolicy": "Kebijakan Privasi",
     "termsOfService": "Ketentuan Layanan",
@@ -416,7 +475,32 @@
     "confirmPassword": "Konfirmasi Kata Sandi",
     "signUpSuccessTitle": "Pendaftaran Berhasil",
     "signUpSuccessMessage": "Silakan periksa email Anda untuk mengonfirmasi akun Anda sebelum masuk.",
-    "invalidCredentials": "Email atau kata sandi itu sepertinya tidak cocok. Coba lagi atau atur ulang kata sandi Anda."
+    "invalidCredentials": "Email atau kata sandi itu sepertinya tidak cocok. Coba lagi atau atur ulang kata sandi Anda.",
+    "gate": {
+      "scanLoginTitle": "Masuk untuk scan bahan",
+      "scanSignUpTitle": "Buat akun untuk mulai scan",
+      "scanSubtitle": "Tidak bisa membaca labelnya? Arahkan kamera ke daftar bahan dan lihat status Halal dalam hitungan detik.",
+      "orUseEmail": "atau pakai email"
+    },
+    "verifyEmail": {
+      "title": "Cek email kamu",
+      "message": "Kami mengirim kode ke {email}. Masukkan di sini untuk menyelesaikan pendaftaran.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "Kode verifikasi",
+      "verify": "Verifikasi dan lanjutkan",
+      "resend": "Kirim kode baru",
+      "resendIn": "Kirim kode baru dalam {seconds} dtk",
+      "resent": "Kode baru terkirim. Cek kotak masuk dan folder spam.",
+      "linkHint": "Kamu juga bisa mengetuk tautan di email.",
+      "invalidCode": "Kode itu tidak berhasil. Periksa lagi, atau kirim kode baru.",
+      "notConfirmed": "Email kamu belum dikonfirmasi.",
+      "enterCode": "Masukkan kode"
+    },
+    "passwordRules": {
+      "length": "Minimal {min} karakter",
+      "notCommon": "Bukan kata sandi umum (seperti 12345678)",
+      "weak": "Kata sandi itu terlalu mudah ditebak. Coba yang lebih panjang, atau gabungkan kata dan angka."
+    }
   },
   "updatePassword": {
     "title": "Setel Kata Sandi Baru",
@@ -562,6 +646,14 @@
     "pro": "Pro"
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "Alasannya",
+      "whatToDo": "Yang bisa dilakukan",
+      "syubhahAction": "Cari logo halal di kemasan, atau tanya ke toko sebelum membeli.",
+      "haramAction": "Sebaiknya jangan dibeli.",
+      "readAbout": "Baca tentang {name}",
+      "generic": "Ditandai karena label mencantumkan {names}."
+    },
     "title": "Scan Komposisi",
     "aiErrors": {
       "unavailable": "Penjelasan AI sedang tidak tersedia. Silakan coba lagi nanti.",
@@ -570,6 +662,10 @@
       "signIn": "Silakan masuk untuk menggunakan penjelasan AI."
     },
     "todayScans": "Scan Hari Ini: {used} / {total}",
+    "firstScan": {
+      "title": "Scan pertama selesai",
+      "message": "Mantap! Coba lagi di label berikutnya yang tidak bisa kamu baca."
+    },
     "help": "Cara kerja",
     "tips": {
       "title": "Tips: Cara Scan yang Benar",
@@ -696,6 +792,11 @@
         "motivationQuote": "Membantu sesama adalah perbuatan mulia: \"Tolong-menolonglah kamu dalam (mengerjakan) kebajikan dan takwa\" (QS. Al-Ma'idah: 2). Nabi (SAW) bersabda: \"Sebaik-baik manusia adalah yang paling bermanfaat bagi orang lain.\" (At-Tabrani)"
       },
       "tapToEnlarge": "Cubit atau ketuk dua kali untuk memperbesar",
+      "tapForFullscreen": "Ketuk untuk layar penuh, cubit atau ketuk dua kali untuk memperbesar",
+      "viewFullscreen": "Lihat foto layar penuh",
+      "closeFullscreen": "Tutup foto layar penuh",
+      "showMore": "Tampilkan {count} lagi",
+      "showLess": "Tampilkan lebih sedikit",
       "alreadyInDb": "Sudah ada di database kami",
       "nameMatch": "{percent}% nama cocok",
       "ingredientsMatch": "{percent}% bahan cocok",
@@ -704,7 +805,6 @@
       "verifiedListing": "Listing terverifikasi: {name}"
     },
     "toast": {
-      "ok": "✅ Komposisi berhasil diekstrak!",
       "error": "Terjadi kesalahan.",
       "copied": "Berhasil disalin"
     },
@@ -751,6 +851,16 @@
       "finalizing": "Finalizing...",
       "failed": "Failed"
     },
+    "scanProgress": {
+      "s1": { "title": "Mengunggah foto", "sub": "Mengirim label yang dipotong untuk dianalisis" },
+      "s2": { "title": "Membaca label", "sub": "Memindai gambar dan mengambil teksnya" },
+      "s3": { "title": "Memahami teks", "sub": "Membersihkan dan menerjemahkan bahan" },
+      "s4": {
+        "title": "Memeriksa bahan",
+        "sub": "Mencocokkan teks dengan bahan yang dikenal",
+        "subCount": "Mencocokkan teks dengan {count} bahan yang dikenal"
+      }
+    },
     "failure": {
       "title": "Kami tidak bisa membaca label ini",
       "empty": "Daftar bahan tidak ditemukan pada foto itu.",
@@ -760,7 +870,8 @@
       "tip1": "Bidik hanya daftar bahan hingga memenuhi bingkai",
       "tip2": "Gunakan cahaya yang cukup dan pegang ponsel dengan stabil",
       "tip3": "Hindari pantulan cahaya pada kemasan mengilap",
-      "retry": "Coba lagi"
+      "retry": "Coba lagi",
+      "tryBarcode": "Scan barcode saja"
     },
     "errors": {
       "ocrFailed": "OCR analysis failed. Please try again with a clearer photo.",
@@ -1000,6 +1111,18 @@
     "campusRadiusTitle": "{name} Muslim-friendly Campus",
     "walkingRadius": "3 km (~40 min walk)",
     "userLocationTitle": "You are here",
+    "navModeSwitching": "Beralih ke mode navigasi",
+    "navModeStart": "Mulai mode navigasi",
+    "navModeExit": "Keluar dari mode navigasi",
+    "navIconTitle": "Ikon peta",
+    "navIcon": {
+      "arrow": "Panah",
+      "dot": "Titik",
+      "car": "Mobil",
+      "scooter": "Motor",
+      "bike": "Sepeda",
+      "walk": "Jalan kaki"
+    },
     "locating": "Mencari lokasi Anda...",
     "gettingFix": "Mendapatkan posisi...",
     "searchWait": "Harap tunggu...",
@@ -1059,10 +1182,17 @@
     "loadingMoreNews": "Memuat berita lainnya..."
   },
   "settings": {
+    "replayTour": "Ulangi panduan",
     "title": "Pengaturan",
     "appearance": "Tampilan",
     "privacy": "Privasi",
     "darkMode": "Mode Gelap",
+    "mapColor": "Warna peta",
+    "mapColorAuto": "Otomatis (gelap setelah matahari terbenam)",
+    "mapColorApp": "Sama dengan aplikasi",
+    "mapColorLight": "Selalu terang",
+    "mapColorDark": "Selalu gelap",
+    "mapColorNote": "Perubahan pada peta muncul saat Anda membuka aplikasi lagi.",
     "publicProfile": "Profil Publik",
     "publicProfileNote": "Tampilkan nama dan bio di papan peringkat serta kontribusi. Jika dinonaktifkan, Anda akan tampil sebagai anonim.",
     "language": "Bahasa (Eksperimental)",
@@ -1207,6 +1337,10 @@
       "bio": "Bio",
       "bioPlaceholder": "Tulis bio singkat...",
       "consentTitle": "Saya mengerti bahwa:",
+      "quickSetupTitle": "Hampir selesai",
+      "quickSetupSubtitle": "Satu langkah singkat, lalu kamu siap.",
+      "quickSetupLaterHint": "Foto, bio, dan lainnya bisa ditambahkan nanti di Ubah Profil.",
+      "quickSetupContinue": "Lanjutkan",
       "consentContent1": "Tanggal lahir, kewarganegaraan, dan jenis kelamin hanya digunakan untuk statistik anonim dan tidak dibagikan publik.",
       "consentContent2": "Bio saya mungkin terlihat publik jika saya mengaktifkan \"Tampilkan nama saya di papan peringkat\".",
       "save": "Simpan",
@@ -1466,6 +1600,7 @@
     "poweredByDescription": "Penerbitan platform, pendaftaran, dan kebutuhan operasional Halal Formosa di Taiwan didukung oleh YiQi Global Consulting (藝啟文創行銷有限公司)."
   },
   "addProduct": {
+    "retake": "Ambil ulang",
     "title": "Tambah Produk",
     "editTitle": "Ubah Produk",
     "sections": {
@@ -1514,6 +1649,13 @@
     "otherStoreNamePlaceholder": "Toko mana yang menjualnya? mis. Carrefour Zhongshan",
     "frontImage": "Gambar Depan",
     "backImage": "Gambar Belakang",
+    "backPhoto": {
+      "title": "Foto belakang (disimpan bersama produk)",
+      "label": "Foto belakang",
+      "edit": "Ubah foto belakang",
+      "add": "Tambah foto",
+      "empty": "Belum ada foto belakang. Tambahkan untuk menyimpan produk."
+    },
     "photoActions": {
       "takePhoto": "Kamera",
       "uploadPhoto": "Unggah",
@@ -1543,7 +1685,6 @@
     "update": "Perbarui",
     "submitting": "Mengirim produk...",
     "submitSuccess": "Produk berhasil dikirim!",
-    "ocrSuccess": "✅ Komposisi berhasil diekstrak!",
     "errors": {
       "loginRequired": "Anda harus masuk untuk mengirim produk.",
       "nameRequired": "Nama produk wajib diisi.",
@@ -1705,7 +1846,38 @@
     "enableButton": "Aktifkan Kompas",
     "error": "Tidak dapat menginisialisasi kompas.",
     "facing": "Anda sedang menghadap Kiblat",
-    "noSensor": "Sensor kompas tidak aktif di perangkat ini. Gunakan arah derajat di atas."
+    "noSensor": "Sensor kompas tidak aktif di perangkat ini. Gunakan arah derajat di atas.",
+    "turnRight": "Putar ke kanan {deg}°",
+    "turnLeft": "Putar ke kiri {deg}°",
+    "locating": "Mencari lokasi Anda…",
+    "locationError": "Kami memerlukan lokasi Anda untuk menghitung arah kiblat.",
+    "retry": "Coba lagi",
+    "denied": "Akses gerakan ditolak. Izinkan di Pengaturan, atau gunakan matahari di kompas untuk menemukan kiblat.",
+    "manualHint": "Kompas tidak terdeteksi. Geser kompas hingga penanda matahari mengarah ke matahari sebenarnya.",
+    "manualNoSun": "Kompas tidak terdeteksi. Hadap {deg}° dari utara dengan bantuan peta atau penanda.",
+    "distance": "Jarak ke Ka'bah",
+    "correction": "Koreksi magnetik",
+    "accuracy": "Akurasi kompas",
+    "accHigh": "Tinggi",
+    "accMedium": "Sedang",
+    "accLow": "Rendah",
+    "location": "Lokasi",
+    "locGps": "GPS ±{m} m",
+    "locCached": "Terakhir diketahui",
+    "calibrateTitle": "Kalibrasi kompas Anda",
+    "calibrateBody": "Gerakkan ponsel membentuk angka 8 beberapa kali, jauh dari logam dan magnet.",
+    "dismiss": "Selesai",
+    "sunCheck": "Cek matahari: matahari di kompas harus mengarah ke matahari sebenarnya. Jika tidak, menjauhlah dari logam atau magnet.",
+    "tip": "Untuk akurasi terbaik, lepas casing magnetik dan jauhi logam, speaker, dan mobil.",
+    "dialLabel": "Kompas kiblat",
+    "refresh": "Segarkan kompas",
+    "tapToStart": "Ketuk di mana saja untuk memulai kompas",
+    "arButton": "Tampilan AR",
+    "arTitle": "Kiblat AR",
+    "arMatHint": "Bentangkan sajadah mengikuti arah panah",
+    "arCameraError": "kamera tidak tersedia",
+    "arMakkah": "Makkah",
+    "arClose": "Tutup"
   },
   "savedItems": {
     "freeTier": "Penggunaan Paket Gratis",
@@ -2771,7 +2943,24 @@
       "ocrOff": "MATIKAN kewajiban login? Siapa pun bisa memakai layanan pembaca teks tanpa akun.",
       "storeLinks": "Tautan toko",
       "readOnly": "Pengaturan lain",
-      "readOnlyHelp": "Hanya baca di sini."
+      "readOnlyHelp": "Hanya baca di sini.",
+      "guestScan": "Scan tamu",
+      "guestEnabledTitle": "Scan tamu (satu scan gratis tanpa akun)",
+      "guestEnabledHelp": "Setiap scan tamu memakai uang sungguhan (pembaca teks dan terjemahan Google, sampai batas harian). Nyalakan hanya setelah pemilik mengonfirmasi biayanya.",
+      "guestOn": "NYALAKAN scan tamu? Setiap scan tamu memakai uang sungguhan, sampai batas harian. Lanjutkan hanya jika pemilik sudah mengonfirmasi biayanya.",
+      "guestOff": "Matikan scan tamu? Pengunjung akan diminta masuk sebelum scan.",
+      "guestCapTitle": "Batas harian, semua tamu",
+      "guestCapHelp": "Jumlah maksimum panggilan pembaca teks berbayar dari tamu per hari UTC untuk semua tamu. 0 berarti tidak ada. Ini batas pengeluaran.",
+      "guestPerDayTitle": "Scan per tamu per hari",
+      "guestPerDayHelp": "Scan berhasil per tamu dan per perangkat setiap hari UTC, 1 sampai 5. Ditampilkan ke pengguna di baris batas scan.",
+      "guestIpTitle": "Scan per jaringan per hari",
+      "guestIpHelp": "Scan tamu berhasil per alamat jaringan setiap hari UTC.",
+      "wholeNumberInvalid": "Gunakan bilangan bulat, 0 atau lebih",
+      "perDayInvalid": "Gunakan bilangan bulat dari 1 sampai 5",
+      "default": "Bawaan: {v}",
+      "off": "mati",
+      "guestMissing": "Belum disiapkan. Pengaturan ini muncul setelah perubahan database scan tamu diterapkan.",
+      "confirmNumber": "Ubah \"{label}\" menjadi {value}?"
     },
     "health": {
       "title": "Kesehatan sistem",
@@ -3037,9 +3226,12 @@
     "redeem": {
       "title": "Tukarkan kode",
       "action": "Tukarkan kode",
-      "hint": "Ketik atau pindai kode pelanggan untuk menandainya telah dipakai.",
+      "hint": "Ketik atau pindai kode pelanggan. Periksa detailnya, lalu tandai telah dipakai.",
       "placeholder": "mis. MRMO-7K4Q-X9MP",
-      "button": "Tukarkan",
+      "check": "Periksa",
+      "checkFailed": "Kode tidak dapat diperiksa. Coba lagi.",
+      "valid": "Kode berlaku dan belum dipakai.",
+      "confirm": "Tandai telah dipakai",
       "scan": "Pindai QR",
       "stopScan": "Berhenti memindai",
       "success": "Kode diterima",
@@ -3053,8 +3245,10 @@
       "generic": "Tidak dapat menukarkan kode. Silakan coba lagi.",
       "cameraDenied": "Kamera tidak tersedia. Ketik kodenya saja.",
       "undo": "Batalkan",
-      "undoTitle": "Batalkan penukaran ini?",
-      "undoBody": "{code} akan dapat dipakai lagi. Lakukan hanya jika kode ini ditukarkan karena kesalahan.",
+      "undoTitle": "Tandai kode ini belum dipakai?",
+      "undoBody": "Lakukan hanya jika kode ditukarkan karena kesalahan. Pelanggan akan bisa memakai {code} lagi.",
+      "undoKeep": "Tetap terpakai",
+      "undoConfirm": "Tandai belum dipakai",
       "undone": "Penukaran dibatalkan",
       "undoneDetail": "{code} dapat dipakai lagi.",
       "errWindow": "Batas waktu pembatalan (10 menit) sudah lewat. Hubungi Halal Formosa untuk memperbaikinya.",

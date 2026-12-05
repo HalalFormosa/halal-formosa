@@ -57,7 +57,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import {
   IonTabBar, IonTabButton, IonTabs, IonLabel, IonIcon, IonRouterOutlet, IonPage
 } from '@ionic/vue'
@@ -68,10 +68,14 @@ import {
   bagHandleOutline
 } from 'ionicons/icons'
 import { supabase } from '@/plugins/supabaseClient'
+import { isMemberSession } from '@/utils/guestAwareness'
 import { useDailyMissions } from '@/composables/useDailyMissions'
 import { useNotifications } from '@/composables/useNotifications'
+import { scheduleExploreWarmUp } from '@/services/explorePlaces'
+import { scheduleRoutePrefetch } from '@/services/routePrefetch'
 
 const route = useRoute()
+const router = useRouter()
 
 const { missions, allCompleted, claimedBonus, fetchProgress } = useDailyMissions()
 const { totalUnreadCount } = useNotifications()
@@ -88,6 +92,7 @@ const isAuthenticated = ref(false)
 const profilePic = ref<string | null>(null)
 
 let authSub: any = null
+let stopRoutePrefetch: (() => void) | null = null
 
 async function syncSession(session?: any) {
   if (!session) {
@@ -95,8 +100,9 @@ async function syncSession(session?: any) {
     session = res.data.session
   }
 
-  isAuthenticated.value = !!session
-  profilePic.value = session?.user?.user_metadata?.avatar_url ?? null
+  // A guest (anonymous scan session) is shown and treated like a visitor (no missions or points)
+  isAuthenticated.value = isMemberSession(session)
+  profilePic.value = isAuthenticated.value ? session?.user?.user_metadata?.avatar_url ?? null : null
 
   if (isAuthenticated.value) {
     fetchProgress()
@@ -104,6 +110,14 @@ async function syncSession(session?: any) {
 }
 
 onMounted(async () => {
+  // Get the Explore tab ready (Maps library, and nearby places on a fresh
+  // install) once the first screen has settled, so its first open is instant.
+  scheduleExploreWarmUp()
+  // Then load the code of the pages people open next (place and product
+  // details, scan, profile, other tabs) at idle moments, so the first tap on
+  // them doesn't wait for their chunk. Code only, no data.
+  stopRoutePrefetch = scheduleRoutePrefetch(router)
+
   await syncSession()
 
   const { data } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -115,6 +129,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   authSub?.unsubscribe()
+  stopRoutePrefetch?.()
 })
 </script>
 
@@ -153,6 +168,7 @@ ion-tabs > ion-router-outlet {
   justify-content: center;
   align-items: center;
   gap: 6px;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
 }
 
 ion-tab-button {
@@ -224,5 +240,14 @@ ion-tab-button ion-label {
   border: 2px solid var(--card-bg);
   box-shadow: 0 0 5px rgba(var(--ion-color-danger-rgb), 0.5);
   z-index: 10001; /* Stay above ion-modal sheet */
+}
+</style>
+
+<!-- Not scoped on purpose: the class is on <body>, set by ExploreView while navigation mode is on -->
+<style>
+body.explore-nav-active #footer-tabs {
+  transform: translateY(calc(100% + 40px));
+  opacity: 0;
+  pointer-events: none;
 }
 </style>

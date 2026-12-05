@@ -1,0 +1,138 @@
+import { supabase } from '@/plugins/supabaseClient'
+import type {
+  AdminCommunityRow, AdminQueueEvent, ApplyCommunityInput, CommunityLimits, CommunityPage, CommunityStatus,
+  EventFormInput, EventListItem, ManagedEvent, MyCommunity,
+} from '@/types/Events'
+
+/**
+ * Error codes the Events RPCs raise (the exception text IS the code). The UI shows `events.errors.<code>`;
+ * unknown codes fall back to the generic error.
+ */
+export const EVENT_ERROR_CODES = [
+  'not_authenticated', 'not_allowed', 'community_not_found', 'community_not_verified', 'invalid_name', 'invalid_type',
+  'too_many_applications', 'parent_required', 'teacher_required', 'invalid_proof_path', 'reason_required',
+  'invalid_status', 'invalid_plan', 'manager_limit_reached', 'user_not_found', 'last_owner', 'event_not_found',
+  'event_limit_reached', 'event_locked', 'locked_after_approval', 'invalid_title', 'audience_required', 'invalid_food',
+  'invalid_times', 'venue_required', 'venue_not_found', 'invalid_cover_path', 'confirmation_required',
+  'prayer_break_required', 'female_contact_required', 'not_a_draft', 'invalid_decision',
+] as const
+
+/** The error code of a failed RPC, or null when it is not one of ours. */
+export function eventErrorCode(err: unknown): string | null {
+  const msg = (err as { message?: string } | null)?.message
+  return msg && (EVENT_ERROR_CODES as readonly string[]).includes(msg) ? msg : null
+}
+
+async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.rpc(fn, args)
+  if (error) throw error
+  return data as T
+}
+
+const clean = (v: string | null | undefined) => (v ?? '').trim()
+
+export const EventsService = {
+  // ---- communities ----
+  applyCommunity: (i: ApplyCommunityInput) =>
+    rpc<string>('apply_community', {
+      p_name: i.name, p_type: i.type, p_city: clean(i.city), p_campus: clean(i.campus), p_languages: i.languages,
+      p_about: clean(i.about), p_instagram: clean(i.instagram), p_line: clean(i.line), p_website: clean(i.website),
+      p_location_id: null, p_parent_slug: clean(i.parentSlug) || null, p_teacher_name: clean(i.teacherName),
+      p_proof_paths: i.proofPaths,
+    }),
+
+  getCommunity: (slug: string) => rpc<CommunityPage | null>('get_community', { p_slug: slug }),
+
+  follow: (id: string) => rpc<null>('follow_community', { p_id: id }),
+  unfollow: (id: string) => rpc<null>('unfollow_community', { p_id: id }),
+
+  /** Communities the signed-in user manages (RLS limits the rows; column grants require named columns). */
+  async myCommunities(): Promise<MyCommunity[]> {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return []
+    const { data: rows, error: e1 } = await supabase.from('community_managers').select('community_id').eq('user_id', user.id)
+    if (e1) throw e1
+    const ids = (rows ?? []).map((r: { community_id: string }) => r.community_id)
+    if (!ids.length) return []
+    const { data, error } = await supabase.from('communities')
+      .select('id, slug, name, type, status, plan, review_note').in('id', ids).order('name')
+    if (error) throw error
+    return (data ?? []) as MyCommunity[]
+  },
+
+  /** A community by id, via the public RPC route (the form only needs its slug, type and teacher). */
+  async communityBasics(id: string): Promise<CommunityPage | null> {
+    const { data, error } = await supabase.from('communities').select('slug').eq('id', id).maybeSingle()
+    if (error) throw error
+    return data ? this.getCommunity((data as { slug: string }).slug) : null
+  },
+
+  getLimits: (communityId: string) => rpc<CommunityLimits>('get_my_community_limits', { p_id: communityId }),
+
+  /** Verified communities that can be the parent of a study circle. */
+  async parentOptions(): Promise<{ slug: string; name: string }[]> {
+    const { data, error } = await supabase.from('communities')
+      .select('slug, name, type').eq('status', 'verified').neq('type', 'study_circle').order('name').limit(200)
+    if (error) throw error
+    return (data ?? []) as { slug: string; name: string }[]
+  },
+
+  // ---- events (organizer) ----
+  saveEvent: (e: EventFormInput) =>
+    rpc<string>('save_event', {
+      p_id: e.id, p_community_id: e.communityId, p_title: clean(e.title), p_description: clean(e.description),
+      p_starts_at: e.startsAt, p_ends_at: e.endsAt, p_location_id: e.locationId, p_venue_text: clean(e.venueText),
+      p_lat: e.lat, p_lng: e.lng, p_audience: e.audience, p_languages: e.languages, p_food: e.food,
+      p_fee_text: clean(e.feeText), p_prayer_overlap: e.prayerOverlap, p_prayer_break: clean(e.prayerBreak),
+      p_teacher_name: clean(e.teacherName), p_cover_path: null, p_room_details: clean(e.roomDetails),
+      p_repeat_weeks: e.repeatWeeks,
+    }),
+  /** Returns 'approved' or 'pending'. */
+  submitEvent: (eventId: string, confirmed: boolean) => rpc<'approved' | 'pending'>('submit_event', { p_event_id: eventId, p_confirmed: confirmed }),
+  cancelEvent: (eventId: string, reason: string) => rpc<null>('cancel_event', { p_event_id: eventId, p_reason: clean(reason) }),
+  myCommunityEvents: (communityId: string) => rpc<ManagedEvent[]>('get_my_community_events', { p_community_id: communityId }),
+
+  /** The event as the organizer saved it (named columns only; flags and reject reason come from myCommunityEvents). */
+  async getEventForEdit(eventId: string) {
+    const { data, error } = await supabase.from('events')
+      .select('id, community_id, title, description, starts_at, ends_at, location_id, venue_text, lat, lng, audience, languages, food, fee_text, prayer_overlap, prayer_break, teacher_name, status, is_weekly')
+      .eq('id', eventId).maybeSingle()
+    if (error) throw error
+    return data
+  },
+
+  // ---- lists ----
+  listEvents: (opts: { from?: string; to?: string; locationId?: number; communityId?: string; audience?: string; language?: string; city?: string; limit?: number } = {}) =>
+    rpc<EventListItem[]>('list_events', {
+      p_from: opts.from ?? new Date().toISOString(),
+      p_to: opts.to ?? new Date(Date.now() + 14 * 86400000).toISOString(),
+      p_location_id: opts.locationId ?? null, p_community_id: opts.communityId ?? null,
+      p_audience: opts.audience ?? null, p_language: opts.language ?? null, p_city: opts.city ?? null,
+      p_limit: opts.limit ?? 100,
+    }),
+
+  // ---- admin ----
+  adminListCommunities: (status: CommunityStatus | null = 'pending') => rpc<AdminCommunityRow[]>('admin_list_communities', { p_status: status }),
+  adminReviewCommunity: (id: string, status: CommunityStatus, note: string) =>
+    rpc<null>('admin_review_community', { p_id: id, p_status: status, p_note: clean(note) || null }),
+  adminSetCommunityPlan: (id: string, plan: string) => rpc<null>('admin_set_community_plan', { p_id: id, p_plan: plan }),
+  adminEventQueue: () => rpc<AdminQueueEvent[]>('admin_list_event_queue'),
+  adminReviewEvent: (id: string, decision: 'approve' | 'reject' | 'hide', reason: string) =>
+    rpc<null>('admin_review_event', { p_event_id: id, p_decision: decision, p_reason: clean(reason) || null }),
+
+  /** A time-limited link to a private proof document (admins only; storage RLS enforces it). */
+  async proofUrl(path: string): Promise<string | null> {
+    const { data } = await supabase.storage.from('claim-proofs').createSignedUrl(path, 3600)
+    return data?.signedUrl ?? null
+  },
+
+  /** Uploads a proof document into the applicant's own folder of the private bucket and returns its path. */
+  async uploadProof(file: File): Promise<string | null> {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return null
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg'
+    const path = `${user.id}/community/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
+    const { error } = await supabase.storage.from('claim-proofs').upload(path, file, { upsert: false })
+    return error ? null : path
+  },
+}
