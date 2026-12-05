@@ -4534,27 +4534,22 @@ const openSaveModal = (place: Place) => {
   color: var(--ion-color-dark);
 }
 
-/* The info window pops in from its pin every time Google creates it */
+/* The info window fades in every time Google creates it */
 .gm-style .gm-style-iw-c,
 .gm-style .gm-style-iw-tc {
-  animation: iw-pop-in 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: iw-pop-in 0.25s ease-out both;
 }
 .gm-style .gm-style-iw-c.iw-pop-out,
 .gm-style .gm-style-iw-tc.iw-pop-out {
-  animation: iw-pop-out 0.2s ease-in both;
+  animation: iw-pop-out 0.15s ease-in both;
 }
-/* scale from the middle of the pin head: the tail tip sits 12px below the card
-   and the 46px pin's head centre is a further ~18px below that tip */
-.gm-style .gm-style-iw-c { transform-origin: 50% calc(100% + 30px); }
-.gm-style .gm-style-iw-tc { transform-origin: 50% calc(100% + 18px); }
 @keyframes iw-pop-in {
-  from { scale: 0.05; opacity: 0; }
-  35% { opacity: 1; }
-  to { scale: 1; opacity: 1; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @keyframes iw-pop-out {
-  from { scale: 1; opacity: 1; }
-  to { scale: 0.2; opacity: 0; }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 .gm-style .gm-style-iw-c.dark-infowindow {
