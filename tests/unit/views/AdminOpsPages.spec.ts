@@ -290,7 +290,7 @@ describe('Operations tools hub', () => {
         const hub = readFileSync('src/views/admin/AdminToolsView.vue', 'utf-8')
         const router = readFileSync('src/router/index.ts', 'utf-8')
         const paths = [...hub.matchAll(/path: '(\/admin\/[a-z-]+)'/g)].map((m) => m[1])
-        expect(paths.length).toBe(10)
+        expect(paths.length).toBe(12)
         for (const p of paths) expect(router).toContain(`path: '${p}'`)
     })
 

@@ -206,6 +206,14 @@ const routes: Array<RouteRecordRaw> = [
     { path: '/business/:locationId/redeem', redirect: '/business/redeem' },
     { path: '/business/:locationId', name: 'BusinessManage', component: () => import('@/views/business/BusinessManageView.vue'), props: true, meta: { requiresAuth: true, requiresStoreAccess: true, noTabs: true, noAds: true } },
 
+    // Communities and Events (organizer side). The server (RLS + RPCs) is the real gate; these only need a login.
+    { path: '/communities', name: 'MyCommunities', component: () => import('@/views/community/MyCommunitiesView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+    { path: '/communities/apply', name: 'ApplyCommunity', component: () => import('@/views/community/ApplyCommunityView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+    { path: '/community/:slug', name: 'Community', component: () => import('@/views/community/CommunityView.vue'), meta: { noAds: true } },
+    { path: '/community/:slug/manage', name: 'CommunityManage', component: () => import('@/views/community/CommunityManageView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+    { path: '/community/:slug/events/new', name: 'EventNew', component: () => import('@/views/community/EventFormView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+    { path: '/event/:id/edit', name: 'EventEdit', component: () => import('@/views/community/EventFormView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+
     { path: '/item/:barcode', name: 'item-details', component: () => import('@/views/search/ItemDetailsView.vue'), meta: { adSpaceId: 'ad-space-item-details', levelPlayAdId: getLevelPlayAdId(import.meta.env.VITE_LEVELPLAY_IOS_ITEM_DETAILS_BANNER_ID, import.meta.env.VITE_LEVELPLAY_ANDROID_ITEM_DETAILS_BANNER_ID) } },
 
     {
@@ -324,6 +332,16 @@ const routes: Array<RouteRecordRaw> = [
         path: '/admin/tools',
         component: () => import('@/views/admin/AdminToolsView.vue'),
         meta: { requiresAuth: true, requiresAdmin: true }
+    },
+    {
+        path: '/admin/communities',
+        component: () => import('@/views/admin/CommunityReviewView.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true, noAds: true }
+    },
+    {
+        path: '/admin/event-review',
+        component: () => import('@/views/admin/EventReviewView.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true, noAds: true }
     },
     {
         path: '/admin/app-versions',

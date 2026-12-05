@@ -385,6 +385,16 @@
               </ion-label>
             </ion-item>
 
+            <ion-item v-if="userEmail" button data-testid="profile-communities" @click="$router.push('/communities')">
+              <div class="icon-box icon-box-shop" slot="start">
+                <ion-icon :icon="icons.peopleOutline" />
+              </div>
+              <ion-label>
+                <h3>{{ $t('events.mine.title') }}</h3>
+                <p>{{ $t('events.mine.menuSubtitle') }}</p>
+              </ion-label>
+            </ion-item>
+
             <ion-item v-if="userEmail && hasOwnedBusinesses" button @click="$router.push('/business')">
               <div class="icon-box icon-box-shop" slot="start">
                 <ion-icon :icon="icons.briefcaseOutline" />

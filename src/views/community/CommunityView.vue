@@ -1,0 +1,151 @@
+<template>
+  <ion-page>
+    <ion-header class="ion-no-border">
+      <app-header :title="community?.name || $t('events.community.title')" show-back back-route="/home" icon="none" />
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <div v-if="loading" class="center"><ion-spinner name="crescent" color="carrot" /></div>
+      <div v-else-if="!community" class="empty" data-testid="community-missing">
+        <h3>{{ $t('events.community.notFound') }}</h3>
+      </div>
+
+      <div v-else class="wrap">
+        <div class="hero">
+          <img v-if="community.logo_url" :src="community.logo_url" class="logo" alt="" />
+          <span v-else class="logo letter">{{ community.name.slice(0, 1).toUpperCase() }}</span>
+          <h1>{{ community.name }}</h1>
+          <p class="meta">
+            <span class="badge" data-testid="verified-badge">{{ $t('events.community.verified') }}</span>
+            {{ $t(`events.type.${community.type}`) }}<template v-if="community.city"> · {{ community.city }}</template>
+            <template v-if="community.campus"> · {{ community.campus }}</template>
+          </p>
+          <p v-if="community.teacher_name" class="meta">{{ $t('events.community.teacher', { name: community.teacher_name }) }}</p>
+          <p class="count">{{ $t('events.community.followers', { n: community.follower_count }) }}</p>
+
+          <div class="actions">
+            <ion-button
+              :color="community.is_following ? 'medium' : 'carrot'" :fill="community.is_following ? 'outline' : 'solid'"
+              mode="md" :disabled="busy" data-testid="follow-btn" @click="toggleFollow"
+            >
+              {{ community.is_following ? $t('events.community.following') : $t('events.community.follow') }}
+            </ion-button>
+            <ion-button v-if="community.can_manage" color="carrot" fill="outline" mode="md" data-testid="manage-btn" @click="router.push(`/community/${community.slug}/manage`)">
+              {{ $t('events.community.manage') }}
+            </ion-button>
+          </div>
+        </div>
+
+        <p v-if="community.about" class="about">{{ community.about }}</p>
+
+        <div v-if="community.languages.length" class="chips">
+          <span v-for="l in community.languages" :key="l" class="chip">{{ $t(`events.language.${l}`, l) }}</span>
+        </div>
+
+        <div class="links">
+          <a v-if="community.instagram_url" :href="community.instagram_url" target="_blank" rel="noopener">Instagram</a>
+          <a v-if="community.line_url" :href="community.line_url" target="_blank" rel="noopener">LINE</a>
+          <a v-if="community.website" :href="community.website" target="_blank" rel="noopener">{{ $t('events.apply.website') }}</a>
+        </div>
+        <p class="note">{{ $t('events.community.noChat') }}</p>
+
+        <p class="section">{{ $t('events.community.upcoming') }}</p>
+        <p v-if="!events.length" class="muted" data-testid="community-no-events">{{ $t('events.community.noEvents') }}</p>
+        <div v-for="e in events" :key="e.id" class="event" :data-testid="`event-${e.id}`">
+          <strong>{{ e.title }}</strong>
+          <span class="when">{{ formatEventWhen(e.starts_at, e.ends_at, locale) }}</span>
+          <span class="where">{{ e.venue_text }}</span>
+          <span class="tags">
+            <span class="chip">{{ $t(`events.audience.${e.audience}`) }}</span>
+            <span class="chip">{{ $t(`events.food.${e.food}`) }}</span>
+            <span v-if="e.fee_text" class="chip">{{ e.fee_text }}</span>
+          </span>
+          <span v-if="e.prayer_break" class="prayer">🕌 {{ e.prayer_break }}</span>
+        </div>
+      </div>
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { IonPage, IonHeader, IonContent, IonButton, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
+import AppHeader from '@/components/AppHeader.vue'
+import { EventsService } from '@/services/EventsService'
+import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
+import { supabase } from '@/plugins/supabaseClient'
+import type { CommunityPage, EventListItem } from '@/types/Events'
+
+const route = useRoute()
+const router = useRouter()
+const { locale } = useI18n()
+const { showError } = useEventsUi()
+
+const community = ref<CommunityPage | null>(null)
+const events = ref<EventListItem[]>([])
+const loading = ref(true)
+const busy = ref(false)
+
+async function load() {
+  try {
+    community.value = await EventsService.getCommunity(String(route.params.slug))
+    if (community.value) {
+      events.value = await EventsService.listEvents({ communityId: community.value.id, to: new Date(Date.now() + 60 * 86400000).toISOString() })
+    }
+  } catch (e) {
+    await showError(e)
+  } finally {
+    loading.value = false
+  }
+}
+onIonViewWillEnter(load)
+
+async function toggleFollow() {
+  if (!community.value || busy.value) return
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) { router.push({ path: '/login', query: { redirect: route.fullPath } }); return }
+  busy.value = true
+  try {
+    if (community.value.is_following) {
+      await EventsService.unfollow(community.value.id)
+      community.value.is_following = false
+      community.value.follower_count = Math.max(0, community.value.follower_count - 1)
+    } else {
+      await EventsService.follow(community.value.id)
+      community.value.is_following = true
+      community.value.follower_count += 1
+    }
+  } catch (e) {
+    await showError(e)
+  } finally {
+    busy.value = false
+  }
+}
+</script>
+
+<style scoped>
+.center { display: flex; justify-content: center; padding: 40px 0; }
+.empty { text-align: center; padding: 40px 0; color: var(--ion-color-medium); }
+.wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 32px; }
+.hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.logo { width: 76px; height: 76px; border-radius: 22px; object-fit: cover; }
+.logo.letter { background: var(--ion-color-carrot); color: #000; font-size: 2rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.hero h1 { margin: 8px 0 0; font-size: 1.35rem; font-weight: 800; }
+.meta { margin: 0; color: var(--ion-color-medium); font-size: 0.85rem; }
+.badge { display: inline-block; margin-right: 6px; padding: 2px 9px; border-radius: 999px; background: var(--ion-color-carrot); color: #000; font-size: 0.7rem; font-weight: 800; }
+.count { margin: 2px 0 6px; font-size: 0.82rem; font-weight: 600; }
+.actions { display: flex; gap: 8px; }
+.about { margin: 6px 0 0; line-height: 1.5; white-space: pre-line; }
+.chips, .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 3px 10px; border-radius: 999px; background: rgba(var(--ion-color-carrot-rgb), 0.12); font-size: 0.74rem; font-weight: 600; }
+.links { display: flex; gap: 14px; flex-wrap: wrap; }
+.links a { color: var(--ion-color-carrot-shade, var(--ion-color-carrot)); font-weight: 700; font-size: 0.88rem; }
+.note, .muted { margin: 0; color: var(--ion-color-medium); font-size: 0.78rem; }
+.section { margin: 14px 0 0; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ion-color-carrot); }
+.event { display: flex; flex-direction: column; gap: 3px; padding: 12px; border-radius: 16px; border: 1px solid rgba(127, 127, 127, 0.18); background: var(--ion-card-background, #fff); }
+.when { font-size: 0.82rem; font-weight: 600; }
+.where { font-size: 0.8rem; color: var(--ion-color-medium); }
+.prayer { font-size: 0.78rem; }
+</style>
