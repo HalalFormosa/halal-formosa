@@ -4565,7 +4565,7 @@ button.gm-ui-hover-effect > span {
   align-items: center;
   justify-content: center;
   background: var(--ion-color-carrot);
-  color: #fff;
+  color: var(--ion-color-carrot-contrast); /* same as the filter and list buttons, in light and dark */
   font-size: 22px;
   box-shadow: var(--card-shadow-hover);
   cursor: pointer;
