@@ -356,6 +356,16 @@
         <div class="form-section results-sheet" :class="{ 'no-hero': !croppedPreviewUrl }">
           <!-- What stays on screen under the photo before scrolling -->
           <div ref="peekRef" class="results-peek" @click="peekTouched = true">
+          <!-- First-scan tour, step 3: what the four colours mean, once the verdict has finished animating -->
+          <TourStep
+              step="verdict-colors"
+              :ready="tourColorsReady"
+              selector='[data-tour="verdict-band"]'
+              :n="3"
+              title="tour.verdictTitle"
+              :body="['tour.verdictHalal', 'tour.verdictMuslimFriendly', 'tour.verdictSyubhah', 'tour.verdictHaram']"
+              last
+          />
           <!-- Status & Identity -->
           <VerdictBand
               v-if="displayStatus"
@@ -876,6 +886,7 @@ import { scheduleBannerUpdate } from '@/plugins/admob'
 import { destroyLevelPlayBanner } from '@/lib/levelplay'
 import { onIonViewDidEnter, onIonViewDidLeave } from '@ionic/vue'
 import TourStep from '@/components/tour/TourStep.vue'
+import { advanceTour } from '@/utils/tourState'
 import { useAutoScanStore } from '@/composables/useAutoScanStore'
 import { useNotifier } from "@/composables/useNotifier"
 import { useI18n } from 'vue-i18n'
@@ -988,6 +999,10 @@ onIonViewDidLeave(() => {
   tourViewActive.value = false
   tourPickerShown.value = false
 })
+
+const tourColorsReady = ref(false)
+let tourColorsTimer: ReturnType<typeof setTimeout> | null = null
+
 
 onIonViewDidEnter(() => {
   tourViewActive.value = true
@@ -1199,6 +1214,22 @@ const showIngredientDetails = ref(true)
 const displayStatus = computed(() => {
   return (productFoundInDb.value && matchedDbProduct.value?.status) || autoStatus.value
 })
+
+// Step 3 waits until the verdict has finished animating, so the bubble does not talk over it.
+// A result that arrives while the tour is still on step 2 (a remembered scan method skipped the
+// picker) moves the tour on quietly, so the colours step is not lost.
+watch([currentStep, displayStatus], ([step, status]) => {
+  if (tourColorsTimer) {
+    clearTimeout(tourColorsTimer)
+    tourColorsTimer = null
+  }
+  tourColorsReady.value = false
+  if (step === STEP_RESULTS && status) {
+    advanceTour('scan-photo')
+    tourColorsTimer = setTimeout(() => { tourColorsReady.value = true }, 1500)
+  }
+})
+
 
 function toPercent(ratio: number | null | undefined): number {
   return Math.round(Math.min(1, Math.max(0, ratio ?? 0)) * 100)

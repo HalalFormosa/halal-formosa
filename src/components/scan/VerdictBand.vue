@@ -3,6 +3,7 @@
        cannot be missed. Icon and word as well as colour. -->
   <div
       class="verdict-band"
+      data-tour="verdict-band"
       :class="{ flush }"
       :style="{ background: `var(--ion-color-${style.color})`, color: `var(--ion-color-${style.color}-contrast)` }"
   >

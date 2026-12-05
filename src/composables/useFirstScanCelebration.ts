@@ -3,6 +3,8 @@ import { currentUser } from '@/composables/userProfile'
 import { fireConfetti } from '@/composables/usePoints'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { i18n } from '@/i18n'
+import { getFirstOpenAt } from '@/utils/firstOpen'
+import { currentTourStep } from '@/utils/tourState'
 
 /**
  * A small "you did it" moment on a new user's first successful ingredient scan: the payoff of
@@ -45,6 +47,9 @@ export async function celebrateFirstScan(verdict: string | null | undefined) {
   if (positive && !prefersReducedMotion()) fireConfetti()
 
   ActivityLogService.log('onboarding_first_scan_tip', { step: 'first_scan_celebrated', verdict: verdict ?? null })
+
+  // The tour's colours step is the follow-up on this first result; two messages would collide
+  if (currentTourStep(getFirstOpenAt()) === 'verdict-colors') return
 
   const t = i18n.global.t
   try {
