@@ -6,6 +6,7 @@ e2 result (2026-12-05): called google-ocr as a test guest with a fake `X-Forward
 
 ## Change record (the database audit triggers skip changes made through SQL, so this is the only record)
 - 2026-12-05 about 12:30 UTC: for the real-device test the owner confirmed the three fee confirmations (about $0.011 per scan, cap 2, switch on). `guest_scan_daily_cap` set to `'2'`, then `guest_scan_enabled` set to `'true'`, by SQL through the Supabase connector. To be switched off after the test: `guest_scan_enabled` back to `'false'` and cap back to `'0'`.
+- 2026-12-05 after the real-device test: owner said testing is done. `guest_scan_enabled` set back to `'false'` and `guest_scan_daily_cap` to `'0'` by SQL through the Supabase connector. The 3 test guests and today's allowance rows were deleted. Also that day: `guest_scan_status` gained an optional `p_device` argument (device check before the photo).
 
 ## Where production stands today
 - `enforce_ocr_auth` is `'true'`. Leave it as it is.
