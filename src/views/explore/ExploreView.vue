@@ -3515,6 +3515,7 @@ const showLonePinCard = () => {
   setTimeout(() => bindInfoWindowActions(place), 50)
 }
 
+const CARD_POP_MS = 260 // the card's spring-out (iw-pop-in is 0.32 s) is mostly done before the map moves
 const selectPlace = (place: Place) => {
   nearbyActiveId = null // user took over the info window
   nearbyCloseToken++
@@ -3556,12 +3557,15 @@ const selectPlace = (place: Place) => {
       infoWindow.open(mapInstance, m)
       popInfoWindowIn()
     }
-    // after the card has painted, so the zoom/re-cluster work cannot hold it back
-    requestAnimationFrame(() => setTimeout(() => {
+    // The pin answers the tap at once and the card springs out of it while the pin is still;
+    // the map moves only after that, so the card never grows from a pin that is sliding away.
+    const pinEl = (m.content as HTMLElement | null)?.querySelector?.('.pin') as HTMLElement | null
+    if (pinEl) { pinEl.classList.remove('pin-bump'); void pinEl.offsetWidth; pinEl.classList.add('pin-bump') }
+    setTimeout(() => {
       if (selectedPlace.value?.id !== place.id) return
       moveMap()
       if (!navActive.value) infoWindow?.setOptions({ disableAutoPan: false })
-    }, 0))
+    }, CARD_POP_MS)
     // Wait for DOM to render to attach button listeners
     setTimeout(() => {
       if (selectedPlace.value?.id === place.id) bindInfoWindowActions(place)
@@ -4528,7 +4532,8 @@ const openSaveModal = (place: Place) => {
 .gm-style .gm-style-iw-c { transform-origin: 50% calc(100% + 30px); }
 .gm-style .gm-style-iw-tc { transform-origin: 50% calc(100% + 18px); }
 @keyframes iw-pop-in {
-  from { scale: 0.2; opacity: 0; }
+  from { scale: 0.05; opacity: 0; }
+  35% { opacity: 1; }
   to { scale: 1; opacity: 1; }
 }
 @keyframes iw-pop-out {
@@ -4723,6 +4728,13 @@ button.gm-ui-hover-effect > span {
   position: relative;
   width: 34px;
   height: 46px;
+  transform-origin: 50% 100%;
+}
+.pin.pin-bump { animation: pin-bump 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes pin-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22) translateY(-2px); }
+  100% { transform: scale(1); }
 }
 
 .pin-head {
