@@ -4534,27 +4534,31 @@ const openSaveModal = (place: Place) => {
   color: var(--ion-color-dark);
 }
 
-/* The info window expands out of its pin every time Google creates it */
+/* The info window lands out of its pin every time Google creates it: it rises and grows from
+   the pin head, tilts a little and straightens, overshoots and settles, and sharpens from a
+   soft blur (the motion-graphics feel). Individual transform properties are used so Google's
+   own positioning transform on the wrapper is never touched. */
 .gm-style .gm-style-iw-c,
 .gm-style .gm-style-iw-tc {
-  animation: iw-pop-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: iw-pop-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .gm-style .gm-style-iw-c.iw-pop-out,
 .gm-style .gm-style-iw-tc.iw-pop-out {
   animation: iw-pop-out 0.16s ease-in both;
 }
 /* scale from the middle of the pin head: the tail tip sits 12px below the card and the
-   46px pin's head centre is a further ~18px below that tip. Smooth ease-out, no overshoot. */
+   46px pin's head centre is a further ~18px below that tip. */
 .gm-style .gm-style-iw-c { transform-origin: 50% calc(100% + 30px); }
 .gm-style .gm-style-iw-tc { transform-origin: 50% calc(100% + 18px); }
 @keyframes iw-pop-in {
-  from { scale: 0.15; opacity: 0; }
-  30% { opacity: 1; }
-  to { scale: 1; opacity: 1; }
+  0%   { scale: 0.25; translate: 0 14px; rotate: -3deg; opacity: 0; filter: blur(7px); }
+  45%  { scale: 1.05; translate: 0 -3px; rotate: 0.8deg; opacity: 1; filter: blur(1px); }
+  75%  { scale: 0.99; translate: 0 1px; rotate: -0.2deg; filter: blur(0); }
+  100% { scale: 1; translate: 0 0; rotate: 0deg; opacity: 1; filter: blur(0); }
 }
 @keyframes iw-pop-out {
-  from { scale: 1; opacity: 1; }
-  to { scale: 0.15; opacity: 0; }
+  from { scale: 1; opacity: 1; filter: blur(0); }
+  to { scale: 0.3; opacity: 0; filter: blur(4px); }
 }
 
 .gm-style .gm-style-iw-c.dark-infowindow {
