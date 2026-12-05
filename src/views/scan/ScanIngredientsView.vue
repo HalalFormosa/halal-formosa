@@ -282,7 +282,7 @@
           </div>
 
           <ion-card-content>
-            <ion-button expand="block" color="carrot" style="height: 56px; font-weight: 700;" class="ion-margin-bottom" @click="pickMethod('camera')">
+            <ion-button expand="block" color="carrot" style="height: 56px; font-weight: 700;" class="ion-margin-bottom" data-tour="scan-photo" @click="pickMethod('camera')">
                 <ion-icon slot="start" :icon="cameraOutline" />
                 {{ $t('scanIngredients.scan.takePhoto') }}
             </ion-button>
@@ -326,6 +326,16 @@
               </button>
             </div>
             <LiveVerdictHelpModal v-if="liveVerdictSupported" v-model:open="liveHelpOpen" />
+
+            <!-- First-scan tour, step 2: points at Take photo while the method picker is on screen -->
+            <TourStep
+                step="scan-photo"
+                :ready="tourPhotoReady"
+                selector='[data-tour="scan-photo"]'
+                :n="2"
+                title="tour.photoTitle"
+                body="tour.photoBody"
+            />
           </ion-card-content>
         </ion-card>
       </div>
@@ -864,7 +874,8 @@ import { isNetworkError } from '@/utils/offlineFeedback'
 import { useRouter } from 'vue-router'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import { destroyLevelPlayBanner } from '@/lib/levelplay'
-import { onIonViewDidEnter } from '@ionic/vue'
+import { onIonViewDidEnter, onIonViewDidLeave } from '@ionic/vue'
+import TourStep from '@/components/tour/TourStep.vue'
 import { useAutoScanStore } from '@/composables/useAutoScanStore'
 import { useNotifier } from "@/composables/useNotifier"
 import { useI18n } from 'vue-i18n'
@@ -966,7 +977,21 @@ function shouldAutoLaunch(): boolean {
   return true
 }
 
+// First-scan tour, step 2: shown only while the method picker is what the person is looking at
+// (not when a remembered method sends them straight to the camera).
+const tourViewActive = ref(false)
+const tourPickerShown = ref(false)
+const tourPhotoReady = computed(() =>
+  tourViewActive.value && tourPickerShown.value && currentStep.value === STEP_CAPTURE)
+
+onIonViewDidLeave(() => {
+  tourViewActive.value = false
+  tourPickerShown.value = false
+})
+
 onIonViewDidEnter(() => {
+  tourViewActive.value = true
+  tourPickerShown.value = false
   // Arrived from the mode switcher on Auto Scan / Live Verdict: start what was asked for.
   const requested = takeScanAction()
   if (requested) {
@@ -975,6 +1000,8 @@ onIonViewDidEnter(() => {
     else scanFromGallery()
   } else if (shouldAutoLaunch() && defaultScanMethod.value !== 'ask') {
     startMethod(defaultScanMethod.value)
+  } else {
+    tourPickerShown.value = true
   }
 
   if (currentStep.value === STEP_RESULTS) {

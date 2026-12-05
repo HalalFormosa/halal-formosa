@@ -67,6 +67,14 @@ describe('TourSpotlight', () => {
         expect(w.emitted('target-tap')).toHaveLength(1)
     })
 
+    it('scrolls the target into view so a low button is not off screen', async () => {
+        const scroll = vi.fn()
+        ;(target as any).scrollIntoView = scroll
+        mountIt()
+        await vi.advanceTimersByTimeAsync(200)
+        expect(scroll).toHaveBeenCalledWith({ block: 'center', behavior: 'instant' })
+    })
+
     it('skips forward silently when the target never appears', async () => {
         target.remove()
         const w = mountIt()

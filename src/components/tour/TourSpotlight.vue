@@ -79,6 +79,8 @@ function onTargetTap() {
 
 function attach(el: HTMLElement) {
   target = el
+  // A low button (the carousel above it can push it off a small screen) must be visible to point at
+  el.scrollIntoView?.({ block: 'center', behavior: 'instant' })
   el.addEventListener('click', onTargetTap)
   if (typeof ResizeObserver !== 'undefined') {
     observer = new ResizeObserver(measure)
