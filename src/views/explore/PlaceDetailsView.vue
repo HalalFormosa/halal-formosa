@@ -176,7 +176,7 @@
               <a v-if="place.phone && qc('call')" class="qc-btn" :href="`tel:${place.phone}`" :aria-label="$t('common.call')" @click="logCall">
                 <ion-icon :icon="callOutline" /><span>{{ $t('common.call') }}</span>
               </a>
-              <a v-if="qc('directions')" class="qc-btn" :href="`https://www.google.com/maps/search/?api=1&query=${mapSearchQuery}&center=${place.lat},${place.lng}&zoom=16`" target="_blank" rel="noopener" :aria-label="$t('business.analytics.directions')" @click="logOpenMaps">
+              <a v-if="qc('directions')" class="qc-btn" :href="mapsUrl" target="_blank" rel="noopener" :aria-label="$t('business.analytics.directions')" @click="logOpenMaps">
                 <ion-icon :icon="navigateOutline" /><span>{{ $t('business.analytics.directions') }}</span>
               </a>
               <a v-if="place.instagram && qc('instagram')" class="qc-btn" :href="`https://instagram.com/${place.instagram.replace('@','')}`" target="_blank" rel="noopener" aria-label="Instagram" @click="logInstagram">
@@ -381,7 +381,7 @@
                     size="small"
                     color="carrot"
                     @click="logOpenMaps"
-                    :href="`https://www.google.com/maps/search/?api=1&query=${mapSearchQuery}&center=${place.lat},${place.lng}&zoom=16`"
+                    :href="mapsUrl"
                     target="_blank"
                 >
                   {{ $t('common.open') }}
@@ -1071,6 +1071,7 @@ import { useLocation } from '@/composables/useLocation'
 import { currentUser } from '@/composables/userProfile'
 import { MUSLIM_FACILITIES } from '@/constants/muslimFacilities'
 import FacilityReviewModal from '@/components/FacilityReviewModal.vue'
+import { placeMapsUrl } from '@/utils/mapsLink'
 import type { LocationReview, FacilitySummary } from '@/types/LocationReview'
 
 type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun"
@@ -1489,12 +1490,10 @@ const todayDayLabel = computed(() => {
   return labels[currentDay]
 })
 
-const mapSearchQuery = computed(() => {
-  if (!place.value) return ''
-  const name = place.value.name
-  const address = place.value.address || ''
-  return encodeURIComponent(`${name} ${address}`.trim())
-})
+// same link as the Explore card arrow: name searched around the saved pin
+const mapsUrl = computed(() => place.value
+  ? placeMapsUrl({ name: place.value.name, address: place.value.address, lat: place.value.lat, lng: place.value.lng })
+  : '')
 
 
 /* ---------------- Loading ----------------
