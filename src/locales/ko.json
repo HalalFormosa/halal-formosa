@@ -1,4 +1,19 @@
 {
+  "tour": {
+    "stepLabel": "{n}/3단계",
+    "next": "다음",
+    "skip": "둘러보기 건너뛰기",
+    "gotIt": "알겠어요",
+    "homeTitle": "첫 라벨 스캔하기",
+    "homeBody": "여기를 눌러 몇 초 만에 성분을 확인하세요.",
+    "photoTitle": "사진 찍기",
+    "photoBody": "포장지의 성분 목록에 카메라를 향한 뒤 셔터를 누르세요.",
+    "verdictTitle": "색상의 의미",
+    "verdictHalal": "할랄: 할랄로 확인됨.",
+    "verdictMuslimFriendly": "무슬림 친화적: 하람 성분이 발견되지 않았습니다. 공식 인증은 아닙니다.",
+    "verdictSyubhah": "황혼: 의심스러운 성분이 있습니다. 구매 전에 확인하세요.",
+    "verdictHaram": "하람: 하람 성분이 들어 있습니다."
+  },
   "common": {
     "or": "또는",
     "underConstruction": "공사중",
@@ -633,6 +648,7 @@
     "loadingMoreNews": "더 많은 뉴스 로드 중..."
   },
   "settings": {
+    "replayTour": "튜토리얼 다시 보기",
     "title": "설정",
     "appearance": "모습",
     "privacy": "은둔",

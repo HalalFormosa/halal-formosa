@@ -1,4 +1,19 @@
 {
+  "tour": {
+    "stepLabel": "Langkah {n} daripada 3",
+    "next": "Seterusnya",
+    "skip": "Langkau panduan",
+    "gotIt": "Faham",
+    "homeTitle": "Imbas label pertama anda",
+    "homeBody": "Ketik di sini untuk menyemak bahan dalam beberapa saat.",
+    "photoTitle": "Ambil gambar",
+    "photoBody": "Halakan kamera ke senarai bahan pada bungkusan, kemudian ketik butang rakam.",
+    "verdictTitle": "Maksud warna",
+    "verdictHalal": "Halal: Disahkan halal.",
+    "verdictMuslimFriendly": "mesra muslim: Tiada bahan haram ditemui. Belum disahkan secara rasmi.",
+    "verdictSyubhah": "Syubhah: Meragukan. Semak dahulu sebelum membeli.",
+    "verdictHaram": "Haram: Mengandungi bahan haram."
+  },
   "common": {
     "or": "ATAU",
     "underConstruction": "Dalam Pembinaan",
@@ -633,6 +648,7 @@
     "loadingMoreNews": "Memuatkan lagi berita..."
   },
   "settings": {
+    "replayTour": "Ulang tutorial",
     "title": "tetapan",
     "appearance": "Penampilan",
     "privacy": "Privasi",

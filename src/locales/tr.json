@@ -1,4 +1,19 @@
 {
+  "tour": {
+    "stepLabel": "Adım {n}/3",
+    "next": "İleri",
+    "skip": "Turu atla",
+    "gotIt": "Anladım",
+    "homeTitle": "İlk etiketini tara",
+    "homeBody": "İçindekileri saniyeler içinde kontrol etmek için buraya dokun.",
+    "photoTitle": "Fotoğraf çek",
+    "photoBody": "Kamerayı paketteki içindekiler listesine doğrultun, sonra deklanşöre dokunun.",
+    "verdictTitle": "Renkler ne anlama geliyor",
+    "verdictHalal": "Helal: Helal olduğu doğrulandı.",
+    "verdictMuslimFriendly": "Müslüman dostu: Haram içerik bulunamadı. Resmî olarak belgelenmiş değil.",
+    "verdictSyubhah": "Alacakaranlık: Şüpheli. Satın almadan önce kontrol edin.",
+    "verdictHaram": "Haram: Haram içerik barındırıyor."
+  },
   "common": {
     "or": "VEYA",
     "underConstruction": "Yapım halinde",
@@ -633,6 +648,7 @@
     "loadingMoreNews": "Daha fazla haber yükleniyor..."
   },
   "settings": {
+    "replayTour": "Eğitimi tekrar oynat",
     "title": "Ayarlar",
     "appearance": "Dış görünüş",
     "privacy": "Mahremiyet",

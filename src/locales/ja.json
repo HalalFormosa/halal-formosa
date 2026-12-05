@@ -1,4 +1,19 @@
 {
+  "tour": {
+    "stepLabel": "ステップ {n}/3",
+    "next": "次へ",
+    "skip": "ツアーをスキップ",
+    "gotIt": "わかった",
+    "homeTitle": "最初のラベルをスキャン",
+    "homeBody": "ここをタップすると、数秒で成分をチェックできます。",
+    "photoTitle": "写真を撮る",
+    "photoBody": "パッケージの原材料表にカメラを向けて、シャッターをタップしてください。",
+    "verdictTitle": "色の意味",
+    "verdictHalal": "ハラール: ハラールであることを確認済み。",
+    "verdictMuslimFriendly": "ムスリムフレンドリー: ハラームの成分は見つかりませんでした。正式な認証はありません。",
+    "verdictSyubhah": "夕暮れ: 疑わしい成分があります。購入前に確認してください。",
+    "verdictHaram": "ハラム: ハラームの成分を含んでいます。"
+  },
   "common": {
     "or": "または",
     "underConstruction": "工事中",
@@ -633,6 +648,7 @@
     "loadingMoreNews": "さらにニュースを読み込んでいます..."
   },
   "settings": {
+    "replayTour": "チュートリアルをもう一度見る",
     "title": "設定",
     "appearance": "外観",
     "privacy": "プライバシー",

@@ -1,4 +1,19 @@
 {
+  "tour": {
+    "stepLabel": "Step {n} of 3",
+    "next": "Next",
+    "skip": "Skip tour",
+    "gotIt": "Got it",
+    "homeTitle": "Scan your first label",
+    "homeBody": "Tap here to check the ingredients in seconds.",
+    "photoTitle": "Take a photo",
+    "photoBody": "Point the camera at the ingredient list on the pack, then tap the shutter.",
+    "verdictTitle": "What the colours mean",
+    "verdictHalal": "Halal: Verified halal.",
+    "verdictMuslimFriendly": "Muslim-friendly: No haram ingredients found. Not formally certified.",
+    "verdictSyubhah": "Syubhah: Doubtful. Check before you buy.",
+    "verdictHaram": "Haram: Contains haram ingredients."
+  },
   "common": {
     "or": "OR",
     "sessionExpired": "Your session has expired. Please sign in again.",
@@ -945,6 +960,7 @@
     }
   },
   "settings": {
+    "replayTour": "Replay tutorial",
     "title": "Settings",
     "appearance": "Appearance",
     "privacy": "Privacy",

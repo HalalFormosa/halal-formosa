@@ -1,4 +1,19 @@
 {
+  "tour": {
+    "stepLabel": "Bước {n}/3",
+    "next": "Tiếp",
+    "skip": "Bỏ qua hướng dẫn",
+    "gotIt": "Đã hiểu",
+    "homeTitle": "Quét nhãn đầu tiên của bạn",
+    "homeBody": "Chạm vào đây để kiểm tra thành phần trong vài giây.",
+    "photoTitle": "Chụp ảnh",
+    "photoBody": "Hướng máy ảnh vào danh sách thành phần trên bao bì rồi nhấn nút chụp.",
+    "verdictTitle": "Ý nghĩa của các màu",
+    "verdictHalal": "Halal: Đã xác minh halal.",
+    "verdictMuslimFriendly": "Thân thiện với người Hồi giáo: Không thấy thành phần haram. Chưa được chứng nhận chính thức.",
+    "verdictSyubhah": "Chạng vạng: Đáng ngờ. Hãy kiểm tra trước khi mua.",
+    "verdictHaram": "Haram: Có chứa thành phần haram."
+  },
   "common": {
     "or": "HOẶC",
     "underConstruction": "Đang xây dựng",
@@ -633,6 +648,7 @@
     "loadingMoreNews": "Đang tải thêm tin tức..."
   },
   "settings": {
+    "replayTour": "Xem lại hướng dẫn",
     "title": "Cài đặt",
     "appearance": "Vẻ bề ngoài",
     "privacy": "Sự riêng tư",

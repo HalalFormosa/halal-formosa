@@ -1,4 +1,19 @@
 {
+  "tour": {
+    "stepLabel": "Langkah {n} dari 3",
+    "next": "Lanjut",
+    "skip": "Lewati panduan",
+    "gotIt": "Mengerti",
+    "homeTitle": "Pindai label pertamamu",
+    "homeBody": "Ketuk di sini untuk memeriksa bahan dalam hitungan detik.",
+    "photoTitle": "Ambil foto",
+    "photoBody": "Arahkan kamera ke daftar bahan di kemasan, lalu ketuk tombol rana.",
+    "verdictTitle": "Arti warnanya",
+    "verdictHalal": "Halal: Terverifikasi halal.",
+    "verdictMuslimFriendly": "Ramah Muslim: Tidak ditemukan bahan haram. Belum bersertifikat resmi.",
+    "verdictSyubhah": "Syubhah: Meragukan. Periksa dulu sebelum membeli.",
+    "verdictHaram": "Haram: Mengandung bahan haram."
+  },
   "business": {
     "claim": {
       "action": "Klaim bisnis ini",
@@ -1125,6 +1140,7 @@
     "loadingMoreNews": "Memuat berita lainnya..."
   },
   "settings": {
+    "replayTour": "Ulangi panduan",
     "title": "Pengaturan",
     "appearance": "Tampilan",
     "privacy": "Privasi",
