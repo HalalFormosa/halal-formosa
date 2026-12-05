@@ -3,7 +3,8 @@ import type { IngredientHighlight, OcrWord, HighlightBox } from '@/types/Ingredi
 import { extractIonColor } from '@/utils/ingredientHelpers'
 import { supabase, invokeFunction } from '@/plugins/supabaseClient'
 import { deviceIdHeaders } from '@/utils/deviceIdHeader'
-import { GuestScanRefusedError, guestScanRefusalFromError, isGuestScanRefusedError } from '@/utils/guestScanRefusal'
+import { GuestScanRefusedError, guestRefusalLogReason, guestScanRefusalFromError, isGuestScanRefusedError } from '@/utils/guestScanRefusal'
+import { ActivityLogService } from '@/services/ActivityLogService'
 
 export interface BlacklistPattern {
     pattern: string
@@ -385,15 +386,19 @@ export default function useOcrPipeline(options: OcrPipelineOptions) {
                 12000
             );
 
+            // A guest's translation was refused after their OCR succeeded: keep the scan. Return no
+            // translation (no retry) so the caller falls back to the OCR-provided text, as for any
+            // failed translation.
             const refusal = error ? await guestScanRefusalFromError(error) : null
-            if (refusal) throw new GuestScanRefusedError(refusal, 'google-translate')
+            if (refusal) {
+                ActivityLogService.log('guest_scan_blocked', { reason: guestRefusalLogReason(refusal), stage: 'translate' })
+                return null
+            }
             if (error || !data) {
                 throw new Error(error?.message || 'Empty translation');
             }
             return data.translatedText;
         } catch (e: any) {
-            // Never retry a guest refusal: it would only be refused again.
-            if (isGuestScanRefusedError(e)) throw e
             if (attempt < 2 && e.message !== 'timeout') {
                 console.warn(`Retrying translation (attempt ${attempt + 1})...`);
                 return translateToEnglish(text, attempt + 1);

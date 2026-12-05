@@ -4,7 +4,7 @@ const state = vi.hoisted(() => ({ native: true, getId: vi.fn() }))
 vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => state.native } }))
 vi.mock('@capacitor/device', () => ({ Device: { getId: () => state.getId() } }))
 
-import { deviceIdHeaders, resetDeviceIdCacheForTests } from '@/utils/deviceIdHeader'
+import { DEVICE_ID_TIMEOUT_MS, deviceIdHeaders, resetDeviceIdCacheForTests } from '@/utils/deviceIdHeader'
 
 describe('deviceIdHeaders', () => {
     beforeEach(() => {
@@ -30,5 +30,19 @@ describe('deviceIdHeaders', () => {
         state.getId.mockRejectedValueOnce(new Error('no')).mockResolvedValueOnce({ identifier: 'late' })
         expect(await deviceIdHeaders()).toEqual({})
         expect(await deviceIdHeaders()).toEqual({ 'x-device-id': 'late' })
+    })
+
+    it('gives up after a short wait when the device never answers, and does not keep the hang', async () => {
+        vi.useFakeTimers()
+        try {
+            state.getId.mockReturnValueOnce(new Promise(() => {})).mockResolvedValueOnce({ identifier: 'later' })
+            const pending = deviceIdHeaders()
+            await vi.advanceTimersByTimeAsync(DEVICE_ID_TIMEOUT_MS)
+            expect(await pending).toEqual({})
+            expect(await deviceIdHeaders()).toEqual({ 'x-device-id': 'later' })
+            expect(state.getId).toHaveBeenCalledTimes(2)
+        } finally {
+            vi.useRealTimers()
+        }
     })
 })
