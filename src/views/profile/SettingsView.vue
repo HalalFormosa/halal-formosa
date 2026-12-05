@@ -74,6 +74,25 @@
         </ion-item>
       </ion-list>
 
+      <!-- 🛠️ Admin testing tools (admins only) -->
+      <ion-list v-if="isAdmin" style="border-radius: 12px; margin-top: 20px;">
+        <ion-list-header>
+          <ion-label>{{ $t('settings.adminTools') }}</ion-label>
+        </ion-list-header>
+        <ion-item button :detail="false" lines="full" @click="adminResetTutorial">
+          <ion-label>
+            <h3>{{ $t('settings.adminResetTutorial') }}</h3>
+            <p>{{ $t('settings.adminResetTutorialNote') }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item button :detail="false" lines="none" @click="adminResetNewInstall">
+          <ion-label>
+            <h3>{{ $t('settings.adminResetNewInstall') }}</h3>
+            <p>{{ $t('settings.adminResetNewInstallNote') }}</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+
       <!-- 🔒 Privacy -->
       <ion-list
           v-if="currentUser"
@@ -215,7 +234,8 @@ import {
   researchOptOut,
   setResearchParticipation,
   donorType,
-  userRole
+  userRole,
+  isAdmin
 } from '@/composables/userProfile'
 import { useTheme } from '@/composables/useTheme'
 import { defaultScanMethod, setDefaultScanMethod, type DefaultScanMethod } from '@/composables/useDefaultScanMethod'
@@ -226,6 +246,7 @@ import { useNotifier } from '@/composables/useNotifier'
 import { keyOutline, trashOutline, sparkles, chatboxEllipsesOutline } from 'ionicons/icons'
 import { useRouter } from 'vue-router'
 import { resetTour } from '@/utils/tourState'
+import { markAsNewInstall } from '@/utils/firstOpen'
 import { supabase, signOutExplicitly } from '@/plugins/supabaseClient'
 import { ActivityLogService } from '@/services/ActivityLogService'
 
@@ -250,6 +271,28 @@ const router = useRouter()
 // Restarts the first-scan tour and shows it from Home
 function replayTour() {
   resetTour()
+  router.push('/home')
+}
+
+// Admin testing tools. The toast says what was reset, because nothing else on screen changes.
+async function adminToast(message: string) {
+  const toast = await toastController.create({ message, duration: 3500, position: 'bottom' })
+  await toast.present()
+}
+
+// Tour back to step 1 (marked as a replay, so it shows for any account age), stay on this screen.
+async function adminResetTutorial() {
+  resetTour()
+  void ActivityLogService.log('admin_reset_tutorial')
+  await adminToast(String(t('settings.adminResetTutorialDone')))
+}
+
+// This device counts as a brand-new install: tour from step 1, and old Home announcements are
+// skipped like on a fresh install. Opens Home so the first step shows straight away.
+async function adminResetNewInstall() {
+  markAsNewInstall()
+  void ActivityLogService.log('admin_reset_new_install')
+  await adminToast(String(t('settings.adminResetNewInstallDone')))
   router.push('/home')
 }
 

@@ -968,6 +968,13 @@
   },
   "settings": {
     "replayTour": "Replay tutorial",
+    "adminTools": "Admin testing tools",
+    "adminResetTutorial": "Reset tutorial",
+    "adminResetTutorialNote": "Brings the first-scan tour back to step 1. Stays on this screen.",
+    "adminResetTutorialDone": "Tutorial reset. Open Home to see step 1.",
+    "adminResetNewInstall": "Reset to new-install state",
+    "adminResetNewInstallNote": "This device counts as a fresh install: tour from step 1, old announcements skipped. Opens Home.",
+    "adminResetNewInstallDone": "Reset to a new-install state.",
     "title": "Settings",
     "appearance": "Appearance",
     "privacy": "Privacy",
