@@ -25,6 +25,9 @@
 - **Without GPS,** places are sorted from the map centre.
 - The two Indonesian restaurant filters also show on wide screens.
 
+### Guest scanning (groundwork, not active yet)
+- Groundwork for letting a person scan one ingredient label a day without an account. It is switched off and does not change anything you see today; signed-out users still go to the sign-in page when they tap Scan.
+
 ### Look and language
 - **New launch screen.** The logo appears from the first frame, follows light and dark theme, and opens into the app.
 - **Header buttons** match over photos, including notifications.

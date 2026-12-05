@@ -1,6 +1,6 @@
 # One free scan per day for guests: design
 
-Date: 2026-12-05. Status: DRAFT, waiting for owner approval. Nothing is built. It also needs the three fee confirmations below before anything is switched on (rule: `fee-changes-triple-confirmation`).
+Date: 2026-12-05. Status: implemented on branch `guest-scan`, switched off, waiting on the owner checklist (`2026-12-05-guest-scan-owner-checklist.md`). It also needs the three fee confirmations below before anything is switched on (rule: `fee-changes-triple-confirmation`).
 
 ## Intent and why
 A person who is not signed in can scan one ingredient label per day without creating an account (owner's decision: the same daily reset as the signed-in limit of 5). After that scan they see "Sign in to scan more" and the usual sign-in options.
