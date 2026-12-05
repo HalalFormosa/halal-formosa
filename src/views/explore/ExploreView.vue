@@ -3515,6 +3515,31 @@ const showLonePinCard = () => {
   setTimeout(() => bindInfoWindowActions(place), 50)
 }
 
+// A small burst of four-point sparkles around the tapped pin (carrot and gold only, brand palette).
+// Skipped when the device asks for reduced motion. They remove themselves after the animation.
+const SPARKLE_COLORS = ['#E67E22', '#EA9550', '#FACC15', '#F59E0B']
+const burstSparkles = (marker: google.maps.marker.AdvancedMarkerElement) => {
+  const wrap = marker.content as HTMLElement | null
+  if (!wrap || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  wrap.classList.add('pin-sparkling') // lifts the pin's paint clipping while the sparkles fly
+  const count = 8
+  const made: HTMLElement[] = []
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5
+    const dist = 26 + Math.random() * 16
+    const el = document.createElement('span')
+    el.className = 'pin-spark'
+    el.style.setProperty('--dx', `${Math.round(Math.cos(angle) * dist)}px`)
+    el.style.setProperty('--dy', `${Math.round(Math.sin(angle) * dist)}px`)
+    el.style.setProperty('--s', `${(0.7 + Math.random() * 0.7).toFixed(2)}`)
+    el.style.setProperty('--c', SPARKLE_COLORS[i % SPARKLE_COLORS.length])
+    el.style.animationDelay = `${Math.round(Math.random() * 60)}ms`
+    wrap.appendChild(el)
+    made.push(el)
+  }
+  setTimeout(() => { made.forEach(e => e.remove()); wrap.classList.remove('pin-sparkling') }, 900)
+}
+
 const CARD_MOVE_MAX_MS = 450 // longest the card waits for the map to settle after a pin tap
 const selectPlace = (place: Place) => {
   nearbyActiveId = null // user took over the info window
@@ -3541,28 +3566,35 @@ const selectPlace = (place: Place) => {
   const latOffset = 100 * 360 / (256 * Math.pow(2, targetZoom))
   
   const m = markerMap.get(place.id)
-  // Does the camera have to move? (zoom in, or the pin is well off where the pan would put it)
+  // Does the camera have to move? Only when the map is zoomed far out, or the pin sits where its
+  // card would not fit (too near the top bars / bottom cards / a side). Otherwise the card opens
+  // straight away on the pin and the map stays put (the window's own auto-pan covers any slack).
   let needMove = false
   if (!navActive.value) {
-    const centre = mapInstance.getCenter()
-    const mpp = 156543.03 * Math.cos(place.position.lat * Math.PI / 180) / Math.pow(2, currentZoom)
-    const offPx = centre ? metersBetween({ lat: centre.lat(), lng: centre.lng() }, { lat: place.position.lat + latOffset, lng: place.position.lng }) / mpp : Infinity
-    needMove = targetZoom !== currentZoom || offPx > 40
+    followUser.value = false
+    const bounds = mapInstance.getBounds()
+    if (targetZoom !== currentZoom || !bounds) {
+      needMove = true
+    } else {
+      const ne = bounds.getNorthEast(), sw = bounds.getSouthWest()
+      const ny = (ne.lat() - place.position.lat) / (ne.lat() - sw.lat()) // 0 = top edge, 1 = bottom edge
+      const nx = (place.position.lng - sw.lng()) / (ne.lng() - sw.lng())
+      needMove = ny < 0.3 || ny > 0.78 || nx < 0.12 || nx > 0.88
+    }
   }
   const moveMap = () => {
     if (!mapInstance) return
-    followUser.value = false
     mapInstance.panTo({ lat: place.position.lat + latOffset, lng: place.position.lng })
     mapInstance.setZoom(targetZoom)
   }
   const openCard = () => {
     if (selectedPlace.value?.id !== place.id || !infoWindow || !mapInstance || !m) return
     if (!isCardShowingOn(m)) {
-      infoWindow.setOptions({ disableAutoPan: true }) // the pan above already framed it
+      infoWindow.setOptions({ disableAutoPan: needMove }) // when we moved the map it is already framed
       infoWindow.setContent(buildInfoHtml(place))
       infoWindow.open(mapInstance, m)
       popInfoWindowIn()
-      if (!navActive.value) infoWindow.setOptions({ disableAutoPan: false })
+      if (!navActive.value) setTimeout(() => infoWindow?.setOptions({ disableAutoPan: false }), 600)
     }
     // Wait for DOM to render to attach button listeners
     setTimeout(() => {
@@ -3576,6 +3608,7 @@ const selectPlace = (place: Place) => {
     // pin). When nothing has to move the card opens straight away.
     const pinEl = (m.content as HTMLElement | null)?.querySelector?.('.pin') as HTMLElement | null
     if (pinEl) { pinEl.classList.remove('pin-bump'); void pinEl.offsetWidth; pinEl.classList.add('pin-bump') }
+    burstSparkles(m)
     if (needMove) {
       moveMap()
       let opened = false
@@ -4540,7 +4573,7 @@ const openSaveModal = (place: Place) => {
    own positioning transform on the wrapper is never touched. */
 .gm-style .gm-style-iw-c,
 .gm-style .gm-style-iw-tc {
-  animation: iw-pop-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: iw-pop-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .gm-style .gm-style-iw-c.iw-pop-out,
 .gm-style .gm-style-iw-tc.iw-pop-out {
@@ -4552,6 +4585,7 @@ const openSaveModal = (place: Place) => {
 .gm-style .gm-style-iw-tc { transform-origin: 50% calc(100% + 18px); }
 @keyframes iw-pop-in {
   0%   { scale: 0.25; translate: 0 14px; rotate: -3deg; opacity: 0; filter: blur(7px); }
+  18%  { opacity: 1; }
   45%  { scale: 1.05; translate: 0 -3px; rotate: 0.8deg; opacity: 1; filter: blur(1px); }
   75%  { scale: 0.99; translate: 0 1px; rotate: -0.2deg; filter: blur(0); }
   100% { scale: 1; translate: 0 0; rotate: 0deg; opacity: 1; filter: blur(0); }
@@ -4749,6 +4783,23 @@ button.gm-ui-hover-effect > span {
   width: 34px;
   height: 46px;
   transform-origin: 50% 100%;
+}
+.pin-wrapper.pin-sparkling { contain: layout; overflow: visible; }
+.pin-spark {
+  position: absolute;
+  left: 17px; top: 17px; /* the middle of the pin head */
+  width: 10px; height: 10px;
+  margin: -5px 0 0 -5px;
+  background: var(--c);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  pointer-events: none;
+  opacity: 0;
+  animation: pin-spark 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes pin-spark {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0) rotate(0deg); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(90deg); }
 }
 .pin.pin-bump { animation: pin-bump 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes pin-bump {
