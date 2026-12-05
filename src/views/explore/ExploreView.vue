@@ -712,7 +712,7 @@
     </div>
 
     <transition name="nav-mode-pill">
-      <div v-if="navPillTop !== null" class="nav-mode-pill" :style="{ top: navPillTop + 'px' }" role="status">
+      <div v-if="navPillTop !== null" class="nav-mode-pill" :style="{ top: navPillTop + 'px', left: navPillLeft + 'px', maxWidth: navPillMaxW + 'px' }" role="status">
         <ion-icon :icon="navigate" />
         <span>{{ $t('explore.navModeSwitching') }}</span>
       </div>
@@ -736,6 +736,7 @@
       <div 
         ref="contentRef" 
         class="horizontal-scroll-wrapper"
+        @scroll.passive="onStripScroll"
         @touchstart="isUserScrollingList = true"
         @touchend="isUserScrollingList = false"
         @mousedown="isUserScrollingList = true"
@@ -1557,12 +1558,20 @@ watch(followUser, (on) => {
 const navActive = computed(() => navMode.value && followUser.value && isPageActive.value && viewMode.value === 'map' && mapReady.value)
 // "Switching to navigation mode" label, shown briefly under the header
 const navPillTop = ref<number | null>(null)
+const navPillLeft = ref(16)
+const navPillMaxW = ref(200)
 let navPillTimer: ReturnType<typeof setTimeout> | null = null
 const flashNavPill = () => {
   if (navPillTimer) clearTimeout(navPillTimer)
-  // Just under the search row (the quick filters beneath it fold away)
+  // Where the search bar was: left of the round search, filter and list buttons, level with them
   const row = searchRowRef.value
-  navPillTop.value = Math.round((row?.getBoundingClientRect().bottom ?? 110) + 8)
+  const actions = row?.querySelector<HTMLElement>('.header-actions')?.getBoundingClientRect()
+  const rowRect = row?.getBoundingClientRect()
+  const left = Math.round((rowRect?.left ?? 0) + 16)
+  navPillLeft.value = left
+  // The round search button (46px + two 10px gaps) sits between the label and the other buttons
+  navPillMaxW.value = Math.max(120, Math.round((actions?.left ?? 280) - 46 - 20 - left))
+  navPillTop.value = Math.round(actions ? actions.top + actions.height / 2 : (rowRect?.bottom ?? 110) - 27)
   navPillTimer = setTimeout(() => { navPillTop.value = null }, 1800)
 }
 watch(navActive, (on) => { if (!on) navPillTop.value = null })
@@ -2747,6 +2756,27 @@ const asEl = (node: unknown): HTMLElement | null => {
   const maybeCmp = node as { $el?: Element }
   return ((maybeCmp && '$el' in maybeCmp && (maybeCmp.$el as unknown)) ? maybeCmp.$el : (node as Element)) as HTMLElement
 }
+
+// While following the user (or navigating), the strip drifts to a card far from the front when the "you're
+// near" bubble or a swipe moves it. After a few quiet seconds it slides back to the first, nearest card.
+// A card the user picked (tapped pin, search result) is left alone.
+const STRIP_IDLE_RETURN_MS = 5000
+let stripIdleTimer: ReturnType<typeof setTimeout> | null = null
+const returnStripToStart = () => {
+  stripIdleTimer = null
+  const el = contentRef.value as HTMLElement | null
+  if (!el || !followUser.value || pinnedPlaceId.value !== null || el.scrollLeft < 8) return
+  if (isUserScrollingList.value) { onStripScroll(); return } // still touching: wait again
+  isProgrammaticScroll = true
+  el.scrollTo({ left: 0, behavior: 'smooth' })
+  setTimeout(() => { isProgrammaticScroll = false }, 800)
+}
+const onStripScroll = () => {
+  if (!followUser.value) return
+  if (stripIdleTimer) clearTimeout(stripIdleTimer)
+  stripIdleTimer = setTimeout(returnStripToStart, STRIP_IDLE_RETURN_MS)
+}
+onUnmounted(() => { if (stripIdleTimer) clearTimeout(stripIdleTimer) })
 
 const scrollCardIntoView = async (id: number) => {
   await nextTick()
@@ -4936,19 +4966,19 @@ button.gm-ui-hover-effect > span {
 /* "Switching to navigation mode": brief label under the header */
 .nav-mode-pill {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  transform: translateY(-50%);
   z-index: 1002;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 8px 14px;
   border-radius: 999px;
   background: var(--ion-color-carrot);
   color: #000;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.2;
+  white-space: normal;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   pointer-events: none;
 }
@@ -4962,7 +4992,7 @@ button.gm-ui-hover-effect > span {
 .nav-mode-pill-enter-from,
 .nav-mode-pill-leave-to {
   opacity: 0;
-  transform: translateX(-50%) translateY(-8px) scale(0.9);
+  transform: translateY(-50%) scale(0.9);
 }
 
 @keyframes pulse-gpu {
