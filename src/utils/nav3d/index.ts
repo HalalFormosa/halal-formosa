@@ -88,6 +88,9 @@ export function createNav3d(map: google.maps.Map): Nav3d {
     // draw into the map's whole drawing buffer, whatever size it has been resized to
     renderer.setPixelRatio(1)
     renderer.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
+    // Your own icon is never hidden behind the map's 3D buildings: forget the map's depth first (the
+    // model still sorts its own parts correctly).
+    renderer.clearDepth()
     renderer.render(scene, camera)
     renderer.resetState() // hand the GL state back to the map
     if (model.animated) overlay.requestRedraw()
