@@ -6,8 +6,43 @@
     "signInButton": "Đăng nhập",
     "limitReached": "Bạn đã dùng hết lượt quét miễn phí hôm nay. Đăng nhập để quét thêm."
   },
+  "tabTour": {
+    "search": {
+      "barTitle": "Tìm sản phẩm",
+      "barBody": "Nhập tên sản phẩm hoặc số mã vạch để kiểm tra tình trạng Halal.",
+      "filterTitle": "Thu hẹp kết quả",
+      "filterBody": "Lọc theo cửa hàng, danh mục hoặc tình trạng Halal, và sắp xếp danh sách.",
+      "barcodeTitle": "Quét mã vạch",
+      "barcodeBody": "Kiểm tra sản phẩm đóng gói ngay lập tức."
+    },
+    "explore": {
+      "searchTitle": "Tìm địa điểm",
+      "searchBody": "Tìm một địa điểm, khu vực hoặc loại món ăn.",
+      "locateTitle": "Tìm vị trí của bạn",
+      "locateBody": "Chạm một lần để tìm và theo dõi vị trí của bạn. Chạm lần nữa để vào chế độ dẫn đường: bản đồ nghiêng và xoay theo hướng bạn di chuyển, và bạn có thể chọn biểu tượng bản đồ. Chạm lần thứ ba để dừng.",
+      "viewTitle": "Bản đồ hoặc danh sách",
+      "viewBody": "Chuyển giữa bản đồ và danh sách địa điểm."
+    },
+    "trip": {
+      "searchTitle": "Tìm chuyến đi",
+      "searchBody": "Tìm theo chuyến đi, điểm đến hoặc chủ đề.",
+      "filterTitle": "Lọc và sắp xếp",
+      "filterBody": "Chọn danh mục hoặc thành phố, và sắp xếp theo Mới hoặc Hot.",
+      "cardTitle": "Ai tổ chức chuyến đi",
+      "cardBody": "Mỗi chuyến đi cho biết đơn vị cung cấp. Đối tác chính thức có nhãn Đối tác chính thức."
+    },
+    "store": {
+      "testingTitle": "Cửa hàng đang là bản thử nghiệm",
+      "testingBody": "Cửa hàng đang thử nghiệm. Vui lòng chưa mua hàng thật.",
+      "searchTitle": "Xem cửa hàng",
+      "searchBody": "Tìm món đồ từ các cửa hàng cộng đồng của chúng tôi.",
+      "actionsTitle": "Giỏ hàng và trò chuyện",
+      "actionsBody": "Giỏ hàng của bạn ở đây, cùng với các cuộc trò chuyện với cửa hàng."
+    }
+  },
   "tour": {
     "stepLabel": "Bước {n}/3",
+    "stepOf": "Bước {n}/{total}",
     "next": "Tiếp",
     "skip": "Bỏ qua hướng dẫn",
     "gotIt": "Đã hiểu",

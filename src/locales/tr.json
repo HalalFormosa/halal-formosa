@@ -6,8 +6,43 @@
     "signInButton": "Giriş yap",
     "limitReached": "Bugünkü ücretsiz tarama hakkını kullandın. Daha fazla tarama için giriş yap."
   },
+  "tabTour": {
+    "search": {
+      "barTitle": "Ürün ara",
+      "barBody": "Helal durumunu görmek için ürün adını veya barkod numarasını yazın.",
+      "filterTitle": "Sonuçları daralt",
+      "filterBody": "Mağazaya, kategoriye veya Helal durumuna göre filtreleyin ve listeyi sıralayın.",
+      "barcodeTitle": "Barkod tara",
+      "barcodeBody": "Paketli bir ürünü anında kontrol edin."
+    },
+    "explore": {
+      "searchTitle": "Yer bul",
+      "searchBody": "Bir yer, bölge veya yemek türü arayın.",
+      "locateTitle": "Konumunu bul",
+      "locateBody": "Konumunuzu bulup takip etmek için bir kez dokunun. Gezinme modu için tekrar dokunun: harita yatar ve hareket yönünüze göre döner, harita simgenizi de seçebilirsiniz. Durdurmak için üçüncü kez dokunun.",
+      "viewTitle": "Harita veya liste",
+      "viewBody": "Harita ile yer listesi arasında geçiş yapın."
+    },
+    "trip": {
+      "searchTitle": "Gezi ara",
+      "searchBody": "Gezi, varış noktası veya temaya göre arayın.",
+      "filterTitle": "Filtrele ve sırala",
+      "filterBody": "Bir kategori veya şehir seçin, Yeni ya da Popüler'e göre sıralayın.",
+      "cardTitle": "Geziyi kim düzenliyor",
+      "cardBody": "Her gezi, sağlayıcısını belirtir. Resmi ortaklarda Resmi Ortak etiketi bulunur."
+    },
+    "store": {
+      "testingTitle": "Mağaza test sürümüdür",
+      "testingBody": "Mağaza test aşamasındadır. Lütfen şimdilik gerçek alışveriş yapmayın.",
+      "searchTitle": "Mağazaya göz at",
+      "searchBody": "Topluluk mağazalarımızdaki ürünleri arayın.",
+      "actionsTitle": "Sepet ve sohbetler",
+      "actionsBody": "Sepetiniz burada, mağazalarla sohbetleriniz de burada."
+    }
+  },
   "tour": {
     "stepLabel": "Adım {n}/3",
+    "stepOf": "Adım {n}/{total}",
     "next": "İleri",
     "skip": "Turu atla",
     "gotIt": "Anladım",

@@ -6,8 +6,43 @@
     "signInButton": "로그인",
     "limitReached": "오늘의 무료 스캔 횟수를 모두 사용했어요. 로그인하면 더 스캔할 수 있어요."
   },
+  "tabTour": {
+    "search": {
+      "barTitle": "제품 검색",
+      "barBody": "제품 이름이나 바코드 번호를 입력해 할랄 여부를 확인하세요.",
+      "filterTitle": "범위 좁히기",
+      "filterBody": "매장, 카테고리, 할랄 상태로 필터링하고 목록을 정렬하세요.",
+      "barcodeTitle": "바코드 스캔",
+      "barcodeBody": "포장 제품을 바로 확인하세요."
+    },
+    "explore": {
+      "searchTitle": "장소 찾기",
+      "searchBody": "장소, 지역 또는 음식 종류를 검색하세요.",
+      "locateTitle": "내 위치 찾기",
+      "locateBody": "한 번 탭하면 내 위치를 찾아 따라갑니다. 다시 탭하면 내비게이션 모드: 지도가 기울어지고 이동 방향에 맞춰 회전하며, 지도 아이콘도 고를 수 있어요. 세 번째 탭하면 멈춥니다.",
+      "viewTitle": "지도 또는 목록",
+      "viewBody": "지도와 장소 목록을 전환하세요."
+    },
+    "trip": {
+      "searchTitle": "여행 검색",
+      "searchBody": "여행, 목적지 또는 테마로 검색하세요.",
+      "filterTitle": "필터와 정렬",
+      "filterBody": "카테고리나 도시를 고르고 '최신' 또는 '인기'순으로 정렬하세요.",
+      "cardTitle": "누가 운영하는 여행인가요",
+      "cardBody": "각 여행에는 제공자가 표시됩니다. 공식 파트너에는 '공식 파트너' 태그가 붙습니다."
+    },
+    "store": {
+      "testingTitle": "스토어는 테스트 버전입니다",
+      "testingBody": "스토어는 테스트 중입니다. 아직 실제 구매는 하지 마세요.",
+      "searchTitle": "스토어 둘러보기",
+      "searchBody": "커뮤니티 스토어의 상품을 검색하세요.",
+      "actionsTitle": "장바구니와 채팅",
+      "actionsBody": "장바구니와 스토어와의 채팅이 여기에 있습니다."
+    }
+  },
   "tour": {
     "stepLabel": "{n}/3단계",
+    "stepOf": "{n}/{total}단계",
     "next": "다음",
     "skip": "둘러보기 건너뛰기",
     "gotIt": "알겠어요",

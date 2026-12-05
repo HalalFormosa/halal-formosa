@@ -6,8 +6,43 @@
     "signInButton": "Masuk",
     "limitReached": "Jatah scan gratis hari ini sudah habis. Masuk untuk scan lagi."
   },
+  "tabTour": {
+    "search": {
+      "barTitle": "Cari produk",
+      "barBody": "Ketik nama produk atau nomor barcode untuk memeriksa status Halal-nya.",
+      "filterTitle": "Persempit hasil",
+      "filterBody": "Saring menurut toko, kategori atau status Halal, lalu urutkan daftar.",
+      "barcodeTitle": "Pindai barcode",
+      "barcodeBody": "Periksa produk kemasan seketika."
+    },
+    "explore": {
+      "searchTitle": "Cari tempat",
+      "searchBody": "Cari tempat, kawasan, atau jenis makanan.",
+      "locateTitle": "Temukan posisimu",
+      "locateBody": "Ketuk sekali untuk menemukan dan mengikuti posisimu. Ketuk lagi untuk mode navigasi: peta miring dan berputar mengikuti arah gerakmu, dan kamu bisa memilih ikon petamu. Ketuk ketiga kali untuk berhenti.",
+      "viewTitle": "Peta atau daftar",
+      "viewBody": "Beralih antara peta dan daftar tempat."
+    },
+    "trip": {
+      "searchTitle": "Cari perjalanan",
+      "searchBody": "Cari berdasarkan perjalanan, tujuan, atau tema.",
+      "filterTitle": "Saring dan urutkan",
+      "filterBody": "Pilih kategori atau kota, lalu urutkan menurut Baru atau Populer.",
+      "cardTitle": "Siapa penyelenggara perjalanan",
+      "cardBody": "Setiap perjalanan menyebutkan penyedianya. Mitra resmi memiliki label Mitra Resmi."
+    },
+    "store": {
+      "testingTitle": "Toko masih versi uji coba",
+      "testingBody": "Toko sedang diuji coba. Mohon jangan melakukan pembelian sungguhan dulu.",
+      "searchTitle": "Jelajahi toko",
+      "searchBody": "Cari barang dari toko-toko komunitas kami.",
+      "actionsTitle": "Keranjang dan obrolan",
+      "actionsBody": "Keranjangmu ada di sini, begitu juga obrolanmu dengan toko."
+    }
+  },
   "tour": {
     "stepLabel": "Langkah {n} dari 3",
+    "stepOf": "Langkah {n} dari {total}",
     "next": "Lanjut",
     "skip": "Lewati panduan",
     "gotIt": "Mengerti",

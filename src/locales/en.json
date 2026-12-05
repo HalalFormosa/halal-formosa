@@ -6,8 +6,43 @@
     "signInButton": "Sign in",
     "limitReached": "You've reached today's free scan limit. Sign in to scan more."
   },
+  "tabTour": {
+    "search": {
+      "barTitle": "Search products",
+      "barBody": "Type a product name or a barcode number to check its Halal status.",
+      "filterTitle": "Narrow it down",
+      "filterBody": "Filter by store, category or Halal status, and sort the list.",
+      "barcodeTitle": "Scan a barcode",
+      "barcodeBody": "Check a packaged product instantly."
+    },
+    "explore": {
+      "searchTitle": "Find places",
+      "searchBody": "Search for a place, an area or a kind of food.",
+      "locateTitle": "Find yourself",
+      "locateBody": "Tap once to find and follow you. Tap again for navigation mode: the map tilts and turns the way you move, and you can pick your map icon. Tap a third time to stop.",
+      "viewTitle": "Map or list",
+      "viewBody": "Switch between the map and a list of places."
+    },
+    "trip": {
+      "searchTitle": "Search trips",
+      "searchBody": "Search by trip, destination or theme.",
+      "filterTitle": "Filter and sort",
+      "filterBody": "Pick a category or city, and sort by New or Hot.",
+      "cardTitle": "Who runs the trip",
+      "cardBody": "Each trip says who provides it. Official partners carry an Official Partner tag."
+    },
+    "store": {
+      "testingTitle": "Store is a testing version",
+      "testingBody": "Store is in testing. Please don't make real purchases yet.",
+      "searchTitle": "Browse the store",
+      "searchBody": "Search items from our community stores.",
+      "actionsTitle": "Cart and chats",
+      "actionsBody": "Your cart is here, and so are your chats with the stores."
+    }
+  },
   "tour": {
     "stepLabel": "Step {n} of 3",
+    "stepOf": "Step {n} of {total}",
     "next": "Next",
     "skip": "Skip tour",
     "gotIt": "Got it",

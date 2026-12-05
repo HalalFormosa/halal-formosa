@@ -6,8 +6,43 @@
     "signInButton": "Mag-sign in",
     "limitReached": "Naubos mo na ang libreng scan ngayong araw. Mag-sign in para mag-scan pa."
   },
+  "tabTour": {
+    "search": {
+      "barTitle": "Maghanap ng produkto",
+      "barBody": "I-type ang pangalan ng produkto o numero ng barcode para tingnan ang Halal status nito.",
+      "filterTitle": "Paliitin ang resulta",
+      "filterBody": "Mag-filter ayon sa tindahan, kategorya o Halal status, at ayusin ang listahan.",
+      "barcodeTitle": "Mag-scan ng barcode",
+      "barcodeBody": "Agad na suriin ang nakabalot na produkto."
+    },
+    "explore": {
+      "searchTitle": "Maghanap ng lugar",
+      "searchBody": "Maghanap ng lugar, lugar sa paligid, o uri ng pagkain.",
+      "locateTitle": "Hanapin ang sarili mo",
+      "locateBody": "Pindutin nang isang beses para hanapin at sundan ka. Pindutin muli para sa navigation mode: tumitilt at umiikot ang mapa ayon sa direksyon ng galaw mo, at maaari kang pumili ng icon ng mapa. Pindutin sa ikatlong beses para huminto.",
+      "viewTitle": "Mapa o listahan",
+      "viewBody": "Magpalit sa pagitan ng mapa at listahan ng mga lugar."
+    },
+    "trip": {
+      "searchTitle": "Maghanap ng biyahe",
+      "searchBody": "Maghanap ayon sa biyahe, destinasyon o tema.",
+      "filterTitle": "I-filter at ayusin",
+      "filterBody": "Pumili ng kategorya o lungsod, at ayusin ayon sa Bago o Hot.",
+      "cardTitle": "Sino ang nagpapatakbo ng biyahe",
+      "cardBody": "Sinasabi ng bawat biyahe kung sino ang nagbibigay nito. May tag na Official Partner ang mga opisyal na partner."
+    },
+    "store": {
+      "testingTitle": "Testing version ang Store",
+      "testingBody": "Sinusubukan pa ang Store. Pakiusap, huwag munang bumili nang totoo.",
+      "searchTitle": "I-browse ang store",
+      "searchBody": "Maghanap ng mga item mula sa mga community store namin.",
+      "actionsTitle": "Cart at mga chat",
+      "actionsBody": "Narito ang iyong cart, pati ang mga chat mo sa mga tindahan."
+    }
+  },
   "tour": {
     "stepLabel": "Hakbang {n} sa 3",
+    "stepOf": "Hakbang {n} sa {total}",
     "next": "Susunod",
     "skip": "Laktawan ang tour",
     "gotIt": "Nakuha ko",

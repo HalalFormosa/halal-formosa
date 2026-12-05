@@ -69,6 +69,7 @@ New installs get a tour on Home that leads to the first scan. The other four tab
 
 ## Rulings while building
 - One tutorial at a time is enforced by each screen's `ready` flag (true only while that tab is on screen), not by a global lock: tab pages and Home are never on screen together, so a lock would add code for no case.
+- Explore: the steps run search, locate-me, then map/list (the plan had map/list second). Tapping map/list hides the locate-me button, so it must come last.
 - One `TabTour.vue` per screen takes the whole list of steps, instead of one component per step.
 - Tab tutorials hide for members whose account is over 14 days old, like the Home tour, unless it is a replay.
 

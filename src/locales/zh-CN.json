@@ -6,8 +6,43 @@
     "signInButton": "登录",
     "limitReached": "今天的免费扫描次数已用完。登录即可继续扫描。"
   },
+  "tabTour": {
+    "search": {
+      "barTitle": "搜索商品",
+      "barBody": "输入商品名称或条码号，查看它的 Halal 状态。",
+      "filterTitle": "缩小范围",
+      "filterBody": "按商店、分类或 Halal 状态筛选，并对列表排序。",
+      "barcodeTitle": "扫描条码",
+      "barcodeBody": "立即查询包装商品。"
+    },
+    "explore": {
+      "searchTitle": "查找地点",
+      "searchBody": "搜索地点、区域或餐饮类型。",
+      "locateTitle": "找到自己",
+      "locateBody": "点一下定位并跟随你。再点一下进入导航模式：地图会倾斜并随你前进的方向转动，你还可以选择地图图标。点第三下即停止。",
+      "viewTitle": "地图或列表",
+      "viewBody": "在地图和地点列表之间切换。"
+    },
+    "trip": {
+      "searchTitle": "搜索行程",
+      "searchBody": "按行程、目的地或主题搜索。",
+      "filterTitle": "筛选与排序",
+      "filterBody": "选择分类或城市，并按“最新”或“热门”排序。",
+      "cardTitle": "行程由谁提供",
+      "cardBody": "每个行程都会注明提供方。官方合作伙伴带有“官方合作伙伴”标签。"
+    },
+    "store": {
+      "testingTitle": "商店为测试版",
+      "testingBody": "商店正在测试中，请先不要进行真实购买。",
+      "searchTitle": "逛逛商店",
+      "searchBody": "搜索我们社区商店的商品。",
+      "actionsTitle": "购物车与聊天",
+      "actionsBody": "你的购物车在这里，与商店的聊天也在这里。"
+    }
+  },
   "tour": {
     "stepLabel": "第 {n} 步，共 3 步",
+    "stepOf": "第 {n} 步，共 {total} 步",
     "next": "下一步",
     "skip": "跳过引导",
     "gotIt": "知道了",

@@ -119,11 +119,12 @@
             fill="clear"
             @click="expandSearch"
             class="classic-action-btn search-toggle-btn"
+            data-tour="search-bar"
         >
           <ion-icon :icon="searchOutline" />
         </ion-button>
 
-        <div v-else class="searchbar-wrap inline-searchbar">
+        <div v-else class="searchbar-wrap inline-searchbar" data-tour="search-bar">
           <ion-searchbar
               ref="searchbarEl"
               :placeholder="$t('search.placeholder')"
@@ -156,7 +157,7 @@
           </ion-button>
 
           <!-- 🎚️ Filter Toggle (sort now lives inside here too) -->
-          <ion-button fill="clear" @click="toggleFilters" class="classic-action-btn">
+          <ion-button fill="clear" @click="toggleFilters" class="classic-action-btn" data-tour="search-filters">
             <ion-icon :icon="optionsOutline" />
             <div v-if="activeFiltersCount > 0" class="badge-dot">
               <span class="badge-count">{{ activeFiltersCount }}</span>
@@ -594,7 +595,7 @@
         <ion-fab-button v-if="isAuthenticated" color="carrot" @click="goToAddProduct">
           <ion-icon :icon="addOutline"/>
         </ion-fab-button>
-        <ion-fab-button color="carrot" @click="goToBarcodeScan">
+        <ion-fab-button color="carrot" @click="goToBarcodeScan" data-tour="search-barcode">
           <ion-icon :icon="barcodeOutline"/>
         </ion-fab-button>
       </div>
@@ -609,6 +610,9 @@
           {{ $t('search.showingResults', {count: results.length, total: totalProductsCount}) }}
         </small>
       </div>
+
+      <!-- First-open tutorial for this tab (new installs, and after Replay tutorial) -->
+      <TabTour tab="search" :steps="searchTourSteps" :ready="searchTourReady" />
     </ion-content>
   </ion-page>
 </template>
@@ -668,6 +672,8 @@ import { useRecaptcha } from '@/composables/useRecaptcha';
 
 import AppHeader from '@/components/AppHeader.vue'
 import FilterContent from '@/components/FilterContent.vue'
+import TabTour, { type TabTourStepDef } from '@/components/tour/TabTour.vue'
+import { useTabTourReady } from '@/composables/useTabTourReady'
 
 
 import StoreLogoBar from "@/components/StoreLogoBar.vue";
@@ -790,6 +796,14 @@ const activeStores = ref<{ id: string; name: string }[]>([])
 const loadingStores = ref(true)
 const showFilters = ref(false)
 const isFilterModalOpen = ref(false)
+
+// First-open tutorial: shown while the tab is on screen and the filter sheet is not covering it
+const searchTourSteps: TabTourStepDef[] = [
+  { selector: '[data-tour="search-bar"]', title: 'tabTour.search.barTitle', body: 'tabTour.search.barBody' },
+  { selector: '[data-tour="search-filters"]', title: 'tabTour.search.filterTitle', body: 'tabTour.search.filterBody' },
+  { selector: '[data-tour="search-barcode"]', title: 'tabTour.search.barcodeTitle', body: 'tabTour.search.barcodeBody' },
+]
+const searchTourReady = useTabTourReady(isFilterModalOpen)
 const isSmallScreen = ref(window.innerWidth < 768)
 
 function updateScreenSize() {

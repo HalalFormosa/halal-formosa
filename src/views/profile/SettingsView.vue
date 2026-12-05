@@ -246,6 +246,7 @@ import { useNotifier } from '@/composables/useNotifier'
 import { keyOutline, trashOutline, sparkles, chatboxEllipsesOutline } from 'ionicons/icons'
 import { useRouter } from 'vue-router'
 import { resetTour } from '@/utils/tourState'
+import { resetTabTours } from '@/utils/tabTourState'
 import { markAsNewInstall } from '@/utils/firstOpen'
 import { supabase, signOutExplicitly } from '@/plugins/supabaseClient'
 import { ActivityLogService } from '@/services/ActivityLogService'
@@ -268,9 +269,10 @@ const onScanMethodChange = (value: DefaultScanMethod) => {
 }
 const router = useRouter()
 
-// Restarts the first-scan tour and shows it from Home
+// Restarts the first-scan tour and the four tab tutorials; shows the Home tour straight away
 function replayTour() {
   resetTour()
+  resetTabTours()
   router.push('/home')
 }
 
@@ -283,6 +285,7 @@ async function adminToast(message: string) {
 // Tour back to step 1 (marked as a replay, so it shows for any account age), stay on this screen.
 async function adminResetTutorial() {
   resetTour()
+  resetTabTours()
   void ActivityLogService.log('admin_reset_tutorial')
   await adminToast(String(t('settings.adminResetTutorialDone')))
 }

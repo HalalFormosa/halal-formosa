@@ -11,6 +11,7 @@
 //                               it keeps seeing announcements exactly as before.
 
 import { TOUR_STORAGE_KEY } from '@/utils/tourState'
+import { TAB_TOUR_KEY } from '@/utils/tabTourState'
 
 const FIRST_OPEN_KEY = 'hf_first_open_at'
 
@@ -33,12 +34,13 @@ let firstOpenAt: number | null = null
 
 /**
  * Admin testing: make this device count as a brand-new install that was just opened, and forget the
- * first-scan tour's progress, so the tour starts again from step 1. Never throws.
+ * first-scan tour's and the four tab tutorials' progress, so they start again from step 1. Never throws.
  */
 export function markAsNewInstall(now: number = Date.now()): void {
     try {
         localStorage.setItem(FIRST_OPEN_KEY, String(now))
         localStorage.removeItem(TOUR_STORAGE_KEY)
+        localStorage.removeItem(TAB_TOUR_KEY)
     } catch { /* storage unavailable: nothing to reset */ }
     firstOpenAt = null
 }

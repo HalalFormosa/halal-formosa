@@ -19,6 +19,7 @@
           <div class="search-bar-wrapper">
             <ion-searchbar
                 class="compact-searchbar"
+                data-tour="explore-search"
                 v-model="searchQuery"
                 @ionInput="onSearchInput"
                 @ionFocus="isSearchFocused = true; preloadRecaptcha()"
@@ -78,6 +79,7 @@
                 @click="viewMode = viewMode === 'map' ? 'list' : 'map'"
                 class="header-btn"
                 color="carrot"
+                data-tour="explore-view"
             >
               <ion-icon :icon="viewMode === 'map' ? listOutline : mapOutline"/>
             </ion-button>
@@ -687,6 +689,7 @@
       <ion-button
         v-if="viewMode === 'map'"
         class="floating-action-btn locate-me-btn"
+        data-tour="explore-locate"
         :class="{ following: followUser, navigating: navActive }"
         color="carrot"
         :aria-label="navActive ? $t('explore.navModeExit') : followUser ? $t('explore.navModeStart') : $t('explore.userLocationTitle')"
@@ -1076,6 +1079,9 @@
     </ion-popover>
 
 
+
+    <!-- First-open tutorial for this tab (new installs, and after Replay tutorial) -->
+    <TabTour tab="explore" :steps="exploreTourSteps" :ready="exploreTourReady" />
   </ion-page>
 </template>
 
@@ -1114,6 +1120,8 @@ import ExploreFilterContent from '@/components/ExploreFilterContent.vue'
 import mapsLoader from '@/plugins/googleMapsLoader'
 import {Capacitor} from '@capacitor/core'
 import HouseAdCard from '@/components/ads/HouseAdCard.vue'
+import TabTour, { type TabTourStepDef } from '@/components/tour/TabTour.vue'
+import { useTabTourReady } from '@/composables/useTabTourReady'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import { failedAdSpaceId } from '@/composables/useAdFallback'
 import {Geolocation} from '@capacitor/geolocation'
@@ -1319,6 +1327,16 @@ const loading = ref(true)
 const campusPartners = ref<{ id: string; name: string; slug: string }[]>([])
 const trendingPlaceIds = ref<number[]>([])
 const isFilterModalOpen = ref(false)
+
+// First-open tutorial. Locate-me comes before the map/list button because tapping map/list
+// hides locate-me (it only exists on the map). Shown while the tab is on screen and the filter
+// sheet is closed.
+const exploreTourSteps: TabTourStepDef[] = [
+  { selector: '[data-tour="explore-search"]', title: 'tabTour.explore.searchTitle', body: 'tabTour.explore.searchBody' },
+  { selector: '[data-tour="explore-locate"]', title: 'tabTour.explore.locateTitle', body: 'tabTour.explore.locateBody' },
+  { selector: '[data-tour="explore-view"]', title: 'tabTour.explore.viewTitle', body: 'tabTour.explore.viewBody' },
+]
+const exploreTourReady = useTabTourReady(computed(() => isFilterModalOpen.value))
 const currentZoom = ref(14)
 const forYouPlaceIds = ref<number[]>([])
 const forYouReason = ref<string | null>(null)

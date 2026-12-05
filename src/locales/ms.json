@@ -6,8 +6,43 @@
     "signInButton": "Log masuk",
     "limitReached": "Had imbasan percuma hari ini sudah dicapai. Log masuk untuk imbas lagi."
   },
+  "tabTour": {
+    "search": {
+      "barTitle": "Cari produk",
+      "barBody": "Taip nama produk atau nombor kod bar untuk menyemak status Halalnya.",
+      "filterTitle": "Persempit carian",
+      "filterBody": "Tapis mengikut kedai, kategori atau status Halal, dan susun senarai.",
+      "barcodeTitle": "Imbas kod bar",
+      "barcodeBody": "Semak produk berbungkus dengan segera."
+    },
+    "explore": {
+      "searchTitle": "Cari tempat",
+      "searchBody": "Cari tempat, kawasan atau jenis makanan.",
+      "locateTitle": "Cari lokasi anda",
+      "locateBody": "Ketik sekali untuk mencari dan mengikuti anda. Ketik lagi untuk mod navigasi: peta condong dan berputar mengikut arah pergerakan anda, dan anda boleh memilih ikon peta. Ketik kali ketiga untuk berhenti.",
+      "viewTitle": "Peta atau senarai",
+      "viewBody": "Tukar antara peta dan senarai tempat."
+    },
+    "trip": {
+      "searchTitle": "Cari perjalanan",
+      "searchBody": "Cari mengikut perjalanan, destinasi atau tema.",
+      "filterTitle": "Tapis dan susun",
+      "filterBody": "Pilih kategori atau bandar, dan susun mengikut Terbaru atau Hangat.",
+      "cardTitle": "Siapa yang mengendalikan perjalanan",
+      "cardBody": "Setiap perjalanan menyatakan penyedianya. Rakan rasmi mempunyai tag Rakan Rasmi."
+    },
+    "store": {
+      "testingTitle": "Kedai ialah versi ujian",
+      "testingBody": "Kedai sedang diuji. Sila jangan buat pembelian sebenar lagi.",
+      "searchTitle": "Layari kedai",
+      "searchBody": "Cari barangan daripada kedai komuniti kami.",
+      "actionsTitle": "Troli dan sembang",
+      "actionsBody": "Troli anda ada di sini, begitu juga sembang anda dengan kedai."
+    }
+  },
   "tour": {
     "stepLabel": "Langkah {n} daripada 3",
+    "stepOf": "Langkah {n} daripada {total}",
     "next": "Seterusnya",
     "skip": "Langkau panduan",
     "gotIt": "Faham",
