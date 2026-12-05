@@ -21,8 +21,11 @@ File: `supabase/pending/20261206_guest_scan_tests.sql`.
 
 ### b) Apply the migration
 File: `supabase/pending/20261206_guest_scan.sql`.
+- Apply it at a quiet time (low traffic). It takes ACCESS EXCLUSIVE locks on 63 tables (the restrictive policies), so app requests touching those tables wait until it finishes. Run `set lock_timeout = '5s';` first in the same SQL editor session, so the migration gives up instead of queueing behind a busy table and blocking everyone behind it. If it times out, wait and run it again.
+- The test file in step a) holds the same locks for as long as its transaction is open, until its final rollback. Run it at a quiet time too (with the same `set lock_timeout = '5s';` first), and do not leave it half-run.
 - It refuses to run if one of the functions it replaces has changed since 2026-12-05.
 - It ships OFF: `guest_scan_enabled` = `'false'` and `guest_scan_daily_cap` = `'0'`. Applying it lets no guest scan. `guest_scan_per_day` = `'1'` and `guest_scan_ip_per_day` = `'3'` are also added.
+- About `guest_scan_ip_per_day` = 3: many people on a shared mobile network (carrier-grade NAT) or one office or campus Wi-Fi can appear as the same network address, so after 3 guest scans from that address in a day the others are refused (they see the sign-in card). Members are not affected. Watch for `ip` refusals in step i) and raise the number if it bites.
 - It also adds blocks that keep any anonymous user out of everything except scanning (restrictive policies, a guard in 23 member functions, leaderboards and the admin user list skip guests, the Discord signup and activation notices skip guests).
 - Check afterwards: Admin, Settings page, "Guest scan" section shows the four switches.
 
@@ -34,8 +37,14 @@ Deploy these eight: `google-ocr`, `google-translate`, `award-points-v2`, `purcha
 
 ### e) Only after b, c and d: turn on anonymous sign-ins
 Supabase, Authentication, Sign In / Providers: enable "Allow anonymous sign-ins".
-- Consider turning on CAPTCHA for anonymous sign-ins (Auth, Attack Protection). It makes scripted account creation harder. The app's sign-in already uses reCAPTCHA; check that the same setup works for anonymous sign-ins before relying on it.
+- Do NOT turn on Supabase Auth CAPTCHA (Auth, Attack Protection) while anonymous sign-ins are on, unless the app is changed first. With CAPTCHA on, Supabase requires a captcha token on every sign-in, and the app calls `signInAnonymously` without one, so every anonymous sign-in fails. It fails safe (the visitor just lands on the sign-in page), but guest scanning would silently stop working for everyone. CAPTCHA is not a drop-in for this feature.
 - With the switch still off (b), a guest who signs in anonymously cannot scan: the server refuses.
+
+### e2) Check the network-address limit uses the real address (before switching on)
+The limit of 3 guest scans per network address per day reads the caller's address from the request headers (`cf-connecting-ip`, then `x-real-ip`, then the last `X-Forwarded-For` entry). Which of these Supabase's proxy sets, and whether it appends the real address at the end of `X-Forwarded-For`, could not be verified from the code. Before step g):
+1. After deploying `google-ocr` (d) and turning on anonymous sign-ins (e), temporarily add one line inside the guest block of `google-ocr` (just before `consume_guest_scan` is called) that logs these three headers and the result of `clientIp(req.headers)`, deploy it, and call `google-ocr` once as a test guest while sending a fake header, for example `X-Forwarded-For: 1.2.3.4`. With the switch still off the scan itself is refused; that is fine, the log line runs first and nothing is charged.
+2. In the function logs, confirm the address the limit uses is your real public address, not `1.2.3.4`. If it is `1.2.3.4`, stop and tell me (the limit could then be dodged by sending a fake header).
+3. Remove the log line and deploy again.
 
 ### f) Release the app version
 Release the app version that contains the `guest-scan` branch (with its parent branches). It needs a real-device check of the guest path before store release (see "Not verified" below). With the switch off, signed-out users still see the normal sign-in page when they tap Scan.
@@ -44,7 +53,7 @@ Release the app version that contains the `guest-scan` branch (with its parent b
 Do these in order. This is the only step that can cost money, so it needs three explicit confirmations from you (rule: fee changes).
 1. Check today's Google Cloud Vision (text detection) and Google Cloud Translation prices on Google's pricing pages. The design assumes about $0.011 per scan, which is unverified.
 2. Open Supabase, Usage, and check the monthly active users (MAU) against the plan limit. Anonymous users count as MAU, so a wave of guests can push the project into extra charges. Also check the current Google bill.
-3. Give me the three confirmations: (1) the per-scan cost figure, (2) the daily cap number (the most paid guest calls across all guests in one UTC day; a guest can use up to 3 paid calls a day, so with cap N the daily spend is at most N times the per-call cost), (3) the go-ahead to switch on.
+3. Give me the three confirmations: (1) the per-scan cost figure, (2) the daily cap number (the most metered guest scans across all guests in one UTC day), (3) the go-ahead to switch on. Note that cap N times the per-scan cost understates the worst case a little: each guest can also make up to 3 translation calls a day (only after a counted scan), and those are not counted in the cap. So the worst-case daily spend is N times the per-scan cost plus up to 3 translation calls for each guest who scanned that day.
 4. Only then, in the admin Settings page, "Guest scan" section: set `guest_scan_daily_cap` to the agreed number, then switch `guest_scan_enabled` on. The cap first, so there is never a moment with the switch on and no ceiling (a cap of 0 refuses everyone).
 
 ### h) Schedule the weekly cleanup
@@ -68,13 +77,13 @@ select cron.schedule(
 Run it as the default `postgres` role (the function is granted to the service role and the cron job runs as postgres). Check the first run with `select * from cron.job_run_details order by start_time desc limit 5;`. You can also run `select public.cleanup_stale_anonymous_users(30);` by hand. It returns the number of users it deleted.
 
 ### i) Watch it for a week
-- In the app's activity log, look for `guest_scan_blocked` events (they carry a reason such as `used`, `cap`, `attempts`, `device`). A lot of `cap` means real demand is being turned away or someone is trying to drain it.
+- In the app's activity log, look for `guest_scan_blocked` events (they carry a reason such as `used`, `cap`, `attempts`, `device`, `ip`). Many `ip` refusals usually mean guests sharing a mobile network address. A lot of `cap` means real demand is being turned away or someone is trying to drain it.
 - Check the Google Cloud bill daily for the first week, and the Supabase MAU.
 - If the cost climbs faster than the cap says it should, switch off first (see below) and tell me.
 
 ## Switching it off, and undoing it
 1. Fastest: admin Settings page, "Guest scan", switch `guest_scan_enabled` off (or set `guest_scan_daily_cap` to 0). Guests are refused at once; the app shows the normal sign-in page.
-2. If you want anonymous accounts gone: turn off anonymous sign-ins in Supabase Auth, then run `select public.cleanup_stale_anonymous_users(0);`.
+2. If you want anonymous accounts gone: turn off anonymous sign-ins in Supabase Auth, then run `select public.cleanup_stale_anonymous_users(0);`. The function clamps its argument to at least 1 day, so `0` acts as `1`: guests created in the last day are NOT removed. Run it again a day later to catch them.
 3. Full undo, only if needed and only after step 1: run `supabase/rollbacks/20261206_guest_scan_rollback.sql`. It puts back every function the migration replaced (as they were on 2026-12-05) and removes the guest tables, policies and settings. It overwrites those functions, so do not run it if any of them were changed after the migration. Do step 2 before it if guests exist (it does not delete them).
 
 ## Not verified here (needs you or a device)
