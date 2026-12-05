@@ -21,7 +21,7 @@ export interface Nav3dPose {
 }
 
 export interface Nav3d {
-  /** True once the map's GL context is up and the model can really be seen. */
+  /** True once a frame of the model has really been drawn: until then the flat icon stays. */
   readonly ready: boolean
   readonly visible: boolean
   readonly modelId: Nav3dId | null
@@ -56,9 +56,15 @@ export function createNav3d(map: google.maps.Map): Nav3d {
   let modelId: Nav3dId | null = null
   let pose: Nav3dPose | null = null
   let ready = false
+  let drawn = false
   let visible = false
 
   const overlay = new google.maps.WebGLOverlayView()
+  let attached = false
+
+  // The map calls these when the overlay is added or removed; it throws if they are missing
+  overlay.onAdd = () => {}
+  overlay.onRemove = () => {}
 
   overlay.onContextRestored = ({ gl }) => {
     renderer = new WebGLRenderer({
@@ -78,7 +84,7 @@ export function createNav3d(map: google.maps.Map): Nav3d {
   }
 
   overlay.onDraw = ({ gl, transformer }) => {
-    if (!renderer || !model || !pose) return
+    if (!visible || !renderer || !model || !pose) return
     // The anchor is the user's position: the model sits at the origin, in metres east/north/up of it
     camera.projectionMatrix.fromArray(transformer.fromLatLngAltitude({ lat: pose.lat, lng: pose.lng, altitude: 0 }))
     model.root.scale.setScalar(sizeOnMap(model, pose.metersPerPx))
@@ -93,6 +99,7 @@ export function createNav3d(map: google.maps.Map): Nav3d {
     renderer.clearDepth()
     renderer.render(scene, camera)
     renderer.resetState() // hand the GL state back to the map
+    drawn = true
     if (model.animated) overlay.requestRedraw()
   }
 
@@ -105,7 +112,7 @@ export function createNav3d(map: google.maps.Map): Nav3d {
   }
 
   return {
-    get ready() { return ready },
+    get ready() { return ready && drawn },
     get visible() { return visible },
     get modelId() { return modelId },
     setModel(id) {
@@ -123,16 +130,21 @@ export function createNav3d(map: google.maps.Map): Nav3d {
     show() {
       if (visible) return
       visible = true
-      overlay.setMap(map)
+      // Attached once and kept while navigation runs: removing and re-adding the overlay makes the
+      // map rebuild its GL context for nothing
+      if (!attached) { attached = true; overlay.setMap(map) } else overlay.requestRedraw()
     },
     hide() {
       if (!visible) return
       visible = false
-      ready = false
-      overlay.setMap(null)
+      drawn = false
+      overlay.requestRedraw() // draws nothing now: the model disappears
     },
     dispose() {
-      this.hide()
+      visible = false
+      ready = false
+      drawn = false
+      if (attached) { attached = false; overlay.setMap(null) }
       clearModel()
       renderer?.dispose()
       renderer = null
