@@ -2764,12 +2764,12 @@ const asEl = (node: unknown): HTMLElement | null => {
 // A card the user picked (tapped pin, search result) is left alone.
 const STRIP_IDLE_RETURN_MS = 5000
 let stripIdleTimer: ReturnType<typeof setTimeout> | null = null
-const returnStripToStart = () => {
-  stripIdleTimer = null
+// Scrolls the strip to the nearest regular place: the strip is sorted by distance, but tiered
+// partners are pinned in front of it. Falls back to the very first card when every card is a
+// partner's. `smooth` false jumps there at once.
+const scrollStripToNearest = (smooth = true) => {
   const el = contentRef.value as HTMLElement | null
-  if (!el || !followUser.value || pinnedPlaceId.value !== null) return
-  // The nearest regular place: the strip is sorted by distance, but tiered partners are pinned
-  // in front of it. Fall back to the very first card when every card is a partner's.
+  if (!el) return
   const nearest = visibleMapLocations.value.find(p => !p.partner_tier) ?? visibleMapLocations.value[0]
   const cardEl = nearest ? getDomEl(cardRefs.value[nearest.id]) as HTMLElement | null : null
   let target = 0
@@ -2780,10 +2780,16 @@ const returnStripToStart = () => {
     target = Math.max(0, el.scrollLeft + (cardEl.getBoundingClientRect().left - left) - pad)
   }
   if (Math.abs(el.scrollLeft - target) < 8) return
-  if (isUserScrollingList.value) { onStripScroll(); return } // still touching: wait again
   isProgrammaticScroll = true
-  el.scrollTo({ left: target, behavior: 'smooth' })
+  el.scrollTo({ left: target, behavior: smooth ? 'smooth' : 'auto' })
   setTimeout(() => { isProgrammaticScroll = false }, 800)
+}
+const returnStripToStart = () => {
+  stripIdleTimer = null
+  const el = contentRef.value as HTMLElement | null
+  if (!el || !followUser.value || pinnedPlaceId.value !== null) return
+  if (isUserScrollingList.value) { onStripScroll(); return } // still touching: wait again
+  scrollStripToNearest()
 }
 const onStripScroll = () => {
   if (!followUser.value) return
@@ -3748,6 +3754,13 @@ const initCardObserver = () => {
   })
 }
 
+// After a locate-me tap the strip goes back to the nearest card. The list is rebuilt as the map
+// moves to the user, so scroll once now and again when it has settled.
+const backToNearestCard = () => {
+  void nextTick(() => scrollStripToNearest())
+  setTimeout(() => { if (followUser.value) scrollStripToNearest() }, 900)
+}
+
 const centerOnUser = () => {
   void ActivityLogService.log("explore_center_user")
 
@@ -3766,11 +3779,13 @@ const centerOnUser = () => {
     showAvatarPicker.value = false
     flashNavPill()
     void ActivityLogService.log('explore_nav_mode')
+    backToNearestCard()
     return
   }
 
   if (!userLocation.value || !mapInstance) return
 
+  backToNearestCard()
   // First tap: find me and follow, flat and north-up
   followUser.value = true
   mapInstance.panTo(userLocation.value)
