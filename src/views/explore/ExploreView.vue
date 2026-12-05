@@ -1129,6 +1129,7 @@ import { StatusBar, Style } from '@capacitor/status-bar'
 import {supabase} from '@/plugins/supabaseClient'
 import { isMemberSession } from '@/utils/guestAwareness'
 import {notifyFetchError, notifySlowConnection} from '@/utils/offlineFeedback'
+import { placeMapsUrl } from '@/utils/mapsLink'
 import {withTimeoutRetry} from '@/utils/requestTimeout'
 import {getPlaceCardImage, placeThumbFallbackUrl} from '@/utils/imageHelpers'
 import { handOffPlace } from '@/services/detailHandoff'
@@ -4327,8 +4328,8 @@ const goToDetail = async (id: number) => {
 
 const openNavigation = (place: Place) => {
   ActivityLogService.log("explore_navigate_click", { id: place.id, name: place.name });
-  const url = `https://www.google.com/maps/dir/?api=1&destination=${place.position.lat},${place.position.lng}`;
-  window.open(url, '_blank');
+  // By name and address, like Place details' Open button; bare coordinates can land on the wrong spot
+  window.open(placeMapsUrl({ name: place.name, address: place.address, lat: place.position.lat, lng: place.position.lng }), '_blank');
 };
 
 const openSaveModal = (place: Place) => {
