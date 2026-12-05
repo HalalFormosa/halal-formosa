@@ -16,7 +16,17 @@
       <ion-toolbar class="header-search-toolbar">
         <!-- Search & Add Row -->
         <div class="search-row-container" ref="searchRowRef">
-          <div class="search-bar-wrapper">
+          <div class="search-bar-wrapper" :class="{ 'nav-collapsed': navSearchCollapsed }">
+            <!-- Navigation mode: the search bar becomes a round search button, like the two beside it -->
+            <button
+                v-if="navSearchCollapsed"
+                type="button"
+                class="nav-search-btn"
+                :aria-label="$t('explore.placeholder')"
+                @click="openNavSearch"
+            >
+              <ion-icon :icon="searchOutline" />
+            </button>
             <ion-searchbar
                 class="compact-searchbar"
                 data-tour="explore-search"
@@ -1110,7 +1120,7 @@ import {
   restaurant, informationCircleOutline, chevronUpOutline, chevronDownOutline, restaurantOutline, leaf, home,
   layersOutline, listOutline, gridOutline, mapOutline, sparkles, shieldCheckmarkOutline, checkmarkCircle,
   trendingUpOutline, flameOutline, timeOutline, locationOutline, filterOutline,
-  eyeOutline, shareSocialOutline, navigateOutline, closeCircleOutline,
+  eyeOutline, shareSocialOutline, navigateOutline, closeCircleOutline, searchOutline,
   calendarOutline, pricetagOutline, school, optionsOutline,
   bookmarkOutline, bookmark,
   sparklesOutline, bicycleOutline, ticketOutline
@@ -1550,12 +1560,10 @@ const navPillTop = ref<number | null>(null)
 let navPillTimer: ReturnType<typeof setTimeout> | null = null
 const flashNavPill = () => {
   if (navPillTimer) clearTimeout(navPillTimer)
-  // After the quick filters have folded away, so the label sits under the shorter header
-  navPillTimer = setTimeout(() => {
-    const headerEl = exploreHeaderRef.value?.$el as HTMLElement | undefined
-    navPillTop.value = Math.round((headerEl?.getBoundingClientRect().bottom ?? 120) + 12)
-    navPillTimer = setTimeout(() => { navPillTop.value = null }, 1800)
-  }, 420)
+  // Just under the search row (the quick filters beneath it fold away)
+  const row = searchRowRef.value
+  navPillTop.value = Math.round((row?.getBoundingClientRect().bottom ?? 110) + 8)
+  navPillTimer = setTimeout(() => { navPillTop.value = null }, 1800)
 }
 watch(navActive, (on) => { if (!on) navPillTop.value = null })
 const showAvatarPicker = ref(false)
@@ -1581,6 +1589,17 @@ watch(navActive, (on) => {
   infoWindow?.setOptions({ disableAutoPan: on })
 })
 onUnmounted(() => document.body.classList.remove('explore-nav-active'))
+
+// The search bar folds into a round button too; tapping it opens the bar again until it is left.
+const navSearchOpen = ref(false)
+const navSearchCollapsed = computed(() => navActive.value && !navSearchOpen.value)
+watch(navActive, () => { navSearchOpen.value = false })
+const openNavSearch = () => {
+  navSearchOpen.value = true
+  void nextTick(() => {
+    searchRowRef.value?.querySelector<HTMLIonSearchbarElement>('ion-searchbar')?.setFocus()
+  })
+}
 
 // In navigation mode the card strip lists only places really near the user (tiered partners still show)
 const NAV_NEAR_M = 500
@@ -2056,6 +2075,8 @@ onUnmounted(() => {
 
 const onSearchBlur = () => {
   isSearchFocused.value = false
+  // Back to the round button once the field is left empty, while navigating
+  if (navSearchOpen.value && !searchQuery.value) setTimeout(() => { navSearchOpen.value = false }, 250)
 }
 
 // Guards against out-of-order responses: if the user types fast enough that
@@ -4514,6 +4535,40 @@ button.gm-ui-hover-effect > span {
   max-height: 80px;
   transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease,
     max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s ease;
+}
+
+/* Navigation mode: the search bar is a round 46px button, same as the filter and list buttons */
+.search-bar-wrapper {
+  transition: flex-basis 0.35s ease, max-width 0.35s ease;
+}
+.search-bar-wrapper.nav-collapsed {
+  flex: 0 0 46px;
+  min-width: 46px;
+  max-width: 46px;
+  height: 46px;
+  overflow: hidden;
+  margin-left: auto;
+}
+.search-bar-wrapper.nav-collapsed .compact-searchbar {
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-search-btn {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ion-color-carrot);
+  color: #fff;
+  font-size: 22px;
+  box-shadow: var(--card-shadow-hover);
+  cursor: pointer;
 }
 
 /* Navigation mode: fold into the filter button (the origin is set from its position) */
