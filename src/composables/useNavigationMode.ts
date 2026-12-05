@@ -4,6 +4,7 @@ import { useQiblaCompass, primeMotionPermission } from '@/composables/useQiblaCo
 import { angleDiff, normalizeDeg } from '@/utils/qibla/geodesy'
 import { createTravelHeading, cameraShouldTurn } from '@/utils/navHeading'
 import { buildNavAvatar, loadNavAvatar, saveNavAvatar, type NavAvatarId } from '@/utils/navAvatars'
+import type { Nav3d } from '@/utils/nav3d'
 
 /**
  * Explore's navigation mode: while locate-me is locked on, the map follows the
@@ -69,6 +70,9 @@ export interface NavigationModeOptions {
   onStopped?: (lastPos: LatLng | null) => void
 }
 
+/** Icons that have a 3D model (the dot keeps its flat beam). */
+const HAS_3D = new Set<NavAvatarId>(['arrow', 'car', 'scooter', 'bike', 'walk'])
+
 export function useNavigationMode(opts: NavigationModeOptions) {
   const avatarId = ref<NavAvatarId>(loadNavAvatar())
   /** True while navigation mode moves the camera and the user marker itself (vector map). */
@@ -92,6 +96,10 @@ export function useNavigationMode(opts: NavigationModeOptions) {
   let swappedMarker: google.maps.marker.AdvancedMarkerElement | null = null
   let savedContent: Node | null = null
   let resetRaf = 0
+  // 3D model of the icon (vector map only): loaded on demand, the flat icon shows until it is ready
+  let nav3d: Nav3d | null = null
+  let nav3dState: 'idle' | 'loading' | 'on' | 'failed' = 'idle'
+  let lastHeading = 0
 
   const isVector = (map: google.maps.Map) =>
     (map as any).getRenderingType?.() === google.maps.RenderingType.VECTOR
@@ -142,6 +150,23 @@ export function useNavigationMode(opts: NavigationModeOptions) {
       const m = swappedMarker
       showAvatar(m) // swaps in the new icon, keeps the original dot saved
     }
+  }
+
+  function startNav3d(map: google.maps.Map) {
+    nav3dState = 'loading'
+    import('@/utils/nav3d')
+      .then((m) => {
+        if (nav3dState !== 'loading') return // navigation ended while it loaded
+        nav3d = m.createNav3d(map)
+        nav3dState = 'on'
+      })
+      .catch(() => { nav3dState = 'failed' }) // no 3D: the flat icon stays
+  }
+
+  function stopNav3d() {
+    nav3d?.dispose()
+    nav3d = null
+    nav3dState = 'idle'
   }
 
   function frame(t: number) {
@@ -202,6 +227,18 @@ export function useNavigationMode(opts: NavigationModeOptions) {
       const ahead = (belowCentrePx * mPerPx) / Math.cos(camTilt * RAD)
       const center = offsetPoint(pos, camHeading, ahead)
 
+      // 3D model of the icon, where the flat icon would be drawn
+      const want3d = HAS_3D.has(avatarId.value)
+      if (want3d && nav3dState === 'idle') startNav3d(map)
+      if (nav3d) {
+        if (want3d) {
+          nav3d.setModel(avatarId.value as 'arrow' | 'car' | 'scooter' | 'bike' | 'walk')
+          nav3d.show()
+          if (Number.isFinite(heading)) lastHeading = heading
+          nav3d.setPose({ lat: pos.lat, lng: pos.lng, headingDeg: lastHeading, speed: freshSpeed(), metersPerPx: mPerPx })
+        } else nav3d.hide()
+      }
+
       const c = map.getCenter()
       const moved = !c || metersBetween({ lat: c.lat(), lng: c.lng() }, center) > 0.05
       if (moved || Math.abs(dHeading) > 0.01 || Math.abs(dTilt) > 0.01 || zoom != null) {
@@ -215,6 +252,8 @@ export function useNavigationMode(opts: NavigationModeOptions) {
     }
 
     if (avatar) {
+      // the flat icon steps aside once the 3D model is really on the map
+      avatar.el.style.visibility = vector && nav3d?.visible && nav3d.ready && HAS_3D.has(avatarId.value) ? 'hidden' : ''
       // The icon points where the user is heading, relative to the way the map is turned
       const rel = Number.isFinite(heading) ? angleDiff(vector ? camHeading : 0, heading) : 0
       avatar.body.style.transform = `rotate(${rel.toFixed(1)}deg)`
@@ -269,6 +308,7 @@ export function useNavigationMode(opts: NavigationModeOptions) {
   function stop() {
     cancelAnimationFrame(raf)
     raf = 0
+    stopNav3d()
     compass.stop()
     restoreMarker()
     const map = opts.getMap()

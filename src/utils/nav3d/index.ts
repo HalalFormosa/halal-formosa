@@ -1,0 +1,125 @@
+import { PerspectiveCamera, Scene, WebGLRenderer } from 'three'
+import { buildLights, buildNav3dModel, isNav3dId, type Nav3dId, type Nav3dModel } from './models'
+
+/**
+ * Draws one 3D model at the user's position on the vector map, through Google's WebGL overlay (the
+ * map's own GL context, no second canvas). Loaded on demand the first time navigation mode starts,
+ * so none of this (three.js included) is part of app launch or the Explore open.
+ *
+ * It costs no extra map loads or paid APIs: it only draws on the map that is already open.
+ */
+
+export interface Nav3dPose {
+  lat: number
+  lng: number
+  /** Degrees clockwise from true north. */
+  headingDeg: number
+  /** Metres per second, for the walking and pedalling pace. */
+  speed: number
+  /** Ground metres per screen pixel at this zoom, so the model keeps one size on screen. */
+  metersPerPx: number
+}
+
+export interface Nav3d {
+  /** True once the map's GL context is up and the model can really be seen. */
+  readonly ready: boolean
+  readonly visible: boolean
+  readonly modelId: Nav3dId | null
+  setModel(id: Nav3dId): void
+  setPose(pose: Nav3dPose): void
+  show(): void
+  hide(): void
+  dispose(): void
+}
+
+const RAD = Math.PI / 180
+
+export function createNav3d(map: google.maps.Map): Nav3d {
+  const scene = new Scene()
+  buildLights().forEach((l) => scene.add(l))
+  const camera = new PerspectiveCamera()
+  let renderer: WebGLRenderer | null = null
+  let model: Nav3dModel | null = null
+  let modelId: Nav3dId | null = null
+  let pose: Nav3dPose | null = null
+  let ready = false
+  let visible = false
+
+  const overlay = new google.maps.WebGLOverlayView()
+
+  overlay.onContextRestored = ({ gl }) => {
+    renderer = new WebGLRenderer({
+      canvas: gl.canvas as HTMLCanvasElement,
+      context: gl,
+      ...(gl.getContextAttributes() ?? {}),
+    })
+    renderer.autoClear = false // the map is already in the buffer
+    ready = true
+    overlay.requestRedraw()
+  }
+
+  overlay.onContextLost = () => {
+    ready = false
+    renderer?.dispose()
+    renderer = null
+  }
+
+  overlay.onDraw = ({ gl, transformer }) => {
+    if (!renderer || !model || !pose) return
+    // The anchor is the user's position: the model sits at the origin, in metres east/north/up of it
+    camera.projectionMatrix.fromArray(transformer.fromLatLngAltitude({ lat: pose.lat, lng: pose.lng, altitude: 0 }))
+    model.root.scale.setScalar(model.px * pose.metersPerPx)
+    model.root.rotation.z = -pose.headingDeg * RAD
+    model.animate(performance.now() / 1000, pose.speed)
+    renderer.resetState()
+    // draw into the map's whole drawing buffer, whatever size it has been resized to
+    renderer.setPixelRatio(1)
+    renderer.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
+    renderer.render(scene, camera)
+    renderer.resetState() // hand the GL state back to the map
+    if (model.animated) overlay.requestRedraw()
+  }
+
+  function clearModel() {
+    if (!model) return
+    scene.remove(model.root)
+    model.dispose()
+    model = null
+    modelId = null
+  }
+
+  return {
+    get ready() { return ready },
+    get visible() { return visible },
+    get modelId() { return modelId },
+    setModel(id) {
+      if (!isNav3dId(id) || id === modelId) return
+      clearModel()
+      model = buildNav3dModel(id)
+      modelId = id
+      scene.add(model.root)
+      overlay.requestRedraw()
+    },
+    setPose(p) {
+      pose = p
+      if (visible) overlay.requestRedraw()
+    },
+    show() {
+      if (visible) return
+      visible = true
+      overlay.setMap(map)
+    },
+    hide() {
+      if (!visible) return
+      visible = false
+      ready = false
+      overlay.setMap(null)
+    },
+    dispose() {
+      this.hide()
+      clearModel()
+      renderer?.dispose()
+      renderer = null
+    },
+  }
+}
