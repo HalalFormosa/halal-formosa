@@ -12,6 +12,7 @@
 //   * Discord: mentions are disabled, an explicit webhook override must be a real Discord webhook URL.
 import { serve } from "https://deno.land/std@0.182.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { bearerToken, tokenClaimsAnonymous, GUEST_NOT_ALLOWED } from "../_shared/guestScan.ts";
 
 /* ---------------------------------------------------
    Environment
@@ -116,6 +117,7 @@ async function resolveCaller(req: Request): Promise<{ userId: string | null; isA
   try {
     const { data, error } = await supabase.auth.getUser(token); // fails for the public anon key
     if (error || !data?.user) return { userId: null, isAdmin: false };
+    if (data.user.is_anonymous === true) return { userId: null, isAdmin: false }; // a guest is never a submitter
     const { data: role } = await supabase
       .from("user_roles").select("role").eq("user_id", data.user.id).eq("role", "admin").maybeSingle();
     return { userId: data.user.id, isAdmin: !!role };
@@ -224,6 +226,15 @@ serve(async (req) => {
 
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  // Guests (anonymous users) may not post notices at all. Their token carries is_anonymous = true; the claim is
+  // read without a lookup because it can only refuse (DB triggers send the anon key, which has no such claim).
+  if (tokenClaimsAnonymous(bearerToken(req.headers))) {
+    return new Response(JSON.stringify(GUEST_NOT_ALLOWED), {
+      status: 403,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   try {
