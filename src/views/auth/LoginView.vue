@@ -42,27 +42,7 @@
           <p v-if="guestLimitReached" class="guest-limit-note" role="status" data-testid="guest-limit-note">
             {{ $t('guestScan.limitReached', 'Sign in to scan more') }}
           </p>
-          <!-- The scan limits, for a guest who used their scan and for a visitor sent here by Scan while guest scans are on -->
-          <ScanLimitsNotice
-              v-if="showLimitsNotice"
-              class="login-limits-notice"
-              :guest-per-day="guestScanStatus?.perDay ?? 1"
-              :free-per-day="DAILY_SCAN_LIMIT"
-          />
           <form @submit.prevent="login">
-            <!-- Agreement by continuing (owner decision 2026-12-05): nothing to tick
-                 before the sign-in buttons work. -->
-            <p class="consent-note">
-              <i18n-t keypath="auth.byContinuing" tag="span">
-                <template #privacy>
-                  <a href="#" @click.prevent.stop="openLegal('https://halalformosa.com/privacy')">{{ $t('auth.privacyPolicy') }}</a>
-                </template>
-                <template #terms>
-                  <a href="#" @click.prevent.stop="openLegal('https://halalformosa.com/terms')">{{ $t('auth.termsOfService') }}</a>
-                </template>
-              </i18n-t>
-            </p>
-
             <!-- Social login -->
             <div class="social-stack">
               <button type="button" class="social-pill" @click="loginWithGoogle">
@@ -170,12 +150,34 @@
             </div>
           </form>
 
-          <!-- reCAPTCHA disclosure -->
-          <p class="hcaptcha-disclosure" v-if="showDisclosure">
-            This site is protected by reCAPTCHA and the Google
-            <a href="https://policies.google.com/privacy" target="_blank">Privacy Policy</a> and
-            <a href="https://policies.google.com/terms" target="_blank">Terms of Service</a> apply.
-          </p>
+          <!-- Small print at the bottom, so the sign-in buttons stay near the top: scan limits, agreement, reCAPTCHA -->
+          <div class="auth-footnotes">
+            <!-- The scan limits, for a guest who used their scan and for a visitor sent here by Scan while guest scans are on -->
+            <ScanLimitsNotice
+                v-if="showLimitsNotice"
+                class="login-limits-notice"
+                :guest-per-day="guestScanStatus?.perDay ?? 1"
+                :free-per-day="DAILY_SCAN_LIMIT"
+            />
+            <!-- Agreement by continuing (owner decision 2026-12-05): nothing to tick
+                 before the sign-in buttons work. -->
+            <p class="consent-note">
+              <i18n-t keypath="auth.byContinuing" tag="span">
+                <template #privacy>
+                  <a href="#" @click.prevent.stop="openLegal('https://halalformosa.com/privacy')">{{ $t('auth.privacyPolicy') }}</a>
+                </template>
+                <template #terms>
+                  <a href="#" @click.prevent.stop="openLegal('https://halalformosa.com/terms')">{{ $t('auth.termsOfService') }}</a>
+                </template>
+              </i18n-t>
+            </p>
+            <!-- reCAPTCHA disclosure -->
+            <p class="hcaptcha-disclosure" v-if="showDisclosure">
+              This site is protected by reCAPTCHA and the Google
+              <a href="https://policies.google.com/privacy" target="_blank">Privacy Policy</a> and
+              <a href="https://policies.google.com/terms" target="_blank">Terms of Service</a> apply.
+            </p>
+          </div>
         </div>
 
       </div>
@@ -583,9 +585,6 @@ function goToSignUp() {
   font-weight: 600;
   text-align: center;
 }
-.login-limits-notice {
-  margin: 0 0 12px;
-}
 /* =========================
    AUTH PAGE BASE
 ========================= */
@@ -735,12 +734,26 @@ function goToSignUp() {
   box-shadow: var(--card-shadow-hover);
 }
 
-.consent-note {
-  margin: 0 0 14px;
-  font-size: 0.75rem;
+.auth-footnotes {
+  margin-top: 16px;
+}
+
+.auth-footnotes p.login-limits-notice,
+.auth-footnotes .consent-note {
+  margin: 0 0 8px;
+  font-size: 11px;
   line-height: 1.4;
   text-align: center;
   color: var(--ion-color-medium);
+}
+
+/* 10px so the scan-limits line fits on one line on a 390px-wide phone */
+.auth-footnotes p.login-limits-notice {
+  font-size: 10px;
+}
+
+.auth-footnotes .hcaptcha-disclosure {
+  margin-top: 8px;
 }
 
 .consent-note a {
