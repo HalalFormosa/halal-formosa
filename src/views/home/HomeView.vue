@@ -215,7 +215,7 @@
       <!-- === Main Feature: Scan === -->
       <ion-card v-reveal class="main-feature-section clear-card">
         <div class="main-features-grid">
-          <button class="feature-card feature-primary" @click="goScan">
+          <button class="feature-card feature-primary" data-tour="home-scan" @click="goScan">
             <div class="feature-icon-wrapper">
               <ion-icon :icon="scanOutline" />
             </div>
@@ -1131,6 +1131,17 @@
 
     <scan-milestone-sheet v-model:open="milestoneOpen" />
 
+    <!-- First-scan tour, step 1: points at the Scan card. Next goes to the scanner like a tap does. -->
+    <TourStep
+        step="home-scan"
+        :ready="tourHomeReady"
+        selector='[data-tour="home-scan"]'
+        :n="1"
+        title="tour.homeTitle"
+        body="tour.homeBody"
+        @next="goScan"
+    />
+
   </ion-page>
 </template>
 
@@ -1206,6 +1217,7 @@ import DailyMissions from "@/components/DailyMissions.vue"
 import YearlySurveyCard from "@/components/survey/YearlySurveyCard.vue"
 import ScanMilestoneSheet from "@/components/scan/ScanMilestoneSheet.vue"
 import { useScanMilestone } from "@/composables/useScanMilestone"
+import TourStep from "@/components/tour/TourStep.vue"
 import { useDailyMissions } from '@/composables/useDailyMissions'
 
 const { withCache } = useHomeData()
@@ -2879,9 +2891,29 @@ function clearMilestoneTimer() {
   }
 }
 
+// First-scan tour: shown once Home has settled (the announcement and "10 scans" sheets get
+// their chance first) and only while no sheet covers the Scan card.
+const tourHomeActive = ref(false)
+const tourHomeSettled = ref(false)
+let tourSettleTimer: ReturnType<typeof setTimeout> | null = null
+const tourHomeReady = computed(() =>
+  tourHomeActive.value && tourHomeSettled.value
+  && !(showAnnouncement.value && !!announcement.value)
+  && !showPrayerSettings.value && !selectedUser.value && !milestoneOpen.value)
+
+function clearTourSettleTimer() {
+  if (tourSettleTimer) {
+    clearTimeout(tourSettleTimer)
+    tourSettleTimer = null
+  }
+}
+
 onIonViewDidLeave(() => {
   homeActive = false
   clearMilestoneTimer()
+  tourHomeActive.value = false
+  tourHomeSettled.value = false
+  clearTourSettleTimer()
 })
 
 onIonViewWillEnter(async () => {
@@ -2889,6 +2921,9 @@ onIonViewWillEnter(async () => {
   ActivityLogService.log("home_page_open");
 
   homeActive = true
+  tourHomeActive.value = true
+  clearTourSettleTimer()
+  tourSettleTimer = setTimeout(() => { tourHomeSettled.value = true }, 3000)
   clearMilestoneTimer()
   milestoneTimer = setTimeout(() => {
     void maybeShowScanMilestone({

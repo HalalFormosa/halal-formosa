@@ -5,6 +5,7 @@ import {
     advanceTour,
     skipTour,
     resetTour,
+    isReplayTour,
     isRecentAccount,
 } from './tourState'
 
@@ -45,6 +46,21 @@ describe('tour state', () => {
         skipTour()
         resetTour()
         expect(currentTourStep(1)).toBe('home-scan')
+    })
+
+    it('a replay stays a replay through every step', () => {
+        resetTour()
+        expect(isReplayTour()).toBe(true)
+        advanceTour('home-scan')
+        expect(isReplayTour()).toBe(true)
+        advanceTour('scan-photo')
+        advanceTour('verdict-colors')
+        expect(isReplayTour()).toBe(false)
+    })
+
+    it('a normal first run is not a replay', () => {
+        readTourState(1)
+        expect(isReplayTour()).toBe(false)
     })
 
     it('storage that throws gives done', () => {

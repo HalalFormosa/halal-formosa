@@ -67,6 +67,13 @@
         </ion-item>
       </ion-list>
 
+      <!-- 🧭 Tutorial -->
+      <ion-list style="border-radius: 12px; margin-top: 20px;">
+        <ion-item button lines="none" style="--border-radius: 12px;" @click="replayTour">
+          <ion-label>{{ $t('settings.replayTour') }}</ion-label>
+        </ion-item>
+      </ion-list>
+
       <!-- 🔒 Privacy -->
       <ion-list
           v-if="currentUser"
@@ -218,6 +225,7 @@ import { useProximityPrompt } from '@/composables/useProximityPrompt'
 import { useNotifier } from '@/composables/useNotifier'
 import { keyOutline, trashOutline, sparkles, chatboxEllipsesOutline } from 'ionicons/icons'
 import { useRouter } from 'vue-router'
+import { resetTour } from '@/utils/tourState'
 import { supabase, signOutExplicitly } from '@/plugins/supabaseClient'
 import { ActivityLogService } from '@/services/ActivityLogService'
 
@@ -238,6 +246,12 @@ const onScanMethodChange = (value: DefaultScanMethod) => {
   ActivityLogService.log('settings_scan_method_change', { method: value })
 }
 const router = useRouter()
+
+// Restarts the first-scan tour and shows it from Home
+function replayTour() {
+  resetTour()
+  router.push('/home')
+}
 
 const isSocialLogin = computed(() => {
   return currentUser.value?.app_metadata?.provider !== 'email'

@@ -8,7 +8,7 @@
 export type TourStep = 'home-scan' | 'scan-photo' | 'verdict-colors'
 
 export type TourState =
-    | { status: 'active'; step: TourStep }
+    | { status: 'active'; step: TourStep; replay?: boolean }
     | { status: 'skipped' }
     | { status: 'done' }
 
@@ -65,16 +65,26 @@ export function advanceTour(from: TourStep): TourState {
     if (!state) return DONE
     if (state.status !== 'active' || state.step !== from) return state
     const next = ORDER[ORDER.indexOf(from) + 1]
-    return save(next ? { status: 'active', step: next } : DONE)
+    return save(next ? { status: 'active', step: next, ...(state.replay ? { replay: true } : {}) } : DONE)
 }
 
 export function skipTour(): void {
     save({ status: 'skipped' })
 }
 
-/** Replay from Settings. */
+/** Replay from Settings. Marked as a replay so the new-account check does not hide it. */
 export function resetTour(): void {
-    save(START)
+    save({ status: 'active', step: 'home-scan', replay: true })
+}
+
+/** True while the tour running is one the person asked for from Settings. */
+export function isReplayTour(): boolean {
+    try {
+        const state = load()
+        return state?.status === 'active' && state.replay === true
+    } catch {
+        return false
+    }
 }
 
 /** True for a guest (no date) and for accounts up to 14 days old; false when the date is unreadable. */

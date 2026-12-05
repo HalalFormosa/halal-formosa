@@ -11,7 +11,7 @@ vi.mock('@/composables/userProfile', () => ({ currentUser: user }))
 vi.mock('@/utils/firstOpen', () => ({ getFirstOpenAt: () => 1 }))
 
 import { useTourStep } from '@/composables/useTourStep'
-import { currentTourStep, advanceTour } from '@/utils/tourState'
+import { currentTourStep, advanceTour, resetTour } from '@/utils/tourState'
 
 beforeEach(() => {
     localStorage.clear()
@@ -73,6 +73,16 @@ describe('useTourStep', () => {
         user.value = { created_at: new Date(Date.now() - 20 * 86_400_000).toISOString() }
         const { visible } = useTourStep('home-scan', { ready: ref(true) })
         expect(visible.value).toBe(false)
+    })
+
+    it('is visible for an old account after Replay tutorial', () => {
+        user.value = { created_at: new Date(Date.now() - 400 * 86_400_000).toISOString() }
+        resetTour()
+        const { visible } = useTourStep('home-scan', { ready: ref(true) })
+        expect(visible.value).toBe(true)
+        advanceTour('home-scan')
+        const second = useTourStep('scan-photo', { ready: ref(true) })
+        expect(second.visible.value).toBe(true)
     })
 
     it('is visible for a guest', () => {

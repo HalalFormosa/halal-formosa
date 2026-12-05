@@ -6,6 +6,7 @@ import {
     advanceTour,
     currentTourStep,
     isRecentAccount,
+    isReplayTour,
     skipTour,
     type TourStep,
 } from '@/utils/tourState'
@@ -32,7 +33,7 @@ export function useTourStep(
         if (!opts.ready.value) return false
         if (currentTourStep(getFirstOpenAt()) !== step) return false
         const user = currentUser.value
-        if (user && !isRecentAccount(user.created_at)) return false
+        if (user && !isRecentAccount(user.created_at) && !isReplayTour()) return false
         return true
     })
 
