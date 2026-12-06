@@ -3056,6 +3056,7 @@
   "events": {
     "member": {
       "homeTitle": "Events this week",
+      "chip": "Events",
       "upcomingHere": "Upcoming here",
       "listTitle": "Events",
       "eventTitle": "Event",

@@ -176,6 +176,16 @@
               <ion-label>{{ $t('explore.discountChip') }}</ion-label>
             </ion-chip>
             <ion-chip
+              class="quick-filter-chip"
+              :class="{ active: eventsMode }"
+              data-testid="events-chip"
+              :style="{ '--cat-color': 'var(--ion-color-carrot)', '--cat-bg': eventsMode ? 'var(--ion-color-carrot)' : 'rgba(255, 122, 0, 0.15)' }"
+              @click="toggleEvents"
+            >
+              <ion-icon :icon="calendarOutline" class="category-icon" />
+              <ion-label>{{ $t('events.member.chip') }}</ion-label>
+            </ion-chip>
+            <ion-chip
               class="quick-filter-chip more-chip"
               @click="isFilterModalOpen = true"
             >
@@ -244,6 +254,20 @@
               >
                 <ion-icon :icon="ticketOutline" class="category-icon" />
                 <ion-label>{{ $t('explore.discountFilter') }}</ion-label>
+              </ion-chip>
+
+              <ion-chip
+                  class="modern-category-chip"
+                  :class="{ active: eventsMode }"
+                  data-testid="events-chip-desktop"
+                  :style="{
+                    '--cat-color': 'var(--ion-color-carrot)',
+                    '--cat-bg': eventsMode ? 'var(--ion-color-carrot)' : 'transparent'
+                  }"
+                  @click="toggleEvents"
+              >
+                <ion-icon :icon="calendarOutline" class="category-icon" />
+                <ion-label>{{ $t('events.member.chip') }}</ion-label>
               </ion-chip>
             </div>
 
@@ -718,9 +742,18 @@
       </div>
     </transition>
 
+    <!-- Events mode: day-grouped list over the map (pins are drawn by useExploreEvents) -->
+    <ExploreEventsSheet
+      v-if="eventsMode && !navActive"
+      :events="exploreEvents"
+      :loading="eventsLoading"
+      :failed="eventsFailed"
+      @close="eventsMode = false"
+    />
+
     <!-- 6. Bottom Results Slider (Map Only) -->
     <div 
-      v-if="viewMode === 'map' && (boundsFilteredLocations.length > 0 || !locationAttemptFinished || loadingPlaces || isSearchBusy)"
+      v-if="viewMode === 'map' && !eventsMode && (boundsFilteredLocations.length > 0 || !locationAttemptFinished || loadingPlaces || isSearchBusy)"
       class="floating-results-bar"
     >
       <!-- Locating Status Badge (Floating above cards) -->
@@ -1113,6 +1146,8 @@ import {
 } from '@ionic/vue'
 import type { InfiniteScrollCustomEvent } from '@ionic/vue'
 import { useI18n } from 'vue-i18n'
+import { useExploreEvents } from '@/composables/useExploreEvents'
+import ExploreEventsSheet from '@/components/events/ExploreEventsSheet.vue'
 import {
   navigateCircleOutline,
   navigateCircle,
@@ -1536,11 +1571,16 @@ let isProgrammaticScroll = false
 /* Google Maps runtime objects */
 let mapInstance: google.maps.Map | null = null
 const mapReady = ref(false)
+watch(mapReady, () => redrawEventPins())
 /** The map was created dark ("Map color" setting; fixed for the map's lifetime). */
 const mapIsDark = ref(false)
 const mapLoadFailed = ref(false)
 const MAP_LOAD_TIMEOUT_MS = 10000
 let advancedMarkerLib: typeof google.maps.marker | null = null
+const { locale: uiLocale } = useI18n()
+const {
+  eventsMode, events: exploreEvents, loading: eventsLoading, failed: eventsFailed, toggle: toggleEvents, redraw: redrawEventPins,
+} = useExploreEvents(() => mapInstance, () => advancedMarkerLib, () => uiLocale.value)
 let infoWindow: google.maps.InfoWindow | null = null
 let geocoder: google.maps.Geocoder | null = null
 const markerMap = new Map<number, google.maps.marker.AdvancedMarkerElement>()
