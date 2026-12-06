@@ -215,6 +215,9 @@ const routes: Array<RouteRecordRaw> = [
     { path: '/community/:slug', name: 'Community', component: () => import('@/views/community/CommunityView.vue'), meta: { noAds: true } },
     { path: '/community/:slug/manage', name: 'CommunityManage', component: () => import('@/views/community/CommunityManageView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
     { path: '/community/:slug/events/new', name: 'EventNew', component: () => import('@/views/community/EventFormView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+    { path: '/events', name: 'Events', component: () => import('@/views/community/EventsListView.vue'), meta: { noAds: true } },
+    { path: '/events/mine', name: 'MyEvents', component: () => import('@/views/community/MyEventsView.vue'), meta: { requiresAuth: true, noAds: true } },
+    { path: '/event/:id', name: 'Event', component: () => import('@/views/community/EventView.vue'), meta: { noAds: true } },
     { path: '/event/:id/edit', name: 'EventEdit', component: () => import('@/views/community/EventFormView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
 
     { path: '/item/:barcode', name: 'item-details', component: () => import('@/views/search/ItemDetailsView.vue'), meta: { adSpaceId: 'ad-space-item-details', levelPlayAdId: getLevelPlayAdId(import.meta.env.VITE_LEVELPLAY_IOS_ITEM_DETAILS_BANNER_ID, import.meta.env.VITE_LEVELPLAY_ANDROID_ITEM_DETAILS_BANNER_ID) } },

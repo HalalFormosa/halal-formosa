@@ -1,7 +1,7 @@
 import { supabase } from '@/plugins/supabaseClient'
 import type {
   AdminCommunityRow, AdminQueueEvent, ApplyCommunityInput, CommunityLimits, CommunityPage, CommunityStatus,
-  EventFormInput, EventListItem, ManagedEvent, MyCommunity,
+  EventCounts, EventDetail, EventFormInput, EventListItem, FollowedCommunity, ManagedEvent, MyCommunity,
 } from '@/types/Events'
 
 /**
@@ -15,6 +15,7 @@ export const EVENT_ERROR_CODES = [
   'event_limit_reached', 'event_locked', 'locked_after_approval', 'invalid_title', 'audience_required', 'invalid_food',
   'invalid_times', 'venue_required', 'venue_not_found', 'invalid_cover_path', 'confirmation_required',
   'prayer_break_required', 'female_contact_required', 'not_a_draft', 'invalid_decision',
+  'event_over', 'audience_mismatch',
 ] as const
 
 /** The error code of a failed RPC, or null when it is not one of ours. */
@@ -110,6 +111,50 @@ export const EventsService = {
       p_audience: opts.audience ?? null, p_language: opts.language ?? null, p_city: opts.city ?? null,
       p_limit: opts.limit ?? 100,
     }),
+
+  // ---- events (member) ----
+  /** One approved event (named columns; RLS hides anything that is not public or not yours). */
+  async getEvent(id: string): Promise<EventDetail | null> {
+    const { data, error } = await supabase.from('events')
+      .select('id, community_id, title, description, starts_at, ends_at, location_id, venue_text, lat, lng, audience, languages, food, fee_text, prayer_break, teacher_name, cover_path, status, is_weekly, cancel_reason, community:communities(id, slug, name, type, logo_url)')
+      .eq('id', id).maybeSingle()
+    if (error) throw error
+    return data as unknown as EventDetail | null
+  },
+
+  getCounts: (eventId: string) => rpc<EventCounts | null>('get_event_counts', { p_event_id: eventId }),
+
+  /** status 'none' removes the RSVP. Returns the new counts. */
+  rsvp: (eventId: string, status: 'going' | 'interested' | 'none', opts: { showName?: boolean; remindDay?: boolean; remind2h?: boolean } = {}) =>
+    rpc<EventCounts>('rsvp_event', {
+      p_event_id: eventId, p_status: status, p_show_name: opts.showName ?? false,
+      p_remind_day: opts.remindDay ?? true, p_remind_2h: opts.remind2h ?? true,
+    }),
+
+  /** Upcoming events the signed-in user RSVPed to (own RSVP rows, then the public list). */
+  async myEvents(): Promise<EventListItem[]> {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return []
+    const { data: rows, error } = await supabase.from('event_rsvps').select('event_id').eq('user_id', user.id)
+    if (error) throw error
+    const ids = new Set((rows ?? []).map((r: { event_id: string }) => r.event_id))
+    if (!ids.size) return []
+    const all = await this.listEvents({ to: new Date(Date.now() + 365 * 86400000).toISOString(), limit: 200 })
+    return all.filter((e) => ids.has(e.id))
+  },
+
+  /** Communities the signed-in user follows. */
+  async followedCommunities(): Promise<FollowedCommunity[]> {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return []
+    const { data: rows, error: e1 } = await supabase.from('community_follows').select('community_id').eq('user_id', user.id)
+    if (e1) throw e1
+    const ids = (rows ?? []).map((r: { community_id: string }) => r.community_id)
+    if (!ids.length) return []
+    const { data, error } = await supabase.from('communities').select('id, slug, name, type, logo_url').in('id', ids).eq('status', 'verified').order('name')
+    if (error) throw error
+    return (data ?? []) as FollowedCommunity[]
+  },
 
   // ---- admin ----
   adminListCommunities: (status: CommunityStatus | null = 'pending') => rpc<AdminCommunityRow[]>('admin_list_communities', { p_status: status }),

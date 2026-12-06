@@ -608,6 +608,8 @@
                 </ion-button>
               </div>
 
+              <PlaceUpcomingEvents :location-id="place?.id" />
+
               <!-- Sponsored card — placed after the Rate & Review CTA (not
                    before it) so it doesn't sit between the user and the
                    engagement action this page wants them to take. Reuses
@@ -1072,6 +1074,7 @@ import { currentUser } from '@/composables/userProfile'
 import { MUSLIM_FACILITIES } from '@/constants/muslimFacilities'
 import FacilityReviewModal from '@/components/FacilityReviewModal.vue'
 import { placeMapsUrl } from '@/utils/mapsLink'
+import PlaceUpcomingEvents from '@/components/events/PlaceUpcomingEvents.vue'
 import type { LocationReview, FacilitySummary } from '@/types/LocationReview'
 
 type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun"

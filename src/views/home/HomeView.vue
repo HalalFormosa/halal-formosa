@@ -127,6 +127,9 @@
 
 
 
+      <!-- === Events this week (hidden when there are none) === -->
+      <HomeEventsRow />
+
       <!-- === Yearly evaluation: one question per session === -->
       <YearlySurveyCard v-if="isAuthenticated" />
 
@@ -1216,6 +1219,7 @@ import { vReveal } from '@/directives/reveal'
 import { productThumbUrl, onProductImageError } from '@/utils/imageHelpers'
 import DailyMissions from "@/components/DailyMissions.vue"
 import YearlySurveyCard from "@/components/survey/YearlySurveyCard.vue"
+import HomeEventsRow from "@/components/events/HomeEventsRow.vue"
 import ScanMilestoneSheet from "@/components/scan/ScanMilestoneSheet.vue"
 import { useScanMilestone } from "@/composables/useScanMilestone"
 import TourStep from "@/components/tour/TourStep.vue"

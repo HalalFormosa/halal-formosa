@@ -179,3 +179,44 @@ export interface AdminQueueEvent {
   open_reports: number
   waiting_since: string
 }
+
+/** The RSVP counts get_event_counts / rsvp_event return. */
+export interface EventCounts {
+  going: number
+  interested: number
+  my_status: 'going' | 'interested' | null
+  my_show_name: boolean | null
+}
+
+/** One event read straight from the public events table (the event page). */
+export interface EventDetail {
+  id: string
+  community_id: string
+  title: string
+  description: string | null
+  starts_at: string
+  ends_at: string
+  location_id: number | null
+  venue_text: string | null
+  lat: number | null
+  lng: number | null
+  audience: EventAudience
+  languages: string[]
+  food: EventFood
+  fee_text: string | null
+  prayer_break: string | null
+  teacher_name: string | null
+  cover_path: string | null
+  status: EventStatus
+  is_weekly: boolean
+  cancel_reason: string | null
+  community: { id: string; slug: string; name: string; type: CommunityType; logo_url: string | null }
+}
+
+export interface FollowedCommunity {
+  id: string
+  slug: string
+  name: string
+  type: CommunityType
+  logo_url: string | null
+}
