@@ -220,3 +220,43 @@ export interface FollowedCommunity {
   type: CommunityType
   logo_url: string | null
 }
+
+/** What the check-in RPCs return. `points` is the XP given (0 once the daily XP limit is reached). */
+export type CheckInStatus =
+  | 'ok' | 'already_checked_in' | 'closed' | 'audience_mismatch' | 'not_found'
+  | 'invalid_code' | 'invalid_pass' | 'too_far' | 'no_venue_location'
+export interface CheckInResult {
+  status: CheckInStatus
+  points?: number
+  shared_name?: boolean
+  distance_m?: number
+}
+
+export interface DoorCode {
+  code: string
+  window: number
+  expires_in: number
+}
+
+/** get_event_attendance: the organizer's private list. Names only appear for people who chose to share. */
+export interface EventAttendance {
+  checked_in: number
+  walkins: number
+  brothers: number
+  sisters: number
+  other_or_unknown: number
+  checked_in_privately: number
+  names: { name: string | null; avatar_url: string | null; is_private: boolean }[]
+}
+
+/** get_event_insights: totals only; groups under 5 come back as '<5'. */
+export interface EventInsights {
+  going: number
+  interested: number
+  checked_in: number
+  walkins: number
+  show_up_rate: number | null
+  new_attendees: number | '<5'
+  returning_attendees: number | '<5'
+  deep: boolean
+}

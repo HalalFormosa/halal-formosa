@@ -218,6 +218,8 @@ const routes: Array<RouteRecordRaw> = [
     { path: '/events', name: 'Events', component: () => import('@/views/community/EventsListView.vue'), meta: { noAds: true } },
     { path: '/events/mine', name: 'MyEvents', component: () => import('@/views/community/MyEventsView.vue'), meta: { requiresAuth: true, noAds: true } },
     { path: '/event/:id', name: 'Event', component: () => import('@/views/community/EventView.vue'), meta: { noAds: true } },
+    { path: '/event/:id/check-in', name: 'EventCheckIn', component: () => import('@/views/community/EventCheckInView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+    { path: '/event/:id/door', name: 'EventDoor', component: () => import('@/views/community/EventDoorView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
     { path: '/event/:id/edit', name: 'EventEdit', component: () => import('@/views/community/EventFormView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
 
     { path: '/item/:barcode', name: 'item-details', component: () => import('@/views/search/ItemDetailsView.vue'), meta: { adSpaceId: 'ad-space-item-details', levelPlayAdId: getLevelPlayAdId(import.meta.env.VITE_LEVELPLAY_IOS_ITEM_DETAILS_BANNER_ID, import.meta.env.VITE_LEVELPLAY_ANDROID_ITEM_DETAILS_BANNER_ID) } },

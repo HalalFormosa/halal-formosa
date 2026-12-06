@@ -66,6 +66,9 @@
             {{ $t('events.member.cancelRsvp') }}
           </ion-button>
 
+          <ion-button v-if="checkInIsOpen" color="carrot" mode="md" data-testid="check-in" @click="router.push(`/event/${event.id}/check-in`)">
+            {{ $t('events.checkin.button') }}
+          </ion-button>
           <ion-button fill="outline" color="carrot" mode="md" data-testid="add-calendar" @click="addToCalendar">
             {{ $t('events.member.addToCalendar') }}
           </ion-button>
@@ -85,6 +88,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import { EventsService } from '@/services/EventsService'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
 import { googleCalendarUrl } from '@/utils/eventCalendar'
+import { checkInOpen } from '@/utils/eventQr'
 import { supabase } from '@/plugins/supabaseClient'
 import type { EventCounts, EventDetail } from '@/types/Events'
 
@@ -99,6 +103,7 @@ const loading = ref(true)
 const busy = ref(false)
 
 const isPast = computed(() => !!event.value && new Date(event.value.ends_at).getTime() < Date.now())
+const checkInIsOpen = computed(() => !!event.value && event.value.status === 'approved' && checkInOpen(event.value.starts_at, event.value.ends_at))
 const canRsvp = computed(() => !!event.value && event.value.status === 'approved' && !isPast.value)
 
 async function load() {

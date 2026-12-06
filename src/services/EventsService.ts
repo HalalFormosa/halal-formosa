@@ -1,7 +1,7 @@
 import { supabase } from '@/plugins/supabaseClient'
 import type {
   AdminCommunityRow, AdminQueueEvent, ApplyCommunityInput, CommunityLimits, CommunityPage, CommunityStatus,
-  EventCounts, EventDetail, EventFormInput, EventListItem, FollowedCommunity, ManagedEvent, MyCommunity,
+  CheckInResult, DoorCode, EventAttendance, EventCounts, EventDetail, EventInsights, EventFormInput, EventListItem, FollowedCommunity, ManagedEvent, MyCommunity,
 } from '@/types/Events'
 
 /**
@@ -15,7 +15,7 @@ export const EVENT_ERROR_CODES = [
   'event_limit_reached', 'event_locked', 'locked_after_approval', 'invalid_title', 'audience_required', 'invalid_food',
   'invalid_times', 'venue_required', 'venue_not_found', 'invalid_cover_path', 'confirmation_required',
   'prayer_break_required', 'female_contact_required', 'not_a_draft', 'invalid_decision',
-  'event_over', 'audience_mismatch',
+  'event_over', 'audience_mismatch', 'door_closed', 'device_limit_reached', 'invalid_device',
 ] as const
 
 /** The error code of a failed RPC, or null when it is not one of ours. */
@@ -155,6 +155,24 @@ export const EventsService = {
     if (error) throw error
     return (data ?? []) as FollowedCommunity[]
   },
+
+  // ---- attendance ----
+  /** Organizer: the rotating door code (also registers this device against the plan's device limit). */
+  doorCode: (eventId: string, deviceId: string) => rpc<DoorCode>('get_event_door_code', { p_event_id: eventId, p_device_id: deviceId }),
+  /** Organizer: +1 / -1 walk-in. Walk-ins are a number, never a person. */
+  walkin: (eventId: string, delta: 1 | -1) => rpc<number>('record_event_walkin', { p_event_id: eventId, p_delta: delta }),
+  /** Attendee: check in with the code from the door QR. shareName null = use the RSVP setting. */
+  checkIn: (eventId: string, code: string, shareName: boolean | null) =>
+    rpc<CheckInResult>('check_in_event', { p_event_id: eventId, p_code: code, p_share_name: shareName }),
+  /** Attendee: the personal pass to show the organizer. */
+  getPass: (eventId: string) => rpc<string>('get_event_pass', { p_event_id: eventId }),
+  /** Organizer: check someone in from their pass. */
+  checkInByPass: (eventId: string, pass: string) => rpc<CheckInResult>('check_in_by_pass', { p_event_id: eventId, p_pass: pass }),
+  /** Attendee fallback: within 300 m of the venue. The location is not stored. */
+  checkInGps: (eventId: string, lat: number, lng: number) =>
+    rpc<CheckInResult>('check_in_event_gps', { p_event_id: eventId, p_lat: lat, p_lng: lng }),
+  getAttendance: (eventId: string) => rpc<EventAttendance>('get_event_attendance', { p_event_id: eventId }),
+  getInsights: (eventId: string) => rpc<EventInsights>('get_event_insights', { p_event_id: eventId }),
 
   // ---- admin ----
   adminListCommunities: (status: CommunityStatus | null = 'pending') => rpc<AdminCommunityRow[]>('admin_list_communities', { p_status: status }),

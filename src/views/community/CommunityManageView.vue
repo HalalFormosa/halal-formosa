@@ -45,6 +45,9 @@
             <ion-button v-if="canEdit(e)" size="small" fill="outline" color="carrot" mode="md" @click="router.push(`/event/${e.id}/edit`)">
               {{ $t('common.edit') }}
             </ion-button>
+            <ion-button v-if="e.status === 'approved' && new Date(e.ends_at).getTime() > Date.now() - 6 * 3600000" size="small" color="carrot" mode="md" :data-testid="`door-${e.id}`" @click="router.push(`/event/${e.id}/door`)">
+              {{ $t('events.manage.door') }}
+            </ion-button>
             <ion-button v-if="e.status === 'draft'" size="small" color="carrot" mode="md" :data-testid="`submit-${e.id}`" @click="router.push(`/event/${e.id}/edit?submit=1`)">
               {{ $t('events.manage.submit') }}
             </ion-button>
