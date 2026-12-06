@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import en from '@/locales/en.json'
-import zh from '@/locales/zh.json'
-import id from '@/locales/id.json'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+// read the raw files: the i18n plugin turns imported JSON into compiled message objects
+const load = (l: string) => JSON.parse(readFileSync(resolve(__dirname, `../../src/locales/${l}.json`), 'utf8'))
+const en = load('en')
+const zh = load('zh')
+const id = load('id')
 
 function leaves(o: Record<string, unknown>, p = '', out: Record<string, string> = {}) {
   for (const [k, v] of Object.entries(o)) {
