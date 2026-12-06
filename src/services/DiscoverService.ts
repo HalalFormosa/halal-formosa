@@ -15,7 +15,6 @@ export function taipeiSeed(now: Date = new Date()): number {
   return Number(parts.replace(/-/g, ''))
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 function toPost(r: any): DiscoverPost {
   return {
     id: r.id, barcode: r.barcode, name: r.name, status: r.status, photoFrontUrl: r.photo_front_url ?? null,

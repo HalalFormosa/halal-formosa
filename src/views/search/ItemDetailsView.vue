@@ -481,43 +481,19 @@
       </ion-content>
     </ion-modal>
 
-    <save-limit-sheet
-      v-model:open="showSaveLimitSheet"
-      kind="item"
-      @upgraded="onSaveLimitUpgraded"
-      @manage="router.push('/profile/saved-items')"
+    <save-product-sheet
+      v-if="item"
+      :open="showSaveModal"
+      :product-id="item.id"
+      :product-name="item.name"
+      :product-photo="item.photo_front_url"
+      :barcode="item.barcode"
+      source="details"
+      @saved="onProductSaved"
+      @dismiss="showSaveModal = false"
     />
 
-    <!-- Save to Folder Modal -->
-    <ion-modal :is-open="showSaveModal" @didDismiss="showSaveModal = false" :initial-breakpoint="0.5" :breakpoints="[0, 0.5, 0.75]">
-      <ion-content class="ion-padding">
-        <h3>{{ $t('search.details.saveToFolder') }}</h3>
-        
-        <ion-item lines="full">
-          <ion-input 
-            v-model="newFolderName" 
-            :placeholder="$t('search.details.newCollectionPlaceholder')" 
-            @keyup.enter="createNewFolder"
-          ></ion-input>
-          <ion-button fill="clear" slot="end" @click="createNewFolder">
-            <ion-icon :icon="addOutline"></ion-icon>
-          </ion-button>
-        </ion-item>
-
-        <ion-list class="ion-margin-top">
-          <ion-list-header>{{ $t('search.details.yourCollections') }}</ion-list-header>
-          
-          <ion-item v-for="folder in folders" :key="folder.id" button @click="saveToFolder(folder.id)">
-            <ion-icon :icon="folderOutline" slot="start"></ion-icon>
-            <ion-label>{{ folder.name }}</ion-label>
-          </ion-item>
-          
-          <p v-if="folders.length === 0" class="ion-text-center ion-padding">{{ $t('search.details.noCollections') }}</p>
-        </ion-list>
-      </ion-content>
-    </ion-modal>
-    
-    <!-- ✏️ Edit Product Modal -->
+        <!-- ✏️ Edit Product Modal -->
     <ion-modal :is-open="showEditModal" @didDismiss="closeEditModal">
       <AddProductView
         v-if="item"
@@ -597,7 +573,7 @@
 import {
   IonPage,
   IonContent, IonSkeletonText, IonChip, IonButton, IonHeader, IonModal,
-  IonIcon, IonItem, IonLabel, IonCard, IonInput, IonList, IonListHeader, IonToast,
+  IonIcon, IonItem, IonLabel, IonCard, IonToast,
   popoverController, onIonViewDidEnter, onIonViewWillEnter
 } from '@ionic/vue'
 import { onMounted, ref, nextTick, computed } from 'vue'
@@ -621,7 +597,6 @@ import {
   bookmarkOutline,
   bookmark,
   addOutline,
-  folderOutline,
   sparkles,
   star,
   shieldCheckmarkOutline,
@@ -634,8 +609,8 @@ import { userRole } from '@/composables/userProfile'
 import { isDonor } from '@/composables/useSubscriptionStatus'
 import { useAdSlotCollapsed, adSpaceStyle } from '@/composables/useAdFallback'
 import { ActivityLogService } from "@/services/ActivityLogService";
-import SaveLimitSheet from '@/components/SaveLimitSheet.vue'
-import { FREE_SAVE_LIMIT } from '@/constants/savedLimits'
+import SaveProductSheet from '@/components/SaveProductSheet.vue'
+import { useSavedItems } from '@/composables/useSavedItems'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 
 const showContributionPrompt = ref(false) // Added state
@@ -668,11 +643,8 @@ const maxVisible = 5
 const ingredientDictionary = ref<Record<string, string>>({});
 
 const showSaveModal = ref(false);
-const showSaveLimitSheet = ref(false);
-const folders = ref<{ id: string, name: string }[]>([]);
-const isItemSaved = ref(false); 
-const newFolderName = ref('');
-const totalSavedItems = ref(0);
+const savedItems = useSavedItems();
+const isItemSaved = computed(() => !!item.value && savedItems.isSaved(item.value.id));
 
 const showSuccessToast = ref(false);
 const showWarningToast = ref(false);
@@ -847,114 +819,23 @@ async function fetchProductCertifications(productId: string) {
 
 async function loadFoldersAndSavedState() {
   if (!userId.value || !item.value) return;
-
-  // 1. Fetch user's folders
-  const { data: folderData } = await supabase
-    .from('saved_item_folders')
-    .select('id, name')
-    .eq('user_id', userId.value)
-    .order('created_at', { ascending: false });
-    
-  if (folderData) folders.value = folderData;
-
-  // 2. Check if this product is originally already saved by this user
-  const { data: savedData } = await supabase
-    .from('saved_items')
-    .select('id')
-    .eq('user_id', userId.value)
-    .eq('product_id', item.value.id);
-    
-  isItemSaved.value = !!(savedData && savedData.length > 0);
-
-  // 3. Get total saved items count
-  const { count } = await supabase
-    .from('saved_items')
-    .select('*', { count: 'exact', head: true })
-    .eq('user_id', userId.value);
-    
-  totalSavedItems.value = count || 0;
+  await savedItems.load(userId.value, item.value.id);
 }
 
 async function openSaveModal() {
   await popoverController.dismiss();
-
-  if (!isItemSaved.value && !isDonor.value && totalSavedItems.value >= FREE_SAVE_LIMIT) {
-    showSaveLimitSheet.value = true;
-    return;
-  }
-  
   showSaveModal.value = true;
 }
 
-// Pro was just bought from the limit sheet: carry on saving once the sheet has finished closing.
-function onSaveLimitUpgraded() {
-  setTimeout(() => { showSaveModal.value = true }, 300);
-}
-
-async function createNewFolder() {
-  if (!newFolderName.value.trim() || !userId.value) return;
-  
-  const { data, error } = await supabase
-    .from('saved_item_folders')
-    .insert({ user_id: userId.value, name: newFolderName.value.trim() })
-    .select()
-    .single();
-
-  if (data && !error) {
-    ActivityLogService.log('saved_folder_create', { kind: 'product', folder_id: data.id });
-    folders.value.unshift(data);
-    newFolderName.value = ''; // Reset input
-    
-    // Auto-save to newly created folder
-    await saveToFolder(data.id);
-  }
-}
-
-async function saveToFolder(folderId: string) {
-  if (!userId.value || !item.value) return;
-
-  // 1. Check if the item is already in this specific folder first 
-  // to avoid triggering the Postgres `23505` constraint network error.
-  const { data: existing } = await supabase
-    .from('saved_items')
-    .select('id')
-    .eq('user_id', userId.value)
-    .eq('folder_id', folderId)
-    .eq('product_id', item.value.id)
-    .maybeSingle();
-
-  if (existing) {
-    isItemSaved.value = true;
-    showSaveModal.value = false;
+// The shared sheet saved (or tried to): show this page's own toast.
+function onProductSaved(result: 'saved' | 'already_saved' | 'error') {
+  if (result === 'saved') {
+    toastMessage.value = t('search.details.itemSavedSuccess');
+    showSuccessToast.value = true;
+  } else if (result === 'already_saved') {
     toastMessage.value = t('search.details.itemAlreadySaved');
     showWarningToast.value = true;
-    return;
-  }
-
-  // 2. If it does not exist, do the insert
-  const { error } = await supabase
-    .from('saved_items')
-    .insert({
-      user_id: userId.value,
-      folder_id: folderId,
-      product_id: item.value.id
-    });
-
-  if (!error || error.code === '23505') {
-    isItemSaved.value = true;
-    showSaveModal.value = false;
-    
-    if (error?.code === '23505') {
-      toastMessage.value = t('search.details.itemAlreadySaved');
-      showWarningToast.value = true;
-    } else {
-      ActivityLogService.log('product_save_success', { barcode: item.value.barcode, folder_id: folderId });
-      toastMessage.value = t('search.details.itemSavedSuccess');
-      showSuccessToast.value = true;
-    }
   } else {
-    ActivityLogService.log('product_save_failed', { barcode: item.value.barcode, folder_id: folderId, error_message: error?.message });
-    console.error("Failed to save", error);
     toastMessage.value = t('search.details.saveFailed');
     showErrorToast.value = true;
   }
