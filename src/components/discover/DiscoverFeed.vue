@@ -1,0 +1,198 @@
+<template>
+  <div class="discover-feed">
+    <div ref="topSentinel" class="top-sentinel"></div>
+    <div class="quest-wrap">
+      <discovery-quest-chip :compact="compact" @open-sheet="questOpen = true" />
+    </div>
+
+    <template v-if="loading && posts.length === 0">
+      <div v-for="n in 3" :key="n" class="skeleton-card" aria-hidden="true">
+        <div class="sk-head"></div><div class="sk-photo"></div><div class="sk-line"></div>
+      </div>
+    </template>
+
+    <div v-else-if="error && posts.length === 0" class="state">
+      <p>{{ t('discover.feed.error') }}</p>
+      <ion-button fill="outline" class="retry" @click="loadFirst">{{ t('common.retry') }}</ion-button>
+    </div>
+
+    <div v-else-if="posts.length === 0" class="state"><p>{{ t('discover.feed.empty') }}</p></div>
+
+    <template v-else>
+      <template v-for="(post, i) in posts" :key="post.id">
+        <div :ref="(el) => trackImpression(el as Element | null, post.id)">
+          <discover-post-card
+            :post="post"
+            :show-hint="i === 0"
+            @open="openPost(post, i)"
+            @why="whyPost(post, i)"
+            @save="savePost"
+            @share="sharePost"
+          />
+        </div>
+        <house-ad-native-card v-if="!isDonor && (i + 1) % AD_EVERY === 0" mode="list" :slot="Math.floor(i / AD_EVERY)" />
+      </template>
+
+      <ion-infinite-scroll :disabled="done" threshold="300px" @ionInfinite="onInfinite">
+        <ion-infinite-scroll-content />
+      </ion-infinite-scroll>
+    </template>
+
+    <discovery-quest-sheet :is-open="questOpen" :guest="guest" @dismiss="questOpen = false" />
+    <save-product-sheet
+      v-if="saving"
+      :open="!!saving"
+      :product-id="saving.id"
+      :product-name="saving.name"
+      :product-photo="saving.photoFrontUrl"
+      :barcode="saving.barcode"
+      source="feed"
+      @saved="onSaved"
+      @dismiss="saving = null"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { IonButton, IonInfiniteScroll, IonInfiniteScrollContent, toastController } from '@ionic/vue'
+import { Share } from '@capacitor/share'
+import { useI18n } from 'vue-i18n'
+import { supabase } from '@/plugins/supabaseClient'
+import { ActivityLogService } from '@/services/ActivityLogService'
+import { DISCOVER_PAGE_SIZE, fetchDiscoverFeed, taipeiSeed } from '@/services/DiscoverService'
+import { useLoves } from '@/composables/useLoves'
+import { useSavedItems } from '@/composables/useSavedItems'
+import { useDiscoveryQuest } from '@/composables/useDiscoveryQuest'
+import { useFeedImpressions } from '@/composables/useFeedImpressions'
+import DiscoverPostCard from '@/components/discover/DiscoverPostCard.vue'
+import DiscoveryQuestChip from '@/components/discover/DiscoveryQuestChip.vue'
+import DiscoveryQuestSheet from '@/components/discover/DiscoveryQuestSheet.vue'
+import SaveProductSheet from '@/components/SaveProductSheet.vue'
+import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
+import type { DiscoverPost } from '@/types/Discover'
+
+const AD_EVERY = 6
+
+defineProps<{ isDonor: boolean }>()
+
+const { t } = useI18n()
+const router = useRouter()
+const loves = useLoves()
+const savedItems = useSavedItems()
+const quest = useDiscoveryQuest()
+const impressions = useFeedImpressions('discover_feed')
+
+const posts = ref<DiscoverPost[]>([])
+const loading = ref(false)
+const error = ref(false)
+const done = ref(false)
+const compact = ref(false)
+const questOpen = ref(false)
+const guest = ref(true)
+const saving = ref<DiscoverPost | null>(null)
+const topSentinel = ref<HTMLElement | null>(null)
+
+let page = 0
+let seed = taipeiSeed()
+let sentinelObserver: IntersectionObserver | null = null
+const observed = new Map<string, Element>()
+
+async function loadFirst() {
+  loading.value = true; error.value = false; done.value = false; page = 0; seed = taipeiSeed()
+  try {
+    const rows = await fetchDiscoverFeed(0, seed)
+    posts.value = rows
+    loves.seed(rows)
+    savedItems.seedSaved(rows.filter((r) => r.viewerSaved).map((r) => r.id))
+    done.value = rows.length < DISCOVER_PAGE_SIZE
+  } catch {
+    error.value = true
+  } finally {
+    loading.value = false
+  }
+}
+
+async function onInfinite(ev: CustomEvent) {
+  const target = ev.target as HTMLIonInfiniteScrollElement
+  try {
+    const rows = await fetchDiscoverFeed(page + 1, seed)
+    page += 1
+    const known = new Set(posts.value.map((p) => p.id))
+    const fresh = rows.filter((r) => !known.has(r.id))
+    posts.value = [...posts.value, ...fresh]
+    loves.seed(fresh)
+    savedItems.seedSaved(fresh.filter((r) => r.viewerSaved).map((r) => r.id))
+    if (rows.length < DISCOVER_PAGE_SIZE) done.value = true
+  } catch {
+    /* leave the list as it is; the next scroll tries again */
+  } finally {
+    target.complete()
+  }
+}
+
+function trackImpression(el: Element | null, id: string) {
+  if (el) { if (observed.get(id) !== el) { observed.set(id, el); void impressions.observe(el, id) } }
+  else { const old = observed.get(id); if (old) { impressions.unobserve(old); observed.delete(id) } }
+}
+
+function openPost(post: DiscoverPost, position: number) {
+  ActivityLogService.log('discover_post_open', { product_id: post.id, position })
+  router.push(`/item/${post.barcode}`)
+}
+function whyPost(post: DiscoverPost, position: number) {
+  ActivityLogService.log('discover_post_open', { product_id: post.id, position })
+  router.push(`/item/${post.barcode}`)
+}
+
+async function savePost(post: DiscoverPost) {
+  const { data } = await supabase.auth.getSession()
+  const user = data?.session?.user
+  if (!user || user.is_anonymous === true) { router.push('/login?redirect=/search'); return }
+  saving.value = post
+}
+async function onSaved(result: 'saved' | 'already_saved' | 'error') {
+  saving.value = null
+  if (result === 'saved') {
+    const toast = await toastController.create({ message: t('discover.save.saved'), duration: 1800, position: 'bottom' })
+    await toast.present()
+  }
+}
+
+async function sharePost(post: DiscoverPost) {
+  try {
+    await Share.share({ title: post.name, text: `${post.name} (${t('search.status.' + post.status)})\nbit.ly/DownloadHalalFormosa` })
+  } catch { /* the user closed the share sheet */ }
+}
+
+onMounted(async () => {
+  ActivityLogService.log('discover_open', {})
+  const { data } = await supabase.auth.getSession()
+  const user = data?.session?.user
+  guest.value = !user || user.is_anonymous === true
+  void quest.refresh()
+  if (typeof IntersectionObserver !== 'undefined' && topSentinel.value) {
+    sentinelObserver = new IntersectionObserver(([e]) => { compact.value = !e.isIntersecting })
+    sentinelObserver.observe(topSentinel.value)
+  }
+  await loadFirst()
+})
+
+onBeforeUnmount(() => { sentinelObserver?.disconnect() })
+
+defineExpose({ reload: loadFirst })
+</script>
+
+<style scoped>
+.discover-feed { padding: 4px 16px 24px; }
+.top-sentinel { height: 1px; margin-top: -1px; }
+.quest-wrap { position: sticky; top: 0; z-index: 5; padding: 6px 0 12px; background: linear-gradient(var(--ion-background-color) 70%, transparent); }
+.skeleton-card { background: var(--ion-card-background, #fff); border-radius: 22px; margin-bottom: 14px; overflow: hidden; }
+.sk-head { height: 56px; }
+.sk-photo { aspect-ratio: 1 / 1; background: rgba(0, 0, 0, 0.06); animation: pulse 1.4s ease-in-out infinite; }
+.sk-line { height: 48px; }
+@keyframes pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .sk-photo { animation: none; } }
+.state { text-align: center; padding: 48px 16px; color: var(--ion-color-medium); }
+</style>
