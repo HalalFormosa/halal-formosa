@@ -29,6 +29,6 @@ describe('DiscoveryQuestSheet', () => {
 describe('DiscoveryQuestChip', () => {
   it('shows how many more for the next milestone', () => {
     const w = mount(DiscoveryQuestChip)
-    expect(w.text()).toContain('discover.quest.more|2,5')
+    expect(w.text()).toContain('discover.quest.moreFor|2,5')
   })
 })

@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (k: string) => k }) }))
-vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
+const push = vi.fn()
+vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }))
 vi.mock('@ionic/vue', () => ({ IonButton: { template: '<button class="retry-btn"><slot/></button>' }, IonInfiniteScroll: { name: 'IonInfiniteScroll', emits: ['ionInfinite'], props: ['disabled'], template: '<div class="inf" :data-disabled="disabled"><slot/></div>' }, IonInfiniteScrollContent: { template: '<i/>' }, toastController: { create: vi.fn() } }))
 vi.mock('@capacitor/share', () => ({ Share: { share: vi.fn() } }))
 vi.mock('@/plugins/supabaseClient', () => ({ supabase: { auth: { getSession: vi.fn().mockResolvedValue({ data: { session: null } }) } } }))
@@ -17,10 +18,10 @@ vi.mock('@/composables/useFeedImpressions', () => ({ useFeedImpressions: () => (
 import DiscoverFeed from '@/components/discover/DiscoverFeed.vue'
 
 const rows = (n: number, from = 0) => Array.from({ length: n }, (_, i) => ({ id: 'p' + (from + i), barcode: 'b' + (from + i), name: 'N' + (from + i), status: 'Halal' }))
-const stubs = { DiscoverPostCard: { template: '<div class="card"/>' }, DiscoveryQuestChip: true, DiscoveryQuestSheet: true, SaveProductSheet: true, HouseAdNativeCard: { template: '<div class="ad"/>' } }
+const stubs = { DiscoverPostCard: { name: 'DiscoverPostCard', emits: ['save'], template: '<div class="card"/>' }, DiscoveryQuestChip: true, DiscoveryQuestSheet: true, SaveProductSheet: true, HouseAdNativeCard: { template: '<div class="ad"/>' } }
 const mountFeed = (isDonor = false) => mount(DiscoverFeed, { props: { isDonor }, global: { stubs } })
 
-beforeEach(() => fetchFeed.mockReset())
+beforeEach(() => { fetchFeed.mockReset(); push.mockReset() })
 
 describe('DiscoverFeed', () => {
   it('renders 20 cards and keeps infinite scroll on', async () => {
@@ -62,5 +63,13 @@ describe('DiscoverFeed', () => {
     expect((await (async () => { const w = mountFeed(true); await flushPromises(); return w })()).findAll('.ad')).toHaveLength(0)
     const w2 = mountFeed(false); await flushPromises()
     expect(w2.findAll('.ad')).toHaveLength(2)
+  })
+
+  it('a guest tapping Save is sent to sign in', async () => {
+    fetchFeed.mockResolvedValue(rows(2))
+    const w = mountFeed(true); await flushPromises()
+    w.findComponent({ name: 'DiscoverPostCard' }).vm.$emit('save', rows(1)[0])
+    await flushPromises()
+    expect(push).toHaveBeenCalledWith('/login?redirect=/search')
   })
 })

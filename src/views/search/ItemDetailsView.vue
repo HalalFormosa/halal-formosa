@@ -143,6 +143,7 @@
             <div class="hero-card info-card">
               <div class="title-row">
                 <h2 class="product-title">{{ item?.name }}</h2>
+                <love-button v-if="item?.id" :product-id="item.id" source="details" />
                 <div v-if="item?.partner_tier" class="premium-badge-wrapper">
                   <div :class="['premium-badge-pill', item.partner_tier.toLowerCase()]">
                     <ion-icon :icon="sparkles" />
@@ -610,6 +611,8 @@ import { isDonor } from '@/composables/useSubscriptionStatus'
 import { useAdSlotCollapsed, adSpaceStyle } from '@/composables/useAdFallback'
 import { ActivityLogService } from "@/services/ActivityLogService";
 import { useDiscoveryQuest } from "@/composables/useDiscoveryQuest";
+import { useLoves } from "@/composables/useLoves";
+import LoveButton from "@/components/discover/LoveButton.vue";
 import SaveProductSheet from '@/components/SaveProductSheet.vue'
 import { useSavedItems } from '@/composables/useSavedItems'
 import { scheduleBannerUpdate } from '@/plugins/admob'
@@ -630,6 +633,17 @@ const handleScroll = (ev: any) => {
 }
 
 const { startDwell, cancelDwell } = useDiscoveryQuest()
+const loves = useLoves()
+
+/** Learn this product's public love count and whether the viewer has loved it (RLS only returns the viewer's own row). */
+async function seedLoveState(productId: string, loveCount: number) {
+  loves.seed([{ id: productId, viewerLoved: false, loveCount }])
+  const { data: sess } = await supabase.auth.getSession()
+  const uid = sess?.session?.user?.id
+  if (!uid || sess?.session?.user?.is_anonymous) return
+  const { data } = await supabase.from('product_loves').select('product_id').eq('product_id', productId).eq('user_id', uid).maybeSingle()
+  if (data) loves.seed([{ id: productId, viewerLoved: true, loveCount }])
+}
 let viewActive = false
 onIonViewDidEnter(() => {
   scheduleBannerUpdate()
@@ -1231,6 +1245,7 @@ async function loadProductData() {
       // ✅ assign once
       item.value = product
       void loadVerdictInfo(product.id)
+      void seedLoveState(product.id, Number(prodData.love_count ?? 0))
 
       // If we got here via a merged-away barcode, fix the URL to the
       // canonical one (bookmarks/shares/QR codes should settle on it too).
