@@ -17,7 +17,7 @@ function chain(table: string) {
     return c
   })
   c.eq = vi.fn(() => c)
-  c.order = vi.fn(() => Promise.resolve({ data: [{ id: 'f1', name: 'Pantry' }] }))
+  c.order = vi.fn(() => Promise.resolve({ data: [{ id: 'f1', name: 'Pantry', saved_items: [{ product_id: 'p9' }] }] }))
   c.maybeSingle = vi.fn(() => Promise.resolve({ data: existing }))
   c.insert = table === 'saved_items' ? insert : vi.fn(() => ({ select: () => ({ single: () => Promise.resolve({ data: { id: 'f2', name: 'New' }, error: null }) }) }))
   return c
@@ -47,7 +47,7 @@ describe('load', () => {
   it('loads folders, count and saved state', async () => {
     counts = 4; existing = null
     const s = useSavedItems(); await s.load('u1', 'p1')
-    expect(s.folders.value).toEqual([{ id: 'f1', name: 'Pantry' }])
+    expect(s.folders.value).toEqual([{ id: 'f1', name: 'Pantry', count: 1, productIds: ['p9'] }])
     expect(s.totalSaved.value).toBe(4)
   })
 })
@@ -84,8 +84,8 @@ describe('createFolder', () => {
   it('adds the folder to the front and logs', async () => {
     const s = useSavedItems()
     const f = await s.createFolder('u1', ' New ')
-    expect(f).toEqual({ id: 'f2', name: 'New' })
-    expect(s.folders.value[0]).toEqual({ id: 'f2', name: 'New' })
+    expect(f).toEqual({ id: 'f2', name: 'New', count: 0, productIds: [] })
+    expect(s.folders.value[0]).toEqual({ id: 'f2', name: 'New', count: 0, productIds: [] })
     expect(ActivityLogService.log).toHaveBeenCalledWith('saved_folder_create', { kind: 'product', folder_id: 'f2' })
   })
   it('ignores a blank name', async () => {

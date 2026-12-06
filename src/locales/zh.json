@@ -2482,10 +2482,11 @@
     },
     "save": {
       "usage": "已用 {used} / {limit} 免費額度",
-      "usageLabel": "免費收藏",
+      "usageLabel": "已收藏項目",
       "proLine": "Halal Formosa Pro 可無限收藏。喜愛永遠免費。",
       "createFolder": "建立資料夾",
-      "saved": "已收藏"
+      "saved": "已收藏",
+      "done": "完成"
     },
     "loved": {
       "tab": "喜愛 · {count}",

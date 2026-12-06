@@ -1,7 +1,7 @@
 <template>
   <div class="discover-feed">
     <div ref="topSentinel" class="top-sentinel"></div>
-    <div class="quest-wrap">
+    <div class="quest-wrap" :class="{ compact }">
       <discovery-quest-chip :compact="compact" @open-sheet="questOpen = true" />
     </div>
 
@@ -187,7 +187,10 @@ defineExpose({ reload: loadFirst })
 <style scoped>
 .discover-feed { padding: 4px 16px 24px; }
 .top-sentinel { height: 1px; margin-top: -1px; }
-.quest-wrap { position: sticky; top: 0; z-index: 5; padding: 6px 0 12px; background: linear-gradient(var(--ion-background-color) 70%, transparent); }
+.quest-wrap { position: sticky; top: 0; z-index: 5; min-height: 88px; box-sizing: border-box; padding: 6px 0 12px; background: linear-gradient(var(--ion-background-color) 70%, transparent); }
+/* Scrolled: only the small n/10 pill stays, tucked under the header on the right. */
+.quest-wrap.compact { top: 60px; display: flex; justify-content: flex-end; align-items: flex-start; background: none; pointer-events: none; }
+.quest-wrap.compact > * { pointer-events: auto; }
 .skeleton-card { background: var(--ion-card-background, #fff); border-radius: 22px; margin-bottom: 14px; overflow: hidden; }
 .sk-head { height: 56px; }
 .sk-photo { aspect-ratio: 1 / 1; background: rgba(0, 0, 0, 0.06); animation: pulse 1.4s ease-in-out infinite; }

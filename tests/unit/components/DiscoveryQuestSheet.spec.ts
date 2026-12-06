@@ -2,9 +2,10 @@ import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (k: string, p?: Record<string, unknown>) => (p ? `${k}|${Object.values(p).join(',')}` : k) }) }))
+const quest = vi.hoisted(() => ({ count: 4, hit: [3] as number[] }))
 vi.mock('@/composables/useDiscoveryQuest', async () => {
   const { ref } = await import('vue')
-  return { useDiscoveryQuest: () => ({ progress: ref({ countToday: 4, milestonesHit: [3] }), lastAward: ref(null) }) }
+  return { useDiscoveryQuest: () => ({ progress: ref({ countToday: quest.count, milestonesHit: quest.hit }), lastAward: ref(null) }) }
 })
 vi.mock('@/services/DiscoverService', () => ({ DISCOVERY_MILESTONES: [3, 6, 10] }))
 
@@ -30,5 +31,19 @@ describe('DiscoveryQuestChip', () => {
   it('shows how many more for the next milestone', () => {
     const w = mount(DiscoveryQuestChip)
     expect(w.text()).toContain('discover.quest.moreFor|2,5')
+  })
+
+  it('scrolled, it is a small pill with n/10', () => {
+    const w = mount(DiscoveryQuestChip, { props: { compact: true } })
+    expect(w.find('.quest-pill').text()).toContain('4/10')
+    expect(w.find('.line').exists()).toBe(false)
+  })
+
+  it('at 10/10 the full chip becomes the completion card', () => {
+    quest.count = 10; quest.hit = [3, 6, 10]
+    const w = mount(DiscoveryQuestChip)
+    expect(w.find('.quest-done').text()).toContain('discover.quest.complete|10')
+    expect(w.text()).toContain('discover.quest.completeBody|20')
+    quest.count = 4; quest.hit = [3]
   })
 })

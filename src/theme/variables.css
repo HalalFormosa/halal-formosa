@@ -1682,3 +1682,7 @@ ion-modal.modal-sheet ion-content {
 .grecaptcha-badge {
   visibility: hidden !important;
 }
+
+/* Discover: "Added to Loved" toast, heart and "See all" in carrot (never red). */
+ion-toast.love-added-toast { --button-color: var(--ion-color-carrot); }
+ion-toast.love-added-toast::part(icon) { color: var(--ion-color-carrot); }

@@ -3170,10 +3170,11 @@
     },
     "save": {
       "usage": "{used} of {limit} free",
-      "usageLabel": "Free saves",
+      "usageLabel": "Saved items",
       "proLine": "Halal Formosa Pro saves without limit. Loving is always free.",
       "createFolder": "Create folder",
-      "saved": "Saved"
+      "saved": "Saved",
+      "done": "Done"
     },
     "loved": {
       "tab": "Loved · {count}",

@@ -3100,10 +3100,11 @@
     },
     "save": {
       "usage": "{used} dari {limit} gratis",
-      "usageLabel": "Simpanan gratis",
+      "usageLabel": "Item tersimpan",
       "proLine": "Halal Formosa Pro menyimpan tanpa batas. Menyukai selalu gratis.",
       "createFolder": "Buat folder",
-      "saved": "Tersimpan"
+      "saved": "Tersimpan",
+      "done": "Selesai"
     },
     "loved": {
       "tab": "Disukai · {count}",

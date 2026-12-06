@@ -10,26 +10,35 @@
           </div>
         </div>
 
-        <ion-item lines="full">
-          <ion-input
-            v-model="newFolderName"
-            :placeholder="$t('search.details.newCollectionPlaceholder')"
-            :aria-label="$t('search.details.newCollectionPlaceholder')"
-            @keyup.enter="createAndSave"
-          ></ion-input>
-          <ion-button fill="clear" slot="end" :aria-label="$t('discover.save.createFolder')" @click="createAndSave">
-            <ion-icon :icon="addOutline"></ion-icon>
-          </ion-button>
-        </ion-item>
+        <!-- Folders: tap one to save there. A tick marks the folders this product is already in. -->
+        <div class="folder-list">
+          <button
+            v-for="folder in folders"
+            :key="folder.id"
+            type="button"
+            class="folder-btn"
+            :class="{ has: folder.productIds.includes(productId) }"
+            @click="save(folder.id)"
+          >
+            <ion-icon :icon="folderOutline" class="folder-ic" aria-hidden="true" />
+            <span class="folder-name">{{ folder.name }}</span>
+            <ion-icon v-if="folder.productIds.includes(productId)" :icon="checkmark" class="folder-check" :aria-label="$t('discover.save.saved')" />
+            <span v-else class="folder-count">{{ folder.count }}</span>
+          </button>
 
-        <ion-list class="ion-margin-top">
-          <ion-list-header>{{ $t('search.details.yourCollections') }}</ion-list-header>
-          <ion-item v-for="folder in folders" :key="folder.id" button @click="save(folder.id)">
-            <ion-icon :icon="folderOutline" slot="start"></ion-icon>
-            <ion-label>{{ folder.name }}</ion-label>
-          </ion-item>
-          <p v-if="folders.length === 0" class="ion-text-center ion-padding">{{ $t('search.details.noCollections') }}</p>
-        </ion-list>
+          <div class="new-folder">
+            <ion-icon :icon="addOutline" aria-hidden="true" />
+            <input
+              v-model="newFolderName"
+              :placeholder="$t('search.details.newCollectionPlaceholder')"
+              :aria-label="$t('search.details.newCollectionPlaceholder')"
+              @keyup.enter="createAndSave"
+            />
+            <button v-if="newFolderName.trim()" type="button" class="new-folder-go" :aria-label="$t('discover.save.createFolder')" @click="createAndSave">
+              <ion-icon :icon="checkmark" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
 
         <div v-if="!isDonor" class="usage">
           <div class="usage-row">
@@ -37,8 +46,10 @@
             <span>{{ $t('discover.save.usage', { used: Math.min(totalSaved, FREE_SAVE_LIMIT), limit: FREE_SAVE_LIMIT }) }}</span>
           </div>
           <div class="usage-bar" aria-hidden="true"><div class="usage-fill" :style="{ width: usagePct + '%' }"></div></div>
-          <span class="usage-pro">{{ $t('discover.save.proLine') }}</span>
+          <span class="usage-pro"><ion-icon :icon="star" class="pro-star" aria-hidden="true" />{{ $t('discover.save.proLine') }}</span>
         </div>
+
+        <button type="button" class="done-btn" @click="emit('dismiss')">{{ $t('discover.save.done') }}</button>
       </ion-content>
     </ion-modal>
 
@@ -54,8 +65,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { IonModal, IonContent, IonItem, IonInput, IonButton, IonIcon, IonList, IonListHeader, IonLabel } from '@ionic/vue'
-import { addOutline, folderOutline } from 'ionicons/icons'
+import { IonModal, IonContent, IonIcon } from '@ionic/vue'
+import { addOutline, folderOutline, checkmark, star } from 'ionicons/icons'
 import { supabase } from '@/plugins/supabaseClient'
 import { isDonor } from '@/composables/useSubscriptionStatus'
 import { useSavedItems, type SaveSource } from '@/composables/useSavedItems'
@@ -139,4 +150,16 @@ function goManage() {
 .usage-bar { height: 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.1); }
 .usage-fill { height: 100%; border-radius: 3px; background: var(--ion-color-carrot); }
 .usage-pro { font-size: 13px; color: var(--ion-color-medium); }
+.folder-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.folder-btn { height: 56px; border-radius: 16px; border: 1px solid rgba(0, 0, 0, 0.08); background: var(--ion-card-background, #fff); color: inherit; font: inherit; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-align: left; cursor: pointer; }
+.folder-btn.has { border: 2px solid var(--ion-color-carrot); background: rgba(230, 126, 34, 0.08); }
+.folder-ic { font-size: 22px; color: var(--ion-color-carrot); flex-shrink: 0; }
+.folder-name { flex-grow: 1; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-count { font-size: 13px; color: var(--ion-color-medium); }
+.folder-check { font-size: 20px; color: var(--ion-color-carrot-shade, #c96718); }
+.new-folder { height: 52px; border-radius: 16px; border: 1px dashed rgba(0, 0, 0, 0.18); display: flex; align-items: center; gap: 10px; padding: 0 8px 0 14px; font-size: 20px; }
+.new-folder input { flex-grow: 1; min-width: 0; border: 0; outline: none; background: transparent; color: inherit; font: inherit; font-size: 15px; }
+.new-folder-go { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--ion-color-carrot); color: #000; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; }
+.pro-star { color: #ca8a04; font-size: 14px; margin-right: 6px; vertical-align: -2px; }
+.done-btn { width: 100%; height: 52px; margin-top: 16px; border-radius: 999px; border: 0; background: var(--ion-color-carrot); color: #000; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 </style>

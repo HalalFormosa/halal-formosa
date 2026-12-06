@@ -145,9 +145,21 @@
           ></button>
         </div>
 
+        <!-- Discover | Browse switch, between the search button and the filter button. Discover (the social-style
+             feed) is the default; typing a query or picking a filter flips to Browse, the classic results grid. -->
+        <div v-if="!searchExpanded" class="search-mode-switch" role="tablist" :aria-label="$t('discover.mode.label')">
+          <button role="tab" type="button" :aria-selected="searchMode === 'discover'" :class="{ active: searchMode === 'discover' }" @click="setSearchMode('discover', 'tap')">
+            {{ $t('discover.mode.discover') }}
+          </button>
+          <button role="tab" type="button" :aria-selected="searchMode === 'browse'" :class="{ active: searchMode === 'browse' }" @click="setSearchMode('browse', 'tap')">
+            {{ searchMode === 'browse' && hasActiveFilters ? $t('discover.mode.browseCount', { count: totalProductsCount }) : $t('discover.mode.browse') }}
+          </button>
+        </div>
+
         <div class="right-actions-group">
-          <!-- 📱 Grid/List Toggle -->
+          <!-- 📱 Grid/List Toggle (Browse only) -->
           <ion-button
+              v-if="searchMode === 'browse'"
               fill="clear"
               @click="toggleViewMode"
               class="classic-action-btn"
@@ -166,18 +178,9 @@
       </div>
 
       <div>
-        <!-- Discover | Browse switch. Discover (the social-style feed) is the default; typing a query or picking a
-             filter flips to Browse, the classic results grid. -->
-        <div class="search-mode-switch" role="tablist" :aria-label="$t('discover.mode.label')">
-          <button role="tab" type="button" :aria-selected="searchMode === 'discover'" :class="{ active: searchMode === 'discover' }" @click="setSearchMode('discover', 'tap')">
-            {{ $t('discover.mode.discover') }}
-          </button>
-          <button role="tab" type="button" :aria-selected="searchMode === 'browse'" :class="{ active: searchMode === 'browse' }" @click="setSearchMode('browse', 'tap')">
-            {{ searchMode === 'browse' && hasActiveFilters ? $t('discover.mode.browseCount', { count: totalProductsCount }) : $t('discover.mode.browse') }}
-          </button>
+        <div v-if="searchMode === 'discover'" class="discover-wrap">
+          <discover-feed ref="discoverFeedRef" :is-donor="isDonor" />
         </div>
-
-        <discover-feed v-if="searchMode === 'discover'" ref="discoverFeedRef" :is-donor="isDonor" />
 
         <div v-show="searchMode === 'browse'" class="ion-padding search-results-wrap">
 
@@ -1821,7 +1824,7 @@ ion-searchbar.rounded {
 .search-results-wrap {
   /* Ionic's .ion-padding utility sets padding-top via !important, so a
      plain override here never wins without matching it. */
-  padding-top: 12px !important;
+  padding-top: 78px !important;
 }
 
 /* Laptop & Computer Only: Multiple columns */
@@ -2751,7 +2754,8 @@ ion-header {
   color: #d1d5db !important;
 }
 
-.search-mode-switch { display: flex; margin: 78px 16px 4px; padding: 4px; height: 40px; box-sizing: border-box; border-radius: 20px; background: var(--ion-card-background, #fff); border: 1px solid rgba(0, 0, 0, 0.07); }
-.search-mode-switch button { flex: 1; border: 0; border-radius: 16px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.discover-wrap { padding-top: 66px; }
+.search-mode-switch { flex: 1; min-width: 0; display: flex; height: 44px; padding: 4px; box-sizing: border-box; border-radius: 22px; background: var(--ion-card-background, #fff); border: 1px solid rgba(0, 0, 0, 0.07); }
+.search-mode-switch button { flex: 1; min-width: 0; border: 0; border-radius: 18px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .search-mode-switch button.active { background: var(--ion-color-carrot); color: #000; font-weight: 700; }
 </style>

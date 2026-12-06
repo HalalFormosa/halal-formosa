@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router'
 import { toastController } from '@ionic/vue'
 import { Capacitor } from '@capacitor/core'
 import { Haptics, ImpactStyle } from '@capacitor/haptics'
+import { heart } from 'ionicons/icons'
 import { supabase } from '@/plugins/supabaseClient'
 import { i18n } from '@/i18n'
 import { ActivityLogService } from '@/services/ActivityLogService'
@@ -19,6 +20,7 @@ const pending = new Map<string, Pending>()
 export function resetLovesState() {
   Object.keys(states).forEach((k) => delete states[k])
   pending.clear()
+  addedShown = false
 }
 
 const surfaceOf = (source: LoveSource) => (source === 'feed' ? 'discover_feed' : 'details')
@@ -26,6 +28,20 @@ const surfaceOf = (source: LoveSource) => (source === 'feed' ? 'discover_feed' :
 async function showError() {
   try {
     const toast = await toastController.create({ message: i18n.global.t('discover.love.error'), duration: 2000, position: 'bottom', color: 'dark' })
+    await toast.present()
+  } catch { /* the toast is a courtesy */ }
+}
+
+// "Added to Loved · See all": once per app session, so a run of double-taps doesn't stack toasts.
+let addedShown = false
+async function showAdded(openLoved: () => void) {
+  if (addedShown) return
+  addedShown = true
+  try {
+    const toast = await toastController.create({
+      message: i18n.global.t('discover.love.added'), duration: 2500, position: 'bottom', color: 'dark', icon: heart, cssClass: 'love-added-toast',
+      buttons: [{ text: i18n.global.t('discover.love.seeAll'), handler: openLoved }],
+    })
     await toast.present()
   } catch { /* the toast is a courtesy */ }
 }
@@ -81,6 +97,7 @@ export function useLoves() {
         if (job.desired === want) break // nothing newer was asked for meanwhile
       }
       states[productId] = { ...job.confirmed }
+      if (job.confirmed.loved && source === 'feed') void showAdded(() => router.push('/profile/saved-items'))
     } catch {
       states[productId] = { ...job.confirmed }
       void showError()

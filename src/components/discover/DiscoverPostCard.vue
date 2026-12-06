@@ -13,7 +13,7 @@
 
     <button type="button" class="post-photo" :aria-label="post.name" @click="onPhotoTap">
       <img
-        :src="getOptimizedImageUrl(post.photoFrontUrl, 500, 500, 'cover')"
+        :src="getOptimizedImageUrl(post.photoFrontUrl, 500, 500, 'contain')"
         :alt="post.name"
         loading="lazy"
         decoding="async"
@@ -25,7 +25,10 @@
         <span>{{ t('search.status.' + post.status) }}</span>
       </span>
       <span v-if="hintVisible" class="post-hint">{{ t('discover.post.doubleTapHint') }}</span>
-      <ion-icon v-if="burst" :icon="heart" class="burst" aria-hidden="true" />
+      <template v-if="burst">
+        <span class="burst-ring" aria-hidden="true"></span>
+        <svg class="burst" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-2 4.5 4.5 0 0 1 9 2c-2 4.5-9 9-9 9z" /></svg>
+      </template>
     </button>
 
     <div class="post-actions">
@@ -47,7 +50,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
-import { heart, bookmark, bookmarkOutline, shareOutline } from 'ionicons/icons'
+import { bookmark, bookmarkOutline, shareOutline } from 'ionicons/icons'
 import { CheckCircle2, ShieldCheck, AlertCircle, XCircle, AlertTriangle } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import dayjs from 'dayjs'
@@ -88,7 +91,13 @@ const verdictIcon = computed(() => {
     default: return AlertTriangle
   }
 })
-const storeInitials = computed(() => (props.post.storeNames[0] ?? props.post.categoryName ?? '?').slice(0, 2).toUpperCase())
+// Short names as they are ("7-11"), longer ones as initials ("FamilyMart" -> "FM", "PX Mart" -> "PX").
+const storeInitials = computed(() => {
+  const name = (props.post.storeNames[0] ?? props.post.categoryName ?? '?').trim()
+  if (name.length <= 4) return name.toUpperCase()
+  const caps = name.match(/\b[\p{L}\p{N}]|\p{Lu}/gu) ?? []
+  return (caps.length >= 2 ? caps.slice(0, 2).join('') : name.slice(0, 2)).toUpperCase()
+})
 const categoryLabel = computed(() => {
   const name = props.post.categoryName
   if (!name) return ''
@@ -132,8 +141,13 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .head-store { font-size: 13px; font-weight: 700; }
 .head-meta { font-size: 12px; color: var(--ion-color-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.post-photo { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; padding: 0; border: 0; background: var(--ion-background-color); cursor: pointer; overflow: hidden; }
-.post-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.post-photo { position: relative; display: block; width: 100%; height: 340px; padding: 0; border: 0; background: var(--post-tint, #ede6dc); cursor: pointer; overflow: hidden; }
+.post-photo img { width: 100%; height: 100%; object-fit: contain; padding: 28px 40px 52px; box-sizing: border-box; display: block; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.12)); }
+.status-halal .post-photo { --post-tint: #edf3ea; }
+.status-muslim-friendly .post-photo { --post-tint: #e6e3ee; }
+.status-syubhah .post-photo { --post-tint: #f3eee0; }
+.status-haram .post-photo { --post-tint: #f1e6e0; }
+.ion-palette-dark .post-photo { --post-tint: #1f1f22; }
 .verdict-pill { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
 .verdict-pill.halal { background: var(--ion-color-success); }
 .verdict-pill.muslim-friendly { background: var(--ion-color-primary); }
@@ -145,9 +159,11 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .tier-badge.bronze { background: linear-gradient(135deg, #d97706, #78350f); }
 .post-hint { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(20, 20, 20, 0.72); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
 
-.burst { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; color: var(--ion-color-carrot); filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.25)); pointer-events: none; animation: burst 800ms ease-out forwards; }
+.burst { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; fill: var(--ion-color-carrot); stroke: #fff; stroke-width: 1; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.18)); pointer-events: none; animation: burst 800ms ease-out forwards; }
+.burst-ring { position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; border: 4px solid var(--ion-color-carrot); box-sizing: border-box; pointer-events: none; animation: ring 600ms ease-out forwards; }
+@keyframes ring { 0% { transform: scale(0.4); opacity: 0.9; } 100% { transform: scale(1.4); opacity: 0; } }
 @keyframes burst { 0% { transform: scale(0); opacity: 0; } 20% { transform: scale(1.2); opacity: 1; } 35% { transform: scale(0.95); } 50% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .burst { animation: none; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .burst, .burst-ring { animation: none; opacity: 0; } }
 
 .post-actions { display: flex; align-items: center; gap: 2px; padding: 6px 8px 0; }
 .act { width: 44px; height: 44px; border: 0; background: none; color: var(--ion-text-color); display: flex; align-items: center; justify-content: center; font-size: 23px; cursor: pointer; }

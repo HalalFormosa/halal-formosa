@@ -102,14 +102,14 @@ onMounted(loadFirst)
 .center, .empty { text-align: center; padding: 48px 16px; color: var(--ion-color-medium); }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .tile { position: relative; background: var(--ion-card-background, #fff); border: 1px solid rgba(0, 0, 0, 0.07); border-radius: 16px; overflow: hidden; }
-.photo { position: relative; display: block; width: 100%; height: 150px; padding: 0; border: 0; background: var(--ion-background-color); cursor: pointer; }
+.photo { position: relative; display: block; width: 100%; height: 120px; padding: 0; border: 0; background: var(--ion-background-color); cursor: pointer; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
 .pill { position: absolute; left: 8px; bottom: 8px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: #fff; }
 .pill.halal { background: var(--ion-color-success); }
 .pill.muslim-friendly { background: var(--ion-color-primary); }
 .pill.syubhah { background: var(--ion-color-warning); color: #000; }
 .pill.haram { background: var(--ion-color-danger); }
-.unlove { position: absolute; right: 6px; top: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fff; color: var(--ion-color-carrot); display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; }
+.unlove { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; font-size: 16px !important; border: 0; border-radius: 50%; background: #fff; color: var(--ion-color-carrot); display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; }
 .unlove:disabled { opacity: 0.5; }
 .name { padding: 8px 10px 10px; font-size: 13px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 </style>
