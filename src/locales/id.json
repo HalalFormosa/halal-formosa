@@ -3063,5 +3063,58 @@
       "none": "Belum ada kode yang ditukarkan.",
       "store": "Toko"
     }
+  },
+  "discover": {
+    "mode": {
+      "label": "Mode pencarian",
+      "discover": "Jelajah",
+      "browse": "Telusuri",
+      "browseCount": "Telusuri · {count} hasil"
+    },
+    "quest": {
+      "eyebrow": "JELAJAH HARI INI",
+      "moreFor": "{n} lagi untuk +{xp} XP",
+      "done": "Selesai untuk hari ini",
+      "title": "{n} produk dijelajahi",
+      "how": "Buka produk dan lihat beberapa detik. Setiap produk dihitung sekali sehari.",
+      "step": "Jelajahi {n}",
+      "limit": "Maksimal 20 XP per hari. Direset tengah malam waktu Taipei.",
+      "guest": "Masuk untuk mendapat XP. Tamu tetap bisa menelusuri.",
+      "keepGoing": "Terus jelajahi",
+      "complete": "{n} produk dijelajahi hari ini",
+      "completeBody": "Kamu mendapat {xp} XP. Kembali besok untuk lebih banyak.",
+      "xpChip": "+{xp} XP"
+    },
+    "post": {
+      "at": "di {store}",
+      "addedBy": "ditambahkan oleh {name}",
+      "why": "Kenapa?",
+      "doubleTapHint": "Ketuk dua kali untuk menyukai"
+    },
+    "love": {
+      "add": "Suka",
+      "remove": "Batal suka",
+      "added": "Ditambahkan ke Disukai",
+      "seeAll": "Lihat semua",
+      "error": "Gagal memperbarui. Coba lagi."
+    },
+    "save": {
+      "usage": "{used} dari {limit} gratis",
+      "usageLabel": "Simpanan gratis",
+      "proLine": "Halal Formosa Pro menyimpan tanpa batas. Menyukai selalu gratis.",
+      "createFolder": "Buat folder",
+      "saved": "Tersimpan"
+    },
+    "loved": {
+      "tab": "Disukai · {count}",
+      "foldersTab": "Folder · {count}",
+      "intro": "Semua yang kamu sukai, terbaru dulu. Gratis dan tanpa batas.",
+      "empty": "Belum ada yang disukai. Ketuk dua kali produk di Jelajah."
+    },
+    "feed": {
+      "error": "Produk gagal dimuat.",
+      "empty": "Belum ada produk untuk ditampilkan.",
+      "retry": "Coba lagi"
+    }
   }
 }

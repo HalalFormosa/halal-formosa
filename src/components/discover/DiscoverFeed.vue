@@ -13,7 +13,7 @@
 
     <div v-else-if="error && posts.length === 0" class="state">
       <p>{{ t('discover.feed.error') }}</p>
-      <ion-button fill="outline" class="retry" @click="loadFirst">{{ t('common.retry') }}</ion-button>
+      <ion-button fill="outline" class="retry" @click="loadFirst">{{ t('discover.feed.retry') }}</ion-button>
     </div>
 
     <div v-else-if="posts.length === 0" class="state"><p>{{ t('discover.feed.empty') }}</p></div>
