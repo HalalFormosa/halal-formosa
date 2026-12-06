@@ -30,7 +30,7 @@ const fallbackRules: Record<string, { points: number; label: string }> = {
 };
 
 // 🎉 Confetti helper
-function fireConfetti() {
+export function fireConfetti() {
     if (Capacitor.isNativePlatform()) {
         // 👉 Use Lottie for native
         const container = document.createElement("div");

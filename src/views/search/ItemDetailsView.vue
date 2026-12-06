@@ -574,9 +574,9 @@ import {
   IonPage,
   IonContent, IonSkeletonText, IonChip, IonButton, IonHeader, IonModal,
   IonIcon, IonItem, IonLabel, IonCard, IonToast,
-  popoverController, onIonViewDidEnter, onIonViewWillEnter
+  popoverController, onIonViewDidEnter, onIonViewWillEnter, onIonViewWillLeave
 } from '@ionic/vue'
-import { onMounted, ref, nextTick, computed } from 'vue'
+import { onMounted, ref, nextTick, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useIonRouter } from '@ionic/vue'
@@ -609,6 +609,7 @@ import { userRole } from '@/composables/userProfile'
 import { isDonor } from '@/composables/useSubscriptionStatus'
 import { useAdSlotCollapsed, adSpaceStyle } from '@/composables/useAdFallback'
 import { ActivityLogService } from "@/services/ActivityLogService";
+import { useDiscoveryQuest } from "@/composables/useDiscoveryQuest";
 import SaveProductSheet from '@/components/SaveProductSheet.vue'
 import { useSavedItems } from '@/composables/useSavedItems'
 import { scheduleBannerUpdate } from '@/plugins/admob'
@@ -628,9 +629,14 @@ const handleScroll = (ev: any) => {
   isScrolled.value = ev.detail.scrollTop > 80
 }
 
+const { startDwell, cancelDwell } = useDiscoveryQuest()
+let viewActive = false
 onIonViewDidEnter(() => {
   scheduleBannerUpdate()
+  viewActive = true
+  if (item.value?.id) startDwell(item.value.id)
 })
+onIonViewWillLeave(() => { viewActive = false; cancelDwell() })
 
 const loading = ref(true)
 const isNative = ref(Capacitor.isNativePlatform())
@@ -687,6 +693,8 @@ const loadingCertifications = ref(false)
 
 
 const item = ref<Product | null>(null)
+// A product counts as discovered once its details stay open 3 s; the product may load after the page is already showing.
+watch(() => item.value?.id, (id) => { if (id && viewActive) startDwell(id) })
 const showImageModal = ref(false)
 const activeImageIndex = ref(0)
 const relatedProducts = ref<RelatedProduct[]>([])
