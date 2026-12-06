@@ -1,7 +1,7 @@
 import { supabase } from '@/plugins/supabaseClient'
 import type {
   AdminCommunityRow, AdminQueueEvent, ApplyCommunityInput, CommunityLimits, CommunityPage, CommunityStatus,
-  CheckInResult, DoorCode, EventAttendance, EventCounts, EventDetail, EventInsights, EventFormInput, EventListItem, FollowedCommunity, ManagedEvent, MyCommunity,
+  AdminSponsorRow, CheckInResult, DoorCode, EventReportReason, EventReportRow, HomeSponsor, MySponsor, SponsorInput, EventAttendance, EventCounts, EventDetail, EventInsights, EventFormInput, EventListItem, FollowedCommunity, ManagedEvent, MyCommunity,
 } from '@/types/Events'
 
 /**
@@ -15,7 +15,7 @@ export const EVENT_ERROR_CODES = [
   'event_limit_reached', 'event_locked', 'locked_after_approval', 'invalid_title', 'audience_required', 'invalid_food',
   'invalid_times', 'venue_required', 'venue_not_found', 'invalid_cover_path', 'confirmation_required',
   'prayer_break_required', 'female_contact_required', 'not_a_draft', 'invalid_decision',
-  'event_over', 'audience_mismatch', 'door_closed', 'device_limit_reached', 'invalid_device',
+  'event_over', 'audience_mismatch', 'door_closed', 'device_limit_reached', 'invalid_device', 'invalid_reason', 'rate_limited', 'sponsor_not_found', 'week_must_start_monday',
 ] as const
 
 /** The error code of a failed RPC, or null when it is not one of ours. */
@@ -155,6 +155,44 @@ export const EventsService = {
     if (error) throw error
     return (data ?? []) as FollowedCommunity[]
   },
+
+  // ---- reports and sponsors ----
+  /** Returns { reported, hidden }: hidden is true when this report was the fifth and the event was taken down. */
+  reportEvent: (eventId: string, reason: EventReportReason, note: string) =>
+    rpc<{ reported: boolean; hidden: boolean }>('report_event', { p_event_id: eventId, p_reason: reason, p_note: clean(note) || null }),
+  /** Admin: why an event was reported (reasons and notes only; reporters stay anonymous). */
+  adminEventReports: (eventId: string) => rpc<EventReportRow[]>('admin_list_event_reports', { p_event_id: eventId }),
+  /** Organizer: sponsors attached to the community's events, including those waiting for its OK. */
+  mySponsors: (communityId: string) => rpc<MySponsor[]>('get_my_event_sponsors', { p_community_id: communityId }),
+  respondSponsor: (sponsorId: string, accept: boolean) => rpc<null>('respond_event_sponsor', { p_sponsor_id: sponsorId, p_accept: accept }),
+  /** The single "Sponsored" card for this Home week, or null. */
+  async homeSponsor(): Promise<HomeSponsor | null> {
+    const data = await rpc<HomeSponsor | null>('get_home_event_sponsor', {})
+    return data ?? null
+  },
+  /** The accepted, running sponsor of one event (public read), or null. */
+  async eventSponsor(eventId: string): Promise<{ name: string; logo_url: string | null; link_url: string | null } | null> {
+    const { data, error } = await supabase.from('event_sponsors')
+      .select('sponsor_name, logo_url, link_url').eq('event_id', eventId).eq('community_accepted', true)
+      .lte('starts_at', new Date().toISOString()).gte('ends_at', new Date().toISOString()).limit(1).maybeSingle()
+    if (error) throw error
+    return data ? { name: (data as { sponsor_name: string }).sponsor_name, logo_url: (data as { logo_url: string | null }).logo_url, link_url: (data as { link_url: string | null }).link_url } : null
+  },
+  /** Admin: every sponsor row (the price column is not readable even by admins; it is write-only here). */
+  async adminSponsors(): Promise<AdminSponsorRow[]> {
+    const { data, error } = await supabase.from('event_sponsors')
+      .select('id, event_id, home_week_start, location_id, partner_id, sponsor_name, logo_url, link_url, community_accepted, starts_at, ends_at')
+      .order('starts_at', { ascending: false }).limit(100)
+    if (error) throw error
+    return (data ?? []) as AdminSponsorRow[]
+  },
+  adminSaveSponsor: (i: SponsorInput) =>
+    rpc<string>('admin_set_event_sponsor', {
+      p_id: i.id, p_event_id: i.eventId, p_home_week_start: i.homeWeekStart, p_location_id: i.locationId, p_partner_id: i.partnerId,
+      p_sponsor_name: clean(i.name), p_logo_url: clean(i.logoUrl), p_link_url: clean(i.linkUrl),
+      p_starts_at: i.startsAt, p_ends_at: i.endsAt, p_price_nt: i.priceNt,
+    }),
+  adminDeleteSponsor: (id: string) => rpc<null>('admin_delete_event_sponsor', { p_id: id }),
 
   // ---- attendance ----
   /** Organizer: the rotating door code (also registers this device against the plan's device limit). */

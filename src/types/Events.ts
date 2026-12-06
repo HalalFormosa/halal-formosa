@@ -260,3 +260,52 @@ export interface EventInsights {
   returning_attendees: number | '<5'
   deep: boolean
 }
+
+export type EventReportReason = 'not_islamic' | 'unsafe' | 'scam' | 'wrong_details'
+export const EVENT_REPORT_REASONS: EventReportReason[] = ['not_islamic', 'unsafe', 'scam', 'wrong_details']
+
+export interface EventReportRow { reason: EventReportReason; note: string | null; created_at: string }
+
+/** A sponsor an admin attached to one of the community's events (get_my_event_sponsors). No price. */
+export interface MySponsor {
+  id: string
+  event_id: string
+  event_title: string
+  event_starts_at: string
+  sponsor_name: string
+  logo_url: string | null
+  link_url: string | null
+  starts_at: string
+  ends_at: string
+  community_accepted: boolean
+}
+
+export interface HomeSponsor { name: string; logo_url: string | null; link_url: string | null; location_id: number | null; partner_id: string | null }
+
+export interface AdminSponsorRow {
+  id: string
+  event_id: string | null
+  home_week_start: string | null
+  location_id: number | null
+  partner_id: string | null
+  sponsor_name: string
+  logo_url: string | null
+  link_url: string | null
+  community_accepted: boolean
+  starts_at: string
+  ends_at: string
+}
+
+export interface SponsorInput {
+  id: string | null
+  eventId: string | null
+  homeWeekStart: string | null
+  locationId: number | null
+  partnerId: string | null
+  name: string
+  logoUrl: string
+  linkUrl: string
+  startsAt: string
+  endsAt: string
+  priceNt: number | null
+}

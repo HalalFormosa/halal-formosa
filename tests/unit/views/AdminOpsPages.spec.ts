@@ -376,13 +376,13 @@ describe('Operations tools hub', () => {
         const hub = readFileSync('src/views/admin/AdminToolsView.vue', 'utf-8')
         const router = readFileSync('src/router/index.ts', 'utf-8')
         const paths = [...hub.matchAll(/path: '(\/admin\/[a-z-]+)'/g)].map((m) => m[1])
-        expect(paths.length).toBe(12)
+        expect(paths.length).toBe(13)
         for (const p of paths) expect(router).toContain(`path: '${p}'`)
     })
 
     it('protects every new route with the admin guard', () => {
         const router = readFileSync('src/router/index.ts', 'utf-8')
-        for (const p of ['tools', 'app-versions', 'app-settings', 'system-health', 'subscriptions', 'announcements', 'unknown-barcodes', 'app-errors', 'reviews', 'line-activity']) {
+        for (const p of ['tools', 'app-versions', 'app-settings', 'system-health', 'subscriptions', 'announcements', 'unknown-barcodes', 'app-errors', 'reviews', 'line-activity', 'communities', 'event-review', 'event-sponsors']) {
             const at = router.indexOf(`path: '/admin/${p}'`)
             expect(at).toBeGreaterThan(-1)
             expect(router.slice(at, at + 220)).toContain('requiresAdmin: true')

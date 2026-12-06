@@ -41,6 +41,11 @@
           </span>
         </router-link>
 
+        <a v-if="sponsor" class="sponsor" :href="sponsor.link_url || undefined" target="_blank" rel="noopener" data-testid="event-sponsor">
+          <img v-if="sponsor.logo_url" :src="sponsor.logo_url" alt="" />
+          <span>{{ $t('events.sponsor.by', { name: sponsor.name }) }}</span>
+        </a>
+
         <template v-if="canRsvp">
           <p class="count" data-testid="event-counts">
             {{ $t('events.member.goingCount', { n: counts?.going ?? 0 }) }} ·
@@ -74,6 +79,10 @@
           </ion-button>
         </template>
         <p v-else-if="isPast" class="muted">{{ $t('events.member.over') }}</p>
+
+        <ion-button v-if="event.status === 'approved' && !isPast" fill="clear" color="medium" size="small" mode="md" data-testid="report-event" @click="report">
+          {{ $t('events.report.button') }}
+        </ion-button>
       </div>
     </ion-content>
   </ion-page>
@@ -83,22 +92,24 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { IonPage, IonHeader, IonContent, IonButton, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
+import { alertController, IonPage, IonHeader, IonContent, IonButton, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
 import { EventsService } from '@/services/EventsService'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
 import { googleCalendarUrl } from '@/utils/eventCalendar'
 import { checkInOpen } from '@/utils/eventQr'
 import { supabase } from '@/plugins/supabaseClient'
-import type { EventCounts, EventDetail } from '@/types/Events'
+import { EVENT_REPORT_REASONS, type EventCounts, type EventDetail, type EventReportReason } from '@/types/Events'
 
 const route = useRoute()
 const router = useRouter()
 const { locale } = useI18n()
-const { showError } = useEventsUi()
+const { showError, toast } = useEventsUi()
+const { t } = useI18n()
 
 const event = ref<EventDetail | null>(null)
 const counts = ref<EventCounts | null>(null)
+const sponsor = ref<{ name: string; logo_url: string | null; link_url: string | null } | null>(null)
 const loading = ref(true)
 const busy = ref(false)
 
@@ -110,6 +121,7 @@ async function load() {
   try {
     event.value = await EventsService.getEvent(String(route.params.id))
     counts.value = event.value ? await EventsService.getCounts(event.value.id) : null
+    sponsor.value = event.value ? await EventsService.eventSponsor(event.value.id).catch(() => null) : null
   } catch (e) {
     await showError(e)
   } finally {
@@ -150,6 +162,37 @@ async function toggleName() {
   }
 }
 
+/** Asks which of the four reasons applies; resolves to null when cancelled. */
+function askReportReason(): Promise<EventReportReason | null> {
+  return new Promise((resolve) => {
+    alertController.create({
+      header: t('events.report.title'),
+      message: t('events.report.body'),
+      inputs: EVENT_REPORT_REASONS.map((r, i) => ({ type: 'radio' as const, label: t(`events.report.reason.${r}`), value: r, checked: i === 0 })),
+      buttons: [
+        { text: t('common.cancel'), role: 'cancel', handler: () => resolve(null) },
+        { text: t('events.report.send'), handler: (v: EventReportReason) => resolve(v) },
+      ],
+    }).then((a) => a.present())
+  })
+}
+
+async function report() {
+  if (!event.value || busy.value || !(await requireLogin())) return
+  const reason = await askReportReason()
+  if (!reason) return
+  busy.value = true
+  try {
+    const r = await EventsService.reportEvent(event.value.id, reason, '')
+    await toast(t(r.hidden ? 'events.report.thanksHidden' : 'events.report.thanks'))
+    if (r.hidden) router.replace('/events')
+  } catch (e) {
+    await showError(e)
+  } finally {
+    busy.value = false
+  }
+}
+
 function addToCalendar() {
   if (!event.value) return
   window.open(googleCalendarUrl(event.value), '_blank', 'noopener')
@@ -179,5 +222,7 @@ h1 { margin: 6px 0 0; font-size: 1.35rem; font-weight: 800; overflow-wrap: anywh
 .count { margin: 8px 0 0; font-weight: 700; font-size: 0.85rem; }
 .actions { display: flex; gap: 8px; }
 .actions ion-button { flex: 1; }
+.sponsor { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; border: 1px dashed rgba(var(--ion-color-carrot-rgb), 0.6); color: inherit; text-decoration: none; font-size: 0.82rem; font-weight: 600; }
+.sponsor img { width: 24px; height: 24px; border-radius: 6px; object-fit: cover; }
 .share { display: flex; gap: 8px; align-items: flex-start; font-size: 0.82rem; }
 </style>

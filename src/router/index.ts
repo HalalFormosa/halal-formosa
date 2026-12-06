@@ -358,6 +358,11 @@ const routes: Array<RouteRecordRaw> = [
         meta: { requiresAuth: true, requiresAdmin: true, noAds: true }
     },
     {
+        path: '/admin/event-sponsors',
+        component: () => import('@/views/admin/EventSponsorsView.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true, noAds: true }
+    },
+    {
         path: '/admin/app-versions',
         component: () => import('@/views/admin/AppVersionsView.vue'),
         meta: { requiresAuth: true, requiresAdmin: true }

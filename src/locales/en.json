@@ -3054,6 +3054,31 @@
     "notAvailable": "The survey isn't available for your account yet. Please check back in a few weeks."
   },
   "events": {
+    "sponsor": {
+      "by": "Sponsored by {name}",
+      "label": "Sponsored",
+      "manageTitle": "Sponsors",
+      "accepted": "Accepted",
+      "waiting": "Waiting for your answer",
+      "accept": "Accept",
+      "decline": "Decline",
+      "remove": "Remove",
+      "manageRule": "A sponsor shows on your event only after you accept. Only halal businesses can sponsor, and you can remove one at any time."
+    },
+    "report": {
+      "button": "Report this event",
+      "title": "Report this event",
+      "body": "Tell us what is wrong. We read every report. Your name is never shown to the organizer.",
+      "send": "Send report",
+      "thanks": "Thank you. We will look at it.",
+      "thanksHidden": "Thank you. Enough people reported this event, so it is hidden until we have checked it.",
+      "reason": {
+        "not_islamic": "Not in line with Islamic values",
+        "unsafe": "Unsafe or inappropriate",
+        "scam": "Scam or misleading",
+        "wrong_details": "Wrong details (time, place, who it is for)"
+      }
+    },
     "checkin": {
       "title": "Check in",
       "button": "Check in",
@@ -3285,6 +3310,30 @@
     "admin": {
       "communitiesTitle": "Verify communities",
       "communitiesEmpty": "Nothing here.",
+      "showReasons": "Show why it was reported",
+      "sponsorsTitle": "Event sponsors",
+      "sponsorsHint": "Only halal businesses can sponsor. An event sponsor shows after the community accepts it; a Home week card needs no OK. The price is saved for your records and is not shown to anyone else.",
+      "sponsorOnEvent": "On one event",
+      "sponsorOnHome": "On the Home page for a week",
+      "sponsorOnHomeWeek": "Home week of {d}",
+      "sponsorEvent": "Event",
+      "sponsorWeek": "Week starts on (a Monday)",
+      "sponsorLocation": "Halal business (place id)",
+      "sponsorName": "Name shown",
+      "sponsorLogo": "Logo link (optional)",
+      "sponsorLink": "Website link (optional)",
+      "sponsorStart": "Starts",
+      "sponsorEnd": "Ends",
+      "sponsorPrice": "Price in NT$ (optional)",
+      "sponsorSave": "Save sponsor",
+      "sponsorSaved": "Sponsor saved",
+      "sponsorsEmpty": "No sponsors yet.",
+      "sponsorNeedEvent": "Choose an event.",
+      "sponsorNeedMonday": "The week must start on a Monday.",
+      "sponsorNeedLocation": "Enter the place id of the halal business.",
+      "sponsorNeedName": "Enter the name to show.",
+      "sponsorNeedUrl": "Links must start with http:// or https://.",
+      "sponsorNeedDates": "The end must be after the start.",
       "eventsTitle": "Review events",
       "eventsEmpty": "No events waiting for review.",
       "applicant": "Applicant",
@@ -3336,6 +3385,10 @@
       "invalid_times": "Please check the start and end time. The event must be in the future and last less than 24 hours.",
       "venue_required": "Please add a venue.",
       "venue_not_found": "That venue was not found.",
+      "invalid_reason": "Please choose a reason.",
+      "rate_limited": "You have sent many reports today. Please try again tomorrow.",
+      "sponsor_not_found": "That sponsor was not found.",
+      "week_must_start_monday": "The week must start on a Monday.",
       "event_over": "This event has already ended.",
       "door_closed": "The door is closed. It opens 30 minutes before the start and closes an hour after the end.",
       "device_limit_reached": "Too many phones are showing this code at once for your plan.",
@@ -3386,6 +3439,10 @@
       "eventReview": {
         "name": "Review events",
         "desc": "Events waiting for review, and events hidden by reports"
+      },
+      "eventSponsors": {
+        "name": "Event sponsors",
+        "desc": "Attach a halal business to an event or to a Home week"
       },
       "versions": {
         "name": "App versions",

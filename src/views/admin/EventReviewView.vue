@@ -40,6 +40,16 @@
           </p>
           <p v-for="f in e.review_flags" :key="f" class="ap-small ap-error">⚑ {{ $t(`events.flags.${f}`) }}</p>
           <p v-if="e.open_reports" class="ap-small ap-error">⚑ {{ $t('events.admin.reports', { n: e.open_reports }) }}</p>
+          <template v-if="e.open_reports">
+            <ion-button v-if="!reports[e.id]" size="small" fill="clear" color="medium" mode="md" :data-testid="`er-reasons-${e.id}`" @click="showReasons(e)">
+              {{ $t('events.admin.showReasons') }}
+            </ion-button>
+            <ul v-else class="reasons" :data-testid="`er-reason-list-${e.id}`">
+              <li v-for="(r, i) in reports[e.id]" :key="i">
+                <b>{{ $t(`events.report.reason.${r.reason}`) }}</b><template v-if="r.note">: {{ r.note }}</template>
+              </li>
+            </ul>
+          </template>
         </div>
 
         <div class="btns">
@@ -67,12 +77,13 @@ import AppHeader from '@/components/AppHeader.vue'
 import '@/views/admin/adminPage.css'
 import { EventsService } from '@/services/EventsService'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
-import type { AdminQueueEvent } from '@/types/Events'
+import type { AdminQueueEvent, EventReportRow } from '@/types/Events'
 
 const { t, locale } = useI18n()
 const { showError, askReason, toast } = useEventsUi()
 const rows = ref<AdminQueueEvent[]>([])
 const loading = ref(true)
+const reports = ref<Record<string, EventReportRow[]>>({})
 
 async function load() {
   loading.value = true
@@ -80,6 +91,10 @@ async function load() {
 }
 async function refresh(ev: CustomEvent) { await load(); (ev.target as HTMLIonRefresherElement).complete() }
 onIonViewWillEnter(load)
+
+async function showReasons(e: AdminQueueEvent) {
+  try { reports.value = { ...reports.value, [e.id]: await EventsService.adminEventReports(e.id) } } catch (err) { await showError(err) }
+}
 
 async function approve(e: AdminQueueEvent) {
   try {
@@ -105,5 +120,6 @@ async function decide(e: AdminQueueEvent, decision: 'reject' | 'hide') {
 .checks { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: rgba(127, 127, 127, 0.08); }
 .checks p { margin: 2px 0; }
 .checks .ok { color: var(--ion-color-medium); }
+.reasons { margin: 4px 0 0; padding-inline-start: 18px; font-size: 0.8rem; }
 .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 </style>

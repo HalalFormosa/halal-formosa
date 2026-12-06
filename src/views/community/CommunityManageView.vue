@@ -25,6 +25,22 @@
           {{ $t('events.manage.newEvent') }}
         </ion-button>
 
+        <template v-if="sponsors.length">
+          <p class="section" data-testid="manage-sponsors">{{ $t('events.sponsor.manageTitle') }}</p>
+          <div v-for="s in sponsors" :key="s.id" class="event" :data-testid="`sponsor-${s.id}`">
+            <strong>{{ s.sponsor_name }}</strong>
+            <span class="when">{{ s.event_title }}</span>
+            <p class="hint">{{ s.community_accepted ? $t('events.sponsor.accepted') : $t('events.sponsor.waiting') }}</p>
+            <div class="btns">
+              <ion-button v-if="!s.community_accepted" size="small" color="carrot" mode="md" :data-testid="`accept-${s.id}`" @click="answerSponsor(s, true)">{{ $t('events.sponsor.accept') }}</ion-button>
+              <ion-button size="small" fill="outline" color="danger" mode="md" :data-testid="`decline-${s.id}`" @click="answerSponsor(s, false)">
+                {{ s.community_accepted ? $t('events.sponsor.remove') : $t('events.sponsor.decline') }}
+              </ion-button>
+            </div>
+          </div>
+          <p class="muted">{{ $t('events.sponsor.manageRule') }}</p>
+        </template>
+
         <p v-if="!events.length" class="muted" data-testid="manage-no-events">{{ $t('events.manage.noEvents') }}</p>
 
         <div v-for="e in events" :key="e.id" class="event" :data-testid="`managed-${e.id}`">
@@ -70,7 +86,7 @@ import { addOutline } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import { EventsService } from '@/services/EventsService'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
-import type { CommunityLimits, CommunityPage, ManagedEvent } from '@/types/Events'
+import type { CommunityLimits, CommunityPage, ManagedEvent, MySponsor } from '@/types/Events'
 
 const route = useRoute()
 const router = useRouter()
@@ -81,6 +97,22 @@ const slug = computed(() => String(route.params.slug))
 const community = ref<CommunityPage | null>(null)
 const limits = ref<CommunityLimits | null>(null)
 const events = ref<ManagedEvent[]>([])
+const sponsors = ref<MySponsor[]>([])
+
+async function loadSponsors() {
+  if (!community.value) return
+  // optional section: a failure (for example before the server function exists) must not break the page
+  sponsors.value = await EventsService.mySponsors(community.value.id).catch(() => [])
+}
+
+async function answerSponsor(s: MySponsor, accept: boolean) {
+  try {
+    await EventsService.respondSponsor(s.id, accept)
+    await loadSponsors()
+  } catch (e) {
+    await showError(e)
+  }
+}
 const loading = ref(true)
 
 // the same count the server uses for the "upcoming events" limit: not weekly, not over, still alive
@@ -97,6 +129,7 @@ async function load() {
       const [lim, evs] = await Promise.all([EventsService.getLimits(community.value.id), EventsService.myCommunityEvents(community.value.id)])
       limits.value = lim
       events.value = evs
+      await loadSponsors()
     }
   } catch (e) {
     await showError(e)

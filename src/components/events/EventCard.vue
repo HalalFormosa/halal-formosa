@@ -12,6 +12,7 @@
       <span class="tags">
         <span class="chip">{{ $t(`events.audience.${event.audience}`) }}</span>
         <span class="chip">{{ $t(`events.food.${event.food}`) }}</span>
+        <span v-if="event.sponsor" class="chip sponsor" data-testid="card-sponsor">{{ $t('events.sponsor.by', { name: event.sponsor.name }) }}</span>
         <span v-if="event.going" class="chip count">{{ $t('events.member.goingCount', { n: event.going }) }}</span>
       </span>
     </span>
@@ -59,5 +60,6 @@ function open() {
 .where, .host { font-size: 0.78rem; color: var(--ion-color-medium); overflow-wrap: anywhere; }
 .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
 .chip { padding: 2px 9px; border-radius: 999px; background: rgba(var(--ion-color-carrot-rgb), 0.12); font-size: 0.7rem; font-weight: 600; }
+.chip.sponsor { border: 1px dashed rgba(var(--ion-color-carrot-rgb), 0.6); background: transparent; }
 .chip.count { background: transparent; border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.5); }
 </style>
