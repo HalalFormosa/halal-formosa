@@ -1,17 +1,17 @@
 <template>
   <ion-modal :is-open="isOpen" :initial-breakpoint="0.6" :breakpoints="[0, 0.6, 0.9]" @didDismiss="emit('dismiss')">
     <div class="sheet">
-      <h2>{{ t('discover.quest.title') }}</h2>
+      <h2>{{ guest ? t('discover.quest.eyebrow') : t('discover.quest.title', { n: progress.countToday }) }}</h2>
       <p v-if="guest" class="guest">{{ t('discover.quest.guest') }}</p>
       <template v-else>
-        <p class="intro">{{ t('discover.quest.intro') }}</p>
+        <p class="intro">{{ t('discover.quest.how') }}</p>
         <ul class="steps">
           <li v-for="m in steps" :key="m.at" :class="{ done: progress.milestonesHit.includes(m.at) }">
             <span class="at">{{ t('discover.quest.step', { n: m.at }) }}</span>
             <span class="xp">+{{ m.xp }} XP</span>
           </li>
         </ul>
-        <p class="cap">{{ t('discover.quest.cap') }}</p>
+        <p class="cap">{{ t('discover.quest.limit') }}</p>
       </template>
     </div>
   </ion-modal>

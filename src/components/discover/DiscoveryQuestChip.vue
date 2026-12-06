@@ -1,5 +1,5 @@
 <template>
-  <button type="button" class="quest-chip" :class="{ compact }" :aria-label="t('discover.quest.openRules')" @click="emit('open-sheet')">
+  <button type="button" class="quest-chip" :class="{ compact }" :aria-label="t('discover.quest.eyebrow')" @click="emit('open-sheet')">
     <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
       <circle cx="18" cy="18" r="15" class="ring-bg" />
       <circle cx="18" cy="18" r="15" class="ring-fg" :stroke-dasharray="`${pct * 94.2} 94.2`" />
@@ -29,8 +29,8 @@ const pct = computed(() => count.value / 10)
 const next = computed(() => DISCOVERY_MILESTONES.find((m) => m > progress.value.countToday) ?? null)
 const line = computed(() =>
   next.value === null
-    ? t('discover.quest.allDone')
-    : t('discover.quest.more', { n: next.value - progress.value.countToday, xp: XP[next.value] }),
+    ? t('discover.quest.done')
+    : t('discover.quest.moreFor', { n: next.value - progress.value.countToday, xp: XP[next.value] }),
 )
 </script>
 
