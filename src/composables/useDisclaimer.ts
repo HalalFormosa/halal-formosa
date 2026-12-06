@@ -8,14 +8,15 @@ export default function useDisclaimer() {
     const DISCLAIMER_ACK_KEY = 'disclaimerAccepted'
     const DISCLAIMER_COUNT_KEY = 'disclaimerScanCount'
 
-    /** Check if disclaimer should be shown */
+    /**
+     * Show the full-screen disclaimer until the person accepts it, then never again.
+     * It used to come back every 5 scans, which for free users (5 scans a day) meant about
+     * once a day in front of the camera. Every result still carries the short reminder
+     * (scanIngredients.details.disclaimerNote), so the message isn't lost.
+     */
     function maybeShowDisclaimer() {
         const accepted = localStorage.getItem(DISCLAIMER_ACK_KEY) === 'true'
-        const count = parseInt(localStorage.getItem(DISCLAIMER_COUNT_KEY) || '0', 10)
-
-        if (!accepted || count >= 5) {
-            // reset reminder count if showing disclaimer again
-            if (count >= 5) localStorage.setItem(DISCLAIMER_COUNT_KEY, '0')
+        if (!accepted) {
             showSimpleDisclaimer.value = true
             return true // means "modal is showing, wait for user action"
         }

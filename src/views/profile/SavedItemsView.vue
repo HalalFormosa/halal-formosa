@@ -171,7 +171,7 @@
               v-for="saved in activeFolder.saved_items" 
               :key="saved.id" 
               class="item-card"
-              @click="goToItem(saved.products.barcode)"
+              @click="goToItem(saved.products.barcode, saved.products)"
             >
               <!-- Move button absolute next to corner -->
               <ion-button 
@@ -216,7 +216,7 @@
 
           <!-- LIST VIEW FOR ITEMS -->
           <ion-list v-else style="background: transparent;">
-            <ion-item v-for="saved in activeFolder.saved_items" :key="saved.id" button @click="goToItem(saved.products.barcode)" style="margin-bottom: 8px; --border-radius: 8px; --background: var(--ion-color-light);" lines="none">
+            <ion-item v-for="saved in activeFolder.saved_items" :key="saved.id" button @click="goToItem(saved.products.barcode, saved.products)" style="margin-bottom: 8px; --border-radius: 8px; --background: var(--ion-color-light);" lines="none">
               <ion-thumbnail slot="start" style="border-radius: 8px; overflow: hidden;">
                 <img :src="saved.products.photo_front_url || 'https://via.placeholder.com/80.webp'" alt="Product Image" style="width: 100%; height: 100%; object-fit: cover;" />
               </ion-thumbnail>
@@ -275,6 +275,7 @@ import { useI18n } from 'vue-i18n';
 import { isDonor } from '@/composables/useSubscriptionStatus';
 import { presentProPaywall } from '@/utils/proPaywall';
 import { ActivityLogService } from '@/services/ActivityLogService';
+import { handOffProduct } from '@/services/detailHandoff';
 
 const router = useRouter();
 const { t } = useI18n();
@@ -394,7 +395,8 @@ async function createFolder(name: string) {
   }
 }
 
-function goToItem(barcode: string) {
+function goToItem(barcode: string, product?: any) {
+  handOffProduct(product) // the card shows the full photo, already cached for the detail page
   router.push(`/item/${barcode}`);
 }
 

@@ -2,7 +2,7 @@
   <div
       ref="wrapperRef"
       class="ihi-wrapper"
-      :class="{ clickable: props.clickable, zoomable: props.zoomable }"
+      :class="{ clickable: props.clickable, zoomable: props.zoomable, fill: props.fill }"
       :style="wrapperStyle"
       @click="handleClick"
       @wheel="props.zoomable ? onWheel($event) : undefined"
@@ -28,14 +28,23 @@
       ></div>
     </div>
 
-    <div v-if="props.zoomable" class="ihi-zoom-badge">
+    <button
+        v-if="props.expandable"
+        type="button"
+        class="ihi-zoom-badge ihi-expand-btn"
+        :aria-label="props.expandLabel"
+        @click.stop="emit('expand')"
+    >
+      <ion-icon :icon="expandOutline" />
+    </button>
+    <div v-else-if="props.zoomable && !props.fill" class="ihi-zoom-badge">
       <ion-icon :icon="expandOutline" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { expandOutline } from 'ionicons/icons'
 import type { IngredientHighlight } from '@/types/Ingredient'
@@ -49,9 +58,14 @@ const props = defineProps<{
   imgClass?: string
   clickable?: boolean
   zoomable?: boolean
+  /** Stretch to the parent's height, letterboxing the image inside it. */
+  fill?: boolean
+  /** A single tap (not a double tap, pinch or pan) asks to open fullscreen. */
+  expandable?: boolean
+  expandLabel?: string
 }>()
 
-const emit = defineEmits<{ click: [] }>()
+const emit = defineEmits<{ click: []; expand: [] }>()
 
 const wrapperRef = ref<HTMLDivElement | null>(null)
 const imgRef = ref<HTMLImageElement | null>(null)
@@ -99,6 +113,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  clearTimeout(expandTimer)
   resizeObserver?.disconnect()
   resizeObserver = null
   window.removeEventListener('mousemove', onMouseMove)
@@ -186,6 +201,7 @@ const panStartPoint = { x: 0, y: 0 }
 const panStartTranslate = { x: 0, y: 0 }
 
 function onTouchStart(e: TouchEvent) {
+  clearTimeout(expandTimer)
   if (e.touches.length === 2) {
     isPinching = true
     isPanning = false
@@ -232,6 +248,7 @@ function onWheel(e: WheelEvent) {
 let isMouseDown = false
 
 function onMouseDown(e: MouseEvent) {
+  dragged = false
   if (scale.value <= 1) return
   isMouseDown = true
   panStartPoint.x = e.clientX
@@ -244,6 +261,7 @@ function onMouseDown(e: MouseEvent) {
 
 function onMouseMove(e: MouseEvent) {
   if (!isMouseDown) return
+  if (Math.hypot(e.clientX - panStartPoint.x, e.clientY - panStartPoint.y) > 4) dragged = true
   translateX.value = panStartTranslate.x + (e.clientX - panStartPoint.x)
   translateY.value = panStartTranslate.y + (e.clientY - panStartPoint.y)
   clampPan()
@@ -257,14 +275,26 @@ function onMouseUp() {
 
 // Double-tap/double-click to toggle between 1x and 2x zoom
 let lastTapTime = 0
+let expandTimer: ReturnType<typeof setTimeout> | undefined
+let dragged = false // a mouse pan ends in a click too
+
+watch(() => props.src, resetZoom)
 
 function handleClick() {
   if (!props.zoomable) {
     if (props.clickable) emit('click')
     return
   }
+  clearTimeout(expandTimer)
+  if (dragged) {
+    dragged = false
+    return
+  }
   const now = Date.now()
-  if (now - lastTapTime < 300) {
+  const isDoubleTap = now - lastTapTime < 300
+  // Wait out the double-tap window before treating this as a single tap
+  if (!isDoubleTap && props.expandable) expandTimer = setTimeout(() => emit('expand'), 300)
+  if (isDoubleTap) {
     if (scale.value > 1) resetZoom()
     else {
       scale.value = 2
@@ -306,6 +336,32 @@ function handleClick() {
   color: #fff;
   font-size: 16px;
   pointer-events: none;
+}
+
+.ihi-expand-btn {
+  border: 0;
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.ihi-wrapper.fill {
+  display: block;
+  height: 100%;
+  border-radius: 0;
+}
+
+.ihi-wrapper.fill .ihi-transform-layer {
+  height: 100%;
+}
+
+.ihi-wrapper.fill img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .ihi-transform-layer {

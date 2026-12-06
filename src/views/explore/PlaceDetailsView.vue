@@ -55,6 +55,15 @@
       <div v-if="!loading && place">
         <!-- 🖼️ Image carousel (Swiper) -->
         <div class="hero-wrapper">
+          <!-- The card's photo (already cached) shows until the full-size one has loaded -->
+          <img
+              v-if="previewThumb && !heroImageLoaded"
+              :src="previewThumb"
+              class="hero-thumb"
+              alt=""
+              aria-hidden="true"
+              @error="previewThumb = null"
+          />
           <Swiper
               :modules="modules"
               :zoom="true"
@@ -68,6 +77,7 @@
                   alt="Place image"
                   style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;"
                   @click="openImageModal(0)"
+                  @load="heroImageLoaded = true"
               />
             </SwiperSlide>
             <SwiperSlide v-for="(photo, index) in locationPhotos" :key="photo.id">
@@ -78,7 +88,7 @@
                   @click="openImageModal(place?.image ? index + 1 : index)"
               />
             </SwiperSlide>
-            <SwiperSlide v-if="!place?.image && locationPhotos.length === 0">
+            <SwiperSlide v-if="!place?.image && locationPhotos.length === 0 && photosLoaded">
               <img
                   src="https://placehold.co/600x300?text=No+Image"
                   alt="Place image"
@@ -111,7 +121,8 @@
             </div>
 
             <div class="status-action-row">
-              <ion-chip color="carrot" class="capitalize">{{ place?.type }}</ion-chip>
+              <ion-chip v-if="place?.type" color="carrot" class="capitalize">{{ place.type }}</ion-chip>
+              <ion-skeleton-text v-else animated class="skeleton-type-chip" />
               <div v-if="place?.partner_tier" class="official-verified-tag">
                 <ion-icon :icon="shieldCheckmarkOutline" />
                 <span>{{ $t('explore.details.officialPartner') }}</span>
@@ -123,7 +134,10 @@
             </div>
 
             <!-- ⭐ Ratings Header Row -->
-            <div v-if="place?.review_count && place.review_count > 0" class="rating-header-row ion-margin-top ion-margin-bottom" @click="scrollToReviews">
+            <div v-if="!ratingKnown" class="rating-header-row ion-margin-top ion-margin-bottom">
+              <ion-skeleton-text animated class="skeleton-rating-line" />
+            </div>
+            <div v-else-if="place?.review_count && place.review_count > 0" class="rating-header-row ion-margin-top ion-margin-bottom" @click="scrollToReviews">
               <span class="rating-stars" v-html="renderStars(place.avg_rating || 0)"></span>
               <span class="rating-value">{{ (place.avg_rating || 0).toFixed(1) }}</span>
               <span class="rating-count">{{ $t('store.ratingCount', { count: place.review_count }) }}</span>
@@ -133,6 +147,8 @@
               <span class="rating-count">{{ $t('facilityReview.noReviewsYet') || 'No reviews yet' }}</span>
             </div>
 
+            <!-- Everything below needs the full row; until it arrives (opened from a card) show placeholders -->
+            <template v-if="detailsReady">
             <!-- Open/closed at a glance -->
             <div v-if="place.opening_hours" class="open-status-line">
               <span class="open-status-badge" :class="{ open: isOpenNow, closed: !isOpenNow }">
@@ -160,7 +176,7 @@
               <a v-if="place.phone && qc('call')" class="qc-btn" :href="`tel:${place.phone}`" :aria-label="$t('common.call')" @click="logCall">
                 <ion-icon :icon="callOutline" /><span>{{ $t('common.call') }}</span>
               </a>
-              <a v-if="qc('directions')" class="qc-btn" :href="`https://www.google.com/maps/search/?api=1&query=${mapSearchQuery}&center=${place.lat},${place.lng}&zoom=16`" target="_blank" rel="noopener" :aria-label="$t('business.analytics.directions')" @click="logOpenMaps">
+              <a v-if="qc('directions')" class="qc-btn" :href="mapsUrl" target="_blank" rel="noopener" :aria-label="$t('business.analytics.directions')" @click="logOpenMaps">
                 <ion-icon :icon="navigateOutline" /><span>{{ $t('business.analytics.directions') }}</span>
               </a>
               <a v-if="place.instagram && qc('instagram')" class="qc-btn" :href="`https://instagram.com/${place.instagram.replace('@','')}`" target="_blank" rel="noopener" aria-label="Instagram" @click="logInstagram">
@@ -365,7 +381,7 @@
                     size="small"
                     color="carrot"
                     @click="logOpenMaps"
-                    :href="`https://www.google.com/maps/search/?api=1&query=${mapSearchQuery}&center=${place.lat},${place.lng}&zoom=16`"
+                    :href="mapsUrl"
                     target="_blank"
                 >
                   {{ $t('common.open') }}
@@ -592,6 +608,8 @@
                 </ion-button>
               </div>
 
+              <PlaceUpcomingEvents :location-id="place?.id" />
+
               <!-- Sponsored card — placed after the Rate & Review CTA (not
                    before it) so it doesn't sit between the user and the
                    engagement action this page wants them to take. Reuses
@@ -679,7 +697,8 @@
               </div>
             </div>
 
-            <!-- Similar Places -->
+            <!-- Similar Places (queried when scrolled near) -->
+            <LazySection placeholder-height="1px" @load="onSimilarSectionVisible">
             <div v-if="similarPlaces.length" class="related-section">
               <p class="section-title">
                 <strong><small>{{ $t('explore.details.similarPlaces') }}</small></strong>
@@ -722,6 +741,7 @@
                 </ion-card>
               </div>
             </div>
+            </LazySection>
 
             <!-- Footer meta -->
             <p v-if="place?.author?.public_profile" class="attribution-text">
@@ -731,8 +751,24 @@
               {{ $t('home.added') }} {{ fromNowToTaipei(place.created_at) }}
             </p>
 
-            <!-- Audit History Log -->
-            <AuditHistoryLog ref="auditLogRef" entityType="location" :entityId="place.id" :createdAt="place.created_at" />
+            <!-- Audit History Log (queried when scrolled near) -->
+            <LazySection placeholder-height="1px">
+              <AuditHistoryLog ref="auditLogRef" entityType="location" :entityId="place.id" :createdAt="place.created_at" />
+            </LazySection>
+            </template>
+            <div v-else class="preview-rest" aria-busy="true">
+              <div class="skeleton-actions-row">
+                <ion-skeleton-text animated class="skeleton-action-btn" />
+                <ion-skeleton-text animated class="skeleton-action-btn" />
+                <ion-skeleton-text animated class="skeleton-action-btn" />
+              </div>
+              <div class="skeleton-desc-block">
+                <ion-skeleton-text animated style="width: 100%; height: 12px; margin-bottom: 8px;" />
+                <ion-skeleton-text animated style="width: 95%; height: 12px; margin-bottom: 8px;" />
+                <ion-skeleton-text animated style="width: 70%; height: 12px; margin-bottom: 16px;" />
+              </div>
+              <ion-skeleton-text animated class="skeleton-map" />
+            </div>
           </div>
         </div>
       </div>
@@ -980,6 +1016,7 @@ import {useI18n} from 'vue-i18n'
 import {onIonViewWillEnter} from '@ionic/vue'
 import {useRoute, useRouter} from 'vue-router'
 import {supabase} from '@/plugins/supabaseClient'
+import { isMemberUser } from '@/utils/guestAwareness'
 import {Share} from '@capacitor/share'
 import {Swiper, SwiperSlide} from 'swiper/vue'
 import {Pagination, Zoom} from 'swiper/modules'
@@ -988,6 +1025,8 @@ import 'swiper/css/pagination'
 import 'swiper/css/zoom'
 import AppHeader from '@/components/AppHeader.vue'
 import AuditHistoryLog from '@/components/AuditHistoryLog.vue'
+import LazySection from '@/components/LazySection.vue'
+import { handOffPlace, peekPlacePreview, runAfterPaint, type PlacePreview } from '@/services/detailHandoff'
 import {
   alertCircle, informationCircle, chevronDown, chevronUp,
   alertCircleOutline, callOutline, cashOutline, chatboxEllipsesOutline,
@@ -1034,6 +1073,8 @@ import { useLocation } from '@/composables/useLocation'
 import { currentUser } from '@/composables/userProfile'
 import { MUSLIM_FACILITIES } from '@/constants/muslimFacilities'
 import FacilityReviewModal from '@/components/FacilityReviewModal.vue'
+import { placeMapsUrl } from '@/utils/mapsLink'
+import PlaceUpcomingEvents from '@/components/events/PlaceUpcomingEvents.vue'
 import type { LocationReview, FacilitySummary } from '@/types/LocationReview'
 
 type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun"
@@ -1066,6 +1107,7 @@ type PlaceDetail = {
   hiddenQuickActions?: string[]
   foodpanda_url?: string | null
   ubereats_url?: string | null
+  google_maps_url?: string | null
   price_range?: string | null
   opening_hours?: OpeningHours | null
   created_at?: string
@@ -1452,28 +1494,48 @@ const todayDayLabel = computed(() => {
   return labels[currentDay]
 })
 
-const mapSearchQuery = computed(() => {
-  if (!place.value) return ''
-  const name = place.value.name
-  const address = place.value.address || ''
-  return encodeURIComponent(`${name} ${address}`.trim())
-})
+// same link as the Explore card arrow: name searched around the saved pin
+const mapsUrl = computed(() => place.value
+  ? placeMapsUrl({ name: place.value.name, address: place.value.address, lat: place.value.lat, lng: place.value.lng, google_maps_url: place.value.google_maps_url })
+  : '')
 
 
-const loadPlace = async () => {
-  loading.value = true
+/* ---------------- Loading ----------------
+ * 1. Opened from a card: the card's data (name, photo, type...) paints at once from the hand-off.
+ * 2. The main row, the signed-in user and the queries keyed only by the id (photos, menu,
+ *    promotions, certifications) run together; the page reveals as soon as the main row is in.
+ * 3. Queries that need the row (author, owner name) or the user (role, ownership, claim,
+ *    check-in) follow straight away.
+ * 4. Below the fold waits: reviews and the view log run once the page has painted; similar
+ *    places and the change history only when scrolled near.
+ */
+const detailsReady = ref(false)     // the full row is on screen (not just the card preview)
+const photosLoaded = ref(false)
+const previewThumb = ref<string | null>(null)
+const heroImageLoaded = ref(false)
+const ratingKnown = computed(() => detailsReady.value || place.value?.review_count !== undefined)
+let loadSeq = 0
+let similarWanted = false           // the Similar Places section has been scrolled near
 
-  const locationId = route.params.id
-  if (!locationId) {
-    loading.value = false
-    return
+function placeFromPreview(p: PlacePreview): PlaceDetail {
+  return {
+    id: p.id,
+    name: p.name,
+    image: p.image ?? null,
+    type: p.type ?? '',
+    lat: p.lat as number,
+    lng: p.lng as number,
+    address: p.address,
+    location_types: null,
+    author: null,
+    partner_tier: (p.partner_tier ?? null) as PlaceDetail['partner_tier'],
+    is_claimed: p.is_claimed,
+    avg_rating: p.avg_rating === undefined ? undefined : (p.avg_rating ?? 0),
+    review_count: p.review_count === undefined ? undefined : (p.review_count ?? 0),
   }
+}
 
-  // 1. Fetch location details and user info concurrently (Round 1)
-  const [placeResult, userResult] = await Promise.all([
-    supabase
-      .from('locations')
-      .select(`
+const PLACE_SELECT = `
         id,
         name,
         lat,
@@ -1491,6 +1553,7 @@ const loadPlace = async () => {
         hidden_quick_actions,
         foodpanda_url,
         ubereats_url,
+        google_maps_url,
         price_range,
         opening_hours,
         created_at,
@@ -1516,20 +1579,102 @@ const loadPlace = async () => {
         review_count,
         location_types(name),
         partner:partners(partner_tier)
-      `)
-      .eq('id', locationId)
-      .maybeSingle(),
-    supabase.auth.getUser()
-  ])
+      `
 
-  const { data, error } = placeResult
-  if (error || !data) {
-    if (error) console.error(error)
+/** Photos, menu, promotions and certifications: need only the id. */
+function loadIdKeyedDetails(locationId: string | number): Promise<void>[] {
+  const photos = (async () => {
+    try {
+      const res = await supabase
+        .from('location_photos')
+        .select('*')
+        .eq('location_id', locationId)
+        .order('sort_order', { ascending: true })
+      locationPhotos.value = res.data || []
+    } catch (err) {
+      console.error('Failed to load location photos:', err)
+      locationPhotos.value = []
+    } finally {
+      photosLoaded.value = true
+    }
+  })()
+
+  const menu = (async () => {
+    try {
+      const res = await supabase
+        .from('location_menu_items')
+        .select('*')
+        .eq('location_id', locationId)
+        .order('sort_order', { ascending: true })
+      menuItems.value = res.data || []
+    } catch (err) {
+      console.error('Failed to load menu items:', err)
+      menuItems.value = []
+    }
+  })()
+
+  const promos = (async () => {
+    try {
+      const res = await supabase
+        .from('location_promotions')
+        .select('*')
+        .eq('location_id', locationId)
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+      activePromos.value = res.data || []
+    } catch (err) {
+      console.error('Failed to load promotions:', err)
+      activePromos.value = []
+    }
+  })()
+
+  return [photos, menu, promos, fetchLocationCertifications(Number(locationId))]
+}
+
+const loadPlace = async () => {
+  const seq = ++loadSeq
+  const rawId = Array.isArray(route.params.id) ? route.params.id[0] : route.params.id
+  if (!rawId) {
     loading.value = false
     return
   }
 
-  const user = userResult?.data?.user || null
+  // Re-entering (back from edit/claim) or refreshing after a review: keep the page on screen
+  // while it refreshes. A new open starts from the card's preview, or the skeleton.
+  const showingThis = !!place.value && String(place.value.id) === String(rawId) && detailsReady.value
+  if (!showingThis) {
+    const preview = peekPlacePreview(rawId)
+    place.value = preview ? placeFromPreview(preview) : null
+    previewThumb.value = preview?.thumb && preview.thumb !== preview.image ? preview.thumb : null
+    heroImageLoaded.value = false
+    detailsReady.value = false
+    photosLoaded.value = false
+    loading.value = !preview
+  }
+
+  // When the place is known to exist (opened from a card, or on screen), the id-keyed queries
+  // start together with the main row. A cold deep link waits for the row first, so a missing
+  // place costs one query, as before.
+  const idKeyed: Promise<void>[] = place.value ? loadIdKeyedDetails(rawId) : []
+
+  const [placeResult, userResult] = await Promise.all([
+    supabase.from('locations').select(PLACE_SELECT).eq('id', rawId).maybeSingle(),
+    supabase.auth.getUser()
+  ])
+  if (seq !== loadSeq) return
+
+  const { data, error } = placeResult
+  if (error || !data) {
+    if (error) console.error(error)
+    // Not found: nothing to show (as before). A failed refresh keeps what is on screen.
+    if (!error && !showingThis) place.value = null
+    loading.value = false
+    return
+  }
+
+  // A guest (anonymous scan session) is treated like a visitor: no check-in, save or claim
+  const rawUser = userResult?.data?.user || null
+  const user = isMemberUser(rawUser) ? rawUser : null
 
   const locationType = Array.isArray(data.location_types)
       ? data.location_types[0]
@@ -1553,6 +1698,7 @@ const loadPlace = async () => {
     hiddenQuickActions: data.hidden_quick_actions ?? [],
     foodpanda_url: data.foodpanda_url,
     ubereats_url: data.ubereats_url,
+    google_maps_url: data.google_maps_url,
     price_range: data.price_range,
     opening_hours: data.opening_hours,
     created_at: data.created_at,
@@ -1581,51 +1727,45 @@ const loadPlace = async () => {
     review_count: data.review_count
   }
 
-  // 2. Fetch all dependent listing details concurrently (Round 2)
-  const promises: Promise<void>[] = []
+  // Cold deep link: the id-keyed queries start now that the place is known to exist.
+  if (!idKeyed.length) idKeyed.push(...loadIdKeyedDetails(data.id))
 
-  // Reviews and consensus summary
-  promises.push((async () => {
-    await fetchReviewsAndSummary()
-  })())
+  // Reveal the page: the rest fills in behind it.
+  detailsReady.value = true
+  loading.value = false
+
+  const promises: Promise<void>[] = [...idKeyed]
 
   // Author details (if creator exists)
   if (data.created_by) {
-    const authorPromise = (async () => {
+    promises.push((async () => {
       const res = await supabase
         .from('user_profiles')
         .select('display_name, public_profile')
         .eq('id', data.created_by)
         .maybeSingle()
-      if (res.data && place.value) {
+      if (res.data && place.value && seq === loadSeq) {
         place.value.author = res.data
       }
-    })()
-    promises.push(authorPromise)
+    })())
   }
 
   trackClaimHintVisit(data.id)
 
-  // Certifications
-  promises.push((async () => {
-    await fetchLocationCertifications(data.id)
-  })())
-
   // Claimed status owner display name (if claimed)
   if (data.is_claimed) {
-    const ownerNamePromise = (async () => {
+    promises.push((async () => {
       const res = await supabase
         .rpc('location_owner_name', { p_location_id: data.id })
       ownerName.value = (res.data as string | null) || null
-    })()
-    promises.push(ownerNamePromise)
+    })())
   }
 
   // User authorization checks (role, ownership, claim)
   if (user) {
     isLoggedIn.value = true
 
-    const userPrivilegePromise = (async () => {
+    promises.push((async () => {
       const [roleRes, ownerRes, claimRes] = await Promise.all([
         supabase
           .from('user_roles')
@@ -1657,76 +1797,36 @@ const loadPlace = async () => {
       if (!isOwner.value) {
         claimStatus.value = claimRes?.status ?? null
       }
-    })()
+    })())
 
-    promises.push(userPrivilegePromise)
+    promises.push(loadCheckInState())
   }
 
-  // Photos
-  const photosPromise = (async () => {
-    try {
-      const res = await supabase
-        .from('location_photos')
-        .select('*')
-        .eq('location_id', data.id)
-        .order('sort_order', { ascending: true })
-      locationPhotos.value = res.data || []
-    } catch (err) {
-      console.error('Failed to load location photos:', err)
-      locationPhotos.value = []
-    }
-  })()
-  promises.push(photosPromise)
-
-  // Menu items
-  const menuPromise = (async () => {
-    try {
-      const res = await supabase
-        .from('location_menu_items')
-        .select('*')
-        .eq('location_id', data.id)
-        .order('sort_order', { ascending: true })
-      menuItems.value = res.data || []
-    } catch (err) {
-      console.error('Failed to load menu items:', err)
-      menuItems.value = []
-    }
-  })()
-  promises.push(menuPromise)
-
-  // Promotions
-  const promosPromise = (async () => {
-    try {
-      const res = await supabase
-        .from('location_promotions')
-        .select('*')
-        .eq('location_id', data.id)
-        .eq('is_active', true)
-        .order('created_at', { ascending: false })
-      activePromos.value = res.data || []
-    } catch (err) {
-      console.error('Failed to load promotions:', err)
-      activePromos.value = []
-    }
-  })()
-  promises.push(promosPromise)
-
-  // Similar places (same type, nearest first)
-  promises.push(fetchSimilarPlaces())
-
-  if (user) promises.push(loadCheckInState())
-
-  // Non-blocking Activity Log fire
-  ActivityLogService.log("explore_place_detail_view", {
-    id: data.id,
-    name: data.name,
-    type: locationType?.name ?? null
+  // Below the fold: once the page has painted.
+  const below = new Promise<void>((resolve) => {
+    runAfterPaint(() => {
+      if (seq !== loadSeq) return resolve()
+      const work: Promise<void>[] = [fetchReviewsAndSummary()]
+      // Similar places load when their section is scrolled near; a refresh after that re-runs them.
+      if (similarWanted) work.push(fetchSimilarPlaces())
+      // Non-blocking Activity Log fire
+      ActivityLogService.log("explore_place_detail_view", {
+        id: data.id,
+        name: data.name,
+        type: locationType?.name ?? null
+      })
+      Promise.all(work).finally(() => resolve())
+    })
   })
+  promises.push(below)
 
-  // Await all round 2 fetches concurrently
   await Promise.all(promises)
+}
 
-  loading.value = false
+function onSimilarSectionVisible() {
+  if (similarWanted) return
+  similarWanted = true
+  if (detailsReady.value) fetchSimilarPlaces()
 }
 
 function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
@@ -1797,6 +1897,7 @@ function openSimilar(p: SimilarPlace) {
       clicked_name: p.name,
     })
   }
+  handOffPlace(p) // the card shows the full photo, already cached
   router.replace(`/place/${p.id}`)
 }
 
@@ -1844,9 +1945,13 @@ async function fetchLocationCertifications(locationId: number) {
   loadingCertifications.value = false
 }
 
+let hasEntered = false
 onIonViewWillEnter(async () => {
+  // The change history fetches itself when it first appears; only a re-entry refreshes it.
+  const reentry = hasEntered
+  hasEntered = true
   await loadPlace()
-  auditLogRef.value?.fetchLogs()
+  if (reentry) auditLogRef.value?.fetchLogs()
 
   // Honor ?review=1 query parameter
   if (route.query.review === '1') {
@@ -2168,8 +2273,8 @@ const fetchReviewsAndSummary = async () => {
   if (!place.value?.id) return
   loadingReviews.value = true
   try {
-    // 1. Fetch reviews
-    const { data: revData, error: revError } = await supabase
+    // Reviews and the facility summary are independent: fetch both at once.
+    const reviewsQuery = supabase
       .from('location_reviews')
       .select(`
         id,
@@ -2189,14 +2294,15 @@ const fetchReviewsAndSummary = async () => {
       `)
       .eq('location_id', place.value.id)
       .order('created_at', { ascending: false })
+    const summaryQuery = supabase
+      .rpc('get_location_facility_summary', { p_location_id: place.value.id })
+
+    const [{ data: revData, error: revError }, { data: sumData, error: sumError }] =
+      await Promise.all([reviewsQuery, summaryQuery])
 
     if (!revError) {
       reviews.value = (revData || []) as any[]
     }
-
-    // 2. Fetch facility summary
-    const { data: sumData, error: sumError } = await supabase
-      .rpc('get_location_facility_summary', { p_location_id: place.value.id })
     if (!sumError) {
       facilitySummary.value = (sumData || {}) as FacilitySummary
     }
@@ -2412,6 +2518,36 @@ const scrollToReviews = () => {
 /* HERO GALLERY */
 .hero-wrapper {
   position: relative;
+}
+
+/* Card photo shown under the carousel until the full-size photo has loaded */
+.hero-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 350px;
+  object-fit: cover;
+  z-index: 0;
+}
+.hero-wrapper .place-swiper {
+  z-index: 1;
+}
+
+.skeleton-type-chip {
+  display: inline-block;
+  width: 96px;
+  height: 32px;
+  margin: 4px 0;
+  border-radius: 16px;
+}
+.skeleton-rating-line {
+  width: 45%;
+  height: 20px;
+  margin: 0;
+  border-radius: 4px;
+}
+.preview-rest {
+  padding-top: 8px;
 }
 
 .hero-gradient-overlay {

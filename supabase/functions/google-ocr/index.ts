@@ -1,5 +1,9 @@
 // supabase/functions/google-ocr/index.ts
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  bearerToken, cleanDeviceId, clientIp, guestRefusalBody, hashIp, tokenClaimsAnonymous,
+  GUEST_SCAN_UNAVAILABLE, type GuestReason,
+} from "../_shared/guestScan.ts";
 console.info("🚀 google-ocr function deployed");
 
 // ------------------ Caller authentication ------------------
@@ -30,17 +34,25 @@ function isInternalCall(req: Request): boolean {
 const admin = createClient(SUPABASE_URL!, SECRET_KEY || LEGACY_SERVICE_ROLE);
 const MAX_IMAGE_BASE64_CHARS = 12_000_000; // ~9 MB of image data; Vision rejects anything over 10 MB anyway
 
-async function isAuthorizedCaller(req: Request): Promise<boolean> {
-  if (isInternalCall(req)) return true;
-  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
-  if (!token) return false;
+// Who is calling: ok = the server or a signed-in user; user = that user (null for the server / no user).
+// An anonymous (guest) user is "ok" here too: the guest allowance check below decides whether they may spend.
+type Caller = { ok: boolean; internal: boolean; user: { id: string; is_anonymous?: boolean } | null };
+async function isAuthorizedCaller(req: Request): Promise<Caller> {
+  if (isInternalCall(req)) return { ok: true, internal: true, user: null };
+  const token = bearerToken(req.headers);
+  if (!token) return { ok: false, internal: false, user: null };
   try {
     const { data, error } = await admin.auth.getUser(token); // fails for the anon key (no user)
-    return !error && !!data?.user;
+    if (error || !data?.user) return { ok: false, internal: false, user: null };
+    return { ok: true, internal: false, user: data.user };
   } catch {
-    return false;
+    return { ok: false, internal: false, user: null };
   }
 }
+
+// Guest scan (one free scan a day without an account). Salt for hashing the caller's network address; when it
+// is missing, guests are refused (fail closed) and members are not affected.
+const GUEST_IP_SALT = Deno.env.get("GUEST_IP_SALT") ?? "";
 
 let enforceCache = { value: false, at: 0 };
 async function authEnforced(): Promise<boolean> {
@@ -148,7 +160,7 @@ Deno.serve(async (req)=>{
   const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": requestHeaders || "authorization, x-client-info, apikey, content-type, x-api-key, x-csrf-token, x-recaptcha-token, x-app-client"
+    "Access-Control-Allow-Headers": requestHeaders || "authorization, x-client-info, apikey, content-type, x-api-key, x-csrf-token, x-recaptcha-token, x-app-client, x-device-id"
   };
 
   if (req.method === "OPTIONS") {
@@ -156,6 +168,22 @@ Deno.serve(async (req)=>{
       headers: corsHeaders
     });
   }
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      ...corsHeaders
+    }
+  });
+  // Set once a guest's scan has been counted, so a scan that gives no text can be given back.
+  let guestHold: { user: string; device: string; ipHash: string } | null = null;
+  const releaseGuest = async () => {
+    if (!guestHold) return;
+    const hold = guestHold;
+    guestHold = null;
+    const { error } = await admin.rpc("release_guest_scan", { p_user: hold.user, p_device: hold.device, p_ip_hash: hold.ipHash });
+    if (error) console.error("❌ google-ocr: release_guest_scan failed:", error.message);
+  };
   try {
     console.log("📥 Incoming request:", req.method, req.url);
     // ✅ Optional secret check (set GOOGLE_OCR_KEY in project env)
@@ -174,8 +202,10 @@ Deno.serve(async (req)=>{
       });
     }
     // Caller must be the server or a signed-in user (see top of file).
-    if (!(await isAuthorizedCaller(req))) {
-      if (await authEnforced()) {
+    const caller = await isAuthorizedCaller(req);
+    if (!caller.ok) {
+      // A guest token that does not verify (expired, revoked) is never let through, enforcement on or off.
+      if (tokenClaimsAnonymous(bearerToken(req.headers)) || await authEnforced()) {
         console.warn("⛔ google-ocr: rejected caller without a valid user/service token");
         return new Response(JSON.stringify({
           error: "Unauthorized"
@@ -212,6 +242,29 @@ Deno.serve(async (req)=>{
           ...corsHeaders
         }
       });
+    }
+    // Guest (anonymous user): spend only within the guest allowance, checked and counted BEFORE any Google call.
+    // Members and the server skip this block entirely.
+    if (!caller.internal && caller.user?.is_anonymous === true) {
+      if (!GUEST_IP_SALT) {
+        console.error("⛔ google-ocr: GUEST_IP_SALT is not set, guest scans refused");
+        return json(GUEST_SCAN_UNAVAILABLE, 503);
+      }
+      const device = cleanDeviceId(req.headers.get("x-device-id"));
+      const ipHash = await hashIp(clientIp(req.headers), GUEST_IP_SALT);
+      const { data: verdict, error: consumeError } = await admin.rpc("consume_guest_scan", {
+        p_user: caller.user.id, p_device: device, p_ip_hash: ipHash
+      });
+      if (consumeError || !verdict || typeof verdict !== "object") {
+        console.error("⛔ google-ocr: consume_guest_scan failed, guest refused:", consumeError?.message ?? "no answer");
+        return json(GUEST_SCAN_UNAVAILABLE, 503);
+      }
+      if (verdict.allowed !== true) {
+        const reason = String(verdict.reason ?? "disabled") as GuestReason;
+        console.warn("🛑 google-ocr: guest scan refused:", reason);
+        return json(guestRefusalBody(reason), 429);
+      }
+      guestHold = { user: caller.user.id, device, ipHash };
     }
     console.log("🖼️ Image received (length):", imageBase64.length, "Translate:", translate);
     // Get Google Vision access token
@@ -264,6 +317,8 @@ Deno.serve(async (req)=>{
       }
     }
     console.log("✅ OCR extracted text length:", text.length);
+    // A guest photo with no text gives the scan back (the paid attempt stays counted).
+    if (!text.trim()) await releaseGuest();
 
     let translatedText = "";
     if (translate && text.trim()) {
@@ -284,6 +339,8 @@ Deno.serve(async (req)=>{
     });
   } catch (err) {
     console.error("❌ google-ocr error:", err);
+    // The guest got no result: give the scan back (the paid attempt stays counted).
+    try { await releaseGuest(); } catch (e) { console.error("❌ google-ocr: release after error failed:", e); }
     return new Response(JSON.stringify({
       error: "Text recognition failed. Please try again."
     }), {

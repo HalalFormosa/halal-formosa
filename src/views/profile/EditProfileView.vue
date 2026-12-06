@@ -5,47 +5,19 @@
     </ion-header>
 
     <ion-content class="ion-padding">
-      <!-- ================= ONBOARDING WIZARD MODE ================= -->
+      <!-- ================= FIRST-RUN SETUP (one screen) =================
+           Only what's needed to start: a display name, the referral choice and consent.
+           Photo, bio and the optional details live in the regular Edit Profile below,
+           so a new user gets back to what they came for (usually the scanner) fast. -->
       <template v-if="!wasComplete">
-        <!-- Step Indicators / Progress bar -->
-        <div class="step-progress-container ion-margin-bottom">
-          <div class="step-progress-bar">
-            <div class="step-progress-fill" :style="{ width: ((currentStep - 1) / 2 * 100) + '%' }"></div>
-          </div>
-          <div class="step-badges">
-            <span :class="['step-badge', { 'active': currentStep >= 1 }]">1</span>
-            <span :class="['step-badge', { 'active': currentStep >= 2 }]">2</span>
-            <span :class="['step-badge', { 'active': currentStep >= 3 }]">3</span>
-          </div>
-          <div class="step-label text-center ion-margin-top">
-            <span v-if="currentStep === 1">{{ $t('profile.editProfile.step1Label') || 'Step 1: Profile Picture & Bio' }}</span>
-            <span v-else-if="currentStep === 2">{{ $t('profile.editProfile.step2Label') || 'Step 2: About Me (Optional)' }}</span>
-            <span v-else-if="currentStep === 3">{{ $t('profile.editProfile.step3Label') || 'Step 3: Consent & Privacy' }}</span>
-          </div>
-        </div>
-
-        <!-- STEP 1: Avatar & Bio -->
-        <div v-if="currentStep === 1" class="fade-in">
-          <!-- 👤 Beautiful Avatar Upload Section -->
-          <div class="avatar-edit-container ion-text-center fade-in">
-            <div class="avatar-wrapper" @click="presentUploadOptions">
-              <img 
-                :src="editAvatarUrl || currentUser?.user_metadata?.avatar_url || DEFAULT_AVATAR_PLACEHOLDER" 
-                class="profile-avatar-img" 
-                alt="Profile Avatar"
-              />
-              <div class="camera-badge">
-                <ion-icon :icon="cameraOutline" />
-              </div>
-              <div v-if="uploadingAvatar" class="avatar-loading-overlay">
-                <ion-spinner name="crescent" color="carrot" />
-              </div>
-            </div>
-            <p class="click-hint">{{ $t('profile.editProfile.clickToChange') }}</p>
+        <div class="setup-stagger">
+          <div class="onboarding-intro ion-text-center">
+            <h2>{{ $t('profile.editProfile.quickSetupTitle') }}</h2>
+            <p>{{ $t('profile.editProfile.quickSetupSubtitle') }}</p>
           </div>
 
           <ion-card class="fade-in">
-            <ion-list lines="inset">
+            <ion-list lines="none">
               <ion-item>
                 <div class="icon-box" slot="start">
                   <ion-icon :icon="personOutline" />
@@ -61,23 +33,6 @@
                     :error-text="fieldErrors.displayName"
                     @ionInput="clearFieldError('displayName')"
                 ></ion-input>
-              </ion-item>
-
-              <ion-item>
-                <div class="icon-box" slot="start" style="align-self: flex-start; margin-top: 12px;">
-                  <ion-icon :icon="createOutline" />
-                </div>
-                <ion-textarea
-                    v-model="editBio"
-                    auto-grow
-                    label-placement="stacked"
-                    :maxlength="300"
-                    :label="$t('profile.editProfile.bio')"
-                    :placeholder="$t('profile.editProfile.bioPlaceholder')"
-                    :class="{ 'ion-invalid': fieldErrors.bio, 'ion-touched': fieldErrors.bio }"
-                    :error-text="fieldErrors.bio"
-                    @ionInput="clearFieldError('bio')"
-                ></ion-textarea>
               </ion-item>
             </ion-list>
           </ion-card>
@@ -137,103 +92,6 @@
             </ion-card-content>
           </ion-card>
 
-          <div class="button-row-onboarding ion-padding">
-            <ion-button expand="block" fill="clear" color="medium" :disabled="!referralChoiceMade" @click="skipOnboarding">
-              {{ $t('common.skip') || 'Skip' }}
-            </ion-button>
-            <ion-button expand="block" color="carrot" shape="round" :disabled="!hasValidDisplayName || !referralChoiceMade" @click="currentStep = 2">
-              {{ $t('common.next') || 'Next' }}
-            </ion-button>
-          </div>
-        </div>
-
-        <!-- STEP 2: Optional Details (DOB, Nationality, Gender, Phone) -->
-        <div v-if="currentStep === 2" class="fade-in">
-          <ion-card class="fade-in">
-            <ion-card-content class="ion-no-padding">
-              <ion-list lines="inset">
-                <ion-item>
-                  <div class="icon-box" slot="start">
-                    <ion-icon :icon="calendarOutline" />
-                  </div>
-                  <ion-label>
-                    {{ $t('profile.editProfile.dob') }}
-                  </ion-label>
-                  <ion-note slot="end">
-                    <ion-datetime-button datetime="dobPicker" />
-                  </ion-note>
-                </ion-item>
-                <ion-text v-if="fieldErrors.dob" color="danger" class="field-error-text">
-                  {{ fieldErrors.dob }}
-                </ion-text>
-
-                <ion-item button @click="showCountryModal = true">
-                  <div class="icon-box" slot="start">
-                    <ion-icon :icon="globeOutline" />
-                  </div>
-                  <ion-label>
-                    {{ $t('profile.editProfile.nationality') }}
-                  </ion-label>
-                  <ion-text slot="end" style="color: var(--ion-color-dark)">
-                    <template v-if="!countries.length">
-                      <ion-skeleton-text animated style="width:100px;height:16px;" />
-                    </template>
-                    <template v-else-if="selectedCountry">
-                      <img :src="selectedCountry.flags.png" style="width:24px; height:16px; margin-right:8px; border-radius: 2px;" alt="Country Flag" />
-                      {{ selectedCountry.name.common }}
-                    </template>
-                    <template v-else>
-                      {{ $t('profile.editProfile.selectCountry') }}
-                    </template>
-                  </ion-text>
-                </ion-item>
-
-                <ion-item>
-                  <div class="icon-box" slot="start">
-                    <ion-icon :icon="personOutline" />
-                  </div>
-                  <ion-label>
-                    {{ $t('profile.editProfile.gender') }}
-                  </ion-label>
-                  <ion-select v-model="editGender" interface="popover" slot="end" :placeholder="$t('profile.editProfile.selectGender')">
-                    <ion-select-option value="Male">{{ $t('profile.editProfile.genderMale') }}</ion-select-option>
-                    <ion-select-option value="Female">{{ $t('profile.editProfile.genderFemale') }}</ion-select-option>
-                    <ion-select-option value="Other">{{ $t('profile.editProfile.genderOther') }}</ion-select-option>
-                  </ion-select>
-                </ion-item>
-
-                <ion-item>
-                  <div class="icon-box" slot="start">
-                    <ion-icon :icon="callOutline" />
-                  </div>
-                  <ion-input
-                      v-model="editPhone"
-                      type="tel"
-                      label-placement="stacked"
-                      :label="$t('profile.editProfile.phone') || 'Phone Number'"
-                      :placeholder="$t('profile.editProfile.phonePlaceholder') || '09xxxxxxxx'"
-                      :helper-text="$t('profile.editProfile.phoneHint') || 'Used for store delivery notifications, never shared publicly.'"
-                      :class="{ 'ion-invalid': fieldErrors.phone, 'ion-touched': fieldErrors.phone }"
-                      :error-text="fieldErrors.phone"
-                      @ionInput="clearFieldError('phone')"
-                  ></ion-input>
-                </ion-item>
-              </ion-list>
-            </ion-card-content>
-            
-            <div class="button-row-onboarding ion-padding">
-              <ion-button fill="outline" color="carrot" shape="round" @click="currentStep = 1">
-                {{ $t('common.back') || 'Back' }}
-              </ion-button>
-              <ion-button color="carrot" shape="round" @click="currentStep = 3">
-                {{ $t('common.next') || 'Next' }}
-              </ion-button>
-            </div>
-          </ion-card>
-        </div>
-
-        <!-- STEP 3: Consent & Privacy -->
-        <div v-if="currentStep === 3" class="fade-in">
           <ion-card class="fade-in ion-padding-bottom">
             <ion-list lines="inset">
               <ion-item>
@@ -271,21 +129,25 @@
                 </ul>
               </ion-label>
             </ion-item>
-
-            <div class="button-row-onboarding ion-padding ion-margin-top">
-              <ion-button fill="outline" color="carrot" shape="round" @click="currentStep = 2">
-                {{ $t('common.back') || 'Back' }}
-              </ion-button>
-              <ion-button
-                  color="carrot"
-                  shape="round"
-                  @click="saveProfile"
-                  :disabled="!acknowledged || !hasValidDisplayName"
-              >
-                {{ $t('common.complete') }}
-              </ion-button>
-            </div>
           </ion-card>
+
+          <p class="onboarding-later-hint ion-text-center">{{ $t('profile.editProfile.quickSetupLaterHint') }}</p>
+
+          <div class="button-row-onboarding ion-padding">
+            <ion-button expand="block" fill="clear" color="medium" :disabled="!referralChoiceMade" @click="skipOnboarding">
+              {{ $t('common.skip') || 'Skip' }}
+            </ion-button>
+            <ion-button
+                expand="block"
+                color="carrot"
+                shape="round"
+                :class="{ 'ready-pop': canContinue }"
+                @click="saveProfile"
+                :disabled="!canContinue"
+            >
+              {{ $t('profile.editProfile.quickSetupContinue') }}
+            </ion-button>
+          </div>
         </div>
       </template>
 
@@ -561,7 +423,7 @@ import { useImageResizer } from "@/composables/useImageResizer";
 import { useI18n } from "vue-i18n";
 
 import { countries, loadCountries } from "@/composables/useCountries"
-import { onBeforeMount, ref, computed, watch } from "vue";
+import { onBeforeMount, ref, computed } from "vue";
 import { supabase } from "@/plugins/supabaseClient";
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { getMyPrivateProfile } from "@/services/PrivateProfileService";
@@ -573,24 +435,17 @@ const { t } = useI18n();
 const { resizeImage } = useImageResizer();
 
 const router = useRouter();
-const mustCompleteProfile = computed(() => !isProfileComplete.value)
+// First-run setup is ready to submit (drives the button state and its small "ready" pop).
+const canContinue = computed(() => acknowledged.value && hasValidDisplayName.value && referralChoiceMade.value)
 
 const uploadingAvatar = ref(false);
 
 /* ---------------- Field validation ----------------
  * Onboarding fields are optional and skippable, so each optional field is only
  * validated IF the user actually filled it. Errors are surfaced inline under the
- * field, and (in the wizard) we jump to the step holding the first error. */
+ * field. */
 type ProfileField = 'displayName' | 'bio' | 'dob' | 'phone';
 const fieldErrors = ref<Partial<Record<ProfileField, string>>>({});
-
-// Which wizard step each field lives on (used to jump to the first error).
-const fieldStep: Record<ProfileField, number> = {
-  displayName: 1,
-  bio: 1,
-  dob: 2,
-  phone: 2,
-};
 
 // Latest selectable DOB (today) — also fed to the date picker's :max.
 const todayISO = computed(() => new Date().toISOString().split('T')[0]);
@@ -818,16 +673,24 @@ const showCountryModal = ref(false);
 const searchQuery = ref("");
 const selectedCountry = ref<Country | null>(null);
 const loadingProfile = ref(true);
-const currentStep = ref(1);
-// Funnel for the forced first-time wizard: which step people reach before finishing (profile_update_success).
-// Only transitions are logged, so editing an already-complete profile never counts.
-watch(currentStep, (step) => {
-  if (mustCompleteProfile.value) ActivityLogService.log('onboarding_step_view', { step });
-});
 const DEFAULT_AVATAR_PLACEHOLDER = "https://placehold.co/150x150/e0e0e0/666666.png?text=No+Avatar";
+
+/* Where to go after first-run setup. The router guard sends a new user here with
+ * ?redirect=<where they were going> (usually /scan after tapping Scan on Home), so
+ * honour it instead of parking them on the Profile tab. Internal paths only. */
+function postSetupDestination(): string {
+  const r = router.currentRoute.value.query.redirect;
+  const target = typeof r === 'string' ? r.trim() : '';
+  if (target.startsWith('/') && !target.startsWith('//') && !target.startsWith('/profile/edit')) {
+    return target;
+  }
+  return wasComplete.value ? '/profile' : '/home';
+}
 
 async function skipOnboarding() {
   profileSkipped.value = true;
+  // 'quick_setup' = the one-screen first-run setup (the old 3-step wizard logged steps 1–3).
+  ActivityLogService.log('onboarding_skip', { step: 'quick_setup', redirect: postSetupDestination() });
 
   // 🔔 Send skipped notification to Discord
   if (userId) {
@@ -857,7 +720,7 @@ async function skipOnboarding() {
         .eq('id', userId);
   }
 
-  router.replace('/profile');
+  router.replace(postSetupDestination());
 }
 
 
@@ -892,6 +755,17 @@ onBeforeMount(async () => {
   userId = userData.user.id
   await loadUserProfile(userId)
   wasComplete.value = isProfileComplete.value
+
+  if (!wasComplete.value) {
+    // Pre-fill the name from the sign-in provider when the profile row has none
+    // (Apple only shares the name once, so it often arrives via auth metadata).
+    if (!(editDisplayName.value ?? '').trim()) {
+      const meta = userData.user.user_metadata ?? {}
+      const fromProvider = String(meta.display_name || meta.full_name || meta.name || '').trim().slice(0, 40)
+      if (fromProvider) editDisplayName.value = fromProvider
+    }
+    ActivityLogService.log('onboarding_step_view', { step: 'quick_setup' })
+  }
 
   if (!wasComplete.value) {
     await checkExistingReferralChoice();
@@ -941,14 +815,6 @@ async function saveProfile() {
 
   /* 0️⃣ Validate all fields; tell the user exactly which one is wrong */
   if (!validateProfileFields()) {
-    const firstField = (Object.keys(fieldErrors.value) as ProfileField[])
-      .sort((a, b) => fieldStep[a] - fieldStep[b])[0];
-
-    // In the wizard, jump to the step that holds the first invalid field
-    if (mustCompleteProfile.value && firstField) {
-      currentStep.value = fieldStep[firstField];
-    }
-
     const messages = Object.values(fieldErrors.value);
     const toast = await toastController.create({
       message: messages.length === 1
@@ -1010,7 +876,7 @@ async function saveProfile() {
 
   if (error || !profile) {
     console.warn('Failed to reload profile after save', error);
-    router.back();
+    router.replace(postSetupDestination());
     return;
   }
 
@@ -1056,7 +922,7 @@ async function saveProfile() {
   }
 
   /* 5️⃣ Leave edit page (explicit navigation for native) */
-  router.replace('/profile');
+  router.replace(postSetupDestination());
 }
 </script>
 
@@ -1187,67 +1053,61 @@ ion-toolbar {
   margin-bottom: 0;
 }
 
-/* Onboarding wizard styling */
-.step-progress-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin: 16px 24px;
+/* First-run setup: sections arrive one after another, quickly (≈0.5 s in all),
+   and stay tappable throughout. */
+.setup-stagger > * {
+  animation: setupIn 0.28s ease-out both;
+}
+.setup-stagger > *:nth-child(2) { animation-delay: 0.05s; }
+.setup-stagger > *:nth-child(3) { animation-delay: 0.1s; }
+.setup-stagger > *:nth-child(4) { animation-delay: 0.15s; }
+.setup-stagger > *:nth-child(5) { animation-delay: 0.2s; }
+.setup-stagger > *:nth-child(n+6) { animation-delay: 0.25s; }
+
+@keyframes setupIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.step-progress-bar {
-  width: 100%;
-  height: 6px;
-  background: var(--ion-color-step-200, #e0e0e0);
-  border-radius: 3px;
-  position: relative;
-  overflow: hidden;
-  margin-bottom: -15px;
-  margin-top: 15px;
+/* A small nudge the moment everything required is filled in. */
+.ready-pop {
+  animation: readyPop 0.32s ease-out;
 }
 
-.step-progress-fill {
-  height: 100%;
-  background: var(--ion-color-carrot);
-  transition: width 0.3s ease;
-  width: 0%;
+@keyframes readyPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.04); }
+  100% { transform: scale(1); }
 }
 
-.step-badges {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  z-index: 2;
+@media (prefers-reduced-motion: reduce) {
+  .setup-stagger > *,
+  .ready-pop {
+    animation: none;
+  }
 }
 
-.step-badge {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--ion-card-background, #fff);
-  border: 2px solid var(--ion-color-step-300, #ccc);
-  color: var(--ion-color-step-600, #666);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
+/* First-run setup */
+.onboarding-intro {
+  margin: 8px 16px 0;
+}
+
+.onboarding-intro h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+
+.onboarding-intro p {
   font-size: 0.9rem;
-  transition: all 0.3s ease;
-  box-shadow: var(--card-shadow);
+  color: var(--ion-color-medium);
+  margin: 0;
 }
 
-.step-badge.active {
-  background: var(--ion-color-carrot);
-  border-color: var(--ion-color-carrot);
-  color: #fff;
-  box-shadow: var(--card-shadow-hover);
-}
-
-.step-label {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--ion-text-color);
-  margin-top: 12px;
+.onboarding-later-hint {
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+  margin: 0 16px;
 }
 
 .button-row-onboarding {

@@ -1,4 +1,61 @@
 {
+  "guestScan": {
+    "notice": "未ログイン：{guest}。ログイン済み：{free}。Pro：無制限。",
+    "perDay": "1日{n}回スキャン",
+    "signInTitle": "ログインしてもっとスキャン",
+    "signInButton": "ログイン",
+    "limitReached": "本日の無料スキャンの上限に達しました。ログインするとさらにスキャンできます。"
+  },
+  "tabTour": {
+    "search": {
+      "barTitle": "商品を検索",
+      "barBody": "商品名またはバーコード番号を入力して、ハラール判定を確認できます。",
+      "filterTitle": "絞り込み",
+      "filterBody": "店舗、カテゴリ、ハラール判定で絞り込み、リストを並べ替えられます。",
+      "barcodeTitle": "バーコードをスキャン",
+      "barcodeBody": "包装された商品をすぐに確認できます。"
+    },
+    "explore": {
+      "searchTitle": "場所を探す",
+      "searchBody": "場所、エリア、料理の種類で検索できます。",
+      "locateTitle": "現在地を表示",
+      "locateBody": "1回タップで現在地を表示して追従します。もう1回タップでナビゲーションモード：地図が傾き、進む向きに合わせて回転します。地図のアイコンも選べます。3回目のタップで終了します。",
+      "viewTitle": "地図かリストか",
+      "viewBody": "地図と場所のリストを切り替えます。"
+    },
+    "trip": {
+      "searchTitle": "旅行を検索",
+      "searchBody": "旅行、目的地、テーマで検索できます。",
+      "filterTitle": "絞り込みと並べ替え",
+      "filterBody": "カテゴリや都市を選び、「新着」または「人気」で並べ替えます。",
+      "cardTitle": "旅行の提供元",
+      "cardBody": "各旅行に提供元が表示されます。公式パートナーには「公式パートナー」タグが付きます。"
+    },
+    "store": {
+      "testingTitle": "ストアはテスト版です",
+      "testingBody": "ストアはテスト中です。まだ実際の購入はしないでください。",
+      "searchTitle": "ストアを見る",
+      "searchBody": "コミュニティストアの商品を検索できます。",
+      "actionsTitle": "カートとチャット",
+      "actionsBody": "カートはここにあり、ストアとのチャットもここにあります。"
+    }
+  },
+  "tour": {
+    "stepLabel": "ステップ {n}/3",
+    "stepOf": "ステップ {n}/{total}",
+    "next": "次へ",
+    "skip": "ツアーをスキップ",
+    "gotIt": "わかった",
+    "homeTitle": "最初のラベルをスキャン",
+    "homeBody": "ここをタップすると、数秒で成分をチェックできます。",
+    "photoTitle": "写真を撮る",
+    "photoBody": "パッケージの原材料表にカメラを向けて、シャッターをタップしてください。",
+    "verdictTitle": "色の意味",
+    "verdictHalal": "ハラール: ハラールであることを確認済み。",
+    "verdictMuslimFriendly": "ムスリムフレンドリー: ハラームの成分は見つかりませんでした。正式な認証はありません。",
+    "verdictSyubhah": "夕暮れ: 疑わしい成分があります。購入前に確認してください。",
+    "verdictHaram": "ハラム: ハラームの成分を含んでいます。"
+  },
   "common": {
     "or": "または",
     "underConstruction": "工事中",
@@ -116,6 +173,8 @@
     "loggingIn": "ログイン中...",
     "continueWithGoogle": "Google を続ける",
     "continueWithLine": "LINE で続ける",
+    "continueWithEmail": "メールで続ける",
+    "byContinuing": "続行すると、{privacy}と{terms}に同意したものとみなされます。",
     "agreeToTerms": "{privacy}と{terms}に同意します",
     "privacyPolicy": "プライバシーポリシー",
     "termsOfService": "利用規約",
@@ -131,7 +190,32 @@
     "confirmPassword": "パスワードを認証する",
     "signUpSuccessTitle": "登録に成功しました",
     "signUpSuccessMessage": "ログインする前にメールをチェックしてアカウントを確認してください。",
-    "invalidCredentials": "そのメールアドレスまたはパスワードが正しくないようです。もう一度お試しいただくか、パスワードをリセットしてください。"
+    "invalidCredentials": "そのメールアドレスまたはパスワードが正しくないようです。もう一度お試しいただくか、パスワードをリセットしてください。",
+    "gate": {
+      "scanLoginTitle": "ログインして原材料をスキャン",
+      "scanSignUpTitle": "アカウントを作成してスキャン",
+      "scanSubtitle": "ラベルが読めない？原材料欄にカメラを向けるだけで、数秒でハラールの状態がわかります。",
+      "orUseEmail": "またはメールを使用"
+    },
+    "verifyEmail": {
+      "title": "メールを確認してください",
+      "message": "{email} にコードを送信しました。ここに入力して登録を完了してください。",
+      "codePlaceholder": "••••••",
+      "codeLabel": "確認コード",
+      "verify": "確認して続ける",
+      "resend": "新しいコードを送信",
+      "resendIn": "{seconds}秒後に再送信できます",
+      "resent": "新しいコードを送信しました。受信トレイと迷惑メールフォルダを確認してください。",
+      "linkHint": "メール内のリンクをタップしても確認できます。",
+      "invalidCode": "このコードは使えませんでした。もう一度確認するか、新しいコードを送信してください。",
+      "notConfirmed": "メールアドレスがまだ確認されていません。",
+      "enterCode": "コードを入力"
+    },
+    "passwordRules": {
+      "length": "{min}文字以上",
+      "notCommon": "よく使われるパスワードではない（例：12345678）",
+      "weak": "このパスワードは推測されやすいです。もっと長くするか、単語と数字を組み合わせてください。"
+    }
   },
   "updatePassword": {
     "subtitle": "アカウントを保護するため、強力なパスワードを入力してください。",
@@ -236,8 +320,20 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "理由",
+      "whatToDo": "対処方法",
+      "syubhahAction": "パッケージのハラールロゴを探すか、購入前にお店に確認してください。",
+      "haramAction": "この商品は避けるのがおすすめです。",
+      "readAbout": "{name}について読む",
+      "generic": "ラベルに{names}が含まれているため、注意が表示されています。"
+    },
     "title": "スキャン成分",
     "todayScans": "今日のスキャン数: {used} / {total}",
+    "firstScan": {
+      "title": "初めてのスキャン完了",
+      "message": "お見事！次に読めないラベルを見つけたら、また試してみてください。"
+    },
     "help": "仕組み",
     "tips": {
       "title": "ヒント: 正しくスキャンする方法",
@@ -339,7 +435,6 @@
       }
     },
     "toast": {
-      "ok": "✅成分を抽出！",
       "error": "何か問題が発生しました。",
       "copied": "クリップボードにコピーされました"
     },
@@ -520,6 +615,18 @@
     "campusRadiusTitle": "{name} ムスリムフレンドリーキャンパス",
     "walkingRadius": "3 km (徒歩約 40 分)",
     "userLocationTitle": "あなたはここにいる",
+    "navModeSwitching": "ナビモードに切り替えています",
+    "navModeStart": "ナビモードを開始",
+    "navModeExit": "ナビモードを終了",
+    "navIconTitle": "地図アイコン",
+    "navIcon": {
+      "arrow": "矢印",
+      "dot": "ドット",
+      "car": "車",
+      "scooter": "バイク",
+      "bike": "自転車",
+      "walk": "徒歩"
+    },
     "locating": "あなたを探しています...",
     "gettingFix": "修正中...",
     "searchWait": "お待ちください...",
@@ -583,10 +690,17 @@
     "loadingMoreNews": "さらにニュースを読み込んでいます..."
   },
   "settings": {
+    "replayTour": "チュートリアルをもう一度見る",
     "title": "設定",
     "appearance": "外観",
     "privacy": "プライバシー",
     "darkMode": "ダークモード",
+    "mapColor": "地図の色",
+    "mapColorAuto": "自動（日没後はダーク）",
+    "mapColorApp": "アプリと同じ",
+    "mapColorLight": "常にライト",
+    "mapColorDark": "常にダーク",
+    "mapColorNote": "地図への変更は、次回アプリを開いたときに反映されます。",
     "publicProfile": "公開プロフィール",
     "publicProfileNote": "あなたの名前は、リーダーボードおよび投稿したコンテンツ (製品、場所、ニュースなど) に表示されます。",
     "showLastSeen": "前回のアクティブなステータスを表示",
@@ -707,6 +821,10 @@
       "bio": "バイオ",
       "bioPlaceholder": "簡単な自己紹介を書いてください...",
       "consentTitle": "私は次のことを理解しています:",
+      "quickSetupTitle": "あと少しです",
+      "quickSetupSubtitle": "かんたんな1ステップで完了します。",
+      "quickSetupLaterHint": "写真や自己紹介などは、あとで「プロフィールの編集」から追加できます。",
+      "quickSetupContinue": "続ける",
       "consentContent1": "生年月日、国籍、性別は匿名の統計にのみ使用され、決して公開されることはありません。",
       "consentContent2": "設定で「リーダーボードに自分の名前を表示」を有効にすると、私の経歴が一般公開される場合があります。",
       "save": "保存",
@@ -917,7 +1035,6 @@
     "update": "アップデート",
     "submitting": "商品を送信中...",
     "submitSuccess": "製品は正常に送信されました。",
-    "ocrSuccess": "✅ 成分の抽出に成功しました！",
     "errors": {
       "loginRequired": "製品を送信するにはログインする必要があります。",
       "nameRequired": "商品名は必須です。",
@@ -1080,7 +1197,38 @@
     "needsPermission": "方向を表示するにはコンパスへのアクセスが必要です。",
     "enableButton": "コンパスを有効にする",
     "error": "コンパスを初期化できませんでした。",
-    "facing": "あなたはキブラに面しています"
+    "facing": "あなたはキブラに面しています",
+    "turnRight": "右に {deg}° 回転",
+    "turnLeft": "左に {deg}° 回転",
+    "locating": "現在地を取得しています…",
+    "locationError": "キブラを計算するには現在地が必要です。",
+    "retry": "再試行",
+    "denied": "モーションへのアクセスが拒否されました。設定で許可するか、ダイヤル上の太陽を使ってキブラを見つけてください。",
+    "manualHint": "コンパスが見つかりません。太陽マークが実際の太陽を指すまでダイヤルをドラッグしてください。",
+    "manualNoSun": "コンパスが見つかりません。地図や目印を使って、北から {deg}° の方向を向いてください。",
+    "distance": "カアバまでの距離",
+    "correction": "磁気補正",
+    "accuracy": "コンパス精度",
+    "accHigh": "高",
+    "accMedium": "中",
+    "accLow": "低",
+    "location": "位置",
+    "locGps": "GPS ±{m} m",
+    "locCached": "前回の位置",
+    "calibrateTitle": "コンパスを調整",
+    "calibrateBody": "金属や磁石から離れて、スマホを数回 8 の字に動かしてください。",
+    "dismiss": "完了",
+    "sunCheck": "太陽チェック：ダイヤル上の太陽は実際の太陽を指すはずです。ずれている場合は金属や磁石から離れてください。",
+    "tip": "最高の精度を得るには、磁気ケースを外し、金属・スピーカー・車から離れてください。",
+    "dialLabel": "キブラコンパス",
+    "refresh": "コンパスを更新",
+    "tapToStart": "どこかをタップしてコンパスを開始",
+    "arButton": "AR表示",
+    "arTitle": "ARキブラ",
+    "arMatHint": "矢印の方向に礼拝マットを敷いてください",
+    "arCameraError": "カメラを使用できません",
+    "arMakkah": "マッカ",
+    "arClose": "閉じる"
   },
   "savedItems": {
     "freeTier": "無料利用枠の使用量",

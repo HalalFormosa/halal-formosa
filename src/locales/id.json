@@ -1,4 +1,61 @@
 {
+  "guestScan": {
+    "notice": "Belum masuk: {guest}. Sudah masuk: {free}. Pro: tanpa batas.",
+    "perDay": "{n} scan sehari",
+    "signInTitle": "Masuk untuk scan lagi",
+    "signInButton": "Masuk",
+    "limitReached": "Jatah scan gratis hari ini sudah habis. Masuk untuk scan lagi."
+  },
+  "tabTour": {
+    "search": {
+      "barTitle": "Cari produk",
+      "barBody": "Ketik nama produk atau nomor barcode untuk memeriksa status Halal-nya.",
+      "filterTitle": "Persempit hasil",
+      "filterBody": "Saring menurut toko, kategori atau status Halal, lalu urutkan daftar.",
+      "barcodeTitle": "Pindai barcode",
+      "barcodeBody": "Periksa produk kemasan seketika."
+    },
+    "explore": {
+      "searchTitle": "Cari tempat",
+      "searchBody": "Cari tempat, kawasan, atau jenis makanan.",
+      "locateTitle": "Temukan posisimu",
+      "locateBody": "Ketuk sekali untuk menemukan dan mengikuti posisimu. Ketuk lagi untuk mode navigasi: peta miring dan berputar mengikuti arah gerakmu, dan kamu bisa memilih ikon petamu. Ketuk ketiga kali untuk berhenti.",
+      "viewTitle": "Peta atau daftar",
+      "viewBody": "Beralih antara peta dan daftar tempat."
+    },
+    "trip": {
+      "searchTitle": "Cari perjalanan",
+      "searchBody": "Cari berdasarkan perjalanan, tujuan, atau tema.",
+      "filterTitle": "Saring dan urutkan",
+      "filterBody": "Pilih kategori atau kota, lalu urutkan menurut Baru atau Populer.",
+      "cardTitle": "Siapa penyelenggara perjalanan",
+      "cardBody": "Setiap perjalanan menyebutkan penyedianya. Mitra resmi memiliki label Mitra Resmi."
+    },
+    "store": {
+      "testingTitle": "Toko masih versi uji coba",
+      "testingBody": "Toko sedang diuji coba. Mohon jangan melakukan pembelian sungguhan dulu.",
+      "searchTitle": "Jelajahi toko",
+      "searchBody": "Cari barang dari toko-toko komunitas kami.",
+      "actionsTitle": "Keranjang dan obrolan",
+      "actionsBody": "Keranjangmu ada di sini, begitu juga obrolanmu dengan toko."
+    }
+  },
+  "tour": {
+    "stepLabel": "Langkah {n} dari 3",
+    "stepOf": "Langkah {n} dari {total}",
+    "next": "Lanjut",
+    "skip": "Lewati panduan",
+    "gotIt": "Mengerti",
+    "homeTitle": "Pindai label pertamamu",
+    "homeBody": "Ketuk di sini untuk memeriksa bahan dalam hitungan detik.",
+    "photoTitle": "Ambil foto",
+    "photoBody": "Arahkan kamera ke daftar bahan di kemasan, lalu ketuk tombol rana.",
+    "verdictTitle": "Arti warnanya",
+    "verdictHalal": "Halal: Terverifikasi halal.",
+    "verdictMuslimFriendly": "Ramah Muslim: Tidak ditemukan bahan haram. Belum bersertifikat resmi.",
+    "verdictSyubhah": "Syubhah: Meragukan. Periksa dulu sebelum membeli.",
+    "verdictHaram": "Haram: Mengandung bahan haram."
+  },
   "business": {
     "claim": {
       "action": "Klaim bisnis ini",
@@ -400,6 +457,8 @@
     "continueWithGoogle": "Lanjutkan dengan Google",
     "continueWithApple": "Lanjutkan dengan Apple",
     "continueWithLine": "Lanjutkan dengan LINE",
+    "continueWithEmail": "Lanjutkan dengan email",
+    "byContinuing": "Dengan melanjutkan, kamu menyetujui {privacy} dan {terms} kami.",
     "agreeToTerms": "Saya menyetujui {privacy} dan {terms}",
     "privacyPolicy": "Kebijakan Privasi",
     "termsOfService": "Ketentuan Layanan",
@@ -416,7 +475,32 @@
     "confirmPassword": "Konfirmasi Kata Sandi",
     "signUpSuccessTitle": "Pendaftaran Berhasil",
     "signUpSuccessMessage": "Silakan periksa email Anda untuk mengonfirmasi akun Anda sebelum masuk.",
-    "invalidCredentials": "Email atau kata sandi itu sepertinya tidak cocok. Coba lagi atau atur ulang kata sandi Anda."
+    "invalidCredentials": "Email atau kata sandi itu sepertinya tidak cocok. Coba lagi atau atur ulang kata sandi Anda.",
+    "gate": {
+      "scanLoginTitle": "Masuk untuk scan bahan",
+      "scanSignUpTitle": "Buat akun untuk mulai scan",
+      "scanSubtitle": "Tidak bisa membaca labelnya? Arahkan kamera ke daftar bahan dan lihat status Halal dalam hitungan detik.",
+      "orUseEmail": "atau pakai email"
+    },
+    "verifyEmail": {
+      "title": "Cek email kamu",
+      "message": "Kami mengirim kode ke {email}. Masukkan di sini untuk menyelesaikan pendaftaran.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "Kode verifikasi",
+      "verify": "Verifikasi dan lanjutkan",
+      "resend": "Kirim kode baru",
+      "resendIn": "Kirim kode baru dalam {seconds} dtk",
+      "resent": "Kode baru terkirim. Cek kotak masuk dan folder spam.",
+      "linkHint": "Kamu juga bisa mengetuk tautan di email.",
+      "invalidCode": "Kode itu tidak berhasil. Periksa lagi, atau kirim kode baru.",
+      "notConfirmed": "Email kamu belum dikonfirmasi.",
+      "enterCode": "Masukkan kode"
+    },
+    "passwordRules": {
+      "length": "Minimal {min} karakter",
+      "notCommon": "Bukan kata sandi umum (seperti 12345678)",
+      "weak": "Kata sandi itu terlalu mudah ditebak. Coba yang lebih panjang, atau gabungkan kata dan angka."
+    }
   },
   "updatePassword": {
     "title": "Setel Kata Sandi Baru",
@@ -562,6 +646,14 @@
     "pro": "Pro"
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "Alasannya",
+      "whatToDo": "Yang bisa dilakukan",
+      "syubhahAction": "Cari logo halal di kemasan, atau tanya ke toko sebelum membeli.",
+      "haramAction": "Sebaiknya jangan dibeli.",
+      "readAbout": "Baca tentang {name}",
+      "generic": "Ditandai karena label mencantumkan {names}."
+    },
     "title": "Scan Komposisi",
     "aiErrors": {
       "unavailable": "Penjelasan AI sedang tidak tersedia. Silakan coba lagi nanti.",
@@ -570,6 +662,10 @@
       "signIn": "Silakan masuk untuk menggunakan penjelasan AI."
     },
     "todayScans": "Scan Hari Ini: {used} / {total}",
+    "firstScan": {
+      "title": "Scan pertama selesai",
+      "message": "Mantap! Coba lagi di label berikutnya yang tidak bisa kamu baca."
+    },
     "help": "Cara kerja",
     "tips": {
       "title": "Tips: Cara Scan yang Benar",
@@ -696,6 +792,11 @@
         "motivationQuote": "Membantu sesama adalah perbuatan mulia: \"Tolong-menolonglah kamu dalam (mengerjakan) kebajikan dan takwa\" (QS. Al-Ma'idah: 2). Nabi (SAW) bersabda: \"Sebaik-baik manusia adalah yang paling bermanfaat bagi orang lain.\" (At-Tabrani)"
       },
       "tapToEnlarge": "Cubit atau ketuk dua kali untuk memperbesar",
+      "tapForFullscreen": "Ketuk untuk layar penuh, cubit atau ketuk dua kali untuk memperbesar",
+      "viewFullscreen": "Lihat foto layar penuh",
+      "closeFullscreen": "Tutup foto layar penuh",
+      "showMore": "Tampilkan {count} lagi",
+      "showLess": "Tampilkan lebih sedikit",
       "alreadyInDb": "Sudah ada di database kami",
       "nameMatch": "{percent}% nama cocok",
       "ingredientsMatch": "{percent}% bahan cocok",
@@ -704,7 +805,6 @@
       "verifiedListing": "Listing terverifikasi: {name}"
     },
     "toast": {
-      "ok": "✅ Komposisi berhasil diekstrak!",
       "error": "Terjadi kesalahan.",
       "copied": "Berhasil disalin"
     },
@@ -751,6 +851,25 @@
       "finalizing": "Finalizing...",
       "failed": "Failed"
     },
+    "scanProgress": {
+      "s1": {
+        "title": "Mengunggah foto",
+        "sub": "Mengirim label yang dipotong untuk dianalisis"
+      },
+      "s2": {
+        "title": "Membaca label",
+        "sub": "Memindai gambar dan mengambil teksnya"
+      },
+      "s3": {
+        "title": "Memahami teks",
+        "sub": "Membersihkan dan menerjemahkan bahan"
+      },
+      "s4": {
+        "title": "Memeriksa bahan",
+        "sub": "Mencocokkan teks dengan bahan yang dikenal",
+        "subCount": "Mencocokkan teks dengan {count} bahan yang dikenal"
+      }
+    },
     "failure": {
       "title": "Kami tidak bisa membaca label ini",
       "empty": "Daftar bahan tidak ditemukan pada foto itu.",
@@ -760,7 +879,8 @@
       "tip1": "Bidik hanya daftar bahan hingga memenuhi bingkai",
       "tip2": "Gunakan cahaya yang cukup dan pegang ponsel dengan stabil",
       "tip3": "Hindari pantulan cahaya pada kemasan mengilap",
-      "retry": "Coba lagi"
+      "retry": "Coba lagi",
+      "tryBarcode": "Scan barcode saja"
     },
     "errors": {
       "ocrFailed": "OCR analysis failed. Please try again with a clearer photo.",
@@ -1000,6 +1120,18 @@
     "campusRadiusTitle": "{name} Muslim-friendly Campus",
     "walkingRadius": "3 km (~40 min walk)",
     "userLocationTitle": "You are here",
+    "navModeSwitching": "Beralih ke mode navigasi",
+    "navModeStart": "Mulai mode navigasi",
+    "navModeExit": "Keluar dari mode navigasi",
+    "navIconTitle": "Ikon peta",
+    "navIcon": {
+      "arrow": "Panah",
+      "dot": "Titik",
+      "car": "Mobil",
+      "scooter": "Motor",
+      "bike": "Sepeda",
+      "walk": "Jalan kaki"
+    },
     "locating": "Mencari lokasi Anda...",
     "gettingFix": "Mendapatkan posisi...",
     "searchWait": "Harap tunggu...",
@@ -1059,10 +1191,17 @@
     "loadingMoreNews": "Memuat berita lainnya..."
   },
   "settings": {
+    "replayTour": "Ulangi panduan",
     "title": "Pengaturan",
     "appearance": "Tampilan",
     "privacy": "Privasi",
     "darkMode": "Mode Gelap",
+    "mapColor": "Warna peta",
+    "mapColorAuto": "Otomatis (gelap setelah matahari terbenam)",
+    "mapColorApp": "Sama dengan aplikasi",
+    "mapColorLight": "Selalu terang",
+    "mapColorDark": "Selalu gelap",
+    "mapColorNote": "Perubahan pada peta muncul saat Anda membuka aplikasi lagi.",
     "publicProfile": "Profil Publik",
     "publicProfileNote": "Tampilkan nama dan bio di papan peringkat serta kontribusi. Jika dinonaktifkan, Anda akan tampil sebagai anonim.",
     "language": "Bahasa (Eksperimental)",
@@ -1207,6 +1346,10 @@
       "bio": "Bio",
       "bioPlaceholder": "Tulis bio singkat...",
       "consentTitle": "Saya mengerti bahwa:",
+      "quickSetupTitle": "Hampir selesai",
+      "quickSetupSubtitle": "Satu langkah singkat, lalu kamu siap.",
+      "quickSetupLaterHint": "Foto, bio, dan lainnya bisa ditambahkan nanti di Ubah Profil.",
+      "quickSetupContinue": "Lanjutkan",
       "consentContent1": "Tanggal lahir, kewarganegaraan, dan jenis kelamin hanya digunakan untuk statistik anonim dan tidak dibagikan publik.",
       "consentContent2": "Bio saya mungkin terlihat publik jika saya mengaktifkan \"Tampilkan nama saya di papan peringkat\".",
       "save": "Simpan",
@@ -1466,6 +1609,7 @@
     "poweredByDescription": "Penerbitan platform, pendaftaran, dan kebutuhan operasional Halal Formosa di Taiwan didukung oleh YiQi Global Consulting (藝啟文創行銷有限公司)."
   },
   "addProduct": {
+    "retake": "Ambil ulang",
     "title": "Tambah Produk",
     "editTitle": "Ubah Produk",
     "sections": {
@@ -1514,6 +1658,13 @@
     "otherStoreNamePlaceholder": "Toko mana yang menjualnya? mis. Carrefour Zhongshan",
     "frontImage": "Gambar Depan",
     "backImage": "Gambar Belakang",
+    "backPhoto": {
+      "title": "Foto belakang (disimpan bersama produk)",
+      "label": "Foto belakang",
+      "edit": "Ubah foto belakang",
+      "add": "Tambah foto",
+      "empty": "Belum ada foto belakang. Tambahkan untuk menyimpan produk."
+    },
     "photoActions": {
       "takePhoto": "Kamera",
       "uploadPhoto": "Unggah",
@@ -1543,7 +1694,6 @@
     "update": "Perbarui",
     "submitting": "Mengirim produk...",
     "submitSuccess": "Produk berhasil dikirim!",
-    "ocrSuccess": "✅ Komposisi berhasil diekstrak!",
     "errors": {
       "loginRequired": "Anda harus masuk untuk mengirim produk.",
       "nameRequired": "Nama produk wajib diisi.",
@@ -1705,7 +1855,38 @@
     "enableButton": "Aktifkan Kompas",
     "error": "Tidak dapat menginisialisasi kompas.",
     "facing": "Anda sedang menghadap Kiblat",
-    "noSensor": "Sensor kompas tidak aktif di perangkat ini. Gunakan arah derajat di atas."
+    "noSensor": "Sensor kompas tidak aktif di perangkat ini. Gunakan arah derajat di atas.",
+    "turnRight": "Putar ke kanan {deg}°",
+    "turnLeft": "Putar ke kiri {deg}°",
+    "locating": "Mencari lokasi Anda…",
+    "locationError": "Kami memerlukan lokasi Anda untuk menghitung arah kiblat.",
+    "retry": "Coba lagi",
+    "denied": "Akses gerakan ditolak. Izinkan di Pengaturan, atau gunakan matahari di kompas untuk menemukan kiblat.",
+    "manualHint": "Kompas tidak terdeteksi. Geser kompas hingga penanda matahari mengarah ke matahari sebenarnya.",
+    "manualNoSun": "Kompas tidak terdeteksi. Hadap {deg}° dari utara dengan bantuan peta atau penanda.",
+    "distance": "Jarak ke Ka'bah",
+    "correction": "Koreksi magnetik",
+    "accuracy": "Akurasi kompas",
+    "accHigh": "Tinggi",
+    "accMedium": "Sedang",
+    "accLow": "Rendah",
+    "location": "Lokasi",
+    "locGps": "GPS ±{m} m",
+    "locCached": "Terakhir diketahui",
+    "calibrateTitle": "Kalibrasi kompas Anda",
+    "calibrateBody": "Gerakkan ponsel membentuk angka 8 beberapa kali, jauh dari logam dan magnet.",
+    "dismiss": "Selesai",
+    "sunCheck": "Cek matahari: matahari di kompas harus mengarah ke matahari sebenarnya. Jika tidak, menjauhlah dari logam atau magnet.",
+    "tip": "Untuk akurasi terbaik, lepas casing magnetik dan jauhi logam, speaker, dan mobil.",
+    "dialLabel": "Kompas kiblat",
+    "refresh": "Segarkan kompas",
+    "tapToStart": "Ketuk di mana saja untuk memulai kompas",
+    "arButton": "Tampilan AR",
+    "arTitle": "Kiblat AR",
+    "arMatHint": "Bentangkan sajadah mengikuti arah panah",
+    "arCameraError": "kamera tidak tersedia",
+    "arMakkah": "Makkah",
+    "arClose": "Tutup"
   },
   "savedItems": {
     "freeTier": "Penggunaan Paket Gratis",
@@ -2695,7 +2876,8 @@
         "release": "Rilis",
         "health": "Kesehatan",
         "business": "Bisnis",
-        "content": "Konten dan komunitas"
+        "content": "Konten dan komunitas",
+        "events": "Komunitas dan acara"
       },
       "versions": {
         "name": "Versi aplikasi",
@@ -2736,6 +2918,18 @@
       "line": {
         "name": "Aktivitas bot LINE",
         "desc": "Kejadian dan penggunaan bot LINE"
+      },
+      "communities": {
+        "name": "Verifikasi komunitas",
+        "desc": "Pengajuan dari masjid, kelompok mahasiswa, dan halaqah"
+      },
+      "eventReview": {
+        "name": "Tinjau acara",
+        "desc": "Acara yang menunggu tinjauan, dan acara yang disembunyikan karena laporan"
+      },
+      "eventSponsors": {
+        "name": "Sponsor acara",
+        "desc": "Pasang usaha halal pada acara atau pada satu pekan di Beranda"
       }
     },
     "versions": {
@@ -2771,7 +2965,24 @@
       "ocrOff": "MATIKAN kewajiban login? Siapa pun bisa memakai layanan pembaca teks tanpa akun.",
       "storeLinks": "Tautan toko",
       "readOnly": "Pengaturan lain",
-      "readOnlyHelp": "Hanya baca di sini."
+      "readOnlyHelp": "Hanya baca di sini.",
+      "guestScan": "Scan tamu",
+      "guestEnabledTitle": "Scan tamu (satu scan gratis tanpa akun)",
+      "guestEnabledHelp": "Setiap scan tamu memakai uang sungguhan (pembaca teks dan terjemahan Google, sampai batas harian). Nyalakan hanya setelah pemilik mengonfirmasi biayanya.",
+      "guestOn": "NYALAKAN scan tamu? Setiap scan tamu memakai uang sungguhan, sampai batas harian. Lanjutkan hanya jika pemilik sudah mengonfirmasi biayanya.",
+      "guestOff": "Matikan scan tamu? Pengunjung akan diminta masuk sebelum scan.",
+      "guestCapTitle": "Batas harian, semua tamu",
+      "guestCapHelp": "Jumlah maksimum panggilan pembaca teks berbayar dari tamu per hari UTC untuk semua tamu. 0 berarti tidak ada. Ini batas pengeluaran.",
+      "guestPerDayTitle": "Scan per tamu per hari",
+      "guestPerDayHelp": "Scan berhasil per tamu dan per perangkat setiap hari UTC, 1 sampai 5. Ditampilkan ke pengguna di baris batas scan.",
+      "guestIpTitle": "Scan per jaringan per hari",
+      "guestIpHelp": "Scan tamu berhasil per alamat jaringan setiap hari UTC.",
+      "wholeNumberInvalid": "Gunakan bilangan bulat, 0 atau lebih",
+      "perDayInvalid": "Gunakan bilangan bulat dari 1 sampai 5",
+      "default": "Bawaan: {v}",
+      "off": "mati",
+      "guestMissing": "Belum disiapkan. Pengaturan ini muncul setelah perubahan database scan tamu diterapkan.",
+      "confirmNumber": "Ubah \"{label}\" menjadi {value}?"
     },
     "health": {
       "title": "Kesehatan sistem",
@@ -3037,9 +3248,12 @@
     "redeem": {
       "title": "Tukarkan kode",
       "action": "Tukarkan kode",
-      "hint": "Ketik atau pindai kode pelanggan untuk menandainya telah dipakai.",
+      "hint": "Ketik atau pindai kode pelanggan. Periksa detailnya, lalu tandai telah dipakai.",
       "placeholder": "mis. MRMO-7K4Q-X9MP",
-      "button": "Tukarkan",
+      "check": "Periksa",
+      "checkFailed": "Kode tidak dapat diperiksa. Coba lagi.",
+      "valid": "Kode berlaku dan belum dipakai.",
+      "confirm": "Tandai telah dipakai",
       "scan": "Pindai QR",
       "stopScan": "Berhenti memindai",
       "success": "Kode diterima",
@@ -3053,8 +3267,10 @@
       "generic": "Tidak dapat menukarkan kode. Silakan coba lagi.",
       "cameraDenied": "Kamera tidak tersedia. Ketik kodenya saja.",
       "undo": "Batalkan",
-      "undoTitle": "Batalkan penukaran ini?",
-      "undoBody": "{code} akan dapat dipakai lagi. Lakukan hanya jika kode ini ditukarkan karena kesalahan.",
+      "undoTitle": "Tandai kode ini belum dipakai?",
+      "undoBody": "Lakukan hanya jika kode ditukarkan karena kesalahan. Pelanggan akan bisa memakai {code} lagi.",
+      "undoKeep": "Tetap terpakai",
+      "undoConfirm": "Tandai belum dipakai",
       "undone": "Penukaran dibatalkan",
       "undoneDetail": "{code} dapat dipakai lagi.",
       "errWindow": "Batas waktu pembatalan (10 menit) sudah lewat. Hubungi Halal Formosa untuk memperbaikinya.",
@@ -3062,6 +3278,386 @@
       "recent": "Baru ditukarkan",
       "none": "Belum ada kode yang ditukarkan.",
       "store": "Toko"
+    }
+  },
+  "events": {
+    "sponsor": {
+      "by": "Disponsori oleh {name}",
+      "label": "Sponsor",
+      "manageTitle": "Sponsor",
+      "accepted": "Diterima",
+      "waiting": "Menunggu jawabanmu",
+      "accept": "Terima",
+      "decline": "Tolak",
+      "remove": "Hapus",
+      "manageRule": "Sponsor hanya tampil di acaramu setelah kamu menerimanya. Hanya usaha halal yang boleh menjadi sponsor, dan kamu bisa menghapusnya kapan saja."
+    },
+    "report": {
+      "button": "Laporkan acara ini",
+      "title": "Laporkan acara ini",
+      "body": "Beri tahu kami apa yang salah. Kami membaca setiap laporan. Namamu tidak pernah ditampilkan kepada penyelenggara.",
+      "send": "Kirim laporan",
+      "thanks": "Terima kasih. Kami akan memeriksanya.",
+      "thanksHidden": "Terima kasih. Cukup banyak orang melaporkan acara ini, jadi acara ini disembunyikan sampai kami memeriksanya.",
+      "reason": {
+        "not_islamic": "Tidak sesuai dengan nilai-nilai Islam",
+        "unsafe": "Tidak aman atau tidak pantas",
+        "scam": "Penipuan atau menyesatkan",
+        "wrong_details": "Keterangan salah (waktu, tempat, untuk siapa)"
+      }
+    },
+    "checkin": {
+      "title": "Check-in",
+      "button": "Check-in",
+      "backToEvent": "Kembali ke acara",
+      "scanHint": "Pindai kode QR yang ditunjukkan penyelenggara di pintu. Kode berganti setiap 30 detik.",
+      "scanDoor": "Pindai QR pintu",
+      "stopScan": "Matikan kamera",
+      "cameraDenied": "Kamera tidak tersedia. Tunjukkan pasmu, atau gunakan lokasimu.",
+      "otherWays": "Cara check-in lain",
+      "showPass": "Tunjukkan pasku ke penyelenggara",
+      "hidePass": "Sembunyikan pasku",
+      "passAlt": "Pas pribadimu untuk acara ini",
+      "passHint": "Penyelenggara memindai kode ini. Hanya berlaku untuk acara ini.",
+      "useLocation": "Saya di sini (gunakan lokasiku)",
+      "locationHint": "Hanya memeriksa bahwa kamu berada dalam jarak 300 m dari tempat acara. Lokasimu tidak disimpan.",
+      "locationDenied": "Lokasi dimatikan untuk aplikasi. Aktifkan, atau tunjukkan pasmu.",
+      "locationFailed": "Lokasimu tidak bisa didapat. Coba lagi di luar ruangan, atau tunjukkan pasmu.",
+      "done": "Kamu sudah check-in",
+      "points": "+{n} poin",
+      "already": "Kamu sudah check-in sebelumnya",
+      "closed": "Check-in belum dibuka. Dibuka 30 menit sebelum acara mulai.",
+      "tooFar": "Sepertinya kamu terlalu jauh dari tempat acara.",
+      "noVenueLocation": "Acara ini tidak punya posisi di peta, jadi check-in dengan lokasi tidak tersedia.",
+      "invalidCode": "Kode itu tidak berhasil. Pindai layar sekali lagi.",
+      "notAnEventCode": "Itu bukan kode QR acara.",
+      "wrongEvent": "Kode itu untuk acara lain.",
+      "shareTitle": "Bagikan namamu kepada {name}?",
+      "shareBody": "Penyelenggara hanya melihat namamu untuk acara ini, dan dihapus setelah 30 hari. Jika kamu memilih tidak, kamu tetap dihitung tanpa nama.",
+      "shareYes": "Bagikan namaku",
+      "shareNo": "Tidak, tetap pribadi"
+    },
+    "door": {
+      "title": "Pintu acara",
+      "hint": "Peserta memindai kode ini dengan aplikasi. Kode berganti setiap 30 detik, jadi foto kode ini tidak akan berfungsi nanti.",
+      "refreshing": "Kode baru dalam {n} dtk",
+      "qrAlt": "Kode QR check-in untuk acara ini",
+      "closed": "Pintu tertutup. Dibuka 30 menit sebelum acara mulai dan ditutup satu jam setelah selesai.",
+      "deviceLimit": "Terlalu banyak ponsel menampilkan kode ini. Paketmu mengizinkan lebih sedikit perangkat sekaligus.",
+      "notAllowed": "Hanya penyelenggara komunitas ini yang bisa membuka pintu.",
+      "counts": "Di pintu",
+      "checkedIn": "Sudah check-in",
+      "walkins": "Peserta langsung",
+      "total": "Total",
+      "walkin": "peserta langsung",
+      "walkinHint": "Peserta langsung hanya berupa angka. Kami tidak pernah menyimpan siapa mereka.",
+      "split": "Laki-laki {b} · Perempuan {s} · Belum diisi {o}",
+      "scanPass": "Pindai pas pribadi",
+      "scanPassBtn": "Pindai pas",
+      "passOk": "Sudah check-in",
+      "passAlready": "Sudah check-in sebelumnya",
+      "passAudience": "Acara ini tidak terbuka untuk profil itu",
+      "notAPass": "Itu bukan pas untuk acara ini",
+      "names": "Nama yang dibagikan kepadamu",
+      "privateName": "Profil pribadi",
+      "privateCount": "{n} lagi check-in tanpa membagikan nama",
+      "namesRule": "Nama dihapus 30 hari setelah acara dan tidak bisa diekspor.",
+      "insights": "Wawasan",
+      "showUp": "{n}% dari yang mendaftar hadir",
+      "newReturning": "Baru {a} · Kembali {b}",
+      "insightsRule": "Hanya total. Kelompok yang kurang dari 5 orang disembunyikan."
+    },
+    "member": {
+      "homeTitle": "Acara minggu ini",
+      "chip": "Acara",
+      "upcomingHere": "Akan datang di sini",
+      "listTitle": "Acara",
+      "eventTitle": "Acara",
+      "all": "Semua",
+      "audienceFilter": "Untuk siapa",
+      "empty": "Belum ada acara yang akan datang. Cek lagi nanti.",
+      "notFound": "Acara ini tidak tersedia",
+      "cancelled": "Acara ini dibatalkan",
+      "over": "Acara ini sudah selesai",
+      "weekly": "Berulang setiap minggu",
+      "hostedBy": "Diselenggarakan oleh",
+      "prayerBreak": "Jeda salat: {time}",
+      "goingCount": "{n} akan hadir",
+      "interestedCount": "{n} tertarik",
+      "going": "Saya akan hadir",
+      "interested": "Tertarik",
+      "cancelRsvp": "Batalkan RSVP-ku",
+      "showName": "Tampilkan namaku kepada peserta lain dan penyelenggara. Nonaktif secara default.",
+      "sistersCountOnly": "Ini acara khusus perempuan. Hanya jumlah yang hadir yang ditampilkan.",
+      "addToCalendar": "Tambah ke kalender",
+      "myEvents": "Acaraku",
+      "myEventsSubtitle": "Acara yang kamu bilang akan hadir atau kamu minati",
+      "following": "Komunitas yang kuikuti",
+      "followingSubtitle": "Komunitas yang acaranya kamu terima"
+    },
+    "mine": {
+      "title": "Komunitasku",
+      "menuSubtitle": "Ajukan komunitas atau kelola acara",
+      "empty": "Kamu belum mengelola komunitas",
+      "emptyHint": "Masjid, perhimpunan mahasiswa, halaqah, dan organisasi Islam bisa mengajukan diri untuk memasang acara.",
+      "apply": "Ajukan komunitas",
+      "foot": "Kami memeriksa setiap komunitas sebelum boleh memasang acara. Komunitas terverifikasi memiliki lencana."
+    },
+    "type": {
+      "mosque": "Masjid atau musala",
+      "student_association": "Perhimpunan mahasiswa",
+      "study_circle": "Halaqah",
+      "islamic_org": "Organisasi Islam",
+      "community": "Kelompok komunitas"
+    },
+    "typeHelp": {
+      "mosque": "Masjid atau musala, sebaiknya sudah ada di peta.",
+      "student_association": "Kelompok mahasiswa Muslim yang terdaftar di universitasnya.",
+      "study_circle": "Berjalan di bawah masjid atau komunitas terverifikasi, dengan nama pengajar.",
+      "islamic_org": "Organisasi atau perkumpulan Islam yang terdaftar.",
+      "community": "Kelompok komunitas pekerja, kebangsaan, atau perempuan."
+    },
+    "status": {
+      "pending": "Menunggu tinjauan",
+      "verified": "Terverifikasi",
+      "rejected": "Tidak disetujui",
+      "suspended": "Ditangguhkan",
+      "draft": "Draf",
+      "approved": "Tayang",
+      "cancelled": "Dibatalkan",
+      "hidden": "Disembunyikan"
+    },
+    "plan": {
+      "free": "Paket Gratis",
+      "plus": "Paket Plus",
+      "campus": "Paket Kampus"
+    },
+    "audience": {
+      "mixed": "Campuran",
+      "brothers": "Laki-laki",
+      "sisters": "Perempuan",
+      "family": "Keluarga"
+    },
+    "audienceHelp": {
+      "mixed": "Terbuka untuk semua, dengan tempat duduk terpisah.",
+      "brothers": "Khusus laki-laki.",
+      "sisters": "Khusus perempuan. Perlu kontak perempuan di komunitasmu. Ruangan persisnya hanya ditampilkan kepada yang RSVP, dan hanya kontak perempuanmu yang melihat nama.",
+      "family": "Terbuka untuk keluarga."
+    },
+    "food": {
+      "halal_certified": "Makanan bersertifikat halal",
+      "muslim_owned": "Makanan milik Muslim",
+      "byo": "Bawa makanan sendiri",
+      "none": "Tanpa makanan"
+    },
+    "language": {
+      "en": "Inggris",
+      "zh": "Mandarin",
+      "id": "Bahasa Indonesia",
+      "ms": "Bahasa Melayu",
+      "ar": "Arab",
+      "ur": "Urdu",
+      "bn": "Bengali",
+      "th": "Thai",
+      "vi": "Vietnam",
+      "tr": "Turki"
+    },
+    "prayer": {
+      "fajr": "Subuh",
+      "dhuhr": "Zuhur",
+      "asr": "Asar",
+      "maghrib": "Magrib",
+      "isha": "Isya"
+    },
+    "flags": {
+      "first_event": "Acara pertama dari komunitas ini",
+      "lucky_draw_text": "Teks menyebut undian atau raffle",
+      "alcohol_text": "Teks menyebut alkohol",
+      "unlisted_venue": "Tempat tidak ada di daftar tempat",
+      "cover_image": "Ada gambar sampul yang perlu diperiksa"
+    },
+    "apply": {
+      "title": "Ajukan komunitas",
+      "intro": "Beri tahu kami siapa kamu. Kami memeriksa setiap komunitas sebelum boleh memasang acara, biasanya dalam 24 jam.",
+      "name": "Nama komunitas",
+      "type": "Komunitas jenis apa ini?",
+      "parent": "Di bawah masjid atau komunitas mana?",
+      "parentHelp": "Halaqah harus berjalan di bawah masjid atau komunitas terverifikasi.",
+      "teacher": "Nama pengajar",
+      "city": "Kota",
+      "cityHint": "Taipei, New Taipei…",
+      "campus": "Universitas atau kampus",
+      "languages": "Bahasa yang digunakan",
+      "about": "Tentang komunitasmu",
+      "contactTitle": "Kontak resmi",
+      "contactHelp": "Anggota menghubungimu lewat halaman resmimu. Tidak ada obrolan di dalam aplikasi. Isi minimal satu.",
+      "website": "Situs web",
+      "proofTitle": "Bukti (pribadi)",
+      "proofHelp": "Foto atau PDF yang menunjukkan siapa kamu, misalnya surat pendaftaran, halaman klub kampus, atau unggahan resmi. Hanya tim kami yang bisa melihatnya.",
+      "submit": "Kirim untuk ditinjau",
+      "doneTitle": "Pengajuan terkirim",
+      "doneText": "Kami akan memeriksanya dan memberi tahu kamu. Kamu bisa melihat statusnya di Komunitasku.",
+      "doneButton": "Kembali ke komunitasku"
+    },
+    "community": {
+      "title": "Komunitas",
+      "notFound": "Kami tidak menemukan komunitas ini.",
+      "verified": "Terverifikasi",
+      "teacher": "Pengajar: {name}",
+      "followers": "{n} pengikut",
+      "follow": "Ikuti",
+      "following": "Mengikuti",
+      "manage": "Kelola",
+      "noChat": "Tidak ada obrolan di dalam aplikasi. Silakan gunakan halaman resmi komunitas di atas.",
+      "upcoming": "Acara yang akan datang",
+      "noEvents": "Belum ada acara terjadwal."
+    },
+    "manage": {
+      "title": "Kelola komunitas",
+      "upcomingOf": "{used} dari {limit} acara yang akan datang",
+      "newEvent": "Acara baru",
+      "door": "Pintu",
+      "noEvents": "Kamu belum punya acara. Buat yang pertama.",
+      "weekly": "Mingguan",
+      "going": "{n} akan hadir",
+      "pendingHint": "Menunggu tinjauan. Biasanya kami membalas dalam 24 jam.",
+      "submit": "Kirim",
+      "cancel": "Batalkan acara",
+      "cancelTitle": "Batalkan acara ini?",
+      "cancelReason": "Alasan, ditampilkan kepada yang bilang akan hadir",
+      "cancelled": "Acara dibatalkan"
+    },
+    "form": {
+      "newTitle": "Acara baru",
+      "editTitle": "Ubah acara",
+      "lockedNote": "Acara ini sudah tayang. Judul, waktu, peserta, dan tempat dikunci karena sudah ada yang bilang akan hadir. Untuk mengubahnya, batalkan acara ini dan buat acara baru.",
+      "title": "Judul acara",
+      "description": "Deskripsi",
+      "starts": "Mulai",
+      "ends": "Selesai",
+      "repeat": "Ulangi",
+      "repeatNone": "Tidak berulang",
+      "repeatWeeks": "Setiap minggu, total {n} kali",
+      "repeatHelp": "Seri mingguan, seperti halaqah, tidak dihitung dalam batas acara yang akan datang.",
+      "venue": "Tempat",
+      "venueHint": "Nama dan alamat",
+      "prayerTitle": "Salat selama acara",
+      "prayerFalls": "jatuh di tengah acara ini.",
+      "prayerBreak": "Jeda salat",
+      "prayerHelp": "Tulis kapan jedanya. Ini ditampilkan di halaman acara.",
+      "prayerSuggestion": "Jeda untuk {prayer} pukul {time}",
+      "audience": "Untuk siapa?",
+      "room": "Ruangan persis",
+      "roomHelp": "Hanya ditampilkan kepada perempuan yang RSVP.",
+      "food": "Makanan",
+      "fee": "Biaya",
+      "feeHint": "Gratis, atau mis. NT$100",
+      "feeHelp": "Ditampilkan sebagai teks. Biaya apa pun dibayar langsung kepadamu, bukan di dalam aplikasi.",
+      "languages": "Bahasa",
+      "teacher": "Pengajar",
+      "confirmTitle": "Mohon konfirmasi",
+      "confirmAlcohol": "Tidak ada alkohol di acara ini atau tempatnya.",
+      "confirmDraw": "Tidak ada undian atau raffle berbayar. Hadiah pintu gratis tidak masalah.",
+      "reviewNote": "Kami memeriksa acara sebelum tayang. Komunitas dengan 3 acara bersih bisa memasang tanpa menunggu.",
+      "saveDraft": "Simpan draf",
+      "submitReview": "Kirim untuk ditinjau",
+      "saved": "Tersimpan",
+      "sentForReview": "Dikirim untuk ditinjau",
+      "publishedNow": "Acaramu sudah tayang"
+    },
+    "admin": {
+      "communitiesTitle": "Verifikasi komunitas",
+      "communitiesEmpty": "Tidak ada apa-apa di sini.",
+      "showReasons": "Tampilkan alasan dilaporkan",
+      "sponsorsTitle": "Sponsor acara",
+      "sponsorsHint": "Hanya usaha halal yang boleh menjadi sponsor. Sponsor acara tampil setelah komunitas menerimanya; kartu pekan di Beranda tidak perlu persetujuan. Harga disimpan untuk catatanmu dan tidak ditampilkan kepada siapa pun.",
+      "sponsorOnEvent": "Pada satu acara",
+      "sponsorOnHome": "Di Beranda selama satu pekan",
+      "sponsorOnHomeWeek": "Pekan Beranda mulai {d}",
+      "sponsorEvent": "Acara",
+      "sponsorWeek": "Pekan dimulai pada (hari Senin)",
+      "sponsorLocation": "Usaha halal (id tempat)",
+      "sponsorName": "Nama yang ditampilkan",
+      "sponsorLogo": "Tautan logo (opsional)",
+      "sponsorLink": "Tautan situs web (opsional)",
+      "sponsorStart": "Mulai",
+      "sponsorEnd": "Selesai",
+      "sponsorPrice": "Harga dalam NT$ (opsional)",
+      "sponsorSave": "Simpan sponsor",
+      "sponsorSaved": "Sponsor disimpan",
+      "sponsorsEmpty": "Belum ada sponsor.",
+      "sponsorNeedEvent": "Pilih acara.",
+      "sponsorNeedMonday": "Pekan harus dimulai pada hari Senin.",
+      "sponsorNeedLocation": "Masukkan id tempat usaha halal.",
+      "sponsorNeedName": "Masukkan nama yang akan ditampilkan.",
+      "sponsorNeedUrl": "Tautan harus diawali http:// atau https://.",
+      "sponsorNeedDates": "Waktu selesai harus setelah waktu mulai.",
+      "eventsTitle": "Tinjau acara",
+      "eventsEmpty": "Tidak ada acara yang menunggu tinjauan.",
+      "applicant": "Pemohon",
+      "proof": "Bukti {n}",
+      "noProof": "Tidak ada bukti diunggah",
+      "plan": "Paket",
+      "planSaved": "Paket disimpan",
+      "verify": "Verifikasi",
+      "verified": "Komunitas terverifikasi",
+      "reject": "Tolak",
+      "suspend": "Tangguhkan",
+      "approve": "Setujui",
+      "approved": "Acara disetujui",
+      "restore": "Pulihkan",
+      "hide": "Sembunyikan",
+      "reasonHint": "Alasan (akan dilihat penyelenggara)",
+      "femaleOk": "Kontak perempuan tercatat",
+      "femaleMissing": "Acara khusus perempuan tetapi tidak ada kontak perempuan tercatat",
+      "audienceOk": "Peserta dinyatakan",
+      "prayerNone": "Tidak ada waktu salat selama acara",
+      "prayerHandled": "Jeda salat ditetapkan: {text}",
+      "prayerMissing": "Ada waktu salat selama acara tetapi jeda belum ditetapkan",
+      "reports": "{n} laporan terbuka"
+    },
+    "errors": {
+      "not_authenticated": "Silakan masuk dulu.",
+      "not_allowed": "Kamu tidak bisa melakukannya di sini.",
+      "community_not_found": "Komunitas tidak ditemukan.",
+      "community_not_verified": "Komunitas ini belum terverifikasi.",
+      "invalid_name": "Masukkan nama antara 2 dan 120 karakter.",
+      "invalid_type": "Silakan pilih jenis.",
+      "too_many_applications": "Kamu sudah punya 3 pengajuan yang menunggu. Mohon tunggu balasan.",
+      "parent_required": "Pilih masjid atau komunitas terverifikasi tempat halaqah ini bernaung.",
+      "teacher_required": "Mohon isi nama pengajar.",
+      "invalid_proof_path": "Ada berkas bukti yang tidak bisa dipakai. Silakan unggah ulang.",
+      "reason_required": "Mohon isi alasan.",
+      "invalid_status": "Status itu tidak valid.",
+      "invalid_plan": "Paket itu tidak valid.",
+      "manager_limit_reached": "Kamu sudah mencapai batas pengelola untuk paketmu.",
+      "user_not_found": "Pengguna tidak ditemukan.",
+      "last_owner": "Komunitas butuh setidaknya satu pemilik.",
+      "event_not_found": "Acara tidak ditemukan.",
+      "event_limit_reached": "Kamu sudah mencapai batas acara yang akan datang untuk paketmu.",
+      "event_locked": "Acara ini tidak bisa diubah lagi.",
+      "locked_after_approval": "Judul, waktu, peserta, dan tempat acara yang sudah tayang tidak bisa diubah. Batalkan dan buat acara baru.",
+      "invalid_title": "Judul harus 3 sampai 140 karakter.",
+      "audience_required": "Silakan pilih untuk siapa acara ini.",
+      "invalid_food": "Silakan pilih opsi makanan.",
+      "invalid_times": "Periksa waktu mulai dan selesai. Acara harus di masa depan dan berlangsung kurang dari 24 jam.",
+      "venue_required": "Mohon isi tempat.",
+      "venue_not_found": "Tempat itu tidak ditemukan.",
+      "invalid_reason": "Silakan pilih alasan.",
+      "rate_limited": "Kamu sudah mengirim banyak laporan hari ini. Coba lagi besok.",
+      "sponsor_not_found": "Sponsor itu tidak ditemukan.",
+      "week_must_start_monday": "Pekan harus dimulai pada hari Senin.",
+      "event_over": "Acara ini sudah selesai.",
+      "door_closed": "Pintu tertutup. Dibuka 30 menit sebelum acara mulai dan ditutup satu jam setelah selesai.",
+      "device_limit_reached": "Terlalu banyak ponsel menampilkan kode ini sekaligus untuk paketmu.",
+      "invalid_device": "Perangkat ini tidak bisa dikenali. Muat ulang halaman dan coba lagi.",
+      "audience_mismatch": "Acara ini tidak terbuka untuk jenis kelamin di profilmu.",
+      "invalid_cover_path": "Gambar sampul tidak bisa dipakai.",
+      "confirmation_required": "Mohon konfirmasi aturannya dulu.",
+      "prayer_break_required": "Ada waktu salat selama acara. Mohon tulis kapan jedanya.",
+      "female_contact_required": "Acara khusus perempuan butuh kontak perempuan. Minta admin menambahkannya untuk komunitasmu.",
+      "not_a_draft": "Acara ini sudah dikirim.",
+      "invalid_decision": "Keputusan itu tidak valid."
     }
   }
 }

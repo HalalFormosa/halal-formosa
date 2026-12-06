@@ -14,7 +14,8 @@ public class WidgetSyncPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private static let appGroup = "group.com.rcreative.halalformosa"
 
-    // Accepts any subset of: loggedIn ("1"/"0"), scansRemaining, fajr, dhuhr, asr, maghrib, isha.
+    // Accepts any subset of: loggedIn ("1"/"0"), scansRemaining, scanMethod, qibla, qiblaPoint,
+    // fajr, dhuhr, asr, maghrib, isha.
     @objc func update(_ call: CAPPluginCall) {
         guard let defaults = UserDefaults(suiteName: Self.appGroup) else {
             call.reject("App Group \(Self.appGroup) is not available")
@@ -23,6 +24,9 @@ public class WidgetSyncPlugin: CAPPlugin, CAPBridgedPlugin {
 
         if let v = call.getString("loggedIn") { defaults.set(v, forKey: "widget_logged_in") }
         if let v = call.getString("scansRemaining") { defaults.set(v, forKey: "widget_scans_remaining") }
+        if let v = call.getString("scanMethod") { defaults.set(v, forKey: "widget_scan_method") }
+        if let v = call.getString("qibla") { defaults.set(v, forKey: "widget_qibla") }
+        if let v = call.getString("qiblaPoint") { defaults.set(v, forKey: "widget_qibla_point") }
         for key in ["fajr", "dhuhr", "asr", "maghrib", "isha"] {
             if let v = call.getString(key) { defaults.set(v, forKey: "widget_prayer_\(key)") }
         }
