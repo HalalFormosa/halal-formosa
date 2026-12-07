@@ -1,6 +1,6 @@
 <template>
   <ion-page>
-    <ion-header>
+    <ion-header ref="headerRef" :class="{ 'ion-no-border immersive-header': immersiveResults, 'is-scrolled': immersiveResults && isScrolled }">
       <app-header
           :title="props.editProduct ? $t('addProduct.editTitle') : $t('addProduct.title')"
           :icon="addOutline"
@@ -8,10 +8,12 @@
           show-back
           :useRouterBack="false"
           @back="handleBack"
+          :transparent="immersiveResults && !isScrolled"
+          :contrast="immersiveResults && !isScrolled"
       />
 
       <!-- 🟢 Step Indicator -->
-      <div id="step-indicator">
+      <div id="step-indicator" v-if="!immersiveResults">
         <div class="step-item" :class="{ active: currentStep >= 0 }">
           <div class="step-dot">
             <ion-icon :icon="barcodeOutline" v-if="currentStep <= 0" />
@@ -37,7 +39,14 @@
       </div>
     </ion-header>
 
-    <ion-content ref="contentRef" class="ion-padding" >
+    <ion-content
+        ref="contentRef"
+        :class="{ 'ion-padding': !immersiveResults }"
+        :fullscreen="immersiveResults"
+        :style="headerHeight ? { '--results-header-height': `${headerHeight}px` } : undefined"
+        :scroll-events="true"
+        @ionScroll="handleScroll"
+    >
       <!-- Rejection Reason Banner -->
       <div v-if="props.editProduct?.is_rejected" class="rejection-banner">
         <ion-icon :icon="closeCircleOutline" class="rejection-banner-icon" />
@@ -132,40 +141,29 @@
         <!-- Stable host: ion-modal below moves itself out of this parent when it opens, so a bare v-if
              right before it made Vue insertBefore a node that was no longer a child (NotFoundError). -->
         <div class="ocr-overlay-host">
-        <div v-if="ocrLoading && !showCropper" class="ocr-overlay" style="position: fixed; z-index: 3000;">
-        <ion-progress-bar
-            :value="progress"
-            color="carrot"
-            class="ocr-progress"
+        <!-- Only if the crop screen is closed while the photo is still being read -->
+        <ScanOverlay
+            v-if="ocrLoading && !showCropper && closedMidScan"
+            ref="pageScanRef"
+            style="position: fixed; z-index: 3000;"
+            :image-url="croppedPreviewUrl"
+            :progress="progress"
+            :words="ocrWords"
+            :image-width="ocrImageWidth"
+            :image-height="ocrImageHeight"
+            :ingredients-text="ingredientsText"
+            :known-count="allHighlights.length"
+            :reflection="loadingReflection"
         />
-
-        <p class="ocr-progress-text">
-          {{ progressLabel }}
-        </p>
-
-        <div v-if="loadingReflection" class="reflection-box">
-          <p v-if="loadingReflection.text_ar" class="reflection-ar">
-            {{ loadingReflection.text_ar }}
-          </p>
-
-          <p class="reflection-en">
-            "{{ loadingReflection.text_en }}"
-          </p>
-
-          <small class="reflection-ref">
-            — {{ loadingReflection.reference }}
-          </small>
-        </div>
-      </div>
         </div>
 
-      <ion-modal :is-open="showCropper" @didDismiss="closeCropper">
+      <ion-modal :is-open="showCropper" :leave-animation="fadeOutLeave" @didDismiss="dismissCropper">
         <ion-header>
           <app-header
               :title="$t('addProduct.cropIngredients')"
               show-back
               :useRouterBack="false"
-              @back="closeCropper"
+              @back="dismissCropper"
           />
         </ion-header>
 
@@ -184,34 +182,22 @@
           />
           
           <!-- Full-screen loading overlay inside the cropper modal -->
-          <div v-if="ocrLoading" class="ocr-overlay">
-            <ion-progress-bar
-                :value="progress"
-                color="carrot"
-                class="ocr-progress"
-            />
-
-            <p class="ocr-progress-text">
-              {{ progressLabel }}
-            </p>
-
-            <div v-if="loadingReflection" class="reflection-box">
-              <p v-if="loadingReflection.text_ar" class="reflection-ar">
-                {{ loadingReflection.text_ar }}
-              </p>
-
-              <p class="reflection-en">
-                "{{ loadingReflection.text_en }}"
-              </p>
-
-              <small class="reflection-ref">
-                — {{ loadingReflection.reference }}
-              </small>
-            </div>
-          </div>
+          <ScanOverlay
+              v-if="ocrLoading"
+              ref="cropScanRef"
+              :image-url="croppedPreviewUrl"
+              :progress="progress"
+              :words="ocrWords"
+              :image-width="ocrImageWidth"
+              :image-height="ocrImageHeight"
+              :ingredients-text="ingredientsText"
+              :known-count="allHighlights.length"
+              :reflection="loadingReflection"
+          />
         </ion-content>
 
-        <ion-footer>
+        <!-- Hidden while the scan runs: nothing to adjust, and the progress screen gets the full height -->
+        <ion-footer v-if="!ocrLoading">
           <!-- 🛠️ Ratio Toolbar (Moved to bottom for reachability) -->
           <div class="ratio-toolbar ion-padding-horizontal" style="background: transparent; border: none;">
             <ion-button 
@@ -241,7 +227,7 @@
         </ion-footer>
       </ion-modal>
       <form @submit.prevent="handleSubmit">
-        <div class="form-container">
+        <div class="form-container" :class="{ immersive: immersiveResults }">
             <!-- 🔍 STEP 1: Barcode -->
             <div v-show="currentStep === STEP_BARCODE">
               <!-- Hero Header -->
@@ -291,6 +277,7 @@
                     <ion-item lines="none" :class="{ 'barcode-valid': barcodeValid === true, 'barcode-invalid': barcodeValid === false }">
                       <ion-input
                           ref="barcodeInput"
+                          @ionFocus="liftAboveKeyboard"
                           v-model="form.barcode"
                           required
                           type="tel"
@@ -379,7 +366,47 @@
 
             <!-- 🟢 STEP 1: Ingredients OCR -->
             <div v-show="currentStep === STEP_OCR">
-              <div class="ion-padding-vertical ion-text-center">
+              <!-- After a successful read: the same full-screen photo as Scan Ingredients -->
+              <ScanResultsHero
+                  v-if="immersiveResults"
+                  :src="croppedPreviewUrl!"
+                  :ocr-image-width="ocrImageWidth"
+                  :ocr-image-height="ocrImageHeight"
+                  :highlights="dangerousHighlights"
+                  :height="heroHeight"
+                  @expand="showPhotoViewer = true"
+              >
+                <button type="button" class="retake-btn" @click="retakeIngredients">
+                  <ion-icon :icon="cameraOutline" />
+                  {{ $t('addProduct.retake') }}
+                </button>
+                <button
+                    type="button"
+                    class="back-thumb"
+                    :class="{ empty: !backPreview }"
+                    :aria-label="backPreview ? $t('addProduct.backPhoto.edit') : $t('addProduct.backPhoto.add')"
+                    @click="showBackEditor = true"
+                >
+                  <img v-if="backPreview" :src="backPreview" alt="" />
+                  <ion-icon v-else :icon="cameraOutline" />
+                  <span>
+                    {{ backPreview ? $t('addProduct.backPhoto.label') : $t('addProduct.backPhoto.add') }}
+                    <ion-icon v-if="backPreview" :icon="createOutline" />
+                  </span>
+                </button>
+              </ScanResultsHero>
+
+              <div :class="{ 'results-sheet': immersiveResults }">
+              <div v-if="immersiveResults" ref="peekRef" class="results-peek ion-text-center">
+                <VerdictBand
+                    v-if="form.status"
+                    :status="form.status"
+                    :highlights="form.status === autoStatus ? sortedFlagged : []"
+                />
+                <h2 class="results-name">{{ form.name || productName || $t('scanIngredients.scan.results') }}</h2>
+              </div>
+
+              <div v-if="!immersiveResults" class="ion-padding-vertical ion-text-center">
                 <div style="font-size: 48px; margin-bottom: 12px;">🥬</div>
                 <h2 style="font-weight: 700; margin-bottom: 8px;">{{ $t('addProduct.scanIngredientsTitle') || 'Scan Ingredients' }}</h2>
                 <p style="color: var(--ion-color-medium); font-size: 14px; margin-bottom: 24px;">
@@ -411,7 +438,7 @@
 
               </div>
 
-              <div v-if="backPreview" class="ion-padding-top ion-text-center">
+              <div v-if="backPreview && !immersiveResults" class="ion-padding-top ion-text-center">
                 <ion-label class="preview-label">{{ $t('addProduct.capturedBackPhoto') || 'Captured Back Photo' }}</ion-label>
                 <div class="preview-container">
                    <img :src="backPreview" class="large-preview-img" @load="scrollToBottom" @click="openFullscreenImage(1)" style="cursor: pointer;" />
@@ -427,7 +454,7 @@
                        <ion-spinner v-if="cleaningBack" name="crescent"></ion-spinner>
                        <ion-icon v-else :icon="colorWandOutline" />
                      </ion-button>
-                     <ion-button type="button" size="small" color="danger" fill="solid" @click="backPreview = null; backFile = null; originalBackPreview = null; originalBackFile = null" class="preview-action-btn" :title="$t('addProduct.photoActions.remove') || 'Remove'">
+                     <ion-button type="button" size="small" color="danger" fill="solid" @click="removeBackPhoto" class="preview-action-btn" :title="$t('addProduct.photoActions.remove') || 'Remove'">
                        <ion-icon :icon="closeCircle" />
                      </ion-button>
                    </div>
@@ -436,7 +463,7 @@
                 <!-- 🔦 Scanned ingredients with highlight boxes (same overlay as Scan Ingredients).
                      Boxes live in the cropped OCR image's pixel space, so they sit on that crop,
                      not the full back photo. Hidden while analysis is locked. -->
-                <div v-if="showHighlightImage" class="ion-padding-top">
+                <div v-if="showHighlightImage && !immersiveResults" class="ion-padding-top">
                   <ion-label class="preview-label">{{ $t('addProduct.highlightedIngredients') || 'Scanned Ingredients' }}</ion-label>
                   <IngredientHighlightImage
                       :src="croppedPreviewUrl!"
@@ -534,7 +561,7 @@
                     <!-- Highlight Clips -->
                     <div v-if="ingredientHighlights.length && canScan" class="highlights-preview ion-padding">
                        <ion-chip
-                          v-for="(h, idx) in dangerousHighlights"
+                          v-for="(h, idx) in sortedFlagged"
                           :key="idx"
                           class="compact-chip"
                           :class="['chip-' + extractIonColor(h.color)]"
@@ -578,6 +605,7 @@
                     </ion-accordion-group>
                   </ion-card-content>
                 </ion-card>
+              </div>
               </div>
             </div>
 
@@ -811,7 +839,7 @@
                           <ion-spinner v-if="rotatingBack" name="crescent" class="btn-spinner"></ion-spinner>
                           <ion-icon v-else :icon="syncOutline" />
                         </button>
-                        <button type="button" class="control-sub-btn danger" @click.stop="backPreview = null; backFile = null; originalBackPreview = null; originalBackFile = null" :title="$t('addProduct.photoActions.remove') || 'Remove'">
+                        <button type="button" class="control-sub-btn danger" @click.stop="removeBackPhoto" :title="$t('addProduct.photoActions.remove') || 'Remove'">
                           <ion-icon :icon="trashOutline" />
                         </button>
                       </div>
@@ -860,7 +888,7 @@
         </div>
         
         <!-- Navigation Buttons at the bottom for steps -->
-        <div v-if="currentStep > 0 && !loading" style="display: flex; gap: 8px; margin-top: 16px;">
+        <div v-if="currentStep > 0 && !loading && !immersiveResults" style="display: flex; gap: 8px; margin-top: 16px;">
            <ion-button fill="outline" color="medium" style="flex: 1;" @click="prevStep">
              <ion-icon slot="start" :icon="arrowBackOutline" />
              {{ $t('addProduct.back') || 'Back' }}
@@ -890,16 +918,6 @@
             @did-dismiss="showToast = false"
             style="margin-bottom: 100px"
         ></ion-toast>
-
-        <!-- OCR Success Toast -->
-        <ion-toast
-            :is-open="showOcrToast"
-            :message="$t('addProduct.ocrSuccess')"
-            :duration="2000"
-            color="success"
-            position="bottom"
-            @did-dismiss="showOcrToast = false"
-        />
 
         <!-- Error Toast -->
         <ion-toast
@@ -946,6 +964,7 @@
             </SwiperSlide>
           </Swiper>
         </ion-content>
+
       </ion-modal>
 
       <!-- 📂 Category Search & Select Modal -->
@@ -994,6 +1013,49 @@
       </div>
     </ion-content>
 
+    <!-- Results fill the screen, so Back and Next stay pinned at the bottom -->
+    <ion-footer v-if="immersiveResults">
+      <ion-toolbar class="results-nav">
+        <div class="results-nav-row">
+          <ion-button fill="outline" color="medium" @click="prevStep">
+            <ion-icon slot="start" :icon="arrowBackOutline" />
+            {{ $t('addProduct.back') }}
+          </ion-button>
+          <!-- The back photo is what gets saved with the product -->
+          <ion-button fill="solid" color="carrot" @click="nextStep" :disabled="!backPreview">
+            {{ $t('addProduct.next') }}
+            <ion-icon slot="end" :icon="arrowForwardOutline" />
+          </ion-button>
+        </div>
+      </ion-toolbar>
+    </ion-footer>
+
+    <ScanPhotoViewer
+        :is-open="showPhotoViewer"
+        :src="croppedPreviewUrl"
+        :ocr-image-width="ocrImageWidth"
+        :ocr-image-height="ocrImageHeight"
+        :highlights="dangerousHighlights"
+        @close="showPhotoViewer = false"
+    />
+
+    <BackPhotoEditor
+        :is-open="showBackEditor"
+        :src="backPreview"
+        :rotating="rotatingBack"
+        :cleaning="cleaningBack"
+        :can-restore="isBackCleaned"
+        :progress="progressPercent"
+        :progress-status="progressStatus"
+        @close="showBackEditor = false"
+        @rotate="rotateImage('back')"
+        @clean="cleanBackgroundImage('back')"
+        @restore="restoreOriginalImage('back')"
+        @remove="removeBackPhoto"
+        @camera="takeBackPicture"
+        @upload="uploadBackFromGallery"
+    />
+
     <barcode-scan-overlay
       v-if="scanning"
       :title="$t('addProduct.title') || 'Add Product'"
@@ -1025,6 +1087,7 @@ import {
   IonSelect,
   IonSelectOption,
   IonSpinner,
+  actionSheetController,
   IonText,
   IonTextarea,
   IonTitle,
@@ -1097,6 +1160,14 @@ import { uploadProductFrontThumb } from "@/utils/productThumbnail";
 import { useBackgroundRemoval } from "@/composables/useBackgroundRemoval";
 import { computeImageHash } from "@/utils/useImageHash";
 import { useCropperOcr } from "@/composables/useCropperOcr"
+import ScanOverlay from '@/components/scan/ScanOverlay.vue'
+import VerdictBand from '@/components/scan/VerdictBand.vue'
+import { playVerdictTransition } from '@/utils/verdictTransition'
+import ScanResultsHero from '@/components/scan/ScanResultsHero.vue'
+import BackPhotoEditor from '@/components/add-product/BackPhotoEditor.vue'
+import ScanPhotoViewer from '@/components/scan/ScanPhotoViewer.vue'
+import { useImmersiveResults } from '@/composables/useImmersiveResults'
+import { fadeOutLeave } from '@/utils/fadeOutLeave'
 import type { Product } from '@/types/Product'
 import { useRouter, useRoute } from 'vue-router';
 import type { IngredientHighlight } from '@/types/Ingredient'
@@ -1268,7 +1339,6 @@ const userStoppedScanner = ref(false)
 const scannedOnce = ref(false);
 const loading = ref(false)
 const showToast = ref(false)
-const showOcrToast = ref(false);
 const showErrorToast = ref(false)
 const toastMessage = ref('')
 const rawChineseOcr = ref('')
@@ -1302,6 +1372,12 @@ function restoreOriginalImage(type: 'front' | 'back') {
     if (originalBackPreview.value) backPreview.value = originalBackPreview.value
     if (originalBackFile.value) backFile.value = originalBackFile.value
   }
+}
+function removeBackPhoto() {
+  backPreview.value = null
+  backFile.value = null
+  originalBackPreview.value = null
+  originalBackFile.value = null
 }
 const { removeAndAddWhiteBg, preloadAIModel, progressPercent, progressStatus } = useBackgroundRemoval()
 
@@ -1447,7 +1523,33 @@ const OTHER_STORES_ID_UI = '2a013308-190c-4684-a607-3bc3d7817115'
 const isOtherStoreSelected = computed(() => form.value.store_ids.includes(OTHER_STORES_ID_UI))
 
 const barcodeInput = ref<any>(null)
-const contentRef = ref<any>(null)
+// True once the ingredients photo was read successfully
+const scanSucceeded = ref(false)
+const immersiveResults = computed(() =>
+    currentStep.value === STEP_OCR && scanSucceeded.value && canScan.value &&
+    !!croppedPreviewUrl.value && !props.editProduct?.is_rejected
+)
+// croppedPreviewUrl is declared further down: the check on currentStep
+// short-circuits first, so it is not read during setup
+const {
+  headerRef, contentRef, peekRef, isScrolled, handleScroll, headerHeight, heroHeight, peekTouched
+} = useImmersiveResults(immersiveResults)
+const showPhotoViewer = ref(false)
+const showBackEditor = ref(false)
+
+// The keyboard leaves the focused field flush against its edge: move the whole
+// field card to the top of the page once the keyboard has opened
+const liftAboveKeyboard = (event: Event) => {
+  const field = event.target as HTMLElement
+  setTimeout(() => {
+    const content = contentRef.value?.$el
+    if (!content) return
+    const card = field.closest('ion-item') ?? field
+    // 48px keeps the "Manual entry" heading above the card in view
+    const offset = card.getBoundingClientRect().top - content.getBoundingClientRect().top - 48
+    if (offset > 0) content.scrollByPoint(0, offset, 300)
+  }, 350)
+}
 
 const scrollToTop = () => {
   nextTick(() => {
@@ -1456,6 +1558,8 @@ const scrollToTop = () => {
 }
 
 const scrollToBottom = () => {
+  // The full-screen results start at the photo; never jump past it
+  if (immersiveResults.value) return
   nextTick(() => {
     contentRef.value?.$el.scrollToBottom(300);
   });
@@ -1539,6 +1643,19 @@ function statusChipColor(status?: string | null) {
   return STATUS_CHIP_CLASS[status ?? ''] ?? 'medium'
 }
 
+/** ---------- Scan animation ---------- */
+type ScanOverlayRef = { whenDone: () => Promise<void> } | null
+const cropScanRef = ref<ScanOverlayRef>(null)
+const pageScanRef = ref<ScanOverlayRef>(null)
+// True when the person closed the crop screen while the photo was still being read
+const closedMidScan = ref(false)
+
+function dismissCropper() {
+  // showCropper is already false when we close it ourselves after a scan
+  if (showCropper.value && ocrLoading.value) closedMidScan.value = true
+  closeCropper()
+}
+
 // highlight + OCR pipeline
 const { allHighlights, blacklistPatterns, fetchHighlightsWithCache, incrementUsageCount } =
     useHighlightCache()
@@ -1553,6 +1670,7 @@ const {
   openCropper,
   onCropperReady,
   confirmCrop,
+  closeScanOverlay,
   closeCropper,
   ingredientsTextZh,
   ingredientsText,
@@ -1560,10 +1678,10 @@ const {
   autoStatus,
   productName,
   progress,
-  progressLabel,
   setAspectRatio,
   ocrImageWidth,
-  ocrImageHeight
+  ocrImageHeight,
+  ocrWords
 } = useCropperOcr({
   allHighlights,
   blacklistPatterns,
@@ -1571,6 +1689,9 @@ const {
   incrementUsageCount,
   setError,
   t,
+  // The scan card paces itself so a fast scan is still seen; the pipeline waits on it
+  waitForAnimation: () =>
+      (showCropper.value ? cropScanRef.value : pageScanRef.value)?.whenDone() ?? Promise.resolve(),
   setBackFile: (file: File) => {
     backFile.value = file
     if (backPreview.value) {
@@ -1606,6 +1727,24 @@ const friendlyHighlights = computed(() =>
 const hasFriendlyHighlights = computed(() =>
   ingredientHighlights.value.some((h: IngredientHighlight) => extractIonColor(h.color) === 'primary')
 )
+
+// Most serious first (Haram, then Syubhah)
+const SEVERITY: Record<string, number> = { danger: 0, warning: 1 }
+const sortedFlagged = computed(() =>
+  [...dangerousHighlights.value].sort((a, b) =>
+    (SEVERITY[extractIonColor(a.color)] ?? 2) - (SEVERITY[extractIonColor(b.color)] ?? 2))
+)
+
+async function retakeIngredients() {
+  const sheet = await actionSheetController.create({
+    buttons: [
+      { text: t('addProduct.camera'), icon: cameraOutline, handler: () => { void scanIngredientsWithCamera() } },
+      { text: t('addProduct.gallery'), icon: cloudUploadOutline, handler: () => { scanIngredientsFromGallery() } },
+      { text: t('common.cancel'), role: 'cancel' }
+    ]
+  })
+  await sheet.present()
+}
 
 // Show the boxed crop only when there is something to draw and the analysis isn't locked.
 const showHighlightImage = computed(() =>
@@ -2651,10 +2790,18 @@ async function saveProductStores(
 
 async function handleConfirmCrop() {
   try {
+    closedMidScan.value = false
+    scanSucceeded.value = false
+    peekTouched.value = false
+    // Never draw the previous photo's text marks over the new one
+    ocrWords.value = []
+    ocrImageWidth.value = 0
+    ocrImageHeight.value = 0
+
     await fetchRandomReflection()
     const reflectionStart = Date.now()
 
-    await confirmCrop()
+    await confirmCrop({ keepOverlay: true })
 
     // 🕊 Ensure reflection shown minimum time
     const reflectionElapsed = Date.now() - reflectionStart
@@ -2675,11 +2822,19 @@ async function handleConfirmCrop() {
       return
     }
 
-    showOcrToast.value = true
+    // Cover the screen in the verdict colour, then swap to the results underneath
+    await playVerdictTransition(autoStatus.value)
+    closeScanOverlay(true)
+    scanSucceeded.value = true
+    await nextTick()
+    contentRef.value?.$el.scrollToTop(0)
   } catch (err: any) {
     ocrFailedOnce.value = true
     ActivityLogService.log('add_product_ocr_failed', { barcode: form.value.barcode, reason: 'error', error_message: err?.message })
     setError(err.message || 'OCR failed')
+  } finally {
+    // Safety net: never leave the overlay stuck open
+    closeScanOverlay(true)
   }
 }
 
@@ -3525,81 +3680,6 @@ ion-header {
   background: var(--ion-color-carrot);
 }
 
-/* 🔹 OCR Loading Overlay */
-.ocr-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(6px);
-  z-index: 9999;
-
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-
-  padding: 24px;
-  color: white;
-}
-
-.reflection-box {
-  margin-top: 24px;
-  max-width: 340px;
-  animation: fadeInUp 0.5s ease-out;
-}
-
-.reflection-ar {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.6;
-  margin-bottom: 12px;
-}
-
-.reflection-en {
-  font-style: italic;
-  font-size: 16px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.reflection-ref {
-  display: block;
-  margin-top: 12px;
-  font-size: 13px;
-  opacity: 0.7;
-}
-
-.ocr-progress {
-  width: 260px;
-  height: 8px;
-  border-radius: 10px;
-  margin-bottom: 12px;
-}
-
-.ocr-progress-text {
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0.5px;
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeInOverlay {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.ocr-overlay {
-  animation: fadeInOverlay 0.3s ease;
-}
-
 .barcode-valid {
   --border-color: var(--ion-color-success) !important;
 }
@@ -3684,6 +3764,105 @@ ion-content::part(scroll) {
   height: auto;
   max-height: 100%;
   object-fit: contain;
+}
+
+/* Full-screen results on the ingredients step */
+.form-container.immersive {
+  margin: 0;
+  padding: 0;
+}
+.results-sheet {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  margin-top: -24px;
+  padding: 20px 16px 24px;
+  background: var(--ion-background-color);
+  border-radius: var(--radius-xl, 24px) var(--radius-xl, 24px) 0 0;
+}
+/* The captured back photo comes after the status and ingredients */
+.results-peek {
+  display: flow-root;
+}
+.results-name {
+  margin: 12px 0 8px;
+  font-size: 22px;
+  font-weight: 700;
+}
+.status-large {
+  font-size: 16px;
+  font-weight: 800;
+  height: 36px;
+  padding: 0 20px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.retake-btn {
+  position: absolute;
+  z-index: 2;
+  left: 16px;
+  bottom: 64px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ion-color-carrot);
+  color: var(--ion-color-carrot-contrast);
+  font-size: 13px;
+  font-weight: 700;
+}
+.back-thumb {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  bottom: 112px;
+  width: 70px;
+  height: 96px;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 10px;
+  background: #222;
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+.back-thumb.empty {
+  border-style: dashed;
+}
+.back-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.back-thumb > ion-icon {
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+.back-thumb span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 3px 2px;
+  background: rgba(0, 0, 0, 0.65);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.results-nav-row {
+  display: flex;
+  gap: 8px;
+  padding: 4px 16px;
+}
+.results-nav-row ion-button {
+  flex: 1;
 }
 </style>
 

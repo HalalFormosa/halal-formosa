@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { GUEST_NOT_ALLOWED } from '../_shared/guestScan.ts'
 
 // Awards the points for one rule-based action (public.point_rules) to the signed-in caller.
 // Rebuilt from the database contract because the original award-points source could not be recovered:
@@ -39,6 +40,7 @@ Deno.serve(async (req: Request) => {
   const { data: userData, error: authError } = await admin.auth.getUser(token)
   const userId = userData?.user?.id
   if (authError || !userId) return json({ success: false, error: 'Unauthorized' }, 401)
+  if (userData.user?.is_anonymous === true) return json({ success: false, ...GUEST_NOT_ALLOWED }, 403) // guests earn no points
 
   const body = await req.json().catch(() => ({}))
   const action = typeof body?.action === 'string' ? body.action.trim() : ''

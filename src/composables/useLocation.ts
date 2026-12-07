@@ -22,11 +22,46 @@ const getCachedLocation = (): LatLng | null => {
   }
 }
 
-const userLocation = ref<LatLng | null>(getCachedLocation())
+// The cached location only seeds the map/sort order until the first real fix
+// arrives, so it is stored coarsely (3 decimals, ~110 m) instead of as the
+// exact position: precise coordinates are never written to clear-text storage.
+const CACHE_PRECISION = 1000
+const cacheLocation = (loc: LatLng) => {
+  const coarse: LatLng = {
+    lat: Math.round(loc.lat * CACHE_PRECISION) / CACHE_PRECISION,
+    lng: Math.round(loc.lng * CACHE_PRECISION) / CACHE_PRECISION,
+    city: loc.city
+  }
+  try {
+    localStorage.setItem('hf_user_location', JSON.stringify(coarse))
+  } catch (e) {
+    console.warn('[GPS] Failed to cache location', e)
+  }
+}
+
+export const userLocation = ref<LatLng | null>(getCachedLocation())
+/**
+ * Direction of travel from GPS (degrees from true north) and speed (m/s), when the
+ * device reports them. Heading is null while standing still. Used by Explore's
+ * navigation mode to turn the map the way the user is moving.
+ */
+export interface Course {
+  heading: number | null
+  speed: number | null
+  accuracy: number | null
+  /** Where this fix was taken (null before the first fix). */
+  lat: number | null
+  lng: number | null
+  at: number
+}
+export const userCourse = ref<Course>({ heading: null, speed: null, accuracy: null, lat: null, lng: null, at: 0 })
 const locationAttemptFinished = ref(!!userLocation.value)
 const isLocating = ref(false)
 const hasAutoCentered = ref(false)
 let locationWatchId: string | null = null
+// Battery-saving by default. The Explore map switches to high accuracy while it
+// is on screen so following / nearby pop-ups keep up with a moving user.
+let highAccuracy = false
 
 // Throttling state for geocoding
 const lastGeocodeTime = ref(0)
@@ -36,6 +71,73 @@ const GEOCODE_THROTTLE_MS = 60000 // 1 minute
  * Shared Location Logic
  */
 export function useLocation() {
+
+  const beginWatch = async (): Promise<void> => {
+    const modeUsed = highAccuracy
+    locationWatchId = await Geolocation.watchPosition(
+      modeUsed
+        ? { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+        : {
+            enableHighAccuracy: false, // 🔋 Major battery save & ANR mitigation
+            maximumAge: 60000,         // Relax to 1 minute cache
+            timeout: 15000
+          },
+      (pos, err) => {
+        if (!locationAttemptFinished.value) {
+          locationAttemptFinished.value = true
+        }
+
+        if (err || !pos) {
+          console.warn('[GPS] Watch feedback error', err)
+          return
+        }
+
+        const newLoc = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          city: userLocation.value?.city
+        }
+        userLocation.value = newLoc
+        cacheLocation(newLoc)
+        const { heading, speed, accuracy } = pos.coords
+        userCourse.value = {
+          heading: typeof heading === 'number' && Number.isFinite(heading) ? heading : null,
+          speed: typeof speed === 'number' && Number.isFinite(speed) ? speed : null,
+          accuracy: typeof accuracy === 'number' && Number.isFinite(accuracy) ? accuracy : null,
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          at: Date.now(),
+        }
+
+        // Optional: resolve city name (THROTTLED)
+        const now = Date.now()
+        if (now - lastGeocodeTime.value > GEOCODE_THROTTLE_MS) {
+          lastGeocodeTime.value = now
+          reverseGeocode(pos.coords.latitude, pos.coords.longitude)
+        }
+      }
+    )
+    // The mode was switched while the watch was being registered: redo it
+    if (modeUsed !== highAccuracy) {
+      await Geolocation.clearWatch({ id: locationWatchId })
+      locationWatchId = null
+      await beginWatch()
+    }
+  }
+
+  /** Switch between high-accuracy (moving, map on screen) and battery-saving updates. */
+  const setHighAccuracy = async (enabled: boolean) => {
+    if (highAccuracy === enabled) return
+    highAccuracy = enabled
+    if (!locationWatchId) return // not watching yet: startWatching will use the new mode
+    try {
+      await Geolocation.clearWatch({ id: locationWatchId })
+      locationWatchId = null
+      await beginWatch()
+    } catch (e) {
+      console.warn('[GPS] Failed to switch accuracy mode', e)
+    }
+  }
 
   const startWatching = async () => {
     if (locationWatchId) return; // Prevent multiple watchers
@@ -66,46 +168,14 @@ export function useLocation() {
             city: userLocation.value?.city
           }
           userLocation.value = newLoc
-          localStorage.setItem('hf_user_location', JSON.stringify(newLoc))
+          cacheLocation(newLoc)
           locationAttemptFinished.value = true
         }
       }).catch(err => {
          console.warn("[GPS] getCurrentPosition failed, watch will take over", err)
       })
 
-      // Continuous watching (relaxed to passive cellular/wifi updates instead of continuous hardware GPS blocks)
-      locationWatchId = await Geolocation.watchPosition(
-        {
-          enableHighAccuracy: false, // 🔋 Major battery save & ANR mitigation
-          maximumAge: 60000,         // Relax to 1 minute cache
-          timeout: 15000
-        },
-        (pos, err) => {
-          if (!locationAttemptFinished.value) {
-            locationAttemptFinished.value = true
-          }
-
-          if (err || !pos) {
-            console.warn('[GPS] Watch feedback error', err)
-            return
-          }
-
-          const newLoc = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            city: userLocation.value?.city
-          }
-          userLocation.value = newLoc
-          localStorage.setItem('hf_user_location', JSON.stringify(newLoc))
-          
-          // Optional: resolve city name (THROTTLED)
-          const now = Date.now()
-          if (now - lastGeocodeTime.value > GEOCODE_THROTTLE_MS) {
-            lastGeocodeTime.value = now
-            reverseGeocode(pos.coords.latitude, pos.coords.longitude)
-          }
-        }
-      )
+      await beginWatch()
     } catch (e) {
       console.error('[GPS] Location acquisition failed', e)
       locationAttemptFinished.value = true
@@ -132,7 +202,7 @@ export function useLocation() {
           data.address?.town ||
           data.address?.municipality ||
           data.address?.state
-        localStorage.setItem('hf_user_location', JSON.stringify(userLocation.value))
+        cacheLocation(userLocation.value)
       }
     } catch (e) {
       console.warn('[GPS] Reverse geocoding failed', e)
@@ -152,6 +222,7 @@ export function useLocation() {
     isLocating,
     hasAutoCentered,
     startWatching,
-    stopWatching
+    stopWatching,
+    setHighAccuracy
   }
 }

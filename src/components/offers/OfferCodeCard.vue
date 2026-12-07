@@ -82,6 +82,7 @@ import { IonButton, IonIcon, IonSpinner, toastController } from '@ionic/vue'
 import { pricetagOutline, sparkles, lockClosedOutline, ticketOutline, logInOutline, logoInstagram, logoTiktok, logoFacebook, checkmarkCircle } from 'ionicons/icons'
 import QRCode from 'qrcode'
 import { supabase } from '@/plugins/supabaseClient'
+import { isMemberSession } from '@/utils/guestAwareness'
 import router from '@/router'
 import { isDonor } from '@/composables/useSubscriptionStatus'
 import { presentProPaywall } from '@/utils/proPaywall'
@@ -110,8 +111,9 @@ async function load() {
 // Per-user state (free redemptions left?) — only known once signed in.
 async function loadStatus() {
   const { data: { session } } = await supabase.auth.getSession()
-  signedIn.value = !!session
-  if (!session) return
+  // A guest (anonymous scan session) is treated like a visitor
+  signedIn.value = isMemberSession(session)
+  if (!signedIn.value) return
   await Promise.all(offers.value.map(async o => {
     status.value[o.id] = (await OfferService.getMyStatus(o.id)) ?? undefined
   }))
@@ -186,7 +188,7 @@ watch(() => props.locationId, load, { immediate: true })
 // Keep the button label right after logging in/out.
 const { data: authSub } = supabase.auth.onAuthStateChange((_e, session) => {
   const was = signedIn.value
-  signedIn.value = !!session
+  signedIn.value = isMemberSession(session)
   if (was !== signedIn.value) loadStatus()
 })
 onBeforeUnmount(() => authSub.subscription.unsubscribe())
@@ -198,7 +200,7 @@ function formatDate(iso: string) {
 async function reveal(offer: LocationOffer) {
   messages.value[offer.id] = undefined
   const { data: { session } } = await supabase.auth.getSession()
-  if (!session) {
+  if (!isMemberSession(session)) {
     router.push({ path: '/login', query: { redirect: router.currentRoute.value.fullPath } })
     return
   }

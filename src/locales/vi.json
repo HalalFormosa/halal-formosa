@@ -1,4 +1,61 @@
 {
+  "guestScan": {
+    "notice": "Chưa đăng nhập: {guest}. Đã đăng nhập: {free}. Pro: không giới hạn.",
+    "perDay": "{n} lượt quét mỗi ngày",
+    "signInTitle": "Đăng nhập để quét thêm",
+    "signInButton": "Đăng nhập",
+    "limitReached": "Bạn đã dùng hết lượt quét miễn phí hôm nay. Đăng nhập để quét thêm."
+  },
+  "tabTour": {
+    "search": {
+      "barTitle": "Tìm sản phẩm",
+      "barBody": "Nhập tên sản phẩm hoặc số mã vạch để kiểm tra tình trạng Halal.",
+      "filterTitle": "Thu hẹp kết quả",
+      "filterBody": "Lọc theo cửa hàng, danh mục hoặc tình trạng Halal, và sắp xếp danh sách.",
+      "barcodeTitle": "Quét mã vạch",
+      "barcodeBody": "Kiểm tra sản phẩm đóng gói ngay lập tức."
+    },
+    "explore": {
+      "searchTitle": "Tìm địa điểm",
+      "searchBody": "Tìm một địa điểm, khu vực hoặc loại món ăn.",
+      "locateTitle": "Tìm vị trí của bạn",
+      "locateBody": "Chạm một lần để tìm và theo dõi vị trí của bạn. Chạm lần nữa để vào chế độ dẫn đường: bản đồ nghiêng và xoay theo hướng bạn di chuyển, và bạn có thể chọn biểu tượng bản đồ. Chạm lần thứ ba để dừng.",
+      "viewTitle": "Bản đồ hoặc danh sách",
+      "viewBody": "Chuyển giữa bản đồ và danh sách địa điểm."
+    },
+    "trip": {
+      "searchTitle": "Tìm chuyến đi",
+      "searchBody": "Tìm theo chuyến đi, điểm đến hoặc chủ đề.",
+      "filterTitle": "Lọc và sắp xếp",
+      "filterBody": "Chọn danh mục hoặc thành phố, và sắp xếp theo Mới hoặc Hot.",
+      "cardTitle": "Ai tổ chức chuyến đi",
+      "cardBody": "Mỗi chuyến đi cho biết đơn vị cung cấp. Đối tác chính thức có nhãn Đối tác chính thức."
+    },
+    "store": {
+      "testingTitle": "Cửa hàng đang là bản thử nghiệm",
+      "testingBody": "Cửa hàng đang thử nghiệm. Vui lòng chưa mua hàng thật.",
+      "searchTitle": "Xem cửa hàng",
+      "searchBody": "Tìm món đồ từ các cửa hàng cộng đồng của chúng tôi.",
+      "actionsTitle": "Giỏ hàng và trò chuyện",
+      "actionsBody": "Giỏ hàng của bạn ở đây, cùng với các cuộc trò chuyện với cửa hàng."
+    }
+  },
+  "tour": {
+    "stepLabel": "Bước {n}/3",
+    "stepOf": "Bước {n}/{total}",
+    "next": "Tiếp",
+    "skip": "Bỏ qua hướng dẫn",
+    "gotIt": "Đã hiểu",
+    "homeTitle": "Quét nhãn đầu tiên của bạn",
+    "homeBody": "Chạm vào đây để kiểm tra thành phần trong vài giây.",
+    "photoTitle": "Chụp ảnh",
+    "photoBody": "Hướng máy ảnh vào danh sách thành phần trên bao bì rồi nhấn nút chụp.",
+    "verdictTitle": "Ý nghĩa của các màu",
+    "verdictHalal": "Halal: Đã xác minh halal.",
+    "verdictMuslimFriendly": "Thân thiện với người Hồi giáo: Không thấy thành phần haram. Chưa được chứng nhận chính thức.",
+    "verdictSyubhah": "Chạng vạng: Đáng ngờ. Hãy kiểm tra trước khi mua.",
+    "verdictHaram": "Haram: Có chứa thành phần haram."
+  },
   "common": {
     "or": "HOẶC",
     "underConstruction": "Đang xây dựng",
@@ -116,6 +173,8 @@
     "loggingIn": "Đang đăng nhập...",
     "continueWithGoogle": "Tiếp tục với Google",
     "continueWithLine": "Tiếp tục với LINE",
+    "continueWithEmail": "Tiếp tục với email",
+    "byContinuing": "Bằng việc tiếp tục, bạn đồng ý với {privacy} và {terms} của chúng tôi.",
     "agreeToTerms": "Tôi đồng ý với {privacy} và {terms}",
     "privacyPolicy": "Chính sách quyền riêng tư",
     "termsOfService": "Điều khoản dịch vụ",
@@ -131,7 +190,32 @@
     "confirmPassword": "Xác nhận mật khẩu",
     "signUpSuccessTitle": "Đăng ký thành công",
     "signUpSuccessMessage": "Vui lòng kiểm tra email để xác nhận tài khoản trước khi đăng nhập.",
-    "invalidCredentials": "Email hoặc mật khẩu đó có vẻ không đúng. Hãy thử lại hoặc đặt lại mật khẩu của bạn."
+    "invalidCredentials": "Email hoặc mật khẩu đó có vẻ không đúng. Hãy thử lại hoặc đặt lại mật khẩu của bạn.",
+    "gate": {
+      "scanLoginTitle": "Đăng nhập để quét thành phần",
+      "scanSignUpTitle": "Tạo tài khoản để quét",
+      "scanSubtitle": "Không đọc được nhãn? Hướng camera vào danh sách thành phần và xem trạng thái Halal chỉ trong vài giây.",
+      "orUseEmail": "hoặc dùng email"
+    },
+    "verifyEmail": {
+      "title": "Kiểm tra email của bạn",
+      "message": "Chúng tôi đã gửi mã đến {email}. Nhập mã tại đây để hoàn tất đăng ký.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "Mã xác minh",
+      "verify": "Xác minh và tiếp tục",
+      "resend": "Gửi mã mới",
+      "resendIn": "Gửi mã mới sau {seconds} giây",
+      "resent": "Đã gửi mã mới. Hãy kiểm tra hộp thư đến và thư rác.",
+      "linkHint": "Bạn cũng có thể nhấn vào liên kết trong email.",
+      "invalidCode": "Mã này không đúng. Hãy kiểm tra lại hoặc gửi mã mới.",
+      "notConfirmed": "Email của bạn chưa được xác nhận.",
+      "enterCode": "Nhập mã"
+    },
+    "passwordRules": {
+      "length": "Ít nhất {min} ký tự",
+      "notCommon": "Không phải mật khẩu phổ biến (như 12345678)",
+      "weak": "Mật khẩu này quá dễ đoán. Hãy thử mật khẩu dài hơn, hoặc kết hợp chữ và số."
+    }
   },
   "updatePassword": {
     "subtitle": "Vui lòng nhập mật khẩu mạnh để bảo mật tài khoản của bạn.",
@@ -236,8 +320,20 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "Lý do",
+      "whatToDo": "Nên làm gì",
+      "syubhahAction": "Tìm logo halal trên bao bì, hoặc hỏi cửa hàng trước khi mua.",
+      "haramAction": "Tốt nhất là bỏ qua sản phẩm này.",
+      "readAbout": "Đọc về {name}",
+      "generic": "Được đánh dấu vì nhãn ghi {names}."
+    },
     "title": "Quét thành phần",
     "todayScans": "Số lần quét hôm nay: {used} / {total}",
+    "firstScan": {
+      "title": "Đã quét lần đầu",
+      "message": "Tuyệt vời! Hãy thử với nhãn tiếp theo mà bạn không đọc được."
+    },
     "help": "Nó hoạt động như thế nào",
     "tips": {
       "title": "Lời khuyên: Cách quét chính xác",
@@ -339,7 +435,6 @@
       }
     },
     "toast": {
-      "ok": "✅Thành phần được chiết xuất!",
       "error": "Đã xảy ra lỗi.",
       "copied": "Đã sao chép vào bảng nhớ tạm"
     },
@@ -520,6 +615,18 @@
     "campusRadiusTitle": "{name} Khuôn viên thân thiện với người Hồi giáo",
     "walkingRadius": "3 km (~40 phút đi bộ)",
     "userLocationTitle": "bạn đang ở đây",
+    "navModeSwitching": "Đang chuyển sang chế độ dẫn đường",
+    "navModeStart": "Bật chế độ dẫn đường",
+    "navModeExit": "Thoát chế độ dẫn đường",
+    "navIconTitle": "Biểu tượng bản đồ",
+    "navIcon": {
+      "arrow": "Mũi tên",
+      "dot": "Chấm",
+      "car": "Ô tô",
+      "scooter": "Xe máy",
+      "bike": "Xe đạp",
+      "walk": "Đi bộ"
+    },
     "locating": "Đang định vị bạn...",
     "gettingFix": "Đang sửa chữa...",
     "searchWait": "Vui lòng chờ...",
@@ -583,10 +690,17 @@
     "loadingMoreNews": "Đang tải thêm tin tức..."
   },
   "settings": {
+    "replayTour": "Xem lại hướng dẫn",
     "title": "Cài đặt",
     "appearance": "Vẻ bề ngoài",
     "privacy": "Sự riêng tư",
     "darkMode": "Chế độ tối",
+    "mapColor": "Màu bản đồ",
+    "mapColorAuto": "Tự động (tối sau khi mặt trời lặn)",
+    "mapColorApp": "Giống ứng dụng",
+    "mapColorLight": "Luôn sáng",
+    "mapColorDark": "Luôn tối",
+    "mapColorNote": "Thay đổi trên bản đồ sẽ hiển thị khi bạn mở lại ứng dụng.",
     "publicProfile": "Hồ sơ công khai",
     "publicProfileNote": "Tên của bạn sẽ được hiển thị trên bảng xếp hạng và trên nội dung bạn đã đóng góp (sản phẩm, địa điểm, tin tức, v.v.).",
     "showLastSeen": "Hiển thị trạng thái hoạt động cuối cùng",
@@ -707,6 +821,10 @@
       "bio": "Tiểu sử",
       "bioPlaceholder": "Viết tiểu sử ngắn...",
       "consentTitle": "Tôi hiểu rằng:",
+      "quickSetupTitle": "Sắp xong rồi",
+      "quickSetupSubtitle": "Chỉ một bước ngắn nữa thôi.",
+      "quickSetupLaterHint": "Bạn có thể thêm ảnh, giới thiệu và thông tin khác sau trong Chỉnh sửa hồ sơ.",
+      "quickSetupContinue": "Tiếp tục",
       "consentContent1": "Ngày sinh, quốc tịch và giới tính chỉ được sử dụng cho số liệu thống kê ẩn danh và không bao giờ được chia sẻ công khai.",
       "consentContent2": "Tiểu sử của tôi có thể hiển thị công khai nếu tôi bật \"Hiển thị tên của tôi trên bảng xếp hạng\" trong Cài đặt.",
       "save": "Cứu",
@@ -917,7 +1035,6 @@
     "update": "Cập nhật",
     "submitting": "Đang gửi sản phẩm...",
     "submitSuccess": "Sản phẩm đã được gửi thành công!",
-    "ocrSuccess": "✅ Thành phần được chiết xuất thành công!",
     "errors": {
       "loginRequired": "Bạn phải đăng nhập để gửi sản phẩm.",
       "nameRequired": "Tên sản phẩm là bắt buộc.",
@@ -1080,7 +1197,38 @@
     "needsPermission": "Cần quyền truy cập la bàn để hiển thị hướng.",
     "enableButton": "Bật La Bàn",
     "error": "Không thể khởi tạo la bàn.",
-    "facing": "Bạn đang đối mặt với Qibla"
+    "facing": "Bạn đang đối mặt với Qibla",
+    "turnRight": "Xoay phải {deg}°",
+    "turnLeft": "Xoay trái {deg}°",
+    "locating": "Đang tìm vị trí của bạn…",
+    "locationError": "Chúng tôi cần vị trí của bạn để tính hướng Qibla.",
+    "retry": "Thử lại",
+    "denied": "Quyền truy cập chuyển động bị từ chối. Hãy cho phép trong Cài đặt, hoặc dùng mặt trời trên mặt la bàn để tìm hướng Qibla.",
+    "manualHint": "Không phát hiện la bàn. Kéo mặt la bàn cho đến khi biểu tượng mặt trời chỉ vào mặt trời thật.",
+    "manualNoSun": "Không phát hiện la bàn. Hãy quay về hướng {deg}° tính từ phía bắc bằng bản đồ hoặc mốc địa hình.",
+    "distance": "Khoảng cách đến Kaaba",
+    "correction": "Hiệu chỉnh từ",
+    "accuracy": "Độ chính xác la bàn",
+    "accHigh": "Cao",
+    "accMedium": "Trung bình",
+    "accLow": "Thấp",
+    "location": "Vị trí",
+    "locGps": "GPS ±{m} m",
+    "locCached": "Vị trí gần nhất",
+    "calibrateTitle": "Hiệu chỉnh la bàn",
+    "calibrateBody": "Di chuyển điện thoại theo hình số 8 vài lần, tránh xa kim loại và nam châm.",
+    "dismiss": "Xong",
+    "sunCheck": "Kiểm tra bằng mặt trời: mặt trời trên mặt la bàn phải chỉ vào mặt trời thật. Nếu không, hãy tránh xa kim loại hoặc nam châm.",
+    "tip": "Để chính xác nhất, hãy tháo ốp lưng có nam châm và tránh xa kim loại, loa và ô tô.",
+    "dialLabel": "La bàn Qibla",
+    "refresh": "Làm mới la bàn",
+    "tapToStart": "Chạm vào bất kỳ đâu để bật la bàn",
+    "arButton": "Chế độ AR",
+    "arTitle": "Qibla AR",
+    "arMatHint": "Trải thảm cầu nguyện theo hướng mũi tên",
+    "arCameraError": "không dùng được camera",
+    "arMakkah": "Makkah",
+    "arClose": "Đóng"
   },
   "savedItems": {
     "freeTier": "Sử dụng bậc miễn phí",
