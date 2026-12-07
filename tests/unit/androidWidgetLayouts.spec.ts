@@ -21,8 +21,9 @@ describe('Android widget layouts', () => {
   })
 
   it.each(layouts)('%s only uses views a widget can show', (file) => {
-    const xml = readFileSync(join(dir, file), 'utf-8').replace(/<!--[\s\S]*?-->/g, '')
-    const tags = [...xml.matchAll(/<([A-Za-z][\w.]*)/g)].map((m) => m[1])
+    const xml = readFileSync(join(dir, file), 'utf-8')
+    // Comments are matched first, so a tag mentioned inside one is skipped.
+    const tags = [...xml.matchAll(/<!--[\s\S]*?-->|<([A-Za-z][\w.]*)/g)].flatMap((m) => m[1] ?? [])
     expect(tags.filter((t) => !ALLOWED.has(t))).toEqual([])
   })
 })
