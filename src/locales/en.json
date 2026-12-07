@@ -233,6 +233,8 @@
     }
   },
   "auth": {
+    "signingIn": "Signing you in…",
+    "signInFailed": "We couldn't sign you in. Please try again.",
     "login": "Login",
     "loginSubtitle": "Please login to continue using our app.",
     "email": "Email",

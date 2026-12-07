@@ -449,6 +449,8 @@
     }
   },
   "auth": {
+    "signingIn": "Sedang masuk…",
+    "signInFailed": "Gagal masuk. Silakan coba lagi.",
     "login": "Masuk",
     "loginSubtitle": "Silakan masuk untuk melanjutkan penggunaan aplikasi.",
     "email": "Email",

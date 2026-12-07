@@ -12,7 +12,8 @@ import { Browser } from '@capacitor/browser'
 import { supabase, readStoredSession, recoverUnexpectedSignOut, takeAuthDiagnostics } from '@/plugins/supabaseClient'
 import { getMyPrivateProfile } from '@/services/PrivateProfileService'
 import { isDeviceOnline, onConnectivityRestored } from '@/utils/connectivity'
-import { completeLineLogin } from '@/composables/useLineLogin'
+import { completeAuthCallback } from '@/services/authCallback'
+import { holdSignInUntil } from '@/composables/useSignInProgress'
 import { initLevelPlay } from '@/lib/levelplay'
 import { i18n, initialLocaleReady } from '@/i18n'
 import '@ionic/vue/css/core.css'
@@ -557,11 +558,11 @@ supabase.auth.onAuthStateChange(async (event, session) => {
         // ✅ redirect IMMEDIATELY (don’t wait for RevenueCat/network)
         if (['/login', '/signup'].includes(router.currentRoute.value.path)) {
             const rawRedirect = router.currentRoute.value.query.redirect
-            router.replace(
+            holdSignInUntil(router.replace(
                 typeof rawRedirect === 'string' && rawRedirect.trim()
                     ? rawRedirect
                     : '/profile'
-            )
+            ))
         }
 
         // ✅ do the rest AFTER redirect (non-blocking)
@@ -678,7 +679,9 @@ const handleDeepLink = async (url: string, isColdBoot = false) => {
     try {
         const path = deepLinkToPath(url);
 
-        if (path && path !== '/') {
+        // myapp://callback is not a page: pushing it would move the app off /login before
+        // SIGNED_IN can redirect from there.
+        if (path && path !== '/' && !url.startsWith('myapp://callback')) {
             await router.isReady();
             console.log('➡️ [DeepLink] Navigating to:', path);
             if (isColdBoot) {
@@ -690,35 +693,8 @@ const handleDeepLink = async (url: string, isColdBoot = false) => {
 
         // Handle OAuth callback
         if (url.startsWith('myapp://callback') || url.includes('/callback')) {
-            const urlObj = new URL(url);
-            const hash = urlObj.hash.substring(1);
-            const params = new URLSearchParams(hash);
-            const access_token = params.get('access_token');
-            const refresh_token = params.get('refresh_token');
-            if (access_token && refresh_token) {
-                supabase.auth.setSession({ access_token, refresh_token });
-                console.log('🔐 [DeepLink] OAuth session restored.');
-            }
-
-            // LINE login bounces back here as myapp://callback?code=...&state=...
-            // (see LineNativeCallbackView.vue) since LINE can't redirect to a
-            // custom scheme directly.
-            const lineCode = urlObj.searchParams.get('code');
-            const lineState = urlObj.searchParams.get('state');
-            const lineError = urlObj.searchParams.get('error');
-            if (lineCode && lineState) {
-                completeLineLogin(lineCode, lineState, { native: true })
-                    .then(async (redirectPath) => {
-                        console.log('🔐 [DeepLink] LINE session restored.');
-                        await router.isReady();
-                        router.push(redirectPath);
-                    })
-                    .catch((err) => {
-                        console.warn('⚠️ [DeepLink] LINE login failed:', err);
-                    });
-            } else if (lineError) {
-                console.warn('⚠️ [DeepLink] LINE login cancelled/error:', lineError);
-            }
+            // Not awaited: the in-app browser must close while the sign-in runs.
+            completeAuthCallback(url, router);
 
             if (Capacitor.isNativePlatform()) {
                 Browser.close().catch(e => console.warn('Failed to close browser:', e));

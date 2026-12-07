@@ -16,6 +16,8 @@
       </div>
     </div>
 
+    <SignInOverlay />
+
     <!-- 🎁 Global Subtle Reward Toast -->
     <Transition name="reward-toast" :duration="{ enter: 0, leave: 500 }">
       <div v-if="rewardOpen" class="reward-overlay">
@@ -148,6 +150,7 @@
 </template>
 
 <script setup lang="ts">
+import SignInOverlay from '@/components/SignInOverlay.vue';
 import { IonApp, IonRouterOutlet, IonAlert, IonButton, IonProgressBar, IonAvatar, IonSpinner, IonModal, IonContent, IonIcon, alertController } from '@ionic/vue';
 import { navigateOutline } from 'ionicons/icons';
 import { onMounted, ref, computed, defineAsyncComponent } from 'vue';
