@@ -1,18 +1,20 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import en from '@/locales/en.json'
-import zh from '@/locales/zh.json'
-import id from '@/locales/id.json'
+
+const load = (l: string) => JSON.parse(readFileSync(join(__dirname, `../../src/locales/${l}.json`), 'utf8'))
+const en = load('en')
+const zh = load('zh')
+const id = load('id')
 
 type Tree = { [k: string]: string | Tree }
 const flat = (o: Tree, prefix = ''): Record<string, string> =>
   Object.entries(o).reduce((acc, [k, v]) => (typeof v === 'string' ? { ...acc, [prefix + k]: v } : { ...acc, ...flat(v, prefix + k + '.') }), {} as Record<string, string>)
 const placeholders = (s: string) => (s.match(/\{[a-zA-Z]+\}/g) ?? []).sort().join(',')
 
-const E = flat((en as unknown as { discover: Tree }).discover)
-const Z = flat((zh as unknown as { discover: Tree }).discover)
-const I = flat((id as unknown as { discover: Tree }).discover)
+const E = flat((en as { discover: Tree }).discover)
+const Z = flat((zh as { discover: Tree }).discover)
+const I = flat((id as { discover: Tree }).discover)
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => {

@@ -17,6 +17,7 @@ vi.mock('@ionic/vue', async () => {
   })
   mod.onIonViewWillEnter = (fn: () => void) => onMounted(fn)
   mod.onIonViewDidEnter = () => {}
+  mod.onIonViewWillLeave = () => {}
   mod.popoverController = { dismiss: vi.fn() }
   mod.useIonRouter = () => ({ navigate: vi.fn() })
   return mod
@@ -36,6 +37,10 @@ vi.mock('@/components/AppHeader.vue', () => ({ default: { template: '<div />' } 
 vi.mock('@/components/AuditHistoryLog.vue', () => ({ default: { template: '<div class="audit" />' } }))
 vi.mock('@/components/StoreLogoBar.vue', () => ({ default: { template: '<div />' } }))
 vi.mock('@/components/SaveLimitSheet.vue', () => ({ default: { template: '<div />' } }))
+vi.mock('@/components/SaveProductSheet.vue', () => ({ default: { template: '<div />' } }))
+vi.mock('@/components/discover/LoveButton.vue', () => ({ default: { template: '<div />' } }))
+vi.mock('@/composables/useLoves', () => ({ useLoves: () => ({ seed: vi.fn(), stateOf: () => ({ loved: false, count: 0 }), toggle: vi.fn() }) }))
+vi.mock('@/composables/useDiscoveryQuest', () => ({ useDiscoveryQuest: () => ({ startDwell: vi.fn(), cancelDwell: vi.fn() }) }))
 vi.mock('@/components/ads/HouseAdNativeCard.vue', () => ({ default: { template: '<div />' } }))
 vi.mock('@/views/add-product/AddProductView.vue', () => ({ default: { template: '<div />' } }))
 vi.mock('@/composables/userProfile', () => ({ userRole: ref('') }))
