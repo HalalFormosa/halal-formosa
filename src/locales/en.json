@@ -3729,5 +3729,59 @@
       "Russia": "Spiritual Administration of Muslims of Russia",
       "Singapore": "Majlis Ugama Islam Singapura"
     }
+  },
+  "discover": {
+    "mode": {
+      "label": "Search mode",
+      "discover": "Discover",
+      "browse": "Browse",
+      "browseCount": "Browse · {count} results"
+    },
+    "quest": {
+      "eyebrow": "TODAY'S DISCOVERY",
+      "moreFor": "{n} more for +{xp} XP",
+      "done": "All done for today",
+      "title": "{n} products discovered",
+      "how": "Open a product and look for a few seconds. Each product counts once a day.",
+      "step": "Discover {n}",
+      "limit": "Up to 20 XP a day. Resets at midnight, Taipei time.",
+      "guest": "Sign in to earn XP. Guests can still browse.",
+      "keepGoing": "Keep discovering",
+      "complete": "{n} products discovered today",
+      "completeBody": "You earned {xp} XP. Come back tomorrow for more.",
+      "xpChip": "+{xp} XP"
+    },
+    "post": {
+      "at": "at {store}",
+      "addedBy": "added by {name}",
+      "why": "Why?",
+      "doubleTapHint": "Double-tap to love"
+    },
+    "love": {
+      "add": "Love",
+      "remove": "Remove love",
+      "added": "Added to Loved",
+      "seeAll": "See all",
+      "error": "Couldn't update. Try again."
+    },
+    "save": {
+      "usage": "{used} of {limit} free",
+      "usageLabel": "Saved items",
+      "proLine": "Halal Formosa Pro saves without limit. Loving is always free.",
+      "createFolder": "Create folder",
+      "saved": "Saved",
+      "done": "Done"
+    },
+    "loved": {
+      "tab": "Loved · {count}",
+      "foldersTab": "Folders · {count}",
+      "intro": "Everything you loved, newest first. Free and unlimited.",
+      "empty": "Nothing loved yet. Double-tap a product in Discover."
+    },
+    "feed": {
+      "error": "Couldn't load products.",
+      "empty": "No products to show yet.",
+      "retry": "Try again"
+    }
   }
 }

@@ -1711,3 +1711,7 @@ ion-toast.first-scan-toast::part(message) {
     font-size: 0.85rem;
     color: var(--ion-color-medium);
 }
+
+/* Discover: "Added to Loved" toast, heart and "See all" in carrot (never red). */
+ion-toast.love-added-toast { --button-color: var(--ion-color-carrot); }
+ion-toast.love-added-toast::part(icon) { color: var(--ion-color-carrot); }

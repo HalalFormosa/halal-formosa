@@ -1,0 +1,91 @@
+import { supabase } from '@/plugins/supabaseClient'
+import type {
+  DiscoverPost, DiscoveryProgress, DiscoveryResult, FeedSurface, LovedProduct,
+} from '@/types/Discover'
+
+export const DISCOVER_PAGE_SIZE = 20
+export const LOVED_PAGE_SIZE = 50
+export const DISCOVERY_MILESTONES = [3, 6, 10] as const
+/** A product counts as discovered after its details have been open this long. */
+export const DISCOVERY_DWELL_MS = 3000
+
+/** The Asia/Taipei calendar date as yyyymmdd. Seeds the feed order so it is stable for the whole day. */
+export function taipeiSeed(now: Date = new Date()): number {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+  return Number(parts.replace(/-/g, ''))
+}
+
+function toPost(r: any): DiscoverPost {
+  return {
+    id: r.id, barcode: r.barcode, name: r.name, status: r.status, photoFrontUrl: r.photo_front_url ?? null,
+    categoryName: r.category_name ?? null, partnerTier: r.partner_tier ?? null,
+    loveCount: r.love_count ?? 0, viewCount: r.view_count ?? 0, createdAt: r.created_at,
+    storeNames: r.store_names ?? [], contributorName: r.contributor_name ?? null,
+    contributorIsAlias: r.contributor_is_alias === true, viewerLoved: r.viewer_loved === true, viewerSaved: r.viewer_saved === true,
+  }
+}
+
+export async function fetchDiscoverFeed(page: number, seed: number): Promise<DiscoverPost[]> {
+  const { data, error } = await supabase.rpc('discover_feed', {
+    p_limit: DISCOVER_PAGE_SIZE, p_offset: page * DISCOVER_PAGE_SIZE, p_seed: seed,
+  })
+  if (error) throw new Error(error.message)
+  return (data ?? []).map(toPost)
+}
+
+/** Loves or unloves. Resolves to the product's new public love count; rejects with the server's code as the message. */
+export async function setProductLove(productId: string, loved: boolean, surface: FeedSurface | 'details' = 'details'): Promise<number> {
+  const { data, error } = await supabase.rpc('set_product_love', { p_product_id: productId, p_loved: loved, p_surface: surface })
+  if (error) throw new Error(error.message)
+  return data as number
+}
+
+export async function fetchLovedProducts(page: number): Promise<LovedProduct[]> {
+  const { data, error } = await supabase.rpc('my_loved_products', { p_limit: LOVED_PAGE_SIZE, p_offset: page * LOVED_PAGE_SIZE })
+  if (error) throw new Error(error.message)
+  return (data ?? []).map((r: any) => ({
+    id: r.id, barcode: r.barcode, name: r.name, status: r.status, photoFrontUrl: r.photo_front_url ?? null,
+    loveCount: r.love_count ?? 0, lovedAt: r.loved_at,
+  }))
+}
+
+export async function recordProductDiscovery(productId: string): Promise<DiscoveryResult> {
+  const { data, error } = await supabase.rpc('record_product_discovery', { p_product_id: productId })
+  if (error) throw new Error(error.message)
+  return {
+    countToday: data?.count_today ?? 0, awardedNow: data?.awarded_now ?? 0, milestonesHit: data?.milestones_hit ?? [],
+    isNew: data?.new === true, guest: data?.guest === true,
+  }
+}
+
+export async function getDiscoveryProgress(): Promise<DiscoveryProgress> {
+  try {
+    const { data, error } = await supabase.rpc('discovery_progress_today')
+    if (error || !data) return { countToday: 0, milestonesHit: [] }
+    return { countToday: data.count_today ?? 0, milestonesHit: data.milestones_hit ?? [] }
+  } catch {
+    return { countToday: 0, milestonesHit: [] }
+  }
+}
+
+let impressionsFlag: boolean | null = null
+export function resetImpressionsFlagCache() { impressionsFlag = null }
+
+/** Whether the owner has switched feed impression counting on (app_config). Read once per session; off on any error. */
+export async function isImpressionsEnabled(): Promise<boolean> {
+  if (impressionsFlag !== null) return impressionsFlag
+  try {
+    const { data, error } = await supabase.from('app_config').select('value').eq('key', 'discover_impressions_enabled').maybeSingle()
+    impressionsFlag = !error && data?.value === 'true'
+  } catch {
+    impressionsFlag = false
+  }
+  return impressionsFlag
+}
+
+export async function recordFeedImpressions(ids: string[], surface: FeedSurface): Promise<void> {
+  if (ids.length === 0) return
+  try {
+    await supabase.rpc('record_feed_impressions', { p_product_ids: ids, p_surface: surface })
+  } catch { /* non-critical */ }
+}

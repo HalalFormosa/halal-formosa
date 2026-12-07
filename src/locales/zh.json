@@ -3766,5 +3766,59 @@
       "not_a_draft": "此活動已送出。",
       "invalid_decision": "此決定無效。"
     }
+  },
+  "discover": {
+    "mode": {
+      "label": "搜尋模式",
+      "discover": "探索",
+      "browse": "瀏覽",
+      "browseCount": "瀏覽 · {count} 筆結果"
+    },
+    "quest": {
+      "eyebrow": "今日探索",
+      "moreFor": "再 {n} 個可得 +{xp} XP",
+      "done": "今天完成了",
+      "title": "已探索 {n} 項商品",
+      "how": "打開商品並停留幾秒。每項商品每天只計算一次。",
+      "step": "探索 {n} 項",
+      "limit": "每天最多 20 XP，於台北時間午夜重置。",
+      "guest": "登入即可賺取 XP。訪客仍可瀏覽。",
+      "keepGoing": "繼續探索",
+      "complete": "今天已探索 {n} 項商品",
+      "completeBody": "你獲得了 {xp} XP。明天再來吧。",
+      "xpChip": "+{xp} XP"
+    },
+    "post": {
+      "at": "於 {store}",
+      "addedBy": "由 {name} 新增",
+      "why": "為什麼？",
+      "doubleTapHint": "連點兩下即可喜愛"
+    },
+    "love": {
+      "add": "喜愛",
+      "remove": "取消喜愛",
+      "added": "已加入喜愛",
+      "seeAll": "查看全部",
+      "error": "無法更新，請再試一次。"
+    },
+    "save": {
+      "usage": "已用 {used} / {limit} 免費額度",
+      "usageLabel": "已收藏項目",
+      "proLine": "Halal Formosa Pro 可無限收藏。喜愛永遠免費。",
+      "createFolder": "建立資料夾",
+      "saved": "已收藏",
+      "done": "完成"
+    },
+    "loved": {
+      "tab": "喜愛 · {count}",
+      "foldersTab": "資料夾 · {count}",
+      "intro": "你喜愛的一切，最新的在前。免費且無限制。",
+      "empty": "還沒有喜愛的商品。在探索中連點兩下商品即可。"
+    },
+    "feed": {
+      "error": "無法載入商品。",
+      "empty": "目前沒有可顯示的商品。",
+      "retry": "再試一次"
+    }
   }
 }

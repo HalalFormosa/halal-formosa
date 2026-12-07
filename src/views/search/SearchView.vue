@@ -146,9 +146,21 @@
           ></button>
         </div>
 
+        <!-- Discover | Browse switch, between the search button and the filter button. Discover (the social-style
+             feed) is the default; typing a query or picking a filter flips to Browse, the classic results grid. -->
+        <div v-if="!searchExpanded" class="search-mode-switch" role="tablist" :aria-label="$t('discover.mode.label')">
+          <button role="tab" type="button" :aria-selected="searchMode === 'discover'" :class="{ active: searchMode === 'discover' }" @click="setSearchMode('discover', 'tap')">
+            {{ $t('discover.mode.discover') }}
+          </button>
+          <button role="tab" type="button" :aria-selected="searchMode === 'browse'" :class="{ active: searchMode === 'browse' }" @click="setSearchMode('browse', 'tap')">
+            {{ searchMode === 'browse' && hasActiveFilters ? $t('discover.mode.browseCount', { count: totalProductsCount }) : $t('discover.mode.browse') }}
+          </button>
+        </div>
+
         <div class="right-actions-group">
-          <!-- 📱 Grid/List Toggle -->
+          <!-- 📱 Grid/List Toggle (Browse only) -->
           <ion-button
+              v-if="searchMode === 'browse'"
               fill="clear"
               @click="toggleViewMode"
               class="classic-action-btn"
@@ -167,7 +179,11 @@
       </div>
 
       <div>
-        <div class="ion-padding search-results-wrap">
+        <div v-if="searchMode === 'discover'" class="discover-wrap">
+          <discover-feed ref="discoverFeedRef" :is-donor="isDonor" />
+        </div>
+
+        <div v-show="searchMode === 'browse'" class="ion-padding search-results-wrap">
 
           <!-- Skeleton loader -->
           <template v-if="loadingProducts && results.length === 0 && !showForYouGate">
@@ -570,13 +586,13 @@
       </div>
 
       <!-- When there are results but we’ve loaded them all -->
-      <ion-text v-if="allLoaded && results.length > 0" class="end-of-list">
+      <ion-text v-if="searchMode === 'browse' && allLoaded && results.length > 0" class="end-of-list">
         {{ $t('search.endOfList') }}
       </ion-text>
 
       <!-- bind the ref so we can disable/enable it -->
       <ion-infinite-scroll
-          v-if="!showForYouGate"
+          v-if="!showForYouGate && searchMode === 'browse'"
           ref="infiniteScroll"
           @ionInfinite="loadMore"
           threshold="100px"
@@ -605,7 +621,7 @@
            instead of ion-content stopping short before a footer's reserved
            row — the frosted-glass blur now actually has real scrolling
            content behind it to blur, not blank page background. -->
-      <div class="footer-count" slot="fixed">
+      <div v-show="searchMode === 'browse'" class="footer-count" slot="fixed">
         <small>
           {{ $t('search.showingResults', {count: results.length, total: totalProductsCount}) }}
         </small>
@@ -683,6 +699,8 @@ import { presentProPaywall } from '@/utils/proPaywall'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import HouseAdCard from '@/components/ads/HouseAdCard.vue'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
+import DiscoverFeed from '@/components/discover/DiscoverFeed.vue'
+import { useSearchMode } from '@/composables/useSearchMode'
 import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/useAdFallback'
 import {isDonor, refreshSubscriptionStatus} from "@/composables/useSubscriptionStatus";
 import {Purchases} from "@revenuecat/purchases-capacitor";
@@ -1022,6 +1040,9 @@ const hasActiveFilters = computed(() => {
       searchQuery.value.length > 0
   )
 })
+
+const discoverFeedRef = ref<InstanceType<typeof DiscoverFeed> | null>(null)
+const { searchMode, setSearchMode } = useSearchMode(hasActiveFilters, searchQuery)
 
 function clearAllFilters() {
   activeStores.value = []
@@ -1594,6 +1615,10 @@ const loadMore = async (event: Event) => {
 
 async function refreshList(event: CustomEvent) {
   try {
+    if (searchMode.value === 'discover') {
+      await discoverFeedRef.value?.reload()
+      return
+    }
     await nextTick()
     infiniteDisabled.value = false   // ✅ reactive instead of mutating prop
 
@@ -2752,4 +2777,9 @@ ion-header {
 .ion-palette-dark .meta-dot {
   color: #d1d5db !important;
 }
+
+.discover-wrap { padding-top: 66px; }
+.search-mode-switch { flex: 1; min-width: 0; display: flex; height: 44px; padding: 4px; box-sizing: border-box; border-radius: 22px; background: var(--ion-card-background, #fff); border: 1px solid rgba(0, 0, 0, 0.07); }
+.search-mode-switch button { flex: 1; min-width: 0; border: 0; border-radius: 18px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.search-mode-switch button.active { background: var(--ion-color-carrot); color: #000; font-weight: 700; }
 </style>
