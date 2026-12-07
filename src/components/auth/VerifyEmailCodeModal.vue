@@ -60,6 +60,7 @@ import { useI18n } from 'vue-i18n'
 import { supabase } from '@/plugins/supabaseClient'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { digitsOnly, arrivedAllAtOnce } from '@/composables/useAuthGate'
+import { beginSignIn, endSignIn, failSignIn } from '@/composables/useSignInProgress'
 
 const props = defineProps<{ isOpen: boolean; email: string }>()
 const emit = defineEmits<{ (e: 'close'): void; (e: 'verified'): void }>()
@@ -115,6 +116,8 @@ async function verify() {
   if (verifying.value || token.length < 6 || !props.email) return
   verifying.value = true
   errorMsg.value = ''
+  // A correct code signs the user in, and main.ts takes them on.
+  beginSignIn()
   try {
     // 'signup' checks the confirmation code; 'email' is the newer name for the same check.
     let { error } = await supabase.auth.verifyOtp({ email: props.email, token, type: 'signup' })
@@ -123,12 +126,18 @@ async function verify() {
       if (!retry.error) error = null
     }
     if (error) {
+      failSignIn()
       errorMsg.value = t('auth.verifyEmail.invalidCode')
       ActivityLogService.log('auth_email_code_failed', { error_message: error.message })
       return
     }
+    endSignIn()
     ActivityLogService.log('auth_email_code_verified', { method: 'email' })
     emit('verified')
+  } catch (e) {
+    failSignIn()
+    errorMsg.value = t('auth.signInFailed')
+    console.warn('[Auth] code check failed', e)
   } finally {
     verifying.value = false
   }

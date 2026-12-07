@@ -45,7 +45,7 @@
           <form @submit.prevent="login">
             <!-- Social login -->
             <div class="social-stack">
-              <button type="button" class="social-pill" @click="loginWithGoogle">
+              <button type="button" class="social-pill" @click="loginWithGoogle" :disabled="busy">
                 <ion-icon :icon="logoGoogle" />
                 <span>{{ $t('auth.continueWithGoogle') }}</span>
               </button>
@@ -54,11 +54,12 @@
                   type="button"
                   class="social-pill"
                   @click="loginWithApple"
+                  :disabled="busy"
               >
                 <ion-icon :icon="logoApple" />
                 <span>{{ $t('auth.continueWithApple') }}</span>
               </button>
-              <button type="button" class="social-pill" @click="loginWithLine">
+              <button type="button" class="social-pill" @click="loginWithLine" :disabled="busy">
                 <svg viewBox="0 0 24 24" width="22" height="22" xmlns="http://www.w3.org/2000/svg" fill="#06C755">
                   <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
                 </svg>
@@ -69,6 +70,7 @@
                   type="button"
                   class="social-pill"
                   @click="openEmailForm"
+                  :disabled="busy"
               >
                 <ion-icon :icon="mailOutline" />
                 <span>{{ $t('auth.continueWithEmail') }}</span>
@@ -131,7 +133,7 @@
                   expand="block"
                   color="carrot"
                   class="primary-btn"
-                  :disabled="loading || captchaLoading"
+                  :disabled="busy || captchaLoading"
               >
                 <ion-icon :icon="logInOutline" slot="start" v-if="!loading && !captchaLoading"></ion-icon>
                 {{ captchaLoading ? 'Verifying...' : (loading ? $t('auth.loggingIn') : $t('auth.login')) }}
@@ -233,6 +235,7 @@ import { useRecaptcha } from '@/composables/useRecaptcha'
 import { startLineLogin } from '@/composables/useLineLogin'
 import { useAuthGate, saveAppleName } from '@/composables/useAuthGate'
 import VerifyEmailCodeModal from '@/components/auth/VerifyEmailCodeModal.vue'
+import { useSignInProgress, beginSignIn, endSignIn, failSignIn, holdSignIn, holdSignInUntil } from '@/composables/useSignInProgress'
 import ScanLimitsNotice from '@/components/scan/ScanLimitsNotice.vue'
 import { getGuestScanStatus, type GuestScanStatus } from '@/services/GuestScanService'
 import { currentUser } from '@/composables/userProfile'
@@ -272,6 +275,10 @@ function openEmailForm() {
 }
 const needsEmailConfirm = ref(false);
 const showVerifyModal = ref(false);
+// Locks the sign-in buttons while any sign-in is running, so a second tap does nothing.
+const { signingIn } = useSignInProgress();
+const socialBusy = ref(false);
+const busy = computed(() => socialBusy.value || signingIn.value || loading.value);
 const showAppleSignIn = computed(() => {
   return Capacitor.getPlatform() === 'ios';
 });
@@ -309,6 +316,7 @@ onMounted(async () => {
 
 // email/password login
 async function login() {
+  if (busy.value) return
   errorMsg.value = ''
   errorAtTop.value = false
   needsEmailConfirm.value = false
@@ -346,14 +354,16 @@ async function login() {
   loading.value = true
 
   // Step 3: Proceed with Supabase login
+  beginSignIn()
   const { error } = await supabase.auth.signInWithPassword({
     email: email.value,
     password: password.value,
-  })
+  }).catch((e) => ({ error: e }))
 
   loading.value = false
 
   if (error) {
+    failSignIn()
     if (error.code === 'email_not_confirmed' || /email not confirmed/i.test(error.message)) {
       // Top login error in the logs: the account exists but was never confirmed.
       // Offer the code from the sign-up email right here instead of a dead end.
@@ -365,6 +375,7 @@ async function login() {
     }
     ActivityLogService.log('auth_login_failed', { error_message: error.message, method: 'email' })
   } else {
+    endSignIn()
     ActivityLogService.log('auth_login_success', { method: 'email' })
   }
 }
@@ -459,6 +470,7 @@ function toggleTheme() {
 }
 
 async function loginWithGoogle() {
+  if (busy.value) return;
   errorMsg.value = '';
   errorAtTop.value = true;
 
@@ -476,31 +488,42 @@ async function loginWithGoogle() {
       ? 'myapp://callback'
       : window.location.origin + safeRedirect;
 
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: redirectUrl,
-      queryParams: { next: safeRedirect },
-      skipBrowserRedirect: isNative,
-    },
-  });
+  socialBusy.value = true;
+  try {
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: redirectUrl,
+        queryParams: { next: safeRedirect },
+        skipBrowserRedirect: isNative,
+      },
+    });
 
-  if (error) {
-    errorMsg.value = error.message;
-    ActivityLogService.log('auth_login_failed', { error_message: error.message, method: 'google' })
-    return;
+    if (error) {
+      errorMsg.value = error.message;
+      ActivityLogService.log('auth_login_failed', { error_message: error.message, method: 'google' })
+      return;
+    }
+
+    if (isNative && data?.url) {
+      await Browser.open({ url: data.url });
+    }
+
+    // Note: Google success is usually handled via redirect,
+    // but we can log the attempt start here.
+    ActivityLogService.log('auth_login_success', { method: 'google' })
+  } catch (e: any) {
+    errorMsg.value = e?.message ?? t('auth.signInFailed');
+    ActivityLogService.log('auth_login_failed', { error_message: errorMsg.value, method: 'google' })
+  } finally {
+    // The provider's browser covers the screen from here; unlocking now means
+    // closing it leaves the buttons usable.
+    socialBusy.value = false;
   }
-
-  if (isNative && data?.url) {
-    await Browser.open({ url: data.url });
-  }
-
-  // Note: Google success is usually handled via redirect,
-  // but we can log the attempt start here.
-  ActivityLogService.log('auth_login_success', { method: 'google' })
 }
 
 async function loginWithLine() {
+  if (busy.value) return;
   errorMsg.value = '';
   errorAtTop.value = true;
 
@@ -513,20 +536,24 @@ async function loginWithLine() {
               ? r[0] ?? '/'
               : '/';
 
+  socialBusy.value = true;
   try {
     await startLineLogin(safeRedirect);
   } catch (e: any) {
     errorMsg.value = e?.message ?? 'Failed to start LINE login.';
     ActivityLogService.log('auth_login_failed', { error_message: errorMsg.value, method: 'line' })
+  } finally {
+    socialBusy.value = false;
   }
 }
 
 async function loginWithApple() {
+  if (busy.value) return;
   errorMsg.value = '';
   errorAtTop.value = true;
 
 
-  loading.value = true;
+  socialBusy.value = true;
 
   try {
     const result = await AppleSignIn.signIn({
@@ -537,6 +564,9 @@ async function loginWithApple() {
       throw new Error('Apple authorization did not return an identity token.');
     }
 
+    beginSignIn();
+    // Held across saving the Apple name, so main.ts's redirect can't hide the spinner early.
+    const release = holdSignIn();
     const { data, error } = await supabase.auth.signInWithIdToken({
       provider: 'apple',
       token: result.idToken,
@@ -550,8 +580,10 @@ async function loginWithApple() {
 
     const r = route.query.redirect;
     const safeRedirect = typeof r === 'string' ? r : '/';
-    router.push(safeRedirect);
+    holdSignInUntil(router.push(safeRedirect));
+    release();
   } catch (err: any) {
+    failSignIn();
     // If the user cancelled, do not show error message
     if (err.message && err.message.includes('SIGN_IN_CANCELED')) {
       return;
@@ -559,7 +591,7 @@ async function loginWithApple() {
     errorMsg.value = err.message || 'Apple sign-in failed.';
     ActivityLogService.log('auth_login_failed', { error_message: err.message, method: 'apple' });
   } finally {
-    loading.value = false;
+    socialBusy.value = false;
   }
 }
 

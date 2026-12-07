@@ -233,6 +233,8 @@
     }
   },
   "auth": {
+    "signingIn": "正在為您登入…",
+    "signInFailed": "無法登入，請再試一次。",
     "login": "登入",
     "loginSubtitle": "請登入以繼續使用應用程式。",
     "email": "電子郵件",
