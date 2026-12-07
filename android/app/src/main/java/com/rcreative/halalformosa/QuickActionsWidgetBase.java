@@ -71,6 +71,8 @@ abstract class QuickActionsWidgetBase extends AppWidgetProvider {
         for (int appWidgetId : appWidgetIds) {
             RemoteViews views = new RemoteViews(context.getPackageName(), getLayoutId());
 
+            // A tap anywhere that is not a button just opens the app.
+            views.setOnClickPendingIntent(android.R.id.background, openAppIntent(context));
             views.setOnClickPendingIntent(R.id.widget_btn_scan, buildPendingIntent(context, SCAN_URI, 1));
             views.setOnClickPendingIntent(R.id.widget_btn_barcode, buildPendingIntent(context, BARCODE_URI, 2));
             views.setOnClickPendingIntent(R.id.widget_btn_explore, buildPendingIntent(context, EXPLORE_URI, 3));
@@ -223,6 +225,17 @@ abstract class QuickActionsWidgetBase extends AppWidgetProvider {
         return PendingIntent.getBroadcast(
                 context,
                 getClass().getName().hashCode(),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+    }
+
+    /** Same as tapping the app icon: brings the app back to where the user left it. */
+    private PendingIntent openAppIntent(Context context) {
+        Intent intent = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+        return PendingIntent.getActivity(
+                context,
+                0,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );

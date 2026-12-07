@@ -138,9 +138,9 @@ write('drawable/ic_widget_qibla.xml', f'''
 # ---------------------------------------------------------------- layouts
 def button(theme, bid, icon, label_res, size, primary=False, label_id=None, show_label=True):
     # Every size shows the action's name under its icon: icons alone confused people.
-    # Small and medium are short, so their icons are smaller and the name shrinks to
+    # Compact and medium are short, so their icons are smaller and the name shrinks to
     # fit long labels such as "Auto Capture" instead of being cut off.
-    icon_dp = {'s': 18, 'm': 20, 'l': 26}[size]
+    icon_dp = {'s': 16, 'm': 20, 'l': 26}[size]
     text_sp = {'s': 10, 'm': 10, 'l': 12}[size]
     bg = '@drawable/widget_button_primary' if primary else f'@drawable/widget_button_bg_{theme}'
     fg = '#000000' if primary else f'@color/widget_{theme}_text'
@@ -194,11 +194,12 @@ def button(theme, bid, icon, label_res, size, primary=False, label_id=None, show
                 tools:ignore="UseAppTint" />{label}
         </LinearLayout>'''
 
-def buttons(theme, size, show_labels=True, height='0dp', weight='\n        android:layout_weight="1"'):
+def buttons(theme, size, show_labels=True):
     return f'''
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="{height}"{weight}
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:layout_marginStart="-3dp"
         android:layout_marginEnd="-3dp"
         android:orientation="horizontal">
@@ -472,67 +473,47 @@ def root(theme, pad, body):
 </LinearLayout>'''
 
 for theme in ('light', 'dark'):
-    # Compact (1 row): next prayer on the left, four icon buttons on the right
+    # Compact (1 row): all five prayer times on top, four buttons underneath
     compact = f'''
-    <LinearLayout
+    <include
+        layout="@layout/widget_prayer_strip_{theme}"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content" />
+
+    <!-- Shown until prayer times are synced -->
+    <LinearLayout
+        android:id="@+id/widget_brand"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
-
-        <LinearLayout
-            android:id="@+id/widget_prayer_header"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="8dp"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/widget_next_name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/widget_prayer_asr"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:textColor="@color/widget_{theme}_accent" />
-
-            <TextView
-                android:id="@+id/widget_next_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/widget_prayer_sample_asr"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:includeFontPadding="false"
-                android:fontFeatureSettings="tnum"
-                android:textColor="@color/widget_{theme}_text" />
-
-            <Chronometer
-                android:id="@+id/widget_countdown"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="10sp"
-                android:fontFeatureSettings="tnum"
-                android:textColor="@color/widget_{theme}_muted" />
-        </LinearLayout>
+        android:gravity="center"
+        android:visibility="gone">
 
         <ImageView
-            android:id="@+id/widget_brand"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="8dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:src="@mipmap/ic_launcher_round"
-            android:visibility="gone"
             android:importantForAccessibility="no" />
-{buttons(theme, 's', height='match_parent', weight=chr(10) + '        android:layout_weight="1"').replace('android:layout_width="match_parent"', 'android:layout_width="0dp"', 1)}
-    </LinearLayout>'''
-    write(f'layout/widget_quick_actions_{theme}.xml', root(theme, 8, compact))
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/app_name"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="@color/widget_{theme}_text" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="4dp" />
+''' + buttons(theme, 's')
+    write(f'layout/widget_quick_actions_{theme}.xml', root(theme, 6, compact))
 
     medium = header_medium(theme) + f'''
 
-    <View
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="6dp" />
 ''' + buttons(theme, 'm') + footer(theme, top=4)

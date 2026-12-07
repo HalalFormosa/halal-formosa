@@ -101,7 +101,7 @@
             android:textColor="@color/widget_dark_text" />
     </LinearLayout>
 
-    <View
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="6dp" />
 

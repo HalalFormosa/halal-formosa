@@ -6,9 +6,9 @@
     <string name="custom_url_scheme">com.rcreative.halalformosa</string>
 
     <string name="widget_quick_actions_light_label">Halal Formosa (Light, compact)</string>
-    <string name="widget_quick_actions_light_description">Next prayer countdown, scan food, barcode, explore and Qibla.</string>
+    <string name="widget_quick_actions_light_description">All five prayer times, scan food, barcode, explore and Qibla.</string>
     <string name="widget_quick_actions_dark_label">Halal Formosa (Dark, compact)</string>
-    <string name="widget_quick_actions_dark_description">Next prayer countdown, scan food, barcode, explore and Qibla.</string>
+    <string name="widget_quick_actions_dark_description">All five prayer times, scan food, barcode, explore and Qibla.</string>
 
     <string name="widget_quick_actions_light_2x_label">Halal Formosa (Light, medium)</string>
     <string name="widget_quick_actions_light_2x_description">Next prayer with a live countdown, plus scan, barcode, explore and Qibla.</string>
