@@ -1,12 +1,15 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import { RouteRecordRaw } from 'vue-router';
-import { supabase } from '@/plugins/supabaseClient';
+import { supabase, readStoredSession } from '@/plugins/supabaseClient';
 import { performBotChecks } from '@/utils/botShield';
 import { Capacitor } from '@capacitor/core';
 import { isDeviceOnline } from '@/utils/connectivity';
 import { canManageLocation } from '@/composables/useStoreAccess';
 import { toastController } from '@ionic/vue';
 import { i18n } from '@/i18n';
+import { resolveGuestScanAccess } from '@/router/guestScanGuard';
+import { guestBlockedFromRoute, guestMainScanRedirect, needsProfileSetup } from '@/utils/guestAwareness';
+import { isGuestUser } from '@/services/GuestScanService';
 
 const isIos = Capacitor.getPlatform() === 'ios';
 // LevelPlay mediation (ironSource, with AdMob wired in as one of its mediated
@@ -27,8 +30,9 @@ import {
 // Preload SearchView in the background
 import SearchView from '@/views/search/SearchView.vue';
 import ExploreView from '@/views/explore/ExploreView.vue';
-import ScanIngredientsView from '@/views/scan/ScanIngredientsView.vue';
 import { requestYearlySurveyFlow } from '@/composables/useYearlySurvey';
+import { defaultScanMethod } from '@/composables/useDefaultScanMethod';
+import { isLiveVerdictSupported } from '@/utils/liveScanPlatform';
 
 const ALLOWED_WHEN_PROFILE_INCOMPLETE = [
     '/profile',
@@ -205,6 +209,19 @@ const routes: Array<RouteRecordRaw> = [
     { path: '/business/:locationId/redeem', redirect: '/business/redeem' },
     { path: '/business/:locationId', name: 'BusinessManage', component: () => import('@/views/business/BusinessManageView.vue'), props: true, meta: { requiresAuth: true, requiresStoreAccess: true, noTabs: true, noAds: true } },
 
+    // Communities and Events (organizer side). The server (RLS + RPCs) is the real gate; these only need a login.
+    { path: '/communities', name: 'MyCommunities', component: () => import('@/views/community/MyCommunitiesView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+    { path: '/communities/apply', name: 'ApplyCommunity', component: () => import('@/views/community/ApplyCommunityView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+    { path: '/community/:slug', name: 'Community', component: () => import('@/views/community/CommunityView.vue'), meta: { noAds: true } },
+    { path: '/community/:slug/manage', name: 'CommunityManage', component: () => import('@/views/community/CommunityManageView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+    { path: '/community/:slug/events/new', name: 'EventNew', component: () => import('@/views/community/EventFormView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+    { path: '/events', name: 'Events', component: () => import('@/views/community/EventsListView.vue'), meta: { noAds: true } },
+    { path: '/events/mine', name: 'MyEvents', component: () => import('@/views/community/MyEventsView.vue'), meta: { requiresAuth: true, noAds: true } },
+    { path: '/event/:id', name: 'Event', component: () => import('@/views/community/EventView.vue'), meta: { noAds: true } },
+    { path: '/event/:id/check-in', name: 'EventCheckIn', component: () => import('@/views/community/EventCheckInView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+    { path: '/event/:id/door', name: 'EventDoor', component: () => import('@/views/community/EventDoorView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+    { path: '/event/:id/edit', name: 'EventEdit', component: () => import('@/views/community/EventFormView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+
     { path: '/item/:barcode', name: 'item-details', component: () => import('@/views/search/ItemDetailsView.vue'), meta: { adSpaceId: 'ad-space-item-details', levelPlayAdId: getLevelPlayAdId(import.meta.env.VITE_LEVELPLAY_IOS_ITEM_DETAILS_BANNER_ID, import.meta.env.VITE_LEVELPLAY_ANDROID_ITEM_DETAILS_BANNER_ID) } },
 
     {
@@ -240,9 +257,26 @@ const routes: Array<RouteRecordRaw> = [
 
     { 
       path: '/scan', 
-      component: ScanIngredientsView, 
+      component: () => import('@/views/scan/ScanIngredientsView.vue'),
+      // "Remember my choice": Auto Capture and Live Scan are their own screens, so go straight there
+      // instead of opening this page first and forwarding from it (that flashed the picker).
+      // Camera and Gallery are actions on this page, so they still open it. Moving between scan
+      // screens (mode switcher, Back) is left alone so the picker stays reachable.
+      beforeEnter: async (_to, from) => {
+        if (from.path.startsWith('/scan')) return true
+        const method = defaultScanMethod.value
+        if (method !== 'auto' && method !== 'live') return true
+        // A guest only gets this screen (Auto Capture and Live Scan send them back here), so a
+        // remembered mode must not forward them, or the two redirects would loop.
+        if (await isGuestSessionNow()) return true
+        if (method === 'auto') return '/scan/auto'
+        if (method === 'live' && isLiveVerdictSupported()) return '/scan/live'
+        return true
+      },
       meta: {
         requiresAuth: true,
+        // Only this route may be opened by an anonymous guest (see guestScanGuard.ts).
+        guestScan: true,
         adSpaceId: 'ad-space-scan-results',
         levelPlayAdId: getLevelPlayAdId(import.meta.env.VITE_LEVELPLAY_IOS_SCAN_RESULTS_BANNER_ID, import.meta.env.VITE_LEVELPLAY_ANDROID_SCAN_RESULTS_BANNER_ID)
       }
@@ -312,6 +346,21 @@ const routes: Array<RouteRecordRaw> = [
         path: '/admin/tools',
         component: () => import('@/views/admin/AdminToolsView.vue'),
         meta: { requiresAuth: true, requiresAdmin: true }
+    },
+    {
+        path: '/admin/communities',
+        component: () => import('@/views/admin/CommunityReviewView.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true, noAds: true }
+    },
+    {
+        path: '/admin/event-review',
+        component: () => import('@/views/admin/EventReviewView.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true, noAds: true }
+    },
+    {
+        path: '/admin/event-sponsors',
+        component: () => import('@/views/admin/EventSponsorsView.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true, noAds: true }
     },
     {
         path: '/admin/app-versions',
@@ -568,6 +617,15 @@ const routes: Array<RouteRecordRaw> = [
 
 ];
 
+async function isGuestSessionNow(): Promise<boolean> {
+    try {
+        const { data } = await supabase.auth.getSession()
+        return isGuestUser(data.session?.user)
+    } catch {
+        return false
+    }
+}
+
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes
@@ -598,8 +656,34 @@ router.beforeEach(async (to, from, next) => {
         session = { user: currentUser.value } as any;
     }
 
-    // 🚫 Needs auth but not logged in
-    if (to.meta.requiresAuth && !session) {
+    // Same idea while "online": a flaky connection right after the app resumes makes
+    // getSession() return null without touching the saved login. supabase-js removes the
+    // stored session itself when a login is truly over (logout / token rejected by the
+    // server), so a saved session means the user is still logged in — let them through and
+    // the background refresh will catch up.
+    if (!session) {
+        const stored = await readStoredSession();
+        if (stored?.user) {
+            session = { user: stored.user } as any;
+        }
+    }
+
+    // 👤 Guest scan: only routes marked meta.guestScan consult the guest status. Members
+    // pass through untouched; a freshly created guest returns here, before the profile
+    // checks below. A guest is never sent to the profile wizard (needsProfileSetup).
+    if (to.meta.guestScan) {
+        const guestResult = await resolveGuestScanAccess(session, to.fullPath)
+        if (guestResult.kind === 'redirect') return next(guestResult.to)
+        if (guestResult.kind === 'guest') return next()
+    }
+
+    // 👤 A guest only gets the main scanner: Auto Capture and Live Scan (Pro) go back to /scan.
+    const guestScanPath = guestMainScanRedirect(to.path, session?.user)
+    if (guestScanPath) return next({ path: guestScanPath, replace: true })
+
+    // 🚫 Needs auth but not logged in. A guest (anonymous scan session) counts as not logged
+    // in here, except on the scanner screens.
+    if (to.meta.requiresAuth && (!session || guestBlockedFromRoute(to.path, to.meta, session.user))) {
         return next({
             path: '/login',
             query: { redirect: to.fullPath }
@@ -626,17 +710,14 @@ router.beforeEach(async (to, from, next) => {
         return next('/home')
     }
 
-    // ⏳ Wait until profile is loaded
-    if (session?.user && !profileLoaded.value) {
-        return next()
-    }
-
-    // 🚨 Enforce profile completion
-    if (
-        session?.user &&
-        !isProfileComplete.value &&
-        !profileSkipped.value
-    ) {
+    // 🚨 Enforce profile completion: members only, once their profile has loaded (a guest has no
+    // profile to complete and is never sent to the wizard)
+    if (needsProfileSetup({
+        user: session?.user,
+        profileLoaded: profileLoaded.value,
+        profileComplete: isProfileComplete.value,
+        profileSkipped: profileSkipped.value,
+    })) {
         const allowedWithoutCompletion = ['/profile/edit', '/logout'];
         if (!allowedWithoutCompletion.includes(to.path)) {
             return next({

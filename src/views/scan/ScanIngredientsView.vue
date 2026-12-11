@@ -1,6 +1,6 @@
 <template>
   <ion-page>
-    <ion-header :class="{ 'has-ads': isNative && !isDonor && currentStep === STEP_RESULTS, 'house-ad-top': adSlotCollapsed && currentStep === STEP_RESULTS }">
+    <ion-header ref="headerRef" :class="{ 'ion-no-border immersive-header': immersiveResults,'is-scrolled': immersiveResults && isScrolled, 'has-ads': isNative && !isDonor && currentStep === STEP_RESULTS, 'house-ad-top': adSlotCollapsed && currentStep === STEP_RESULTS }">
       <!-- Native (mobile) AdMob banner - shown only on results step -->
       <div v-if="isNative && !isDonor && currentStep === STEP_RESULTS" id="ad-space-scan-results" :style="adSpaceStyle(adSlotCollapsed)"></div>
       <!-- House-ad banner (web, or the real banner failed to fill / LevelPlay is
@@ -18,6 +18,8 @@
           :icon="scanOutline"
           :showBack="true"
           backRoute="/home"
+          :transparent="immersiveResults && !isScrolled"
+          :contrast="immersiveResults && !!croppedPreviewUrl && !isScrolled"
       >
         <template #end>
           <ion-button @click="$router.push('/profile/scan-history')">
@@ -38,7 +40,14 @@
       </app-header>
     </ion-header>
 
-    <ion-content ref="contentRef" class="ion-padding">
+    <ion-content
+        ref="contentRef"
+        :class="{ 'ion-padding': !immersiveResults, 'results-immersive': immersiveResults }"
+        :fullscreen="immersiveResults"
+        :style="headerHeight ? { '--results-header-height': `${headerHeight}px` } : undefined"
+        :scroll-events="true"
+        @ionScroll="handleScroll"
+    >
 
       <ion-modal :is-open="showSimpleDisclaimer" backdrop-dismiss="false">
         <ion-header>
@@ -160,7 +169,7 @@
 
 
       <!-- 🟢 Step Indicator -->
-      <div class="step-container ion-margin-bottom">
+      <div v-if="!immersiveResults" class="step-container ion-margin-bottom">
         <div class="step-item" :class="{ active: currentStep >= 0 }">
            <div class="step-dot">
               <ion-icon :icon="cameraOutline" v-if="currentStep <= 0" />
@@ -198,10 +207,21 @@
           <ion-button expand="block" class="scan-failure-retry" @click="retryAfterFailure">
             {{ $t('scanIngredients.failure.retry') }}
           </ion-button>
+          <!-- Most "couldn't read" photos are whole packs: the barcode usually finds the product. -->
+          <ion-button
+              v-if="scanFailure !== 'offline'"
+              expand="block"
+              fill="outline"
+              class="scan-failure-barcode"
+              @click="tryBarcodeInstead"
+          >
+            <ion-icon :icon="barcodeOutline" slot="start" />
+            {{ $t('scanIngredients.failure.tryBarcode') }}
+          </ion-button>
         </div>
 
         <!-- Daily Scan Counter -->
-        <div style="margin-bottom: 8px;" v-if="todayScanCount !== null">
+        <div style="margin-bottom: 8px;" v-if="todayScanCount !== null && !isGuest">
           <ion-chip color="primary" style="width: 100%; justify-content: center; height: 32px;">
             <ion-icon :icon="scanOutline"></ion-icon>
             <ion-label>
@@ -262,7 +282,7 @@
           </div>
 
           <ion-card-content>
-            <ion-button expand="block" color="carrot" style="height: 56px; font-weight: 700;" class="ion-margin-bottom" @click="pickMethod('camera')">
+            <ion-button expand="block" color="carrot" style="height: 56px; font-weight: 700;" class="ion-margin-bottom" data-tour="scan-photo" @click="pickMethod('camera')">
                 <ion-icon slot="start" :icon="cameraOutline" />
                 {{ $t('scanIngredients.scan.takePhoto') }}
             </ion-button>
@@ -274,12 +294,13 @@
                 <span class="mode-tile-name">{{ $t('scanIngredients.scan.gallery') }}</span>
                 <span class="mode-tile-hint">{{ $t('scanIngredients.scan.galleryHint') }}</span>
               </button>
-              <button type="button" class="mode-tile" @click="pickMethod('auto')">
+              <!-- A guest only gets the main scanner (camera / gallery). -->
+              <button v-if="!isGuest" type="button" class="mode-tile" @click="pickMethod('auto')">
                 <ion-icon :icon="scanOutline" />
                 <span class="mode-tile-name">{{ $t('scanIngredients.autoScan.label') }}</span>
                 <span class="mode-tile-hint">{{ $t('scanIngredients.scan.autoHint') }}</span>
               </button>
-              <button v-if="liveVerdictSupported" type="button" class="mode-tile" @click="pickMethod('live')">
+              <button v-if="liveVerdictSupported && !isGuest" type="button" class="mode-tile" @click="pickMethod('live')">
                 <span v-if="!isDonor" class="mode-tile-pro"><ion-icon :icon="lockClosedOutline" />PRO</span>
                 <ion-icon :icon="pulseOutline" />
                 <span class="mode-tile-name">{{ $t('scanIngredients.liveVerdict.label') }}</span>
@@ -299,46 +320,69 @@
               <span class="remember-note">{{ $t('scanIngredients.scan.rememberChoiceNote') }}</span>
             </label>
 
-            <div v-if="liveVerdictSupported" class="mode-help-row">
+            <div v-if="liveVerdictSupported && !isGuest" class="mode-help-row">
               <button type="button" class="mode-help-link" @click="liveHelpOpen = true">
                 {{ $t('scanIngredients.liveVerdict.help') }}
                 <ion-icon :icon="helpCircleOutline" />
               </button>
             </div>
             <LiveVerdictHelpModal v-if="liveVerdictSupported" v-model:open="liveHelpOpen" />
+
+            <!-- "Not signed in: 1 scan a day. Signed in: 5 scans a day. Pro: unlimited." (hidden for Pro) -->
+            <ScanLimitsNotice
+                v-if="guestScanStatus?.enabled"
+                :guest-per-day="guestScanStatus.perDay"
+                :free-per-day="DAILY_SCAN_LIMIT"
+            />
+
+            <!-- First-scan tour, step 2: points at Take photo while the method picker is on screen -->
+            <TourStep
+                step="scan-photo"
+                :ready="tourPhotoReady"
+                selector='[data-tour="scan-photo"]'
+                :n="2"
+                title="tour.photoTitle"
+                body="tour.photoBody"
+            />
           </ion-card-content>
         </ion-card>
       </div>
 
       <!-- 🔬 STEP 2: Results -->
+      <transition name="results-in">
       <div v-show="currentStep === STEP_RESULTS" class="step-content">
-        <div class="form-section">
-          <!-- Cropped Image Preview -->
-          <div v-if="croppedPreviewUrl" class="ion-margin-bottom ion-text-center">
-            <IngredientHighlightImage
-                :src="croppedPreviewUrl"
-                :ocr-image-width="ocrImageWidth"
-                :ocr-image-height="ocrImageHeight"
-                :highlights="dangerousHighlights"
-                img-class="preview-img-cropped"
-                zoomable
-            />
-            <p class="tap-to-enlarge-hint">
-              🔍 {{ $t('scanIngredients.scan.tapToEnlarge') }}
-            </p>
-          </div>
+        <ScanResultsHero
+            v-if="croppedPreviewUrl"
+            :src="croppedPreviewUrl"
+            :ocr-image-width="ocrImageWidth"
+            :ocr-image-height="ocrImageHeight"
+            :highlights="dangerousHighlights"
+            :height="heroHeight"
+            @expand="showPhotoViewer = true"
+        />
 
+        <div class="form-section results-sheet" :class="{ 'no-hero': !croppedPreviewUrl }">
+          <!-- What stays on screen under the photo before scrolling -->
+          <div ref="peekRef" class="results-peek" @click="peekTouched = true">
+          <!-- First-scan tour, step 3: what the four colours mean, once the verdict has finished animating -->
+          <TourStep
+              step="verdict-colors"
+              :ready="tourColorsReady"
+              selector='[data-tour="verdict-band"]'
+              :n="3"
+              title="tour.verdictTitle"
+              :body="['tour.verdictHalal', 'tour.verdictMuslimFriendly', 'tour.verdictSyubhah', 'tour.verdictHaram']"
+              last
+          />
           <!-- Status & Identity -->
+          <VerdictBand
+              v-if="displayStatus"
+              :status="displayStatus"
+              :highlights="displayStatus === autoStatus ? sortedFlagged : []"
+              :flush="!croppedPreviewUrl"
+          />
           <div class="ion-text-center ion-margin-bottom">
-            <div class="status-badge-container">
-              <ion-chip
-                  v-if="displayStatus"
-                  :class="`chip-${statusChipColor(displayStatus)} status-large`"
-              >
-                {{ $t(`search.status.${displayStatus}`, displayStatus) }}
-              </ion-chip>
-            </div>
-            <h2 style="font-weight: 700; margin-top: 12px; font-size: 22px;">
+            <h2 style="font-weight: 700; margin-top: 0; font-size: 19px;">
               {{ productName || $t('scanIngredients.scan.results') }}
               <ion-icon
                   v-if="productFoundInDb"
@@ -359,6 +403,61 @@
               :scan-log-id="decisionScanLogId"
               :flagged-ingredients="flaggedForDecision"
               @answered="onDecisionAnswered"
+          />
+
+          <ion-button
+              v-if="ingredientsTextZh && !overallNote && !errorSummary && !showAiTeaser && !isGuest"
+              expand="block"
+              color="carrot"
+              :disabled="loadingSummary"
+              @click="handleSummaryClick"
+              class="ai-button ai-button-top"
+          >
+            <ion-icon v-if="!isDonor && !loadingSummary" slot="start" :icon="lockClosedOutline" />
+            <ion-spinner v-if="loadingSummary" name="crescent" slot="start"></ion-spinner>
+            <ion-icon v-if="!loadingSummary" :icon="sparklesOutline" style="margin-right: 6px; font-size: 18px; vertical-align: middle;"></ion-icon>
+            <span style="vertical-align: middle;">
+              {{ loadingSummary ? $t('scanIngredients.aiSummary.thinking') : (isDonor ? $t('scanIngredients.aiSummary.explanation') : $t('scanIngredients.aiSummary.unlock')) }}
+            </span>
+            <span v-if="!isDonor && !loadingSummary" class="pro-pill">PRO</span>
+          </ion-button>
+          </div>
+
+          <!-- Why it was flagged and what to do next (Syubhah / Haram of this scan only) -->
+          <VerdictNextStep
+              v-if="displayStatus && displayStatus === autoStatus"
+              :status="displayStatus"
+              :highlights="sortedFlagged"
+          />
+
+          <!-- A guest's free scan: the way to scan more is to sign in -->
+          <GuestSignInCard v-if="isGuest" />
+
+          <!-- AI Summary -->
+          <div v-if="isDonor &&(loadingSummary || overallNote || errorSummary)" class="ai-summary-card animate__animated animate__fadeInUp">
+            <h3 class="ai-summary-title">🤖 {{ $t('scanIngredients.aiSummary.title') }}</h3>
+            
+            <!-- Initial Loader -->
+            <div v-if="loadingSummary && !overallNote && !errorSummary" class="ai-initial-loader">
+              <ion-spinner name="crescent" color="secondary"></ion-spinner>
+              <div class="ai-status-msg">{{ $t('scanIngredients.aiSummary.preparing') }}</div>
+            </div>
+
+            <div v-if="loadingSummary && !overallNote && tryingModel" class="ai-trying-text">
+              <ion-spinner name="dots" color="medium" style="zoom: 0.6; margin-right: 4px;"></ion-spinner>
+              <span>{{ $t('scanIngredients.aiSummary.connecting', { model: tryingModel.split('/')[0].toUpperCase() + ' ' + (tryingModel.split('/')[1]?.split('-')[0].replace('it', '').toUpperCase() || '') }) }}</span>
+            </div>
+            <div class="ai-summary-text" v-html="errorSummary || overallNote"></div>
+            <div v-if="activeModel" class="ai-summary-footer">
+              {{ $t('scanIngredients.aiSummary.footer', { model: activeModel.split('/')[0].toUpperCase() + ' ' + (activeModel.split('/')[1]?.split('-')[0].replace('it', '').toUpperCase() || '') }) }}
+            </div>
+          </div>
+
+          <!-- Free users with flagged ingredients see what the AI would explain; the rest keep the plain button. -->
+          <ai-explanation-teaser
+              v-if="showAiTeaser"
+              :ingredient="teaserIngredient"
+              @unlock="handleSummaryClick"
           />
 
           <!-- Matched Product Preview -->
@@ -449,12 +548,24 @@
                   <div class="highlights-title">{{ $t('scanIngredients.scan.highlights') || 'Detected Ingredients' }}</div>
                   <div class="chip-group">
                     <ion-chip
-                        v-for="(h, idx) in dangerousHighlights"
+                        v-for="(h, idx) in visibleFlagged"
                         :key="idx"
                         class="compact-chip"
                         :class="['chip-' + extractIonColor(h.color)]"
                     >
                       {{ formatHighlight(h) }}
+                    </ion-chip>
+                    <ion-chip
+                        v-if="hiddenFlaggedCount > 0"
+                        class="compact-chip chip-medium"
+                        role="button"
+                        tabindex="0"
+                        :aria-expanded="showAllFlagged"
+                        :aria-label="showAllFlagged ? $t('scanIngredients.scan.showLess') : $t('scanIngredients.scan.showMore', { count: hiddenFlaggedCount })"
+                        @click="showAllFlagged = !showAllFlagged"
+                        @keydown.enter="showAllFlagged = !showAllFlagged"
+                    >
+                      {{ showAllFlagged ? $t('scanIngredients.scan.showLess') : `+${hiddenFlaggedCount}` }}
                     </ion-chip>
                   </div>
 
@@ -478,50 +589,6 @@
             </ion-card-content>
           </ion-card>
 
-          <!-- AI Summary -->
-          <div v-if="isDonor && (loadingSummary || overallNote || errorSummary)" class="ai-summary-card animate__animated animate__fadeInUp">
-            <h3 class="ai-summary-title">🤖 {{ $t('scanIngredients.aiSummary.title') }}</h3>
-            
-            <!-- Initial Loader -->
-            <div v-if="loadingSummary && !overallNote && !errorSummary" class="ai-initial-loader">
-              <ion-spinner name="crescent" color="secondary"></ion-spinner>
-              <div class="ai-status-msg">{{ $t('scanIngredients.aiSummary.preparing') }}</div>
-            </div>
-
-            <div v-if="loadingSummary && !overallNote && tryingModel" class="ai-trying-text">
-              <ion-spinner name="dots" color="medium" style="zoom: 0.6; margin-right: 4px;"></ion-spinner>
-              <span>{{ $t('scanIngredients.aiSummary.connecting', { model: tryingModel.split('/')[0].toUpperCase() + ' ' + (tryingModel.split('/')[1]?.split('-')[0].replace('it', '').toUpperCase() || '') }) }}</span>
-            </div>
-            <div class="ai-summary-text" v-html="errorSummary || overallNote"></div>
-            <div v-if="activeModel" class="ai-summary-footer">
-              {{ $t('scanIngredients.aiSummary.footer', { model: activeModel.split('/')[0].toUpperCase() + ' ' + (activeModel.split('/')[1]?.split('-')[0].replace('it', '').toUpperCase() || '') }) }}
-            </div>
-          </div>
-
-          <!-- Free users with flagged ingredients see what the AI would explain; the rest keep the plain button. -->
-          <ai-explanation-teaser
-              v-if="showAiTeaser"
-              :ingredient="teaserIngredient"
-              @unlock="handleSummaryClick"
-          />
-
-          <ion-button
-              v-if="ingredientsTextZh && !overallNote && !errorSummary && !showAiTeaser"
-              expand="block"
-              color="carrot"
-              :disabled="loadingSummary"
-              @click="handleSummaryClick"
-              class="ai-button ion-margin-top"
-          >
-            <ion-icon v-if="!isDonor && !loadingSummary" slot="start" :icon="lockClosedOutline" />
-            <ion-spinner v-if="loadingSummary" name="crescent" slot="start"></ion-spinner>
-            <ion-icon v-if="!loadingSummary" :icon="sparklesOutline" style="margin-right: 6px; font-size: 18px; vertical-align: middle;"></ion-icon>
-            <span style="vertical-align: middle;">
-              {{ loadingSummary ? $t('scanIngredients.aiSummary.thinking') : (isDonor ? $t('scanIngredients.aiSummary.explanation') : $t('scanIngredients.aiSummary.unlock')) }}
-            </span>
-            <span v-if="!isDonor && !loadingSummary" class="pro-pill">PRO</span>
-          </ion-button>
-
           <!-- Step 2 Actions -->
           <div class="actions-group ion-margin-top">
             <ion-button fill="outline" color="carrot" style="flex: 1; height: 48px;" @click="onShareClick">
@@ -535,6 +602,7 @@
           </div>
 
           <ion-button
+            v-if="!isGuest"
             expand="block"
             fill="clear"
             color="primary"
@@ -547,19 +615,32 @@
           </ion-button>
         </div>
       </div>
+      </transition>
+
+      <ScanPhotoViewer
+          :is-open="showPhotoViewer"
+          :src="croppedPreviewUrl"
+          :ocr-image-width="ocrImageWidth"
+          :ocr-image-height="ocrImageHeight"
+          :highlights="dangerousHighlights"
+          :ad-height="isNative && !isDonor && !adSlotCollapsed ? '65px' : '0px'"
+          @close="showPhotoViewer = false"
+      />
 
       <!-- 🎨 Premium Cropper Modal -->
-      <ion-modal :is-open="showCropper" @didDismiss="closeCropper">
-        <ion-header>
+      <ion-modal :is-open="showCropper" :leave-animation="fadeOutLeave" @didDismiss="closeCropper">
+        <ion-header class="ion-no-border immersive-header crop-header">
           <app-header
               :title="$t('scanIngredients.scan.cropTitle')"
               show-back
               :useRouterBack="false"
+              transparent
+              contrast
               @back="closeCropper"
           />
         </ion-header>
 
-        <ion-content :scroll-y="false" class="modal-no-scroll">
+        <ion-content :scroll-y="false" fullscreen class="modal-no-scroll">
           <cropper
               :key="cropperSrc"
               ref="cropperRef"
@@ -575,19 +656,22 @@
           />
           
           <!-- Full-screen loading overlay inside the cropper modal -->
-          <div v-if="ocrLoading" class="ocr-overlay">
-            <ion-progress-bar :value="progress" color="carrot" class="ocr-progress" />
-            <p class="ocr-progress-text">{{ progressLabel }}</p>
-
-            <div v-if="loadingReflection" class="reflection-box">
-              <p v-if="loadingReflection.text_ar" class="reflection-ar">{{ loadingReflection.text_ar }}</p>
-              <p class="reflection-en">"{{ loadingReflection.text_en }}"</p>
-              <small class="reflection-ref">— {{ loadingReflection.reference }}</small>
-            </div>
-          </div>
+          <ScanOverlay
+            v-if="ocrLoading"
+            ref="scanCardRef"
+            :image-url="croppedPreviewUrl"
+            :progress="progress"
+            :words="ocrWords"
+            :image-width="ocrImageWidth"
+            :image-height="ocrImageHeight"
+            :ingredients-text="ingredientsText"
+            :known-count="allHighlights.length"
+            :reflection="loadingReflection"
+          />
         </ion-content>
 
-        <ion-footer>
+        <!-- Hidden while the scan runs: nothing to adjust, and the progress screen gets the full height -->
+        <ion-footer v-if="!ocrLoading">
           <!-- 🛠️ Ratio Toolbar -->
           <div class="ratio-toolbar ion-padding-horizontal">
             <ion-button 
@@ -617,22 +701,13 @@
               @click="handleConfirmCrop" 
               style="font-weight: 700; height: 48px;"
             >
-               <ion-spinner v-if="ocrLoading" name="crescent" style="zoom: 0.6; margin-right: 8px;"></ion-spinner>
-               {{ ocrLoading ? 'Processing...' : $t('scanIngredients.scan.done') }}
+               {{ $t('scanIngredients.scan.done') }}
             </ion-button>
           </ion-toolbar>
         </ion-footer>
       </ion-modal>
 
       <!-- Toasts -->
-      <ion-toast
-          :is-open="showOk"
-          :message="$t('scanIngredients.toast.ok')"
-          :duration="1600"
-          color="success"
-          position="bottom"
-          @did-dismiss="showOk=false"
-      />
       <ion-toast
           :is-open="showErr"
           :message="errorMsg"
@@ -755,18 +830,39 @@ import {
   addCircleOutline,
   timeOutline,
   chevronDownOutline,
-  alertCircleOutline
+  alertCircleOutline,
+  closeOutline
 } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import IngredientHighlightImage from '@/components/scan/IngredientHighlightImage.vue'
 import ScanDecisionPrompt from '@/components/ScanDecisionPrompt.vue'
 import LiveVerdictHelpModal from '@/components/scan/LiveVerdictHelpModal.vue'
 import ScanLimitSheet from '@/components/scan/ScanLimitSheet.vue'
+import { celebrateFirstScan } from '@/composables/useFirstScanCelebration'
+import ScanOverlay from '@/components/scan/ScanOverlay.vue'
+import VerdictBand from '@/components/scan/VerdictBand.vue'
+import VerdictNextStep from '@/components/scan/VerdictNextStep.vue'
+import { playVerdictTransition } from '@/utils/verdictTransition'
+import { fadeOutLeave } from '@/utils/fadeOutLeave'
+import ScanResultsHero from '@/components/scan/ScanResultsHero.vue'
+import ScanPhotoViewer from '@/components/scan/ScanPhotoViewer.vue'
+import { useImmersiveResults } from '@/composables/useImmersiveResults'
 import AiExplanationTeaser from '@/components/scan/AiExplanationTeaser.vue'
+import GuestSignInCard from '@/components/scan/GuestSignInCard.vue'
+import ScanLimitsNotice from '@/components/scan/ScanLimitsNotice.vue'
+import { currentUser, guestUser } from '@/composables/userProfile'
+import { shouldFetchGuestScanStatus } from '@/utils/guestAwareness'
+import { getGuestScanStatus, isGuestUser, type GuestScanStatus } from '@/services/GuestScanService'
+import {
+  GUEST_LIMIT_LOGIN,
+  guestRefusalLogReason,
+  isGuestScanRefusedError,
+  type GuestScanRefusal,
+} from '@/utils/guestScanRefusal'
 import { canEarnMoreScans } from '@/services/ScanLimitService'
 import { buildScanDecisionNotice, type ScanDecisionChoice } from '@/utils/scanDecisionNotice'
 import { flaggedIngredientNames, type ScanLogId } from '@/utils/scanDecisionLog'
-import {ref, onUnmounted, computed, nextTick} from 'vue'
+import {ref, onMounted, onUnmounted, computed, nextTick} from 'vue'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Autoplay, Pagination } from 'swiper/modules'
 import 'swiper/css'
@@ -811,7 +907,9 @@ import { isNetworkError } from '@/utils/offlineFeedback'
 import { useRouter } from 'vue-router'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import { destroyLevelPlayBanner } from '@/lib/levelplay'
-import { onIonViewDidEnter } from '@ionic/vue'
+import { onIonViewDidEnter, onIonViewDidLeave } from '@ionic/vue'
+import TourStep from '@/components/tour/TourStep.vue'
+import { advanceTour } from '@/utils/tourState'
 import { useAutoScanStore } from '@/composables/useAutoScanStore'
 import { useNotifier } from "@/composables/useNotifier"
 import { useI18n } from 'vue-i18n'
@@ -858,13 +956,28 @@ const onDecisionAnswered = (choice: ScanDecisionChoice) => {
   // not in the database has no public photo: the scan crop only exists on this device.
   const photo = productFoundInDb.value ? matchedDbProduct.value?.photo_front_url : null
   const image = photo && /^https?:\/\//.test(photo) ? photo : undefined
+  if (isGuest.value) return // notify-event refuses anonymous callers
   void notifyEvent('product_scan_decision', title, message, image, {}, ['discord']).catch(console.error)
 }
 const currentStep = ref(STEP_CAPTURE)
-const contentRef = ref<any>(null)
+
+// Results step is immersive: a blurred backdrop runs behind a transparent header and
+// the details sit in a rounded sheet below the photo.
+const immersiveResults = computed(() => currentStep.value === STEP_RESULTS)
+const {
+  headerRef, contentRef, peekRef, isScrolled, handleScroll, headerHeight, heroHeight, peekTouched
+} = useImmersiveResults(immersiveResults)
+const showPhotoViewer = ref(false)
+watch(decisionPromptKey, () => {
+  peekTouched.value = false
+  showPhotoViewer.value = false
+  showAllFlagged.value = false
+})
 
 /** Runs a scan method (also used to auto-launch the remembered one). */
 function startMethod(method: RememberedScanMethod) {
+  // A guest only gets the main scanner (the router sends them back from Auto Capture / Live Scan).
+  if (isGuest.value && (method === 'auto' || method === 'live')) return scanFromCamera()
   if (method === 'camera') scanFromCamera()
   else if (method === 'gallery') scanFromGallery()
   else if (method === 'auto') void router.push('/scan/auto')
@@ -901,7 +1014,25 @@ function shouldAutoLaunch(): boolean {
   return true
 }
 
+// First-scan tour, step 2: shown only while the method picker is what the person is looking at
+// (not when a remembered method sends them straight to the camera).
+const tourViewActive = ref(false)
+const tourPickerShown = ref(false)
+const tourPhotoReady = computed(() =>
+  tourViewActive.value && tourPickerShown.value && currentStep.value === STEP_CAPTURE)
+
+onIonViewDidLeave(() => {
+  tourViewActive.value = false
+  tourPickerShown.value = false
+})
+
+const tourColorsReady = ref(false)
+let tourColorsTimer: ReturnType<typeof setTimeout> | null = null
+
+
 onIonViewDidEnter(() => {
+  tourViewActive.value = true
+  tourPickerShown.value = false
   // Arrived from the mode switcher on Auto Scan / Live Verdict: start what was asked for.
   const requested = takeScanAction()
   if (requested) {
@@ -910,6 +1041,8 @@ onIonViewDidEnter(() => {
     else scanFromGallery()
   } else if (shouldAutoLaunch() && defaultScanMethod.value !== 'ask') {
     startMethod(defaultScanMethod.value)
+  } else {
+    tourPickerShown.value = true
   }
 
   if (currentStep.value === STEP_RESULTS) {
@@ -1029,6 +1162,7 @@ const todayScanCount = ref(0)
 
 // Keep the home screen widget's "scans left today" line in sync.
 watch([todayScanCount, bonusScans, isDonor], ([count, bonus, donor]) => {
+  if (isGuest.value) return // the widget is for members (a guest has no daily count)
   syncScanWidget({
     loggedIn: true,
     unlimited: donor,
@@ -1041,6 +1175,36 @@ const scanMode = ref<'manual' | 'auto'>('manual')
 
 const router = useRouter()
 const { autoScanResult, clearResult } = useAutoScanStore()
+
+/** ---------- Guest (anonymous, one free scan, no account) ---------- */
+// guestUser is set on sign-in/boot; the session check covers a guest session created just now.
+const sessionIsGuest = ref(false)
+const isGuest = computed(() => !!guestUser.value || sessionIsGuest.value)
+// guest_scan_status(): null until it answers. The limits notice is shown only while guest scans are on.
+const guestScanStatus = ref<GuestScanStatus | null>(null)
+
+async function refreshGuestState() {
+  try {
+    const { data } = await supabase.auth.getSession()
+    sessionIsGuest.value = isGuestUser(data.session?.user)
+  } catch {
+    sessionIsGuest.value = false
+  }
+}
+
+/** The server refused a guest's scan: never leave a spinner, and only send them to sign in when
+ *  they are out of scans (a 503 means "try again", so they stay here). */
+function handleGuestRefusal(refusal: GuestScanRefusal, source: string) {
+  isMovingToResults.value = false
+  closeScanOverlay(true)
+  ActivityLogService.log('guest_scan_blocked', { reason: guestRefusalLogReason(refusal), source })
+  if (refusal.kind === 'limit') {
+    clearAll()
+    void router.push(GUEST_LIMIT_LOGIN)
+  } else {
+    showScanFailure('error')
+  }
+}
 
 const isMovingToResults = ref(false)
 
@@ -1060,6 +1224,12 @@ function showScanFailure(kind: ScanFailure) {
 function retryAfterFailure() {
   scanFailure.value = null
   clearAll()
+}
+
+function tryBarcodeInstead() {
+  ActivityLogService.log('onboarding_first_scan_tip', { step: 'failure_try_barcode', reason: scanFailure.value })
+  scanFailure.value = null
+  router.push('/scan/barcode')
 }
 
 const truncatedProductName = computed(() => {
@@ -1094,13 +1264,6 @@ const matchedDbProduct = ref<MatchedDbProduct | null>(null)
 // already listed — it's redundant with the verified listing, so keep it out of the
 // way but let the user expand it if they want to double-check.
 const showIngredientDetails = ref(true)
-
-// When the scanned product is already listed, the database's own (admin-reviewed)
-// status is authoritative — prefer it over the AI's fresh-scan ingredient analysis,
-// which can disagree with the verified listing.
-const displayStatus = computed(() => {
-  return (productFoundInDb.value && matchedDbProduct.value?.status) || autoStatus.value
-})
 
 function toPercent(ratio: number | null | undefined): number {
   return Math.round(Math.min(1, Math.max(0, ratio ?? 0)) * 100)
@@ -1238,6 +1401,9 @@ const {
 } = useHighlightCache()
 
 /** ---------- Cropper OCR pipeline ---------- */
+// The scan card paces itself so a fast scan is still seen; the pipeline waits on it
+const scanCardRef = ref<{ whenDone: () => Promise<void> } | null>(null)
+
 const {
   reset,
   cropperRef,
@@ -1249,9 +1415,9 @@ const {
   onCropperReady,
   autoProcess,
   confirmCrop,
+  closeScanOverlay,
   closeCropper,
   recrop,
-  showOk,
   ingredientHighlights,
   ingredientsText,
   ingredientsTextZh,
@@ -1265,7 +1431,8 @@ const {
   stencilProps,
   setAspectRatio,
   ocrImageWidth,
-  ocrImageHeight
+  ocrImageHeight,
+  ocrWords
 } = useCropperOcr({
   allHighlights,
   blacklistPatterns,
@@ -1273,6 +1440,30 @@ const {
   incrementUsageCount,
   setError,
   t,
+  waitForAnimation: () => scanCardRef.value?.whenDone() ?? Promise.resolve(),
+})
+
+// displayStatus reads autoStatus, which comes from useCropperOcr above: it and the watch on it must stay below that call
+// When the scanned product is already listed, the database's own (admin-reviewed)
+// status is authoritative — prefer it over the AI's fresh-scan ingredient analysis,
+// which can disagree with the verified listing.
+const displayStatus = computed(() => {
+  return (productFoundInDb.value && matchedDbProduct.value?.status) || autoStatus.value
+})
+
+// Step 3 waits until the verdict has finished animating, so the bubble does not talk over it.
+// A result that arrives while the tour is still on step 2 (a remembered scan method skipped the
+// picker) moves the tour on quietly, so the colours step is not lost.
+watch([currentStep, displayStatus], ([step, status]) => {
+  if (tourColorsTimer) {
+    clearTimeout(tourColorsTimer)
+    tourColorsTimer = null
+  }
+  tourColorsReady.value = false
+  if (step === STEP_RESULTS && status) {
+    advanceTour('scan-photo')
+    tourColorsTimer = setTimeout(() => { tourColorsReady.value = true }, 1500)
+  }
 })
 
 const dangerousHighlights = computed(() =>
@@ -1281,15 +1472,26 @@ const dangerousHighlights = computed(() =>
 const friendlyHighlights = computed(() => 
   ingredientHighlights.value.filter((h: IngredientHighlight) => extractIonColor(h.color) === 'primary')
 )
+// Most serious first (Haram, then Syubhah, then the rest), keeping label order within each.
+const SEVERITY: Record<string, number> = { danger: 0, warning: 1 }
+const sortedFlagged = computed(() =>
+  [...dangerousHighlights.value].sort((a, b) =>
+    (SEVERITY[extractIonColor(a.color)] ?? 2) - (SEVERITY[extractIonColor(b.color)] ?? 2))
+)
+const FLAGGED_PREVIEW = 3
+const showAllFlagged = ref(false)
+const visibleFlagged = computed(() =>
+  showAllFlagged.value ? sortedFlagged.value : sortedFlagged.value.slice(0, FLAGGED_PREVIEW))
+const hiddenFlaggedCount = computed(() => Math.max(0, sortedFlagged.value.length - FLAGGED_PREVIEW))
 // Same flagged set the result screen highlights, as short English names for the decision event.
 const flaggedForDecision = computed(() => flaggedIngredientNames(dangerousHighlights.value))
 // Name of the main flagged ingredient, used to personalise the free-user AI teaser.
 const teaserIngredient = computed(() => {
-  const h = dangerousHighlights.value[0]
+  const h = sortedFlagged.value[0]
   return h ? (h.keyword || h.keyword_zh || '') : ''
 })
 const showAiTeaser = computed(() =>
-  !isDonor.value && !!ingredientsTextZh.value && !overallNote.value && !errorSummary.value && !!teaserIngredient.value
+  !isGuest.value && !isDonor.value && !!ingredientsTextZh.value && !overallNote.value && !errorSummary.value && !!teaserIngredient.value
 )
 const hasFriendlyHighlights = computed(() => 
   ingredientHighlights.value.some((h: IngredientHighlight) => extractIonColor(h.color) === 'primary')
@@ -1499,7 +1701,7 @@ async function watchAdForExtraScans() {
       bonusScans.value += 1;
       dailyAdUses.value += 1;
       const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
+      if (user && !isGuestUser(user)) {
         await supabase
             .from("user_scan_bonus")
             .upsert({
@@ -1545,6 +1747,7 @@ async function fetchRandomReflection() {
 
 async function handleConfirmCrop() {
   scanFailure.value = null
+  if (isGuest.value) ActivityLogService.log('guest_scan_started', { source: currentSource.value || 'camera' })
   try {
     ocrStartTime.value = Date.now()
 
@@ -1552,8 +1755,9 @@ async function handleConfirmCrop() {
 
     const reflectionStart = Date.now()
 
-    await confirmCrop()
-    isMovingToResults.value = true // ⚡ Show transition loader immediately after OCR finishes
+    // Keep the scan animation (finished check + reflection) on screen until the
+    // results are ready, so it is the only loading indicator in this flow.
+    await confirmCrop({ keepOverlay: true })
 
     // 🕊 Ensure reflection shown minimum 3 seconds
     const reflectionElapsed = Date.now() - reflectionStart
@@ -1569,8 +1773,6 @@ async function handleConfirmCrop() {
           setTimeout(r, minReflectionTime - reflectionElapsed)
       )
     }
-
-    if (ingredientsText.value?.trim()) showOk.value = true
 
     // Only log if ingredients were detected
     if (ingredientsText.value?.trim()) {
@@ -1589,6 +1791,7 @@ async function handleConfirmCrop() {
           auto_status: autoStatus.value,
           ingredient_count: ingredientHighlights.value?.length ?? 0,
         });
+        if (!isGuest.value) void celebrateFirstScan(autoStatus.value)
       }
 
 
@@ -1596,8 +1799,12 @@ async function handleConfirmCrop() {
 
       await loadTodayScanCount()
       isMovingToResults.value = false
+      // Results are ready: cover the screen in the verdict colour, bring them in
+      // underneath, then clear the scan screen away
+      await playVerdictTransition(autoStatus.value)
       decisionPromptKey.value++
       nextStep()
+      closeScanOverlay(true)
 
       // 🔍 Proactively check if product exists in database by name
       productFoundInDb.value = null
@@ -1606,7 +1813,7 @@ async function handleConfirmCrop() {
         checkProductExistence(productName.value).then(exists => {
           productFoundInDb.value = exists
           showIngredientDetails.value = !exists
-          if (!exists) {
+          if (!exists && !isGuest.value) {
             console.log("🕵️‍♂️ Product not found in DB, showing contribution prompt")
             // Give the user time to actually read the results (status, product name,
             // ingredient highlights) before interrupting with this prompt — scale the
@@ -1629,6 +1836,7 @@ async function handleConfirmCrop() {
 
     } else {
       console.warn('🚫 OCR text found but no ingredient section detected, skipping log')
+      closeScanOverlay(true)
       showScanFailure('empty')
       ActivityLogService.log("scan_ingredients_error", {
         error: "no_ingredients_detected",
@@ -1638,7 +1846,12 @@ async function handleConfirmCrop() {
     }
 
   } catch (err: any) {
+    if (isGuestScanRefusedError(err)) {
+      handleGuestRefusal(err.refusal, currentSource.value || 'camera')
+      return
+    }
 
+    closeScanOverlay(true)
     showScanFailure(isNetworkError(err) ? 'offline' : 'error')
 
     await ActivityLogService.log("scan_ingredients_error", {
@@ -1654,6 +1867,9 @@ async function handleConfirmCrop() {
     })
 
     await loadTodayScanCount()
+  } finally {
+    // Safety net: never leave the overlay stuck open
+    closeScanOverlay(true)
   }
 }
 
@@ -1804,6 +2020,7 @@ async function handleAutoDetected(result: any) {
   const reflectionStart = Date.now()
   
   await ActivityLogService.log("scan_ingredients_start", {source: "auto_scan"});
+  if (isGuest.value) ActivityLogService.log('guest_scan_started', { source: 'auto_scan' })
 
   try {
       // 🔴 The live scanner already ran the full OCR/translation pipeline while the
@@ -1849,6 +2066,7 @@ async function handleAutoDetected(result: any) {
                 ingredient_count: ingredientHighlights.value?.length ?? 0,
                 source: "auto_scan"
               });
+              if (!isGuest.value) void celebrateFirstScan(autoStatus.value)
             }
 
             await loadTodayScanCount()
@@ -1866,6 +2084,10 @@ async function handleAutoDetected(result: any) {
           });
       }
   } catch (err: any) {
+      if (isGuestScanRefusedError(err)) {
+        handleGuestRefusal(err.refusal, 'auto_scan')
+        return
+      }
       showScanFailure(isNetworkError(err) ? 'offline' : 'error')
 
       await ActivityLogService.log("scan_ingredients_error", {
@@ -1888,7 +2110,12 @@ async function handleAutoDetected(result: any) {
 
 async function restoreBonusFromSupabase() {
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
+  // A guest has no bonus scans, and user_scan_bonus refuses their insert/update.
+  if (!user || isGuestUser(user)) {
+    bonusScans.value = 0;
+    dailyAdUses.value = 0;
+    return;
+  }
 
   const today = new Date().toISOString().split("T")[0];
 
@@ -1935,6 +2162,10 @@ async function restoreBonusFromSupabase() {
 }
 
 onIonViewWillEnter(async () => {
+  await refreshGuestState()
+  // The guest number in the limits notice comes from the setting that enforces it. Not awaited: the notice
+  // simply appears once the answer arrives. Members (Free or Pro) never ask: the notice is for guests/visitors.
+  if (shouldFetchGuestScanStatus(currentUser.value)) void getGuestScanStatus().then((s) => { guestScanStatus.value = s })
   if (maybeShowDisclaimer()) return
 
   await loadTodayScanCount();
@@ -2032,14 +2263,19 @@ onUnmounted(() => {
 }
 
 /* 🔍 Content Layout */
+/* The immersive result photo starts at the very top of the screen */
+.results-immersive .step-content {
+  padding-top: 0;
+}
+
 .step-content {
   padding-top: 8px;
   animation: fadeInStep 0.3s ease;
 }
 
 @keyframes fadeInStep {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 .hero-desc { color: var(--ion-color-step-600); line-height: 1.5; margin-bottom: 16px; }
@@ -2064,6 +2300,7 @@ onUnmounted(() => {
 }
 .scan-failure-tips { margin: 0; padding-left: 18px; font-size: 0.9rem; line-height: 1.5; }
 .scan-failure-retry { margin-top: 12px; --background: #e67e22; --color: #000; font-weight: 700; }
+.scan-failure-barcode { margin-top: 8px; --border-color: var(--ion-color-carrot); --color: var(--ion-text-color); font-weight: 600; }
 
 .db-found-badge {
   font-size: 18px;
@@ -2315,59 +2552,17 @@ onUnmounted(() => {
   margin-bottom: 0;
 }
 
-/* 🔹 OCR Loading Overlay */
-.ocr-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 30px;
-  color: white;
-  text-align: center;
+/* Results fade up as the scan card slides away, instead of snapping in */
+/* Pure crossfade (no movement): the header is identical on both screens, so
+   only the content should appear to change. */
+.results-in-enter-active {
+  transition: opacity 0.45s ease;
 }
-
-.ocr-progress {
-  width: 100%;
-  max-width: 260px;
-  height: 8px;
-  border-radius: 10px;
+.results-in-enter-from {
+  opacity: 0;
 }
-
-.ocr-progress-text {
-  margin-top: 12px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-}
-
-.reflection-box {
-  margin-top: 24px;
-  max-width: 300px;
-}
-
-.reflection-ar {
-  font-size: 20px;
-  font-weight: 700;
-  margin-bottom: 12px;
-  line-height: 1.4;
-}
-
-.reflection-en {
-  font-size: 15px;
-  font-style: italic;
-  line-height: 1.5;
-  opacity: 0.9;
-}
-
-.reflection-ref {
-  display: block;
-  margin-top: 8px;
-  font-size: 12px;
-  opacity: 0.6;
+@media (prefers-reduced-motion: reduce) {
+  .results-in-enter-active { transition: none; }
 }
 
 .mode-tiles-label {
@@ -2498,6 +2693,10 @@ onUnmounted(() => {
   --border-radius: 12px;
 }
 
+.ai-button-top {
+  margin: 0 0 16px;
+}
+
 /* ⚙️ Ratio Toolbar */
 .ratio-toolbar {
   display: flex;
@@ -2520,6 +2719,44 @@ onUnmounted(() => {
 
 .modal-no-scroll {
   --overflow: hidden;
+}
+
+/* The crop header floats over the cropper: let touches pass through it so crop
+   handles dragged up under the header stay grabbable; only its buttons catch taps. */
+.crop-header,
+.crop-header :deep(ion-toolbar) {
+  pointer-events: none;
+}
+.crop-header :deep(ion-button),
+.crop-header :deep(ion-buttons) {
+  pointer-events: auto;
+}
+
+/* Cropper modal footer reads as a bottom sheet over the photo */
+ion-footer {
+  border-radius: var(--radius-xl, 24px) var(--radius-xl, 24px) 0 0;
+  overflow: hidden;
+}
+
+/* 🖼️ Immersive results: blurred backdrop behind the header, photo below it,
+   sheet over the backdrop's bottom edge */
+.results-sheet {
+  position: relative;
+  z-index: 2;
+  margin-top: -24px;
+  padding: 20px 16px 24px;
+  background: var(--ion-background-color);
+  border-radius: var(--radius-xl, 24px) var(--radius-xl, 24px) 0 0;
+}
+
+/* Counts the children's margins in its measured height */
+.results-peek {
+  display: flow-root;
+}
+
+.results-sheet.no-hero {
+  margin-top: 0;
+  padding-top: calc(var(--results-header-height, calc(var(--ion-safe-area-top, 0px) + 56px)) + 16px);
 }
 
 .cropper {

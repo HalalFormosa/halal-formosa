@@ -33,9 +33,10 @@
             :debounce="400"
             show-clear-button="focus"
             class="compact-searchbar inline-searchbar"
+            data-tour="store-search"
         />
 
-        <div class="right-actions-group">
+        <div class="right-actions-group" data-tour="store-actions">
           <ion-button @click="openChats" class="classic-action-btn">
             <ion-icon :icon="chatbubblesOutline" />
             <ion-badge v-if="totalUnreadCount > 0" color="danger" class="header-badge">{{ totalUnreadCount }}</ion-badge>
@@ -50,7 +51,7 @@
       <div class="store-view-wrapper" style="position: relative; min-height: 100%;">
         <div class="store-container">
           <!-- Test Phase Disclaimer Banner -->
-          <div v-if="isUnderConstruction" class="test-phase-banner" style="margin-bottom: 0;">
+          <div v-if="isUnderConstruction" class="test-phase-banner" style="margin-bottom: 0;" data-tour="store-testing">
             <ion-icon :icon="warningOutline" class="test-phase-icon" />
             <span>{{ $t('store.testPhaseDisclaimer') }}</span>
           </div>
@@ -208,6 +209,9 @@
           {{ $t('store.showingResults', { count: products.length, total: totalCount }) }}
         </small>
       </div>
+
+      <!-- First-open tutorial for this tab (new installs, and after Replay tutorial) -->
+      <TabTour tab="store" :steps="storeTourSteps" :ready="storeTourReady" />
     </ion-content>
 
     <!-- Cart Modal -->
@@ -336,6 +340,8 @@ import {
 } from '@ionic/vue'
 import { Capacitor } from '@capacitor/core'
 import HouseAdCard from '@/components/ads/HouseAdCard.vue'
+import TabTour, { type TabTourStepDef } from '@/components/tour/TabTour.vue'
+import { useTabTourReady } from '@/composables/useTabTourReady'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/useAdFallback'
 import { isDonor } from "@/composables/useSubscriptionStatus"
@@ -385,6 +391,15 @@ const searchQuery = ref('')
 const selectedCategory = ref<number | null>(null)
 const sortBy = ref('popular')
 const cartOpen = ref(false)
+
+// First-open tutorial. The first step points at the testing banner; when the banner is switched
+// off (store live) its target never appears and the step is skipped quietly.
+const storeTourSteps: TabTourStepDef[] = [
+  { selector: '[data-tour="store-testing"]', title: 'tabTour.store.testingTitle', body: 'tabTour.store.testingBody' },
+  { selector: '[data-tour="store-search"]', title: 'tabTour.store.searchTitle', body: 'tabTour.store.searchBody' },
+  { selector: '[data-tour="store-actions"]', title: 'tabTour.store.actionsTitle', body: 'tabTour.store.actionsBody' },
+]
+const storeTourReady = useTabTourReady(cartOpen)
 const totalCount = ref(0)
 const noMore = ref(false)
 const PAGE_SIZE = 20

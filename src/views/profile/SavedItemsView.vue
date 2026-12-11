@@ -10,6 +10,19 @@
       </div>
 
       <template v-else>
+        <!-- Loved | Folders. Loved is free and unlimited; Folders keeps the existing save limit. -->
+        <div class="saved-tabs" role="tablist">
+          <button role="tab" type="button" :aria-selected="tab === 'loved'" :class="{ active: tab === 'loved' }" @click="tab = 'loved'">
+            <ion-icon :icon="tab === 'loved' ? heart : heartOutline" aria-hidden="true" />
+            {{ $t('discover.loved.tab', { count: lovedCount }) }}
+          </button>
+          <button role="tab" type="button" :aria-selected="tab === 'folders'" :class="{ active: tab === 'folders' }" @click="tab = 'folders'">
+            {{ $t('discover.loved.foldersTab', { count: totalSavedItems }) }}
+          </button>
+        </div>
+        <loved-grid v-show="tab === 'loved'" @loaded="onLovedLoaded" @count="lovedCount = $event" />
+
+        <div v-show="tab === 'folders'">
         <!-- Free User Limit Progress (ALWAYS SHOW FOR NON-PRO) -->
         <ion-card v-if="!isDonor" class="ion-margin-bottom" style="margin-left: 0; margin-right: 0; box-shadow: none; border: 1px solid var(--ion-color-light); border-radius: 12px; margin-top: 0;">
           <div class="ion-padding" style="padding-bottom: 12px;">
@@ -171,7 +184,7 @@
               v-for="saved in activeFolder.saved_items" 
               :key="saved.id" 
               class="item-card"
-              @click="goToItem(saved.products.barcode)"
+              @click="goToItem(saved.products.barcode, saved.products)"
             >
               <!-- Move button absolute next to corner -->
               <ion-button 
@@ -216,7 +229,7 @@
 
           <!-- LIST VIEW FOR ITEMS -->
           <ion-list v-else style="background: transparent;">
-            <ion-item v-for="saved in activeFolder.saved_items" :key="saved.id" button @click="goToItem(saved.products.barcode)" style="margin-bottom: 8px; --border-radius: 8px; --background: var(--ion-color-light);" lines="none">
+            <ion-item v-for="saved in activeFolder.saved_items" :key="saved.id" button @click="goToItem(saved.products.barcode, saved.products)" style="margin-bottom: 8px; --border-radius: 8px; --background: var(--ion-color-light);" lines="none">
               <ion-thumbnail slot="start" style="border-radius: 8px; overflow: hidden;">
                 <img :src="saved.products.photo_front_url || 'https://via.placeholder.com/80.webp'" alt="Product Image" style="width: 100%; height: 100%; object-fit: cover;" />
               </ion-thumbnail>
@@ -246,9 +259,10 @@
           </ion-list>
         </div>
         </div>
+        </div>
       </template>
     <!-- FAB to create new folder from list/grid view -->
-      <ion-fab v-if="folders.length > 0 && !activeFolder" vertical="bottom" horizontal="end" slot="fixed">
+      <ion-fab v-if="tab === 'folders' && folders.length > 0 && !activeFolder" vertical="bottom" horizontal="end" slot="fixed">
         <ion-fab-button color="carrot" @click="promptCreateFolder">
           <ion-icon :icon="addOutline"></ion-icon>
         </ion-fab-button>
@@ -267,14 +281,16 @@ import {
   IonItem, IonIcon, IonLabel, IonList, IonThumbnail, IonChip, IonButton,
   IonCard, IonProgressBar, alertController, IonFab, IonFabButton, actionSheetController, toastController
 } from '@ionic/vue';
-import { bookmarkOutline, folderOutline, trashOutline, gridOutline, listOutline, arrowBackOutline, addOutline, folderOpenOutline, ellipsisVerticalOutline, createOutline } from 'ionicons/icons';
+import { heart, heartOutline, bookmarkOutline, folderOutline, trashOutline, gridOutline, listOutline, arrowBackOutline, addOutline, folderOpenOutline, ellipsisVerticalOutline, createOutline } from 'ionicons/icons';
 import AppHeader from '@/components/AppHeader.vue';
+import LovedGrid from '@/components/discover/LovedGrid.vue';
 import { useI18n } from 'vue-i18n';
 
 // Subscription Logic
 import { isDonor } from '@/composables/useSubscriptionStatus';
 import { presentProPaywall } from '@/utils/proPaywall';
 import { ActivityLogService } from '@/services/ActivityLogService';
+import { handOffProduct } from '@/services/detailHandoff';
 
 const router = useRouter();
 const { t } = useI18n();
@@ -282,6 +298,13 @@ const loading = ref(true);
 const folders = ref<any[]>([]);
 
 const viewMode = ref<'grid' | 'list'>('grid');
+// Loved is the default when the user has loved something, otherwise Folders.
+const tab = ref<'loved' | 'folders'>('folders');
+const lovedCount = ref(0);
+function onLovedLoaded(count: number) {
+  lovedCount.value = count;
+  tab.value = count >= 1 ? 'loved' : 'folders';
+}
 const activeFolderId = ref<string | null>(null);
 
 const totalSavedItems = computed(() => {
@@ -394,7 +417,8 @@ async function createFolder(name: string) {
   }
 }
 
-function goToItem(barcode: string) {
+function goToItem(barcode: string, product?: any) {
+  handOffProduct(product) // the card shows the full photo, already cached for the detail page
   router.push(`/item/${barcode}`);
 }
 
@@ -761,4 +785,7 @@ async function promptDeleteFolder(folder: any) {
   flex-direction: column;
   width: 100%;
 }
+.saved-tabs { display: flex; margin-bottom: 12px; padding: 4px; height: 44px; box-sizing: border-box; border-radius: 22px; background: var(--ion-card-background, #fff); border: 1px solid rgba(0, 0, 0, 0.07); }
+.saved-tabs button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 18px; font-size: 14px !important; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.saved-tabs button.active { background: var(--ion-color-carrot); color: #000; font-weight: 700; }
 </style>

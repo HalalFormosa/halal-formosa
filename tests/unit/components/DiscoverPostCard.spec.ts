@@ -1,0 +1,76 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { mount } from '@vue/test-utils'
+
+vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (k: string, p?: Record<string, string>) => (p ? `${k}|${Object.values(p).join(',')}` : k), te: () => false }) }))
+const toggle = vi.fn()
+const stateOf = vi.fn(() => ({ loved: false, count: 0 }))
+vi.mock('@/composables/useLoves', () => ({ useLoves: () => ({ toggle, stateOf, seed: vi.fn() }) }))
+vi.mock('@/composables/useSavedItems', () => ({ useSavedItems: () => ({ isSaved: () => false }) }))
+
+import DiscoverPostCard from '@/components/discover/DiscoverPostCard.vue'
+import type { DiscoverPost } from '@/types/Discover'
+
+const post = (over: Partial<DiscoverPost> = {}): DiscoverPost => ({
+  id: 'p1', barcode: '123', name: 'Matcha wafer', status: 'Syubhah',
+  photoFrontUrl: 'https://x.supabase.co/storage/v1/object/public/product-images/abc/front.jpg',
+  categoryName: 'Snacks', partnerTier: null, loveCount: 3, viewCount: 1, createdAt: '2026-12-01T00:00:00Z',
+  storeNames: ['7-Eleven'], contributorName: null, contributorIsAlias: false, viewerLoved: false, viewerSaved: false, ...over,
+})
+const mountIt = (p: DiscoverPost, props: Record<string, unknown> = {}) =>
+  mount(DiscoverPostCard, { props: { post: p, ...props }, global: { stubs: { LoveButton: true, IonIcon: true } } })
+
+beforeEach(() => { vi.useFakeTimers(); toggle.mockReset(); localStorage.clear() })
+afterEach(() => vi.useRealTimers())
+
+describe('DiscoverPostCard', () => {
+  it('a single tap on the photo opens the product after 300 ms', async () => {
+    const w = mountIt(post())
+    await w.find('.post-photo').trigger('click')
+    expect(w.emitted('open')).toBeUndefined()
+    vi.advanceTimersByTime(300)
+    expect(w.emitted('open')).toHaveLength(1)
+    expect(toggle).not.toHaveBeenCalled()
+  })
+
+  it('a double tap loves (never unloves) and does not open', async () => {
+    const w = mountIt(post())
+    await w.find('.post-photo').trigger('click')
+    await w.find('.post-photo').trigger('click')
+    vi.advanceTimersByTime(500)
+    expect(toggle).toHaveBeenCalledWith('p1', 'feed', { forceLove: true })
+    expect(w.emitted('open')).toBeUndefined()
+  })
+
+  it('shows the verdict with its label text', () => {
+    const w = mountIt(post({ status: 'Syubhah' }))
+    expect(w.find('.verdict-pill').text()).toContain('search.status.Syubhah')
+    expect(w.find('.verdict-pill').classes()).toContain('syubhah')
+  })
+
+  it('credits the contributor, or shows nothing when there is none', () => {
+    expect(mountIt(post({ contributorName: 'Mochi', contributorIsAlias: true })).text()).toContain('discover.post.addedBy|Mochi')
+    expect(mountIt(post({ contributorName: null })).text()).not.toContain('discover.post.addedBy')
+  })
+
+  it('serves the stored front thumbnail', () => {
+    const w = mountIt(post())
+    expect(w.find('.post-photo img').attributes('src')).toMatch(/front_thumb\.jpg$/)
+  })
+
+  it('shows the double-tap hint only until the first love', async () => {
+    const w = mountIt(post(), { showHint: true })
+    expect(w.find('.post-hint').exists()).toBe(true)
+    localStorage.setItem('discover_double_tap_hint_seen', '1')
+    expect(mountIt(post(), { showHint: true }).find('.post-hint').exists()).toBe(false)
+  })
+
+  it('emits save, share and why from the action row', async () => {
+    const w = mountIt(post())
+    await w.find('.act-save').trigger('click')
+    await w.find('.act-share').trigger('click')
+    await w.find('.act-why').trigger('click')
+    expect(w.emitted('save')).toHaveLength(1)
+    expect(w.emitted('share')).toHaveLength(1)
+    expect(w.emitted('why')).toHaveLength(1)
+  })
+})

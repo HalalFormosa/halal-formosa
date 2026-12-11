@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue'
+import { syncScanMethodWidget } from '@/composables/useWidgetSync'
 
 /**
  * "Remember my choice" for the scan page. When it is on, opening Scan Ingredients goes straight to
@@ -32,6 +33,8 @@ export function setDefaultScanMethod(method: DefaultScanMethod) {
     } catch {
         /* storage unavailable: the choice just lasts for this session */
     }
+    // Keep the home-screen widget's Scan button label in step.
+    void syncScanMethodWidget(method)
 }
 
 /** Called whenever the user picks a method on the scan page; only saves while "remember" is on. */

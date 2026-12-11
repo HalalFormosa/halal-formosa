@@ -72,6 +72,7 @@ const props = defineProps<{
 }>()
 
 const logs = ref<any[]>([])
+const adminIds = ref<Set<string>>(new Set())
 const showHistory = ref(false)
 const showAllLogs = ref(false)
 const hasOlderChanges = ref(false)
@@ -109,6 +110,7 @@ const fetchLogs = async () => {
     .select(`
       id,
       action,
+      changed_by,
       created_at,
       old_data,
       new_data,
@@ -135,6 +137,13 @@ const fetchLogs = async () => {
     console.error('Error fetching audit logs:', error)
   } else {
     logs.value = data || []
+    // user_roles is only readable by its owner, so ask the admin lookup RPC instead
+    const ids = [...new Set(logs.value.map((l: any) => l.changed_by).filter(Boolean))]
+    adminIds.value = new Set()
+    if (ids.length) {
+      const { data: admins } = await supabase.rpc('get_admin_ids', { p_user_ids: ids })
+      adminIds.value = new Set((admins as string[] | null) ?? [])
+    }
     if (!showAllLogs.value) {
       hasOlderChanges.value = logs.value.length > 5
     }
@@ -170,6 +179,8 @@ function getDisplayName(log: any) {
   if (log.user_profiles && log.user_profiles.public_profile && log.user_profiles.display_name) {
     return log.user_profiles.display_name
   }
+  // Admins who never set a display name (approvals) should not look anonymous
+  if (isAdminUser(log)) return 'Halal Formosa Team'
   return 'Anonymous Contributor'
 }
 
@@ -181,6 +192,7 @@ function getAvatar(log: any) {
 }
 
 function isAdminUser(log: any) {
+  if (log.changed_by && adminIds.value.has(log.changed_by)) return true
   if (!log.user_profiles || !log.user_profiles.user_roles) return false
   const roles = log.user_profiles.user_roles
   if (Array.isArray(roles)) {

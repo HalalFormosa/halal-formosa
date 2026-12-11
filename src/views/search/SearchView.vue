@@ -119,11 +119,12 @@
             fill="clear"
             @click="expandSearch"
             class="classic-action-btn search-toggle-btn"
+            data-tour="search-bar"
         >
           <ion-icon :icon="searchOutline" />
         </ion-button>
 
-        <div v-else class="searchbar-wrap inline-searchbar">
+        <div v-else class="searchbar-wrap inline-searchbar" data-tour="search-bar">
           <ion-searchbar
               ref="searchbarEl"
               :placeholder="$t('search.placeholder')"
@@ -145,9 +146,21 @@
           ></button>
         </div>
 
+        <!-- Discover | Browse switch, between the search button and the filter button. Discover (the social-style
+             feed) is the default; typing a query or picking a filter flips to Browse, the classic results grid. -->
+        <div v-if="!searchExpanded" class="search-mode-switch" role="tablist" :aria-label="$t('discover.mode.label')">
+          <button role="tab" type="button" :aria-selected="searchMode === 'discover'" :class="{ active: searchMode === 'discover' }" @click="setSearchMode('discover', 'tap')">
+            {{ $t('discover.mode.discover') }}
+          </button>
+          <button role="tab" type="button" :aria-selected="searchMode === 'browse'" :class="{ active: searchMode === 'browse' }" @click="setSearchMode('browse', 'tap')">
+            {{ searchMode === 'browse' && hasActiveFilters ? $t('discover.mode.browseCount', { count: totalProductsCount }) : $t('discover.mode.browse') }}
+          </button>
+        </div>
+
         <div class="right-actions-group">
-          <!-- 📱 Grid/List Toggle -->
+          <!-- 📱 Grid/List Toggle (Browse only) -->
           <ion-button
+              v-if="searchMode === 'browse'"
               fill="clear"
               @click="toggleViewMode"
               class="classic-action-btn"
@@ -156,7 +169,7 @@
           </ion-button>
 
           <!-- 🎚️ Filter Toggle (sort now lives inside here too) -->
-          <ion-button fill="clear" @click="toggleFilters" class="classic-action-btn">
+          <ion-button fill="clear" @click="toggleFilters" class="classic-action-btn" data-tour="search-filters">
             <ion-icon :icon="optionsOutline" />
             <div v-if="activeFiltersCount > 0" class="badge-dot">
               <span class="badge-count">{{ activeFiltersCount }}</span>
@@ -166,7 +179,11 @@
       </div>
 
       <div>
-        <div class="ion-padding search-results-wrap">
+        <div v-if="searchMode === 'discover'" class="discover-wrap">
+          <discover-feed ref="discoverFeedRef" :is-donor="isDonor" />
+        </div>
+
+        <div v-show="searchMode === 'browse'" class="ion-padding search-results-wrap">
 
           <!-- Skeleton loader -->
           <template v-if="loadingProducts && results.length === 0 && !showForYouGate">
@@ -286,7 +303,7 @@
             </ion-card>
 
             <!-- 🏆 FEATURED GOLD PARTNERS (Horizontal Scroll) -->
-            <div v-if="goldProducts.length > 0 && !searchQuery" class="featured-partners-container">
+            <div v-if="goldProducts.length > 0 && !searchQuery" class="featured-partners-container" v-reveal>
             
               <div class="horizontal-scroller no-scrollbar" ref="goldScroller">
                 <div 
@@ -447,6 +464,7 @@
                 <!-- LIST MODE -->
                 <div
                     v-if="viewMode === 'list'"
+                    v-reveal
                     :class="[
                       'modern-product-card', 
                       getStatusClass(product.status),
@@ -519,6 +537,7 @@
                 <!-- GRID MODE -->
                 <div
                     v-else
+                    v-reveal
                     :class="[
                       'grid-product-card', 
                       getStatusClass(product.status),
@@ -567,13 +586,13 @@
       </div>
 
       <!-- When there are results but we’ve loaded them all -->
-      <ion-text v-if="allLoaded && results.length > 0" class="end-of-list">
+      <ion-text v-if="searchMode === 'browse' && allLoaded && results.length > 0" class="end-of-list">
         {{ $t('search.endOfList') }}
       </ion-text>
 
       <!-- bind the ref so we can disable/enable it -->
       <ion-infinite-scroll
-          v-if="!showForYouGate"
+          v-if="!showForYouGate && searchMode === 'browse'"
           ref="infiniteScroll"
           @ionInfinite="loadMore"
           threshold="100px"
@@ -592,7 +611,7 @@
         <ion-fab-button v-if="isAuthenticated" color="carrot" @click="goToAddProduct">
           <ion-icon :icon="addOutline"/>
         </ion-fab-button>
-        <ion-fab-button color="carrot" @click="goToBarcodeScan">
+        <ion-fab-button color="carrot" @click="goToBarcodeScan" data-tour="search-barcode">
           <ion-icon :icon="barcodeOutline"/>
         </ion-fab-button>
       </div>
@@ -602,16 +621,20 @@
            instead of ion-content stopping short before a footer's reserved
            row — the frosted-glass blur now actually has real scrolling
            content behind it to blur, not blank page background. -->
-      <div class="footer-count" slot="fixed">
+      <div v-show="searchMode === 'browse'" class="footer-count" slot="fixed">
         <small>
           {{ $t('search.showingResults', {count: results.length, total: totalProductsCount}) }}
         </small>
       </div>
+
+      <!-- First-open tutorial for this tab (new installs, and after Replay tutorial) -->
+      <TabTour tab="search" :steps="searchTourSteps" :ready="searchTourReady" />
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import { vReveal } from '@/directives/reveal';
 
 /* ---------------- Imports ---------------- */
 import {
@@ -625,6 +648,7 @@ import { ref, onMounted, onUnmounted, nextTick, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
 import {supabase} from '@/plugins/supabaseClient'
+import { isMemberSession } from '@/utils/guestAwareness'
 import {notifyFetchError} from '@/utils/offlineFeedback'
 import {
   barcodeOutline,
@@ -664,18 +688,23 @@ import { useRecaptcha } from '@/composables/useRecaptcha';
 
 import AppHeader from '@/components/AppHeader.vue'
 import FilterContent from '@/components/FilterContent.vue'
+import TabTour, { type TabTourStepDef } from '@/components/tour/TabTour.vue'
+import { useTabTourReady } from '@/composables/useTabTourReady'
 
 
 import StoreLogoBar from "@/components/StoreLogoBar.vue";
 import {ActivityLogService} from "@/services/ActivityLogService";
+import { handOffProduct } from "@/services/detailHandoff";
 import { presentProPaywall } from '@/utils/proPaywall'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import HouseAdCard from '@/components/ads/HouseAdCard.vue'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
+import DiscoverFeed from '@/components/discover/DiscoverFeed.vue'
+import { useSearchMode } from '@/composables/useSearchMode'
 import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/useAdFallback'
 import {isDonor, refreshSubscriptionStatus} from "@/composables/useSubscriptionStatus";
 import {Purchases} from "@revenuecat/purchases-capacitor";
-import {getOptimizedImageUrl, onProductImageError} from "@/utils/imageHelpers";
+import {getOptimizedImageUrl, onProductImageError, productThumbUrl} from "@/utils/imageHelpers";
 
 
 /* ---------------- Day.js ---------------- */
@@ -785,6 +814,14 @@ const activeStores = ref<{ id: string; name: string }[]>([])
 const loadingStores = ref(true)
 const showFilters = ref(false)
 const isFilterModalOpen = ref(false)
+
+// First-open tutorial: shown while the tab is on screen and the filter sheet is not covering it
+const searchTourSteps: TabTourStepDef[] = [
+  { selector: '[data-tour="search-bar"]', title: 'tabTour.search.barTitle', body: 'tabTour.search.barBody' },
+  { selector: '[data-tour="search-filters"]', title: 'tabTour.search.filterTitle', body: 'tabTour.search.filterBody' },
+  { selector: '[data-tour="search-barcode"]', title: 'tabTour.search.barcodeTitle', body: 'tabTour.search.barcodeBody' },
+]
+const searchTourReady = useTabTourReady(isFilterModalOpen)
 const isSmallScreen = ref(window.innerWidth < 768)
 
 function updateScreenSize() {
@@ -1003,6 +1040,9 @@ const hasActiveFilters = computed(() => {
       searchQuery.value.length > 0
   )
 })
+
+const discoverFeedRef = ref<InstanceType<typeof DiscoverFeed> | null>(null)
+const { searchMode, setSearchMode } = useSearchMode(hasActiveFilters, searchQuery)
 
 function clearAllFilters() {
   activeStores.value = []
@@ -1527,6 +1567,10 @@ const openDetails = async (product: Product) => {
     result_count: results.value.length
   });
 
+  // Lets the detail page paint the name, photo and verdict at once. The card shows the stored
+  // thumbnail for front.jpg photos, so that one is already in the browser cache.
+  const thumb = productThumbUrl(product.photo_front_url)
+  handOffProduct(product, thumb !== product.photo_front_url ? thumb : null)
   router.push({path: `/item/${product.barcode}`})
 }
 
@@ -1571,6 +1615,10 @@ const loadMore = async (event: Event) => {
 
 async function refreshList(event: CustomEvent) {
   try {
+    if (searchMode.value === 'discover') {
+      await discoverFeedRef.value?.reload()
+      return
+    }
     await nextTick()
     infiniteDisabled.value = false   // ✅ reactive instead of mutating prop
 
@@ -1596,9 +1644,10 @@ onMounted(async () => {
   // 🔹 Auth/session setup
   const {data: {session}} = await supabase.auth.getSession()
 
-  isAuthenticated.value = !!session
+  // A guest (anonymous scan session) is treated like a visitor
+  isAuthenticated.value = isMemberSession(session)
   supabase.auth.onAuthStateChange((_event, session) => {
-    isAuthenticated.value = !!session
+    isAuthenticated.value = isMemberSession(session)
   })
 
   // 🔹 Ingredient dictionary preload
@@ -2728,4 +2777,9 @@ ion-header {
 .ion-palette-dark .meta-dot {
   color: #d1d5db !important;
 }
+
+.discover-wrap { padding-top: 66px; }
+.search-mode-switch { flex: 1; min-width: 0; display: flex; height: 44px; padding: 4px; box-sizing: border-box; border-radius: 22px; background: var(--ion-card-background, #fff); border: 1px solid rgba(0, 0, 0, 0.07); }
+.search-mode-switch button { flex: 1; min-width: 0; border: 0; border-radius: 18px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.search-mode-switch button.active { background: var(--ion-color-carrot); color: #000; font-weight: 700; }
 </style>

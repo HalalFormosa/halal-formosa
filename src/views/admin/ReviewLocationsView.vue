@@ -220,6 +220,16 @@
               </ion-item>
 
               <ion-item>
+                <ion-icon :icon="navigateOutline" slot="start" size="small" />
+                <ion-input
+                    v-model="selectedLocation.google_maps_url"
+                    label-placement="floating"
+                    label="Google Maps link (exact listing, optional)"
+                    placeholder="https://maps.app.goo.gl/..."
+                ></ion-input>
+              </ion-item>
+
+              <ion-item>
                 <ion-icon :icon="logoInstagram" slot="start" size="small" />
                 <ion-input
                     v-model="selectedLocation.instagram"
@@ -342,9 +352,10 @@ import {
   checkmarkOutline, cameraOutline, cloudUploadOutline,
   trashOutline, callOutline, logoInstagram, chatboxEllipsesOutline,
   cashOutline, locationOutline, shieldCheckmarkOutline, sparkles,
-  closeCircle
+  closeCircle, navigateOutline
 } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
+import { isGoogleMapsUrl } from '@/utils/mapsLink'
 import ModalHeader from '@/components/ModalHeader.vue'
 import { useI18n } from 'vue-i18n'
 import { Camera, CameraDirection, CameraResultType, CameraSource } from '@capacitor/camera'
@@ -626,6 +637,7 @@ async function approveLocation(loc: any) {
         lat: loc.lat,
         lng: loc.lng,
         phone: loc.phone,
+        google_maps_url: isGoogleMapsUrl(loc.google_maps_url) ? loc.google_maps_url.trim() : null,
         instagram: loc.instagram,
         line_id: loc.line_id,
         price_range: loc.price_range,

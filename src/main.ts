@@ -1,3 +1,5 @@
+// Must stay first: records this install's first open before anything writes to localStorage.
+import '@/utils/firstOpen'
 import { createApp } from 'vue'
 import { IonicVue } from '@ionic/vue'
 import App from './App.vue'
@@ -7,12 +9,13 @@ import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { Keyboard, KeyboardResize } from '@capacitor/keyboard'
 import { Browser } from '@capacitor/browser'
-import { supabase } from '@/plugins/supabaseClient'
+import { supabase, readStoredSession, recoverUnexpectedSignOut, takeAuthDiagnostics } from '@/plugins/supabaseClient'
 import { getMyPrivateProfile } from '@/services/PrivateProfileService'
-import { isDeviceOnline } from '@/utils/connectivity'
-import { completeLineLogin } from '@/composables/useLineLogin'
+import { isDeviceOnline, onConnectivityRestored } from '@/utils/connectivity'
+import { completeAuthCallback } from '@/services/authCallback'
+import { holdSignInUntil } from '@/composables/useSignInProgress'
 import { initLevelPlay } from '@/lib/levelplay'
-import { i18n } from '@/i18n'
+import { i18n, initialLocaleReady } from '@/i18n'
 import '@ionic/vue/css/core.css'
 import '@ionic/vue/css/normalize.css'
 import '@ionic/vue/css/structure.css'
@@ -27,12 +30,12 @@ import '@ionic/vue/css/palettes/dark.class.css'
 
 import './theme/variables.css'
 
-import { defineCustomElements } from '@ionic/pwa-elements/loader'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import { initSafeArea } from "@/plugins/safeArea";
 import { initRevenueCat } from '@/plugins/RevenueCat';
 import { Purchases } from '@revenuecat/purchases-capacitor';
-import { syncScanWidget } from '@/composables/useWidgetSync';
+import { syncScanMethodWidget, syncScanWidget } from '@/composables/useWidgetSync';
+import { defaultScanMethod } from '@/composables/useDefaultScanMethod';
 
 // ✅ unified user profile composable
 import {
@@ -41,8 +44,13 @@ import {
     loadPublicLeaderboardFromCache,
     loadNearbyPromptsFromCache,
     loadUserProfile,
-    currentUser, resetUserProfileState
+    currentUser, resetUserProfileState,
+    applyGuestProfileState, reloadMemberProfile, profileLoaded, guestUser
 } from "@/composables/userProfile"
+import {
+    authSetupFor, isMemberUser, profileLoadOnMemberSignIn, pushExternalId, redirectToLoginOnSignOut, revenueCatAppUserId
+} from '@/utils/guestAwareness'
+import { isGuestUser } from '@/services/GuestScanService'
 
 import { loadCountriesFromCache } from "@/composables/useCountries"
 import OneSignal from 'onesignal-cordova-plugin';
@@ -51,8 +59,17 @@ import { buildScreenView, screenPattern } from '@/utils/screenView';
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { refreshSubscriptionStatus, isDonor } from "@/composables/useSubscriptionStatus";
 import { deepLinkToPath } from '@/utils/urlHost';
+import { hideSplash } from '@/utils/splash';
+import { installChunkReload } from '@/utils/chunkReload';
 
-defineCustomElements(window)
+// PWA Elements (the web camera / action-sheet UI behind @capacitor/camera in a
+// browser) are registered after the first paint instead of at startup: nothing
+// on the first screen uses them, and the loader is ~16 KB of startup JS.
+function loadPwaElements() {
+    import('@ionic/pwa-elements/loader')
+        .then(({ defineCustomElements }) => defineCustomElements(window))
+        .catch((e) => console.warn('[PWA Elements] load failed:', e))
+}
 
 // ✅ Init safe areas & system bars
 if (Capacitor.isNativePlatform()) {
@@ -86,6 +103,9 @@ document.documentElement.dir = ['ar', 'ur'].includes(initialLang) ? 'rtl' : 'ltr
 
 /* Create app */
 const app = createApp(App).use(IonicVue).use(router).use(i18n)
+
+// Reload once when a new deploy has removed the chunks this tab still references
+installChunkReload(router)
 
 // Report uncaught errors (Vue, window, unhandled rejections) as client_error events
 installClientErrorReporting(app, () => screenPattern(router.currentRoute.value))
@@ -178,6 +198,12 @@ if (Capacitor.isNativePlatform()) {
 
                 console.info('[Resume] Session restored for', session.user.id, 'after', elapsed, 'ms');
 
+                // A guest has no member profile to refresh
+                if (!isMemberUser(session.user)) {
+                    applyGuestProfileState(session.user);
+                    return;
+                }
+
                 currentUser.value = session.user;
 
                 // ⛔ do NOT await — just react if it fails
@@ -195,7 +221,9 @@ if (Capacitor.isNativePlatform()) {
 // ✅ Restore session once on boot (non-blocking)
 supabase.auth.getSession().then(({ data }) => {
     const session = data.session;
-    if (session?.user) {
+    if (session?.user && !isMemberUser(session.user)) {
+        applyGuestProfileState(session.user);
+    } else if (session?.user) {
         currentUser.value = session.user;
         loadDonorFromCache(session.user.id);
         loadUserRoleFromCache(session.user.id);
@@ -203,11 +231,19 @@ supabase.auth.getSession().then(({ data }) => {
         loadNearbyPromptsFromCache(session.user.id);
         // loadUserProfile and refreshSubscriptionStatus are moved to bootstrap
     } else if (isDeviceOnline()) {
-        // Only trust an empty session as a real "logged out" when we're online —
-        // offline, this can just mean an expired-token refresh failed over a
-        // dead connection, not that the user actually logged out.
-        currentUser.value = null;
-        resetUserProfileState();
+        // Only trust an empty session as a real "logged out" when we're online AND
+        // nothing is saved — a transient refresh failure returns an empty session but
+        // leaves the saved login intact, and that user is still logged in.
+        readStoredSession().then((stored) => {
+            if (stored?.user) {
+                console.warn('[Auth] getSession empty but a saved login exists — keeping user logged in');
+                if (isGuestUser(stored.user)) applyGuestProfileState(stored.user);
+                else currentUser.value = stored.user;
+                return;
+            }
+            currentUser.value = null;
+            resetUserProfileState();
+        });
     }
 });
 
@@ -215,6 +251,8 @@ let isOneSignalInitialized = false;
 
 async function syncOneSignalUser(user: any) {
     if (!Capacitor.isNativePlatform() || !isOneSignalInitialized) return;
+    // A guest is never logged in to OneSignal (push lists are for members)
+    if (user && !pushExternalId(user)) return;
     if (user) {
         try {
             console.log('🔑 Logging in to OneSignal with External ID:', user.id);
@@ -339,6 +377,8 @@ async function syncOneSignalUser(user: any) {
 
 async function syncRevenueCatUser(user: any) {
     if (!Capacitor.isNativePlatform()) return;
+    // A guest stays an anonymous RevenueCat customer: no attributes, no profile reads
+    if (user && !revenueCatAppUserId(user)) return;
     if (user) {
         try {
             console.log('💎 Syncing subscriber attributes to RevenueCat for user:', user.id);
@@ -430,6 +470,26 @@ async function syncRevenueCatUser(user: any) {
     }
 }
 
+async function handleSignedOut() {
+    // A sign-out the user didn't ask for and the server didn't force (e.g. the library dropped
+    // the session) is undone by restoring the last good session.
+    const outcome = await recoverUnexpectedSignOut()
+    if (outcome === 'recovered') {
+        console.warn('♻️ [Auth] Unexpected SIGNED_OUT recovered — user stays logged in')
+        return
+    }
+    console.warn(`🚪 [Auth] Signing out (${outcome})`)
+    // Read before the reset clears it: a dropped guest session leaves a visitor, not a logged-out member
+    const droppedUser = currentUser.value ?? guestUser.value
+    try { await Purchases.logOut() } catch { /* empty */ }
+    syncOneSignalUser(null).catch(console.warn)
+    resetUserProfileState()
+    currentUser.value = null
+    syncScanWidget({ loggedIn: false }).catch(() => {})
+    // A visitor (dropped guest) is never bounced to the sign-in page
+    if (redirectToLoginOnSignOut(droppedUser)) router.replace('/login')
+}
+
 // ✅ Auth events (still needed for sign-in/out within app)
 supabase.auth.onAuthStateChange(async (event, session) => {
     console.log(`🔔 [Auth] Event: ${event}`, session?.user?.id);
@@ -442,34 +502,67 @@ supabase.auth.onAuthStateChange(async (event, session) => {
         // connection to retry the refresh.
         if (!isDeviceOnline()) {
             console.warn('📴 [Auth] SIGNED_OUT while offline — likely a failed token refresh, ignoring');
+            // The library has already dropped the saved session, so once the connection is
+            // back, restore it (or log out for real if it can't be restored).
+            onConnectivityRestored(() => {
+                setTimeout(() => {
+                    readStoredSession().then((stored) => { if (!stored) void handleSignedOut() })
+                }, 0)
+            });
             return;
         }
-        try { await Purchases.logOut() } catch { /* empty */ }
-        syncOneSignalUser(null).catch(console.warn)
-        resetUserProfileState()
-        currentUser.value = null
-        syncScanWidget({ loggedIn: false }).catch(() => {})
-        router.replace('/login')
+        // Don't call supabase from inside this callback (auth-js holds its lock while
+        // notifying), so decide on the next tick whether this is a real logout.
+        setTimeout(() => { void handleSignedOut() }, 0)
         return
     }
 
-    if (session?.user) {
+    // Decide before currentUser changes: a guest who links Google/email keeps the same id but is
+    // no longer anonymous, which must run the full member setup below.
+    const previousUser = currentUser.value ?? guestUser.value
+    const setup = authSetupFor(event, previousUser, session?.user)
+
+    // currentUser is the signed-in member only; a guest is kept in guestUser (see userProfile.ts)
+    if (session?.user && isMemberUser(session.user)) {
         currentUser.value = session.user
+        guestUser.value = null
         syncScanWidget({ loggedIn: true }).catch(() => {})
     }
 
-    if (event === 'SIGNED_IN' && session?.user) {
+    // 👤 Guest (anonymous scan session): not a member. No profile, RevenueCat, push, referral code
+    // or redirect; the profile counts as loaded so route guards never wait on it.
+    if (setup === 'guest' && session?.user) {
+        applyGuestProfileState(session.user)
+        return
+    }
+
+    if (setup === 'member' && session?.user) {
         // ✅ always set immediately
         currentUser.value = session.user
+
+        // Coming from a guest session the profile state is the empty guest one: load the real
+        // profile (resets profileLoaded first so the wizard redirect waits for it). A fresh sign-in
+        // (nobody signed in before, e.g. after a guest session was dropped) also loads it, so
+        // profileLoaded always ends true for a member. Deferred a tick: auth-js holds its lock while
+        // notifying, so no supabase call from inside this callback.
+        const profileLoad = profileLoadOnMemberSignIn(previousUser, session.user)
+        if (profileLoad !== 'none') {
+            const signedIn = session.user
+            profileLoaded.value = false
+            setTimeout(() => {
+                const load = profileLoad === 'upgrade' ? reloadMemberProfile(signedIn) : loadUserProfile(signedIn.id)
+                load.catch((e) => console.warn('[Auth] profile load after sign-in failed', e))
+            }, 0)
+        }
 
         // ✅ redirect IMMEDIATELY (don’t wait for RevenueCat/network)
         if (['/login', '/signup'].includes(router.currentRoute.value.path)) {
             const rawRedirect = router.currentRoute.value.query.redirect
-            router.replace(
+            holdSignInUntil(router.replace(
                 typeof rawRedirect === 'string' && rawRedirect.trim()
                     ? rawRedirect
                     : '/profile'
-            )
+            ))
         }
 
         // ✅ do the rest AFTER redirect (non-blocking)
@@ -485,13 +578,22 @@ supabase.auth.onAuthStateChange(async (event, session) => {
         })
 
         // Native plugins: never block
-        if (Capacitor.isNativePlatform()) {
-            Purchases.logIn({ appUserID: session.user.id })
+        const rcUserId = revenueCatAppUserId(session.user)
+        if (Capacitor.isNativePlatform() && rcUserId) {
+            Purchases.logIn({ appUserID: rcUserId })
                 .then(() => syncRevenueCatUser(session.user))
                 .catch(console.warn);
             refreshSubscriptionStatus({ syncToServer: true }).catch(console.warn)
             syncOneSignalUser(session.user).catch(console.warn)
         }
+
+        // Report any sign-outs that happened without the user asking (reason + outcome) so we can
+        // see what is still logging people out. Deferred so it never blocks the login.
+        setTimeout(() => {
+            takeAuthDiagnostics()
+                .then((entries) => entries.forEach((e) => ActivityLogService.log('auth_unexpected_signout', e)))
+                .catch(() => { /* diagnostics are best effort */ })
+        }, 3000)
 
         // 🎟️ Idempotent — returns the existing code if one was already generated.
         supabase.rpc('generate_referral_code_for_user').then(undefined, (e: any) => console.warn('⚠️ Referral code generation failed:', e));
@@ -577,7 +679,9 @@ const handleDeepLink = async (url: string, isColdBoot = false) => {
     try {
         const path = deepLinkToPath(url);
 
-        if (path && path !== '/') {
+        // myapp://callback is not a page: pushing it would move the app off /login before
+        // SIGNED_IN can redirect from there.
+        if (path && path !== '/' && !url.startsWith('myapp://callback')) {
             await router.isReady();
             console.log('➡️ [DeepLink] Navigating to:', path);
             if (isColdBoot) {
@@ -589,35 +693,8 @@ const handleDeepLink = async (url: string, isColdBoot = false) => {
 
         // Handle OAuth callback
         if (url.startsWith('myapp://callback') || url.includes('/callback')) {
-            const urlObj = new URL(url);
-            const hash = urlObj.hash.substring(1);
-            const params = new URLSearchParams(hash);
-            const access_token = params.get('access_token');
-            const refresh_token = params.get('refresh_token');
-            if (access_token && refresh_token) {
-                supabase.auth.setSession({ access_token, refresh_token });
-                console.log('🔐 [DeepLink] OAuth session restored.');
-            }
-
-            // LINE login bounces back here as myapp://callback?code=...&state=...
-            // (see LineNativeCallbackView.vue) since LINE can't redirect to a
-            // custom scheme directly.
-            const lineCode = urlObj.searchParams.get('code');
-            const lineState = urlObj.searchParams.get('state');
-            const lineError = urlObj.searchParams.get('error');
-            if (lineCode && lineState) {
-                completeLineLogin(lineCode, lineState, { native: true })
-                    .then(async (redirectPath) => {
-                        console.log('🔐 [DeepLink] LINE session restored.');
-                        await router.isReady();
-                        router.push(redirectPath);
-                    })
-                    .catch((err) => {
-                        console.warn('⚠️ [DeepLink] LINE login failed:', err);
-                    });
-            } else if (lineError) {
-                console.warn('⚠️ [DeepLink] LINE login cancelled/error:', lineError);
-            }
+            // Not awaited: the in-app browser must close while the sign-in runs.
+            completeAuthCallback(url, router);
 
             if (Capacitor.isNativePlatform()) {
                 Browser.close().catch(e => console.warn('Failed to close browser:', e));
@@ -635,6 +712,9 @@ CapacitorApp.addListener('appUrlOpen', ({ url }) => {
 
 // 🚀 Start verification and handle Cold Boot
 async function bootstrap() {
+    // Widgets placed before 2.1.1 have never been told the remembered scan method.
+    syncScanMethodWidget(defaultScanMethod.value).catch(() => {})
+
     // Check if app was launched by a URL (Cold Boot)
     CapacitorApp.getLaunchUrl().then((launchData) => {
         if (launchData?.url) {
@@ -642,10 +722,15 @@ async function bootstrap() {
         }
     });
 
-    // Mount the app IMMEDIATELY so the user sees the UI even if plugins are slow
-    router.isReady().then(() => {
+    // Mount the app IMMEDIATELY so the user sees the UI even if plugins are slow.
+    // Wait only for the router and the saved language's messages (a local chunk,
+    // a few ms), so the first paint is already in the user's language.
+    Promise.all([router.isReady(), initialLocaleReady]).then(() => {
         app.mount('#app');
         scheduleBannerUpdate();
+        hideSplash();
+        // After the first frame is on screen
+        requestAnimationFrame(() => setTimeout(loadPwaElements, 0));
     });
 
     // 2️⃣ Background initialization (Native Plugins & Heavy Data)
@@ -659,6 +744,17 @@ async function bootstrap() {
         const raced = await Promise.race([sessionPromise, timeoutPromise]);
 
         const applySession = (session: any) => {
+            // 👤 Guest: no member profile, RevenueCat stays anonymous, no referral code
+            if (!isMemberUser(session.user)) {
+                applyGuestProfileState(session.user);
+                if (Capacitor.isNativePlatform()) {
+                    initRevenueCat()
+                        .then(() => refreshSubscriptionStatus())
+                        .catch(e => console.warn('Anon RevenueCat init failed:', e));
+                }
+                return;
+            }
+
             currentUser.value = session.user;
             loadDonorFromCache(session.user.id);
             loadUserRoleFromCache(session.user.id);

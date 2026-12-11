@@ -1,4 +1,61 @@
 {
+  "guestScan": {
+    "notice": "Belum log masuk: {guest}. Sudah log masuk: {free}. Pro: tanpa had.",
+    "perDay": "{n} imbasan sehari",
+    "signInTitle": "Log masuk untuk imbas lagi",
+    "signInButton": "Log masuk",
+    "limitReached": "Had imbasan percuma hari ini sudah dicapai. Log masuk untuk imbas lagi."
+  },
+  "tabTour": {
+    "search": {
+      "barTitle": "Cari produk",
+      "barBody": "Taip nama produk atau nombor kod bar untuk menyemak status Halalnya.",
+      "filterTitle": "Persempit carian",
+      "filterBody": "Tapis mengikut kedai, kategori atau status Halal, dan susun senarai.",
+      "barcodeTitle": "Imbas kod bar",
+      "barcodeBody": "Semak produk berbungkus dengan segera."
+    },
+    "explore": {
+      "searchTitle": "Cari tempat",
+      "searchBody": "Cari tempat, kawasan atau jenis makanan.",
+      "locateTitle": "Cari lokasi anda",
+      "locateBody": "Ketik sekali untuk mencari dan mengikuti anda. Ketik lagi untuk mod navigasi: peta condong dan berputar mengikut arah pergerakan anda, dan anda boleh memilih ikon peta. Ketik kali ketiga untuk berhenti.",
+      "viewTitle": "Peta atau senarai",
+      "viewBody": "Tukar antara peta dan senarai tempat."
+    },
+    "trip": {
+      "searchTitle": "Cari perjalanan",
+      "searchBody": "Cari mengikut perjalanan, destinasi atau tema.",
+      "filterTitle": "Tapis dan susun",
+      "filterBody": "Pilih kategori atau bandar, dan susun mengikut Terbaru atau Hangat.",
+      "cardTitle": "Siapa yang mengendalikan perjalanan",
+      "cardBody": "Setiap perjalanan menyatakan penyedianya. Rakan rasmi mempunyai tag Rakan Rasmi."
+    },
+    "store": {
+      "testingTitle": "Kedai ialah versi ujian",
+      "testingBody": "Kedai sedang diuji. Sila jangan buat pembelian sebenar lagi.",
+      "searchTitle": "Layari kedai",
+      "searchBody": "Cari barangan daripada kedai komuniti kami.",
+      "actionsTitle": "Troli dan sembang",
+      "actionsBody": "Troli anda ada di sini, begitu juga sembang anda dengan kedai."
+    }
+  },
+  "tour": {
+    "stepLabel": "Langkah {n} daripada 3",
+    "stepOf": "Langkah {n} daripada {total}",
+    "next": "Seterusnya",
+    "skip": "Langkau panduan",
+    "gotIt": "Faham",
+    "homeTitle": "Imbas label pertama anda",
+    "homeBody": "Ketik di sini untuk menyemak bahan dalam beberapa saat.",
+    "photoTitle": "Ambil gambar",
+    "photoBody": "Halakan kamera ke senarai bahan pada bungkusan, kemudian ketik butang rakam.",
+    "verdictTitle": "Maksud warna",
+    "verdictHalal": "Halal: Disahkan halal.",
+    "verdictMuslimFriendly": "Mesra Muslim: Tiada bahan haram ditemui. Belum disahkan secara rasmi.",
+    "verdictSyubhah": "Syubhah: Meragukan. Semak dahulu sebelum membeli.",
+    "verdictHaram": "Haram: Mengandungi bahan haram."
+  },
   "common": {
     "or": "ATAU",
     "underConstruction": "Sedang Dibina",
@@ -86,6 +143,8 @@
     "continueWithGoogle": "Teruskan dengan Google",
     "continueWithApple": "Teruskan dengan Apple",
     "continueWithLine": "Teruskan dengan LINE",
+    "continueWithEmail": "Teruskan dengan e-mel",
+    "byContinuing": "Dengan meneruskan, anda bersetuju dengan {privacy} dan {terms} kami.",
     "agreeToTerms": "Saya bersetuju dengan {privacy} dan {terms}",
     "privacyPolicy": "Dasar Privasi",
     "termsOfService": "Terma Perkhidmatan",
@@ -102,7 +161,32 @@
     "confirmPassword": "Sahkan Kata Laluan",
     "signUpSuccessTitle": "Pendaftaran Berjaya",
     "signUpSuccessMessage": "Sila semak e-mel anda untuk mengesahkan akaun anda sebelum log masuk.",
-    "invalidCredentials": "Emel atau kata laluan itu kelihatan tidak betul. Cuba lagi atau tetapkan semula kata laluan anda."
+    "invalidCredentials": "Emel atau kata laluan itu kelihatan tidak betul. Cuba lagi atau tetapkan semula kata laluan anda.",
+    "gate": {
+      "scanLoginTitle": "Log masuk untuk imbas bahan",
+      "scanSignUpTitle": "Cipta akaun untuk mula mengimbas",
+      "scanSubtitle": "Tidak dapat membaca label? Halakan kamera ke senarai bahan dan lihat status Halal dalam beberapa saat.",
+      "orUseEmail": "atau guna e-mel"
+    },
+    "verifyEmail": {
+      "title": "Semak e-mel anda",
+      "message": "Kami telah menghantar kod ke {email}. Masukkan di sini untuk melengkapkan pendaftaran.",
+      "codePlaceholder": "••••••",
+      "codeLabel": "Kod pengesahan",
+      "verify": "Sahkan dan teruskan",
+      "resend": "Hantar kod baharu",
+      "resendIn": "Hantar kod baharu dalam {seconds}s",
+      "resent": "Kod baharu dihantar. Semak peti masuk dan folder spam.",
+      "linkHint": "Anda juga boleh tekan pautan dalam e-mel.",
+      "invalidCode": "Kod itu tidak berjaya. Semak semula, atau hantar kod baharu.",
+      "notConfirmed": "E-mel anda belum disahkan.",
+      "enterCode": "Masukkan kod"
+    },
+    "passwordRules": {
+      "length": "Sekurang-kurangnya {min} aksara",
+      "notCommon": "Bukan kata laluan biasa (seperti 12345678)",
+      "weak": "Kata laluan itu terlalu mudah diteka. Cuba yang lebih panjang, atau campurkan perkataan dan nombor."
+    }
   },
   "updatePassword": {
     "title": "Tetapkan Kata Laluan Baru",
@@ -223,8 +307,20 @@
     }
   },
   "scanIngredients": {
+    "nextStep": {
+      "why": "Sebabnya",
+      "whatToDo": "Apa yang boleh dilakukan",
+      "syubhahAction": "Cari logo halal pada bungkusan, atau tanya kedai sebelum membeli.",
+      "haramAction": "Lebih baik jangan beli.",
+      "readAbout": "Baca tentang {name}",
+      "generic": "Ditanda kerana label menyenaraikan {names}."
+    },
     "title": "Imbas Bahan",
     "todayScans": "Imbasan Hari Ini: {used} / {total}",
+    "firstScan": {
+      "title": "Imbasan pertama selesai",
+      "message": "Syabas! Cuba pada label seterusnya yang anda tidak dapat baca."
+    },
     "help": "Cara ia berfungsi",
     "tips": {
       "title": "Tips: Cara Imbas dengan Betul",
@@ -344,7 +440,6 @@
       }
     },
     "toast": {
-      "ok": "✅ Bahan berjaya diekstrak!",
       "error": "Sesuatu telah berlaku.",
       "copied": "Disalin ke papan keratan"
     },
@@ -546,6 +641,18 @@
     "campusRadiusTitle": "{name} Muslim-friendly Campus",
     "walkingRadius": "3 km (~40 min berjalan kaki)",
     "userLocationTitle": "Anda di sini",
+    "navModeSwitching": "Beralih ke mod navigasi",
+    "navModeStart": "Mulakan mod navigasi",
+    "navModeExit": "Keluar daripada mod navigasi",
+    "navIconTitle": "Ikon peta",
+    "navIcon": {
+      "arrow": "Anak panah",
+      "dot": "Titik",
+      "car": "Kereta",
+      "scooter": "Motosikal",
+      "bike": "Basikal",
+      "walk": "Berjalan kaki"
+    },
     "locating": "Mencari lokasi anda...",
     "gettingFix": "Mendapatkan kedudukan...",
     "searchWait": "Sila tunggu...",
@@ -597,10 +704,17 @@
     "loadingMoreNews": "Memuatkan lagi berita..."
   },
   "settings": {
+    "replayTour": "Ulang tutorial",
     "title": "Tetapan",
     "appearance": "Penampilan",
     "privacy": "Privasi",
     "darkMode": "Mod Gelap",
+    "mapColor": "Warna peta",
+    "mapColorAuto": "Automatik (gelap selepas matahari terbenam)",
+    "mapColorApp": "Sama seperti aplikasi",
+    "mapColorLight": "Sentiasa cerah",
+    "mapColorDark": "Sentiasa gelap",
+    "mapColorNote": "Perubahan pada peta akan kelihatan apabila anda membuka aplikasi semula.",
     "publicProfile": "Profil Awam",
     "publicProfileNote": "Nama anda akan dipaparkan di papan pendahulu dan pada kandungan yang anda sumbangkan (produk, lokasi, berita, dll.).",
     "language": "Bahasa (Eksperimen)",
@@ -726,6 +840,10 @@
       "bio": "Bio",
       "bioPlaceholder": "Tulis bio ringkas...",
       "consentTitle": "Saya faham bahawa:",
+      "quickSetupTitle": "Hampir siap",
+      "quickSetupSubtitle": "Satu langkah ringkas, kemudian anda boleh mula.",
+      "quickSetupLaterHint": "Foto, bio dan lain-lain boleh ditambah kemudian di Edit Profil.",
+      "quickSetupContinue": "Teruskan",
       "consentContent1": "Tarikh lahir, kewarganegaraan, dan jantina hanya digunakan untuk statistik tanpa nama dan tidak pernah dikongsi secara terbuka.",
       "consentContent2": "Bio saya mungkin kelihatan secara terbuka jika saya mendayakan \"Papar nama saya di papan pendahulu\".",
       "save": "Simpan",
@@ -940,7 +1058,6 @@
     "update": "Kemas kini",
     "submitting": "Menghantar produk...",
     "submitSuccess": "Produk berjaya dihantar!",
-    "ocrSuccess": "✅ Bahan berjaya diekstrak!",
     "errors": {
       "loginRequired": "Anda mesti log masuk untuk menghantar produk.",
       "nameRequired": "Nama produk diperlukan.",
@@ -1124,7 +1241,38 @@
     "needsPermission": "Akses kompas diperlukan untuk menunjukkan arah.",
     "enableButton": "Aktifkan Kompas",
     "error": "Tidak dapat memulakan kompas.",
-    "facing": "Anda sedang menghadap Kiblat"
+    "facing": "Anda sedang menghadap Kiblat",
+    "turnRight": "Pusing ke kanan {deg}°",
+    "turnLeft": "Pusing ke kiri {deg}°",
+    "locating": "Mencari lokasi anda…",
+    "locationError": "Kami memerlukan lokasi anda untuk mengira arah kiblat.",
+    "retry": "Cuba lagi",
+    "denied": "Akses gerakan ditolak. Benarkan dalam Tetapan, atau gunakan matahari pada kompas untuk mencari kiblat.",
+    "manualHint": "Kompas tidak dikesan. Seret kompas sehingga penanda matahari menghala ke matahari sebenar.",
+    "manualNoSun": "Kompas tidak dikesan. Hadap {deg}° dari utara dengan bantuan peta atau mercu tanda.",
+    "distance": "Jarak ke Kaabah",
+    "correction": "Pembetulan magnetik",
+    "accuracy": "Ketepatan kompas",
+    "accHigh": "Tinggi",
+    "accMedium": "Sederhana",
+    "accLow": "Rendah",
+    "location": "Lokasi",
+    "locGps": "GPS ±{m} m",
+    "locCached": "Terakhir diketahui",
+    "calibrateTitle": "Tentukur kompas anda",
+    "calibrateBody": "Gerakkan telefon dalam bentuk angka 8 beberapa kali, jauh daripada logam dan magnet.",
+    "dismiss": "Selesai",
+    "sunCheck": "Semakan matahari: matahari pada kompas sepatutnya menghala ke matahari sebenar. Jika tidak, jauhkan diri daripada logam atau magnet.",
+    "tip": "Untuk ketepatan terbaik, tanggalkan sarung magnetik dan jauhi logam, pembesar suara dan kereta.",
+    "dialLabel": "Kompas kiblat",
+    "refresh": "Segar semula kompas",
+    "tapToStart": "Ketik di mana-mana untuk memulakan kompas",
+    "arButton": "Paparan AR",
+    "arTitle": "Kiblat AR",
+    "arMatHint": "Bentangkan sejadah mengikut arah anak panah",
+    "arCameraError": "kamera tidak tersedia",
+    "arMakkah": "Makkah",
+    "arClose": "Tutup"
   },
   "savedItems": {
     "freeTier": "Penggunaan Pelan Percuma",
@@ -1891,9 +2039,12 @@
     "redeem": {
       "title": "Tebus kod",
       "action": "Tebus kod",
-      "hint": "Taip atau imbas kod pelanggan untuk menandakannya telah digunakan.",
+      "hint": "Taip atau imbas kod pelanggan. Semak butirannya, kemudian tandakan sebagai digunakan.",
       "placeholder": "cth. MRMO-7K4Q-X9MP",
-      "button": "Tebus",
+      "check": "Semak",
+      "checkFailed": "Kod tidak dapat disemak. Sila cuba lagi.",
+      "valid": "Kod sah dan belum digunakan.",
+      "confirm": "Tandakan sebagai digunakan",
       "scan": "Imbas QR",
       "stopScan": "Berhenti mengimbas",
       "success": "Kod diterima",
@@ -1907,8 +2058,10 @@
       "generic": "Tidak dapat menebus kod. Sila cuba lagi.",
       "cameraDenied": "Kamera tidak tersedia. Taip kod itu sahaja.",
       "undo": "Batalkan",
-      "undoTitle": "Batalkan tebusan ini?",
-      "undoBody": "{code} akan boleh digunakan semula. Lakukan hanya jika kod ini ditebus secara tidak sengaja.",
+      "undoTitle": "Tandakan kod ini belum digunakan?",
+      "undoBody": "Buat hanya jika kod ditebus secara tidak sengaja. Pelanggan akan boleh menggunakan {code} semula.",
+      "undoKeep": "Kekal digunakan",
+      "undoConfirm": "Tandakan belum digunakan",
       "undone": "Tebusan dibatalkan",
       "undoneDetail": "{code} boleh digunakan semula.",
       "errWindow": "Tempoh pembatalan (10 minit) telah berlalu. Hubungi Halal Formosa untuk membetulkannya.",

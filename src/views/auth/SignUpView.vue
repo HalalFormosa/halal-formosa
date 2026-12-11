@@ -31,147 +31,168 @@
             />
           </div>
 
-          <h1 class="hero-title">{{ $t('auth.signUp') }}</h1>
-          <p class="hero-subtitle">{{ $t('auth.signUpSubtitle') }}</p>
+          <h1 class="hero-title">{{ reason === 'scan' ? $t('auth.gate.scanSignUpTitle') : $t('auth.signUp') }}</h1>
+          <p class="hero-subtitle">{{ reason === 'scan' ? $t('auth.gate.scanSubtitle') : $t('auth.signUpSubtitle') }}</p>
         </div>
 
         <!-- Sheet -->
         <div class="auth-sheet">
           <form @submit.prevent="signup">
-            <!-- Full Name -->
-            <div class="input-card">
-              <ion-input
-                  fill="outline"
-                  :label="$t('auth.displayName')"
-                  label-placement="stacked"
-                  type="text"
-                  v-model="displayName"
-                  class="pill-input"
-                  shape="round"
-                  required
-              >
-                <ion-icon :icon="personOutline" slot="start" class="input-leading-icon" />
-              </ion-input>
-            </div>
-
-            <!-- Email -->
-            <div class="input-card">
-              <ion-input
-                  fill="outline"
-                  :label="$t('auth.email')"
-                  label-placement="stacked"
-                  type="email"
-                  v-model="email"
-                  class="pill-input"
-                  shape="round"
-                  required
-              >
-                <ion-icon :icon="mailOutline" slot="start" class="input-leading-icon" />
-              </ion-input>
-            </div>
-
-            <!-- Password -->
-            <div class="input-card">
-              <ion-input
-                  fill="outline"
-                  :label="$t('auth.password')"
-                  label-placement="stacked"
-                  type="password"
-                  v-model="password"
-                  class="pill-input"
-                  shape="round"
-                  required
-              >
-                <ion-icon :icon="lockClosedOutline" slot="start" class="input-leading-icon" />
-                <ion-input-password-toggle slot="end" />
-              </ion-input>
-            </div>
-
-            <!-- Confirm Password -->
-            <div class="input-card">
-              <ion-input
-                  fill="outline"
-                  :label="$t('auth.confirmPassword')"
-                  label-placement="stacked"
-                  type="password"
-                  v-model="confirmPassword"
-                  class="pill-input"
-                  shape="round"
-                  required
-              >
-                <ion-icon :icon="lockClosedOutline" slot="start" class="input-leading-icon" />
-                <ion-input-password-toggle slot="end" />
-              </ion-input>
-            </div>
-
-            <!-- Consent -->
-            <ion-item lines="none" class="consent-item">
-              <ion-checkbox
-                  :checked="agreedToTerms"
-                  @ionChange="agreedToTerms = $event.detail.checked"
-                  slot="start"
-                  color="carrot"
-              />
-              <ion-label class="consent-label">
-                <i18n-t keypath="auth.agreeToTerms" tag="span">
-                  <template #privacy>
-                    <a href="#" @click.prevent.stop="openLegal('https://halalformosa.com/privacy')">{{ $t('auth.privacyPolicy') }}</a>
-                  </template>
-                  <template #terms>
-                    <a href="#" @click.prevent.stop="openLegal('https://halalformosa.com/terms')">{{ $t('auth.termsOfService') }}</a>
-                  </template>
-                </i18n-t>
-              </ion-label>
-            </ion-item>
-
-            <!-- Error -->
-            <ion-text color="danger" v-if="errorMsg" class="error-text">
-              {{ errorMsg }}
-            </ion-text>
-
-            <!-- Signup button -->
-            <ion-button
-                type="submit"
-                expand="block"
-                color="carrot"
-                class="primary-btn"
-                :disabled="loading || captchaLoading || !agreedToTerms"
-            >
-              <ion-icon :icon="personAddOutline" slot="start" v-if="!loading && !captchaLoading"></ion-icon>
-              {{ captchaLoading ? 'Verifying...' : (loading ? $t('auth.signingUp') : $t('auth.signUp')) }}
-            </ion-button>
-
-            <!-- Divider -->
-            <div class="divider">
-              <span>{{ $t('common.or') }}</span>
-            </div>
+            <!-- Agreement by continuing (owner decision 2026-12-05): nothing to tick
+                 before the sign-in buttons work. -->
+            <p class="consent-note">
+              <i18n-t keypath="auth.byContinuing" tag="span">
+                <template #privacy>
+                  <a href="#" @click.prevent.stop="openLegal('https://halalformosa.com/privacy')">{{ $t('auth.privacyPolicy') }}</a>
+                </template>
+                <template #terms>
+                  <a href="#" @click.prevent.stop="openLegal('https://halalformosa.com/terms')">{{ $t('auth.termsOfService') }}</a>
+                </template>
+              </i18n-t>
+            </p>
 
             <!-- Social sign-up -->
-            <div class="social-row">
-              <button type="button" class="social-circle" :disabled="!agreedToTerms" @click="signUpWithGoogle" :aria-label="$t('auth.continueWithGoogle')">
+            <div class="social-stack">
+              <button type="button" class="social-pill" @click="signUpWithGoogle" :disabled="busy">
                 <ion-icon :icon="logoGoogle" />
+                <span>{{ $t('auth.continueWithGoogle') }}</span>
               </button>
               <button
                   v-if="showAppleSignIn"
                   type="button"
-                  class="social-circle"
-                  :disabled="!agreedToTerms"
+                  class="social-pill"
+                 
                   @click="signUpWithApple"
-                  :aria-label="$t('auth.continueWithApple')"
+                  :disabled="busy"
               >
                 <ion-icon :icon="logoApple" />
+                <span>{{ $t('auth.continueWithApple') }}</span>
               </button>
-              <button type="button" class="social-circle" :disabled="!agreedToTerms" @click="signUpWithLine" :aria-label="$t('auth.continueWithLine')">
+              <button type="button" class="social-pill" @click="signUpWithLine" :disabled="busy">
                 <svg viewBox="0 0 24 24" width="22" height="22" xmlns="http://www.w3.org/2000/svg" fill="#06C755">
                   <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
                 </svg>
+                <span>{{ $t('auth.continueWithLine') }}</span>
               </button>
+              <button
+                  v-if="!showEmailForm"
+                  type="button"
+                  class="social-pill"
+                  @click="openEmailForm"
+              >
+                <ion-icon :icon="mailOutline" />
+                <span>{{ $t('auth.continueWithEmail') }}</span>
+              </button>
+            </div>
+
+            <ion-text color="danger" v-if="errorMsg && errorAtTop" class="error-text">
+              {{ errorMsg }}
+            </ion-text>
+
+
+            <div v-if="showEmailForm" class="email-form">
+              <!-- Full Name -->
+              <div class="input-card">
+                <ion-input
+                    fill="outline"
+                    :label="$t('auth.displayName')"
+                    label-placement="stacked"
+                    type="text"
+                    v-model="displayName"
+                    class="pill-input"
+                    shape="round"
+                    required
+                >
+                  <ion-icon :icon="personOutline" slot="start" class="input-leading-icon" />
+                </ion-input>
+              </div>
+
+              <!-- Email -->
+              <div class="input-card">
+                <ion-input
+                    fill="outline"
+                    :label="$t('auth.email')"
+                    label-placement="stacked"
+                    type="email"
+                    v-model="email"
+                    class="pill-input"
+                    shape="round"
+                    required
+                >
+                  <ion-icon :icon="mailOutline" slot="start" class="input-leading-icon" />
+                </ion-input>
+              </div>
+
+              <!-- Password -->
+              <div class="input-card">
+                <ion-input
+                    fill="outline"
+                    :label="$t('auth.password')"
+                    label-placement="stacked"
+                    type="password"
+                    v-model="password"
+                    class="pill-input"
+                    shape="round"
+                    required
+                >
+                  <ion-icon :icon="lockClosedOutline" slot="start" class="input-leading-icon" />
+                  <ion-input-password-toggle slot="end" />
+                </ion-input>
+                <!-- Rules shown while typing: "weak password" was the top sign-up error -->
+                <ul v-if="password" class="password-rules">
+                  <li :class="{ ok: pwChecks.longEnough }">
+                    <ion-icon :icon="pwChecks.longEnough ? checkmarkCircle : ellipseOutline" />
+                    {{ $t('auth.passwordRules.length', { min: MIN_PASSWORD_LENGTH }) }}
+                  </li>
+                  <li :class="{ ok: pwChecks.notCommon }">
+                    <ion-icon :icon="pwChecks.notCommon ? checkmarkCircle : ellipseOutline" />
+                    {{ $t('auth.passwordRules.notCommon') }}
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Confirm Password -->
+              <div class="input-card">
+                <ion-input
+                    fill="outline"
+                    :label="$t('auth.confirmPassword')"
+                    label-placement="stacked"
+                    type="password"
+                    v-model="confirmPassword"
+                    class="pill-input"
+                    shape="round"
+                    required
+                >
+                  <ion-icon :icon="lockClosedOutline" slot="start" class="input-leading-icon" />
+                  <ion-input-password-toggle slot="end" />
+                </ion-input>
+                <p v-if="confirmPassword && confirmPassword !== password" class="password-mismatch">
+                  {{ $t('updatePassword.mismatchError') }}
+                </p>
+              </div>
+
+              <!-- Error -->
+              <ion-text color="danger" v-if="errorMsg && !errorAtTop" class="error-text">
+                {{ errorMsg }}
+              </ion-text>
+
+              <!-- Signup button -->
+              <ion-button
+                  type="submit"
+                  expand="block"
+                  color="carrot"
+                  class="primary-btn"
+                  :disabled="loading || captchaLoading"
+              >
+                <ion-icon :icon="personAddOutline" slot="start" v-if="!loading && !captchaLoading"></ion-icon>
+                {{ captchaLoading ? 'Verifying...' : (loading ? $t('auth.signingUp') : $t('auth.signUp')) }}
+              </ion-button>
             </div>
 
             <!-- Back to login -->
             <div class="signup-prompt">
               {{ $t('auth.alreadyHaveAccount') }}
-              <span class="signup-link" @click="goToLogin">{{ $t('auth.login') }}</span>
+              <span class="signup-link" @click="goToLogin()">{{ $t('auth.login') }}</span>
             </div>
 
             <!-- Back -->
@@ -192,20 +213,13 @@
       </div>
     </ion-content>
 
-    <!-- Success Modal -->
-    <ion-modal :is-open="showSuccessModal" class="success-modal" @didDismiss="goToLogin">
-      <div class="modal-content">
-        <div class="modal-icon-wrapper">
-          <ion-icon :icon="mailOutline" />
-        </div>
-        <h2 class="modal-title">{{ $t('auth.signUpSuccessTitle') }}</h2>
-        <p class="modal-message">{{ $t('auth.signUpSuccessMessage') }}</p>
-
-        <ion-button expand="block" color="carrot" class="modal-btn" @click="goToLogin">
-          {{ $t('auth.login') }}
-        </ion-button>
-      </div>
-    </ion-modal>
+    <!-- Confirm the new account with the emailed code, then continue to ?redirect -->
+    <VerifyEmailCodeModal
+        :is-open="showSuccessModal"
+        :email="email"
+        @close="onVerifyModalClosed"
+        @verified="verified = true; showSuccessModal = false"
+    />
   </ion-page>
 </template>
 
@@ -218,9 +232,7 @@ import {
   IonInputPasswordToggle,
   IonContent,
   IonIcon,
-  alertController,
-  IonModal,
-  IonCheckbox, IonItem, IonLabel
+  alertController
 } from '@ionic/vue';
 import { defineComponent } from 'vue';
 
@@ -232,10 +244,7 @@ export default defineComponent({
     IonText,
     IonInputPasswordToggle,
     IonContent,
-    IonIcon,
-    IonCheckbox,
-    IonItem,
-    IonLabel
+    IonIcon
   },
 });
 </script>
@@ -247,12 +256,16 @@ import { supabase } from '@/plugins/supabaseClient';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { useI18n } from 'vue-i18n'
+import { setAppLocale } from '@/i18n'
 import LanguagePicker from '@/components/LanguagePicker.vue'
-import { personAddOutline, personOutline, moonOutline, sunnyOutline, mailOutline, lockClosedOutline, logoGoogle, logoApple } from "ionicons/icons";
+import { personAddOutline, personOutline, moonOutline, sunnyOutline, mailOutline, lockClosedOutline, logoGoogle, logoApple, checkmarkCircle, ellipseOutline } from "ionicons/icons";
 import { AppleSignIn, SignInScope } from '@capawesome/capacitor-apple-sign-in';
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { useRecaptcha } from '@/composables/useRecaptcha'
 import { startLineLogin } from '@/composables/useLineLogin'
+import { useAuthGate, passwordChecks, MIN_PASSWORD_LENGTH, saveAppleName } from '@/composables/useAuthGate'
+import VerifyEmailCodeModal from '@/components/auth/VerifyEmailCodeModal.vue'
+import { useSignInProgress, beginSignIn, failSignIn, holdSignIn, holdSignInUntil } from '@/composables/useSignInProgress'
 
 type Theme = 'dark' | 'light'
 
@@ -264,7 +277,7 @@ document.documentElement.classList.toggle(
     theme.value === 'dark'
 )
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 const { loadScript, execute, isCaptchaEnabled, activeSiteKey } = useRecaptcha()
 const showDisclosure = isCaptchaEnabled
 const isDev = import.meta.env.DEV
@@ -277,34 +290,53 @@ const confirmPassword = ref('');
 const errorMsg = ref('');
 const loading = ref(false);
 const captchaLoading = ref(false);
-const agreedToTerms = ref(false);
+const errorAtTop = ref(false);
+// Email is one of the sign-in buttons; its fields open only when it is tapped,
+// so the first thing people see is three one-tap choices, not a form.
+const showEmailForm = ref(false);
+function openEmailForm() {
+  showEmailForm.value = true;
+  errorMsg.value = '';
+  ActivityLogService.log('auth_email_form_open', { screen: 'signup' });
+}
+const verified = ref(false);
+const pwChecks = computed(() => passwordChecks(password.value));
 
 async function openLegal(url: string) {
   await Browser.open({ url });
 }
 const showSuccessModal = ref(false);
+// Locks the sign-in buttons while any sign-in is running, so a second tap does nothing.
+const { signingIn } = useSignInProgress();
+const socialBusy = ref(false);
+const busy = computed(() => socialBusy.value || signingIn.value || loading.value);
 const showAppleSignIn = computed(() => {
   return Capacitor.getPlatform() === 'ios';
 });
 
 const router = useRouter();
 const route = useRoute();
+const { reason, redirect } = useAuthGate(route);
 
 // Initialize hCaptcha on mount
 onMounted(async () => {
+  ActivityLogService.log('auth_gate_view', { screen: 'signup', reason: reason.value, redirect: redirect.value });
   if (isCaptchaEnabled) {
-    await loadScript()
+    // Preload only; a blocked script is surfaced when the user submits.
+    await loadScript().catch(() => {})
   }
 })
 
 async function signup() {
-  if (!agreedToTerms.value) {
-    errorMsg.value = t('auth.mustAgreeToTerms');
-    return;
-  }
+  errorAtTop.value = false;
 
   if (password.value !== confirmPassword.value) {
     errorMsg.value = t('updatePassword.mismatchError') || 'Passwords do not match';
+    return;
+  }
+
+  if (!pwChecks.value.longEnough || !pwChecks.value.notCommon) {
+    errorMsg.value = t('auth.passwordRules.weak');
     return;
   }
 
@@ -355,7 +387,9 @@ async function signup() {
   loading.value = false
 
   if (error) {
-    errorMsg.value = error.message
+    errorMsg.value = /weak|easy to guess|at least \d+ characters/i.test(error.message)
+        ? t('auth.passwordRules.weak')
+        : error.message
     ActivityLogService.log('auth_signup_failed', { error_message: error.message })
   } else {
     ActivityLogService.log('auth_signup_success', {})
@@ -364,8 +398,7 @@ async function signup() {
 }
 
 function setLanguage(lang: 'en' | 'id' | 'ms' | 'zh') {
-  locale.value = lang
-  localStorage.setItem('lang', lang)
+  void setAppLocale(lang)
 }
 
 function getInitialTheme(): Theme {
@@ -388,12 +421,10 @@ function toggleTheme() {
 // Google/Apple OAuth creates the account automatically if it doesn't exist
 // yet, so signup and login share the exact same flow here.
 async function signUpWithGoogle() {
+  if (busy.value) return;
   errorMsg.value = '';
+  errorAtTop.value = true;
 
-  if (!agreedToTerms.value) {
-    errorMsg.value = t('auth.mustAgreeToTerms');
-    return;
-  }
 
   const r = route.query.redirect;
   const safeRedirect: string =
@@ -408,37 +439,45 @@ async function signUpWithGoogle() {
       ? 'myapp://callback'
       : window.location.origin + safeRedirect;
 
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: redirectUrl,
-      queryParams: { next: safeRedirect },
-      skipBrowserRedirect: isNative,
-    },
-  });
+  socialBusy.value = true;
+  try {
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: redirectUrl,
+        queryParams: { next: safeRedirect },
+        skipBrowserRedirect: isNative,
+      },
+    });
 
-  if (error) {
-    errorMsg.value = error.message;
-    ActivityLogService.log('auth_signup_failed', { error_message: error.message, method: 'google' })
-    return;
+    if (error) {
+      errorMsg.value = error.message;
+      ActivityLogService.log('auth_signup_failed', { error_message: error.message, method: 'google' })
+      return;
+    }
+
+    if (isNative && data?.url) {
+      await Browser.open({ url: data.url });
+    }
+
+    ActivityLogService.log('auth_signup_success', { method: 'google' })
+  } catch (e: any) {
+    errorMsg.value = e?.message ?? t('auth.signInFailed');
+    ActivityLogService.log('auth_signup_failed', { error_message: errorMsg.value, method: 'google' })
+  } finally {
+    // The provider's browser covers the screen from here; unlocking now means
+    // closing it leaves the buttons usable.
+    socialBusy.value = false;
   }
-
-  if (isNative && data?.url) {
-    await Browser.open({ url: data.url });
-  }
-
-  ActivityLogService.log('auth_signup_success', { method: 'google' })
 }
 
 // Google/Apple/LINE OAuth creates the account automatically if it doesn't
 // exist yet, so signup and login share the exact same flow here.
 async function signUpWithLine() {
+  if (busy.value) return;
   errorMsg.value = '';
+  errorAtTop.value = true;
 
-  if (!agreedToTerms.value) {
-    errorMsg.value = t('auth.mustAgreeToTerms');
-    return;
-  }
 
   const r = route.query.redirect;
   const safeRedirect: string =
@@ -448,23 +487,24 @@ async function signUpWithLine() {
               ? r[0] ?? '/'
               : '/';
 
+  socialBusy.value = true;
   try {
     await startLineLogin(safeRedirect);
   } catch (e: any) {
     errorMsg.value = e?.message ?? 'Failed to start LINE login.';
     ActivityLogService.log('auth_signup_failed', { error_message: errorMsg.value, method: 'line' })
+  } finally {
+    socialBusy.value = false;
   }
 }
 
 async function signUpWithApple() {
+  if (busy.value) return;
   errorMsg.value = '';
+  errorAtTop.value = true;
 
-  if (!agreedToTerms.value) {
-    errorMsg.value = t('auth.mustAgreeToTerms');
-    return;
-  }
 
-  loading.value = true;
+  socialBusy.value = true;
 
   try {
     const result = await AppleSignIn.signIn({
@@ -475,6 +515,9 @@ async function signUpWithApple() {
       throw new Error('Apple authorization did not return an identity token.');
     }
 
+    beginSignIn();
+    // Held across saving the Apple name, so main.ts's redirect can't hide the spinner early.
+    const release = holdSignIn();
     const { data, error } = await supabase.auth.signInWithIdToken({
       provider: 'apple',
       token: result.idToken,
@@ -482,26 +525,40 @@ async function signUpWithApple() {
 
     if (error) throw error;
 
+    await saveAppleName(result.givenName, result.familyName);
+
     ActivityLogService.log('auth_signup_success', { method: 'apple' });
 
     const r = route.query.redirect;
     const safeRedirect = typeof r === 'string' ? r : '/';
-    router.push(safeRedirect);
+    holdSignInUntil(router.push(safeRedirect));
+    release();
   } catch (err: any) {
+    failSignIn();
     if (err.message && err.message.includes('SIGN_IN_CANCELED')) {
       return;
     }
     errorMsg.value = err.message || 'Apple sign-in failed.';
     ActivityLogService.log('auth_signup_failed', { error_message: err.message, method: 'apple' });
   } finally {
-    loading.value = false;
+    socialBusy.value = false;
   }
 }
 
-function goToLogin() {
+// Closing the code sheet without verifying: fall back to the old path (log in after
+// tapping the link in the email). After a successful code, SIGNED_IN already moved on.
+function onVerifyModalClosed() {
+  if (verified.value) return;
+  goToLogin('email');
+}
+
+function goToLogin(method?: 'email') {
   showSuccessModal.value = false;
   const r = route.query.redirect;
-  router.push(typeof r === 'string' ? { path: '/login', query: { redirect: r } } : '/login');
+  const query: Record<string, string> = {};
+  if (typeof r === 'string') query.redirect = r;
+  if (method) query.method = method;
+  router.push({ path: '/login', query });
 }
 
 function goHome() {
@@ -655,34 +712,34 @@ function goHome() {
   box-shadow: var(--card-shadow-hover);
 }
 
-/* =========================
-   CONSENT CHECKBOX
-========================= */
-.consent-item {
-  --padding-start: 0;
-  --inner-padding-end: 0;
-  --background: transparent;
-  --min-height: 0;
-  margin: 4px 0 12px;
-}
-
-.consent-item ion-checkbox {
-  --size: 15px;
-  margin-inline-end: 6px;
-}
-
-ion-label.consent-label {
-  font-size: 0.72rem !important;
-  line-height: 1.3;
+.consent-note {
+  margin: 0 0 14px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: center;
   color: var(--ion-color-medium);
-  white-space: nowrap;
 }
 
-.consent-label a {
-  color: var(--ion-color-carrot);
+.consent-note a {
+  color: var(--ion-color-carrot-shade);
   font-weight: 600;
-  text-decoration: underline;
 }
+
+/* Email fields slide open under the buttons when "Continue with email" is tapped. */
+.email-form {
+  margin-top: 22px;
+  animation: emailOpen 0.24s ease-out both;
+}
+
+@keyframes emailOpen {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .email-form { animation: none; }
+}
+
 
 /* =========================
    DIVIDER
@@ -710,42 +767,130 @@ ion-label.consent-label {
 }
 
 /* =========================
-   SOCIAL LOGIN (circular icon buttons)
+   SOCIAL SIGN-IN (full-width, shown first: Google and Apple are
+   most new accounts and need no email confirmation)
 ========================= */
-.social-row {
+.social-stack {
   display: flex;
-  justify-content: center;
-  gap: 14px;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.social-circle {
-  width: 52px;
-  height: 52px;
+.social-pill {
+  width: 100%;
+  height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  gap: 10px;
+  border-radius: var(--radius-pill);
   background: var(--card-inner-bg);
   border: 1px solid var(--card-border);
   box-shadow: var(--card-shadow);
-  font-size: 22px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
   color: var(--ion-text-color);
   cursor: pointer;
-  padding: 0;
+  padding: 0 16px;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.social-circle:hover {
+.social-pill ion-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.social-pill svg {
+  flex-shrink: 0;
+}
+
+.social-pill:hover {
   box-shadow: var(--card-shadow-hover);
 }
 
-.social-circle:active {
-  transform: scale(0.94);
+.social-pill:active {
+  transform: scale(0.98);
 }
 
-.social-circle:disabled {
+.social-pill:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.inline-link {
+  display: inline-block;
+  margin-left: 4px;
+  color: var(--ion-color-carrot-shade);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* =========================
+   PASSWORD RULES
+========================= */
+.password-rules {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0 12px;
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+}
+
+.password-rules li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0;
+  transition: color 0.2s ease;
+}
+
+.password-rules li.ok {
+  color: var(--ion-text-color);
+}
+
+.password-rules li.ok ion-icon {
+  color: var(--ion-color-carrot);
+}
+
+.password-mismatch {
+  margin: 6px 12px 0;
+  font-size: 0.75rem;
+  color: var(--ion-color-danger);
+}
+
+/* =========================
+   ENTRANCE (short, never blocks taps)
+========================= */
+.auth-page .auth-sheet form > * {
+  animation: authIn 0.26s ease-out both;
+}
+.auth-page .auth-sheet form > *:nth-child(2) { animation-delay: 0.04s; }
+.auth-page .auth-sheet form > *:nth-child(3) { animation-delay: 0.08s; }
+.auth-page .auth-sheet form > *:nth-child(4) { animation-delay: 0.12s; }
+.auth-page .auth-sheet form > *:nth-child(n+5) { animation-delay: 0.16s; }
+
+@keyframes authIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.password-rules li.ok ion-icon {
+  animation: tickPop 0.25s ease-out;
+}
+
+@keyframes tickPop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-page .auth-sheet form > *,
+  .password-rules li.ok ion-icon {
+    animation: none;
+  }
 }
 
 /* =========================
