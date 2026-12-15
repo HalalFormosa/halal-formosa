@@ -1,35 +1,28 @@
-import type { DiscoverPost } from '@/types/Discover'
-
 export interface DiscoverFilters {
   statuses: string[]
-  categoryNames: string[]
-  storeNames: string[]
+  categoryIds: number[]
+  storeIds: string[]
   sort: 'recent' | 'views' | 'trending' | 'for_you'
 }
 
-export const NO_DISCOVER_FILTERS: DiscoverFilters = { statuses: [], categoryNames: [], storeNames: [], sort: 'recent' }
+export const NO_DISCOVER_FILTERS: DiscoverFilters = { statuses: [], categoryIds: [], storeIds: [], sort: 'recent' }
 
 export function hasDiscoverFilters(f: DiscoverFilters): boolean {
-  return f.statuses.length > 0 || f.categoryNames.length > 0 || f.storeNames.length > 0
+  return f.statuses.length > 0 || f.categoryIds.length > 0 || f.storeIds.length > 0
 }
 
-const norm = (s: string) => s.trim().toLowerCase()
-
 /**
- * The same status, category and store filters as Browse, applied to the posts loaded so far.
- * "Newest" and "Most viewed" re-order them; the other sorts keep the feed's own order.
+ * Arguments for the server's filtered feed, or null when the plain daily feed applies (no filter, newest/default sort).
+ * "Most viewed" and "Newest" (with a filter) re-order on the server; Trending and For You keep the feed's own order.
  */
-export function applyDiscoverFilters(posts: DiscoverPost[], f: DiscoverFilters): DiscoverPost[] {
-  const statuses = new Set(f.statuses)
-  const cats = new Set(f.categoryNames.map(norm))
-  const stores = new Set(f.storeNames.map(norm))
-  const out = posts.filter((p) => {
-    if (statuses.size && !statuses.has(p.status)) return false
-    if (cats.size && !(p.categoryName && cats.has(norm(p.categoryName)))) return false
-    if (stores.size && !(p.storeNames ?? []).some((s) => stores.has(norm(s)))) return false
-    return true
-  })
-  if (f.sort === 'recent' && hasDiscoverFilters(f)) return [...out].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-  if (f.sort === 'views') return [...out].sort((a, b) => b.viewCount - a.viewCount)
-  return out
+export function filteredFeedParams(f: DiscoverFilters | undefined) {
+  if (!f) return null
+  const filtered = hasDiscoverFilters(f)
+  if (!filtered && f.sort !== 'views') return null
+  return {
+    p_sort: f.sort === 'views' ? 'views' : f.sort === 'recent' ? 'recent' : 'feed',
+    p_store_ids: f.storeIds.length ? f.storeIds : null,
+    p_category_ids: f.categoryIds.length ? f.categoryIds : null,
+    p_statuses: f.statuses.length ? f.statuses : null,
+  }
 }

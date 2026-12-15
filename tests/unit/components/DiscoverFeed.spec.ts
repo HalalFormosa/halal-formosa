@@ -28,7 +28,7 @@ describe('DiscoverFeed', () => {
     fetchFeed.mockResolvedValue(rows(20))
     const w = mountFeed(true); await flushPromises()
     expect(w.findAll('.card')).toHaveLength(20)
-    expect(fetchFeed).toHaveBeenCalledWith(0, 20261209)
+    expect(fetchFeed).toHaveBeenCalledWith(0, 20261209, undefined)
     expect(w.find('.inf').attributes('data-disabled')).toBe('false')
   })
 
@@ -44,7 +44,7 @@ describe('DiscoverFeed', () => {
     const complete = vi.fn()
     w.findComponent({ name: 'IonInfiniteScroll' }).vm.$emit('ionInfinite', { target: { complete } })
     await flushPromises()
-    expect(fetchFeed).toHaveBeenLastCalledWith(1, 20261209)
+    expect(fetchFeed).toHaveBeenLastCalledWith(1, 20261209, undefined)
     expect(complete).toHaveBeenCalled()
     expect(w.findAll('.card')).toHaveLength(25)
   })

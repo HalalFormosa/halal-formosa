@@ -1,5 +1,5 @@
 <template>
-  <article class="post-card" :class="statusClass">
+  <article class="post-card" :class="[statusClass, { playing: active }]">
     <div class="post-photo" role="button" tabindex="0" :aria-label="post.name" @click="onPhotoTap" @keydown.enter="onPhotoTap">
       <div ref="slidesEl" class="slides" @scroll.passive="onSlidesScroll">
         <div class="slide">
@@ -95,7 +95,7 @@ dayjs.extend(relativeTime)
 const HINT_KEY = 'discover_double_tap_hint_seen'
 const DOUBLE_TAP_MS = 300
 
-const props = defineProps<{ post: DiscoverPost; showHint?: boolean; storeLogo?: string | null }>()
+const props = defineProps<{ post: DiscoverPost; showHint?: boolean; storeLogo?: string | null; active?: boolean }>()
 const storeLogoFailed = ref(false)
 // Swipe left for the back of the pack. Used raw: back photos have no stored thumbnail, and the image transform is billed per image.
 const backFailed = ref(false)
@@ -179,6 +179,10 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .slides::-webkit-scrollbar { display: none; }
 .slide { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
 .slide img { width: 100%; height: 100%; object-fit: contain; padding: 0; display: block; }
+/* A slow push-in while the card is on screen, so a still photo feels like a clip. Whole photo stays visible. */
+.post-card.playing .slide img { animation: drift 9s ease-in-out infinite alternate; transform-origin: 50% 55%; will-change: transform; }
+@keyframes drift { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.06) translate3d(-1.2%, -1%, 0); } }
+@media (prefers-reduced-motion: reduce) { .post-card.playing .slide img { animation: none; } }
 .dots { position: absolute; top: 56px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; pointer-events: none; z-index: 2; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); }
 .dot.on { background: #fff; }

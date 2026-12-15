@@ -3797,7 +3797,6 @@
       "error": "Couldn't load products.",
       "empty": "No products to show yet.",
       "retry": "Try again",
-      "searching": "Looking for matching products…",
       "noMatch": "No products match these filters yet."
     }
   }

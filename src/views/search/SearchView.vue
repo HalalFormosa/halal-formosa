@@ -1047,8 +1047,8 @@ const discoverFeedRef = ref<InstanceType<typeof DiscoverFeed> | null>(null)
 const hasSearchQuery = computed(() => searchQuery.value.length > 0)
 const discoverFilters = computed<DiscoverFilters>(() => ({
   statuses: activeStatuses.value,
-  categoryNames: activeCategories.value.map(c => c.name),
-  storeNames: activeStores.value.map(s => s.name),
+  categoryIds: activeCategories.value.map(c => c.id),
+  storeIds: activeStores.value.map(s => s.id),
   sort: sortBy.value,
 }))
 const { searchMode, setSearchMode } = useSearchMode(hasSearchQuery, searchQuery)

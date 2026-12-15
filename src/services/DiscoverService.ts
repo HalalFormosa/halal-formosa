@@ -1,4 +1,5 @@
 import { supabase } from '@/plugins/supabaseClient'
+import { filteredFeedParams, type DiscoverFilters } from '@/utils/discoverFilters'
 import type {
   DiscoverPost, DiscoveryProgress, DiscoveryResult, FeedSurface, LovedProduct,
 } from '@/types/Discover'
@@ -25,10 +26,12 @@ function toPost(r: any): DiscoverPost {
   }
 }
 
-export async function fetchDiscoverFeed(page: number, seed: number): Promise<DiscoverPost[]> {
-  const { data, error } = await supabase.rpc('discover_feed', {
-    p_limit: DISCOVER_PAGE_SIZE, p_offset: page * DISCOVER_PAGE_SIZE, p_seed: seed,
-  })
+export async function fetchDiscoverFeed(page: number, seed: number, filters?: DiscoverFilters): Promise<DiscoverPost[]> {
+  const paging = { p_limit: DISCOVER_PAGE_SIZE, p_offset: page * DISCOVER_PAGE_SIZE, p_seed: seed }
+  const extra = filteredFeedParams(filters)
+  const { data, error } = extra
+    ? await supabase.rpc('discover_feed_filtered', { ...paging, ...extra })
+    : await supabase.rpc('discover_feed', paging)
   if (error) throw new Error(error.message)
   const posts: DiscoverPost[] = (data ?? []).map(toPost)
   await attachDescriptions(posts)

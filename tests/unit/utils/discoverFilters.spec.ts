@@ -1,28 +1,22 @@
 import { describe, it, expect } from 'vitest'
-import { applyDiscoverFilters, hasDiscoverFilters, NO_DISCOVER_FILTERS } from '@/utils/discoverFilters'
-import type { DiscoverPost } from '@/types/Discover'
+import { filteredFeedParams, hasDiscoverFilters, NO_DISCOVER_FILTERS } from '@/utils/discoverFilters'
 
-const p = (id: string, over: Partial<DiscoverPost>): DiscoverPost => ({
-  id, barcode: id, name: id, status: 'Halal', photoFrontUrl: null, categoryName: 'Snacks', partnerTier: null, loveCount: 0, viewCount: 0,
-  createdAt: '2026-12-01T00:00:00Z', storeNames: ['7-Eleven'], contributorName: null, contributorIsAlias: false, viewerLoved: false, viewerSaved: false, ...over,
-})
-const posts = [
-  p('a', { status: 'Halal', viewCount: 5, createdAt: '2026-12-01T00:00:00Z' }),
-  p('b', { status: 'Haram', categoryName: 'Drinks', storeNames: ['FamilyMart'], viewCount: 50, createdAt: '2026-12-03T00:00:00Z' }),
-  p('c', { status: 'Halal', categoryName: 'Drinks', viewCount: 20, createdAt: '2026-12-02T00:00:00Z' }),
-]
-
-describe('applyDiscoverFilters', () => {
-  it('no filters keeps the feed order', () => {
-    expect(applyDiscoverFilters(posts, NO_DISCOVER_FILTERS).map((x) => x.id)).toEqual(['a', 'b', 'c'])
+describe('filteredFeedParams', () => {
+  it('uses the plain feed with no filters and the default sort', () => {
+    expect(filteredFeedParams(undefined)).toBeNull()
+    expect(filteredFeedParams(NO_DISCOVER_FILTERS)).toBeNull()
+    expect(filteredFeedParams({ ...NO_DISCOVER_FILTERS, sort: 'trending' })).toBeNull()
   })
-  it('filters by status, category and store (case-insensitive)', () => {
-    expect(applyDiscoverFilters(posts, { ...NO_DISCOVER_FILTERS, statuses: ['Halal'] }).map((x) => x.id)).toEqual(['c', 'a'])
-    expect(applyDiscoverFilters(posts, { ...NO_DISCOVER_FILTERS, categoryNames: ['drinks'], statuses: ['Halal'] }).map((x) => x.id)).toEqual(['c'])
-    expect(applyDiscoverFilters(posts, { ...NO_DISCOVER_FILTERS, storeNames: ['familymart'] }).map((x) => x.id)).toEqual(['b'])
+  it('sends filters, with null for the ones not chosen', () => {
+    expect(filteredFeedParams({ ...NO_DISCOVER_FILTERS, statuses: ['Halal'], categoryIds: [3] })).toEqual({
+      p_sort: 'recent', p_store_ids: null, p_category_ids: [3], p_statuses: ['Halal'],
+    })
   })
-  it('most viewed sorts by views', () => {
-    expect(applyDiscoverFilters(posts, { ...NO_DISCOVER_FILTERS, sort: 'views' }).map((x) => x.id)).toEqual(['b', 'c', 'a'])
+  it('most viewed goes to the server even without a filter', () => {
+    expect(filteredFeedParams({ ...NO_DISCOVER_FILTERS, sort: 'views' })?.p_sort).toBe('views')
+  })
+  it('trending and for-you keep the feed order when filtered', () => {
+    expect(filteredFeedParams({ ...NO_DISCOVER_FILTERS, storeIds: ['s1'], sort: 'for_you' })?.p_sort).toBe('feed')
   })
   it('knows when a filter is active', () => {
     expect(hasDiscoverFilters(NO_DISCOVER_FILTERS)).toBe(false)
