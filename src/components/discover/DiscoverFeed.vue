@@ -288,7 +288,7 @@ defineExpose({ reload: loadFirst })
 <style scoped>
 .discover-feed {
   position: relative;
-  height: calc(100dvh - 216px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  height: calc(100dvh - 272px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   min-height: 400px;
   padding: 0 12px;
   overflow-y: auto;
