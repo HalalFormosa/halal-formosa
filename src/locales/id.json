@@ -3694,7 +3694,9 @@
     "contributor": {
       "notFound": "Profil ini tidak tersedia.",
       "aliasNote": "Profil pribadi, ditampilkan dengan alias",
-      "posts": "Postingan",
+      "products": "Produk",
+      "places": "Tempat",
+      "reviews": "Ulasan",
       "loves": "Suka"
     },
     "why": {

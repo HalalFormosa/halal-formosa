@@ -3762,7 +3762,9 @@
     "contributor": {
       "notFound": "This profile isn't available.",
       "aliasNote": "Private profile, shown by alias",
-      "posts": "Posts",
+      "products": "Products",
+      "places": "Places",
+      "reviews": "Reviews",
       "loves": "Loves"
     },
     "why": {

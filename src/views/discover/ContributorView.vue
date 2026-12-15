@@ -20,7 +20,9 @@
           <h1>{{ summary.name }}</h1>
           <p v-if="summary.isAlias" class="alias-note">{{ t('discover.contributor.aliasNote') }}</p>
           <dl class="stats">
-            <div><dt>{{ t('discover.contributor.posts') }}</dt><dd>{{ summary.productCount }}</dd></div>
+            <div><dt>{{ t('discover.contributor.products') }}</dt><dd>{{ summary.productCount }}</dd></div>
+            <div><dt>{{ t('discover.contributor.places') }}</dt><dd>{{ summary.placeCount }}</dd></div>
+            <div><dt>{{ t('discover.contributor.reviews') }}</dt><dd>{{ summary.reviewCount }}</dd></div>
             <div><dt>{{ t('discover.contributor.loves') }}</dt><dd>{{ summary.loveTotal }}</dd></div>
           </dl>
         </header>
@@ -101,7 +103,7 @@ async function onInfinite(ev: CustomEvent) {
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 h1 { margin: 6px 0 0; font-size: 20px; font-weight: 800; }
 .alias-note { margin: 0; font-size: 12px; color: var(--ion-color-medium); }
-.stats { display: flex; gap: 32px; margin: 10px 0 0; }
+.stats { display: flex; gap: 22px; margin: 10px 0 0; }
 .stats div { display: flex; flex-direction: column; align-items: center; }
 .stats dt { font-size: 12px; color: var(--ion-color-medium); order: 2; }
 .stats dd { margin: 0; font-size: 18px; font-weight: 800; }

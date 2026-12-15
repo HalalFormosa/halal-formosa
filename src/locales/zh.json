@@ -3799,7 +3799,9 @@
     "contributor": {
       "notFound": "無法顯示此個人檔案。",
       "aliasNote": "私人檔案，以別名顯示",
-      "posts": "貼文",
+      "products": "產品",
+      "places": "地點",
+      "reviews": "評論",
       "loves": "喜愛"
     },
     "why": {

@@ -52,7 +52,7 @@ async function attachDescriptions(posts: DiscoverPost[]): Promise<void> {
   } catch { /* leave descriptions empty */ }
 }
 
-export interface ContributorSummary { name: string; isAlias: boolean; productCount: number; loveTotal: number; avatarUrl: string | null }
+export interface ContributorSummary { name: string; isAlias: boolean; productCount: number; loveTotal: number; avatarUrl: string | null; placeCount: number; reviewCount: number }
 
 /** The profile header for whoever added this product: their public name, or the themed alias when their profile is private. */
 export async function fetchContributorSummary(productId: string): Promise<ContributorSummary | null> {
@@ -60,7 +60,7 @@ export async function fetchContributorSummary(productId: string): Promise<Contri
   if (error) throw new Error(error.message)
   const r = Array.isArray(data) ? data[0] : data
   if (!r) return null
-  return { name: r.contributor_name, isAlias: r.is_alias === true, productCount: r.product_count ?? 0, loveTotal: r.love_total ?? 0, avatarUrl: r.avatar_url || null }
+  return { name: r.contributor_name, isAlias: r.is_alias === true, productCount: r.product_count ?? 0, loveTotal: r.love_total ?? 0, avatarUrl: r.avatar_url || null, placeCount: r.place_count ?? 0, reviewCount: r.review_count ?? 0 }
 }
 
 /** Everything the person who added this product has posted, newest first. */
