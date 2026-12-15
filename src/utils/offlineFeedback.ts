@@ -1,6 +1,6 @@
 import { toastController } from '@ionic/vue'
 import { i18n } from '@/i18n'
-import { isDeviceOnline } from '@/utils/connectivity'
+import { isDeviceOnline, markOffline } from '@/utils/connectivity'
 
 /** Network failures (offline, DNS down, etc.) surface as raw fetch/TypeError
  *  messages from supabase-js — this tells those apart from real API errors. */
@@ -22,28 +22,31 @@ export async function notifySlowConnection() {
         message: i18n.global.t('explore.slowConnection'),
         duration: 2500,
         color: 'medium',
-        position: 'bottom',
+        position: 'top',
     })
     await toast.present()
 }
 
 /** Shows a plain-language toast for a failed fetch instead of a raw error
- *  message, throttled so a retry loop can't spam the user with duplicates. */
+ *  message, throttled so a retry loop can't spam the user with duplicates.
+ *  Offline failures are shown via the persistent top OfflineBanner instead. */
 export async function notifyFetchError(err: { message?: string } | null | undefined) {
+    if (isNetworkError(err)) {
+        markOffline()
+        return
+    }
+
     const now = Date.now()
     if (now - lastToastAt < 4000) return
     lastToastAt = now
 
-    const offline = isNetworkError(err)
-    const message = offline
-        ? i18n.global.t('common.offlineMessage')
-        : (err?.message || i18n.global.t('common.error'))
+    const message = err?.message || i18n.global.t('common.error')
 
     const toast = await toastController.create({
         message,
         duration: 3000,
-        color: offline ? 'medium' : 'danger',
-        position: 'bottom',
+        color: 'danger',
+        position: 'top',
     })
     await toast.present()
 }

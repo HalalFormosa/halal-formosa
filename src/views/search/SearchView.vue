@@ -180,7 +180,7 @@
 
       <div>
         <div v-if="searchMode === 'discover'" class="discover-wrap">
-          <discover-feed ref="discoverFeedRef" :is-donor="isDonor" />
+          <discover-feed ref="discoverFeedRef" :is-donor="isDonor" :stores="stores" />
         </div>
 
         <div v-show="searchMode === 'browse'" class="ion-padding search-results-wrap">
@@ -607,7 +607,7 @@
       <!-- 🟠 Stacked FABs: Add Product on top, Scan Barcode just below it.
            Built as our own fixed column rather than nested <ion-fab>s, since
            ion-fab only auto-positions a single direct button per anchor. -->
-      <div class="stacked-fabs" slot="fixed">
+      <div v-show="searchMode === 'browse'" class="stacked-fabs" slot="fixed">
         <ion-fab-button v-if="isAuthenticated" color="carrot" @click="goToAddProduct">
           <ion-icon :icon="addOutline"/>
         </ion-fab-button>

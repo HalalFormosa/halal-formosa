@@ -10,6 +10,7 @@
     </div>
 
     <div v-else class="app-main-wrapper">
+      <OfflineBanner />
       <SmartAppBanner />
       <div class="app-content-wrapper">
         <ion-router-outlet />
@@ -180,6 +181,7 @@ import { useAppUpdate } from '@/composables/useAppUpdate';
 import ForceUpdateModal from '@/components/ForceUpdateModal.vue';
 import { shouldShowUpdatePrompt, readUpdatePromptLastShown, markUpdatePromptShown } from '@/utils/updatePromptThrottle';
 import SmartAppBanner from '@/components/SmartAppBanner.vue';
+import OfflineBanner from '@/components/OfflineBanner.vue';
 import { useProximityPrompt } from '@/composables/useProximityPrompt';
 // Async: only rendered once a proximity prompt exists, so it (and ion-textarea)
 // stays out of the startup bundle.
@@ -327,7 +329,7 @@ const openAppStore = async () => {
   let url = 'https://play.google.com/store/apps/details?id=com.rcreative.halalformosa'; // fallback default
   
   if (platform === 'ios') {
-    url = 'https://apps.apple.com/app/id123456789';
+    url = 'https://apps.apple.com/app/id6771660859';
   }
   
   try {

@@ -3,7 +3,6 @@ import { RouteRecordRaw } from 'vue-router';
 import { supabase, readStoredSession } from '@/plugins/supabaseClient';
 import { performBotChecks } from '@/utils/botShield';
 import { Capacitor } from '@capacitor/core';
-import { isDeviceOnline } from '@/utils/connectivity';
 import { canManageLocation } from '@/composables/useStoreAccess';
 import { toastController } from '@ionic/vue';
 import { i18n } from '@/i18n';
@@ -642,17 +641,21 @@ router.beforeEach(async (to, from, next) => {
 
     let session = null;
     try {
-        const { data } = await supabase.auth.getSession()
-        session = data.session;
+        const TIMED_OUT = Symbol('router-get-session-timeout');
+        const raced = await Promise.race([
+            supabase.auth.getSession(),
+            new Promise<typeof TIMED_OUT>((resolve) => setTimeout(() => resolve(TIMED_OUT), 2000))
+        ]);
+        if (raced !== TIMED_OUT) {
+            session = raced.data.session;
+        }
     } catch (e) {
         console.warn('⚠️ [Router] getSession timeout/error:', e);
     }
 
-    // getSession() can come back empty offline with an expired access token —
-    // it tries to refresh over the network, fails, and reports "no session"
-    // even though the user never logged out. Don't bounce them to /login for
-    // that; trust the already-restored in-memory user instead.
-    if (!session && !isDeviceOnline() && currentUser.value) {
+    // getSession() can come back empty or time out when offline / on a dead connection —
+    // trust the already-restored in-memory user instead of bouncing them to /login.
+    if (!session && currentUser.value) {
         session = { user: currentUser.value } as any;
     }
 

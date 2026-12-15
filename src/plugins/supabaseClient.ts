@@ -1,6 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
+import { isDeviceOnline, markOffline, markOnline } from '@/utils/connectivity';
+import { isNetworkError } from '@/utils/offlineFeedback';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
@@ -161,7 +163,14 @@ const DEFINITIVE_REFRESH_ERRORS = new Set([
 
 const resilientFetch: typeof fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : (input as Request).url;
-    const response = await baseFetch(input, init);
+    let response: Response;
+    try {
+        response = await baseFetch(input, init);
+        markOnline();
+    } catch (err) {
+        markOffline();
+        throw err;
+    }
     const isRefresh = url.includes('/auth/v1/token') && url.includes('grant_type=refresh_token');
     if (isRefresh) {
         if (response.status >= 500 || response.status === 429 || response.status === 408) {
@@ -241,7 +250,13 @@ export async function signOutExplicitly(options?: { scope?: 'global' | 'local' |
     }
 }
 
-export type SignOutOutcome = 'explicit' | 'rejected' | 'recovered' | 'failed';
+export type SignOutOutcome = 'explicit' | 'rejected' | 'recovered' | 'offline' | 'failed';
+
+function isRetryableAuthNetworkError(err: { name?: string; message?: string; status?: number } | null | undefined): boolean {
+    if (!isDeviceOnline()) return true;
+    if (err?.name === 'AuthRetryableFetchError' || err?.status === 0) return true;
+    return isNetworkError(err);
+}
 
 async function recordDiag(entry: Record<string, unknown>) {
     try {
@@ -277,6 +292,11 @@ export async function recoverUnexpectedSignOut(): Promise<SignOutOutcome> {
         return 'rejected';
     }
 
+    if (!isDeviceOnline()) {
+        await recordDiag({ outcome: 'offline', reason: 'device offline' });
+        return 'offline';
+    }
+
     // At most one attempt per 30s so a bad backup can never loop.
     if (Date.now() - lastRecoveryAt < 30_000) {
         await recordDiag({ outcome: 'failed', reason: 'recovery throttled' });
@@ -296,8 +316,16 @@ export async function recoverUnexpectedSignOut(): Promise<SignOutOutcome> {
             await recordDiag({ outcome: 'recovered' });
             return 'recovered';
         }
+        if (error && isRetryableAuthNetworkError(error)) {
+            await recordDiag({ outcome: 'offline', reason: error.message ?? 'network error' });
+            return 'offline';
+        }
         await recordDiag({ outcome: 'failed', reason: error?.message ?? 'setSession returned no session' });
     } catch (e: any) {
+        if (isRetryableAuthNetworkError(e)) {
+            await recordDiag({ outcome: 'offline', reason: e?.message ?? 'network exception' });
+            return 'offline';
+        }
         await recordDiag({ outcome: 'failed', reason: e?.message ?? 'exception' });
     }
     return 'failed';

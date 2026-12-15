@@ -478,6 +478,19 @@ async function handleSignedOut() {
         console.warn('♻️ [Auth] Unexpected SIGNED_OUT recovered — user stays logged in')
         return
     }
+    if (outcome === 'offline') {
+        console.warn('📴 [Auth] Unexpected SIGNED_OUT while offline — keeping user logged in until connection returns')
+        onConnectivityRestored(() => {
+            setTimeout(async () => {
+                try {
+                    const { data } = await supabase.auth.getSession()
+                    if (data.session?.user) return
+                } catch { /* fall through to recovery */ }
+                void handleSignedOut()
+            }, 0)
+        })
+        return
+    }
     console.warn(`🚪 [Auth] Signing out (${outcome})`)
     // Read before the reset clears it: a dropped guest session leaves a visitor, not a logged-out member
     const droppedUser = currentUser.value ?? guestUser.value
@@ -789,13 +802,21 @@ async function bootstrap() {
         if (session?.user) {
             applySession(session);
         } else {
-            currentUser.value = null;
-            resetUserProfileState();
-            if (Capacitor.isNativePlatform()) {
-                // Anonymous initialization & subscription status verification
-                initRevenueCat()
-                    .then(() => refreshSubscriptionStatus())
-                    .catch(e => console.warn('Anon RevenueCat init failed:', e));
+            // Fast offline failure (e.g. immediate Failed to fetch) resolves before TIMED_OUT
+            // with session=null; keep the user logged in if a stored session still exists.
+            const stored = await readStoredSession();
+            if (stored?.user) {
+                console.warn('[Bootstrap] getSession empty but a saved login exists — keeping user logged in');
+                applySession({ user: stored.user } as any);
+            } else {
+                currentUser.value = null;
+                resetUserProfileState();
+                if (Capacitor.isNativePlatform()) {
+                    // Anonymous initialization & subscription status verification
+                    initRevenueCat()
+                        .then(() => refreshSubscriptionStatus())
+                        .catch(e => console.warn('Anon RevenueCat init failed:', e));
+                }
             }
         }
     } catch (err) {

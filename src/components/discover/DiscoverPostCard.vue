@@ -1,7 +1,35 @@
 <template>
   <article class="post-card" :class="statusClass">
+    <button type="button" class="post-photo" :aria-label="post.name" @click="onPhotoTap">
+      <img
+        :src="getOptimizedImageUrl(post.photoFrontUrl, 800, 800, 'cover')"
+        :alt="post.name"
+        loading="lazy"
+        decoding="async"
+        @error="onProductImageError"
+      />
+      <div class="scrim-top" aria-hidden="true"></div>
+      <div class="scrim-bottom" aria-hidden="true"></div>
+
+      <span v-if="post.partnerTier" class="tier-badge" :class="post.partnerTier.toLowerCase()">{{ post.partnerTier.toUpperCase() }}</span>
+      <span v-if="hintVisible" class="post-hint">{{ t('discover.post.doubleTapHint') }}</span>
+      <template v-if="burst">
+        <span class="burst-ring" aria-hidden="true"></span>
+        <svg class="burst" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-2 4.5 4.5 0 0 1 9 2c-2 4.5-9 9-9 9z" /></svg>
+      </template>
+    </button>
+
     <header class="post-head">
-      <div class="store-avatar" aria-hidden="true">{{ storeInitials }}</div>
+      <div class="store-avatar" aria-hidden="true">
+        <img
+          v-if="storeLogo && !storeLogoFailed"
+          :src="storeLogo"
+          :alt="post.storeNames[0] || ''"
+          class="store-avatar-img"
+          @error="storeLogoFailed = true"
+        />
+        <span v-else>{{ storeInitials }}</span>
+      </div>
       <div class="head-text">
         <span class="head-store">{{ post.storeNames[0] ? t('discover.post.at', { store: post.storeNames[0] }) : categoryLabel }}</span>
         <span class="head-meta">
@@ -11,39 +39,26 @@
       </div>
     </header>
 
-    <button type="button" class="post-photo" :aria-label="post.name" @click="onPhotoTap">
-      <img
-        :src="getOptimizedImageUrl(post.photoFrontUrl, 500, 500, 'contain')"
-        :alt="post.name"
-        loading="lazy"
-        decoding="async"
-        @error="onProductImageError"
-      />
-      <span v-if="post.partnerTier" class="tier-badge" :class="post.partnerTier.toLowerCase()">{{ post.partnerTier.toUpperCase() }}</span>
-      <span class="verdict-pill" :class="verdictClass">
-        <component :is="verdictIcon" :size="14" aria-hidden="true" />
-        <span>{{ t('search.status.' + post.status) }}</span>
-      </span>
-      <span v-if="hintVisible" class="post-hint">{{ t('discover.post.doubleTapHint') }}</span>
-      <template v-if="burst">
-        <span class="burst-ring" aria-hidden="true"></span>
-        <svg class="burst" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-2 4.5 4.5 0 0 1 9 2c-2 4.5-9 9-9 9z" /></svg>
-      </template>
-    </button>
+    <div class="post-bottom">
+      <div class="post-info">
+        <span class="verdict-pill" :class="verdictClass">
+          <component :is="verdictIcon" :size="14" aria-hidden="true" />
+          <span>{{ t('search.status.' + post.status) }}</span>
+        </span>
+        <h3 class="post-name" @click="emit('open', post)">{{ post.name }}</h3>
+      </div>
 
-    <div class="post-actions">
-      <love-button :product-id="post.id" source="feed" />
-      <button type="button" class="act act-save" :aria-label="t('search.details.save')" @click.stop="emit('save', post)">
-        <ion-icon :icon="saved ? bookmark : bookmarkOutline" aria-hidden="true" />
-      </button>
-      <button type="button" class="act act-share" :aria-label="t('search.details.share')" @click.stop="emit('share', post)">
-        <ion-icon :icon="shareOutline" aria-hidden="true" />
-      </button>
-      <span class="spacer"></span>
-      <button type="button" class="act-why" @click.stop="emit('why', post)">{{ t('discover.post.why') }}</button>
+      <div class="post-actions">
+        <love-button :product-id="post.id" source="feed" />
+        <button type="button" class="act act-save" :aria-label="t('search.details.save')" @click.stop="emit('save', post)">
+          <ion-icon :icon="saved ? bookmark : bookmarkOutline" aria-hidden="true" />
+        </button>
+        <button type="button" class="act act-share" :aria-label="t('search.details.share')" @click.stop="emit('share', post)">
+          <ion-icon :icon="shareOutline" aria-hidden="true" />
+        </button>
+        <button type="button" class="act-why" @click.stop="emit('why', post)">{{ t('discover.post.why') }}</button>
+      </div>
     </div>
-
-    <h3 class="post-name" @click="emit('open', post)">{{ post.name }}</h3>
   </article>
 </template>
 
@@ -68,7 +83,9 @@ dayjs.extend(relativeTime)
 const HINT_KEY = 'discover_double_tap_hint_seen'
 const DOUBLE_TAP_MS = 300
 
-const props = defineProps<{ post: DiscoverPost; showHint?: boolean }>()
+const props = defineProps<{ post: DiscoverPost; showHint?: boolean; storeLogo?: string | null }>()
+const storeLogoFailed = ref(false)
+watch(() => props.storeLogo, () => { storeLogoFailed.value = false })
 const emit = defineEmits<{
   (e: 'open', post: DiscoverPost): void
   (e: 'save', post: DiscoverPost): void
@@ -134,30 +151,32 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 </script>
 
 <style scoped>
-.post-card { background: var(--ion-card-background, #fff); border: 1px solid rgba(0, 0, 0, 0.07); border-radius: 22px; overflow: hidden; margin-bottom: 14px; }
-.post-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
-.store-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--ion-background-color); border: 1px solid rgba(0, 0, 0, 0.08); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; }
-.head-text { display: flex; flex-direction: column; min-width: 0; }
-.head-store { font-size: 13px; font-weight: 700; }
-.head-meta { font-size: 12px; color: var(--ion-color-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.post-card { position: relative; width: 100%; height: 100%; border-radius: 22px; overflow: hidden; background: #111; color: #fff; }
+.post-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: #111; cursor: pointer; overflow: hidden; }
+.post-photo img { width: 100%; height: 100%; object-fit: cover; padding: 0; display: block; }
+.scrim-top { position: absolute; inset: 0 0 auto 0; height: 110px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.58), transparent); pointer-events: none; }
+.scrim-bottom { position: absolute; inset: auto 0 0 0; height: 220px; background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.35) 55%, transparent); pointer-events: none; }
 
-.post-photo { position: relative; display: block; width: 100%; height: 340px; padding: 0; border: 0; background: var(--post-tint, #ede6dc); cursor: pointer; overflow: hidden; }
-.post-photo img { width: 100%; height: 100%; object-fit: contain; padding: 28px 40px 52px; box-sizing: border-box; display: block; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.12)); }
-.status-halal .post-photo { --post-tint: #edf3ea; }
-.status-muslim-friendly .post-photo { --post-tint: #e6e3ee; }
-.status-syubhah .post-photo { --post-tint: #f3eee0; }
-.status-haram .post-photo { --post-tint: #f1e6e0; }
-.ion-palette-dark .post-photo { --post-tint: #1f1f22; }
-.verdict-pill { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+.post-head { position: absolute; top: 12px; left: 12px; right: 92px; display: flex; align-items: center; gap: 9px; pointer-events: none; z-index: 2; }
+.store-avatar { width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.45); color: #111; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; overflow: hidden; }
+.store-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.head-text { display: flex; flex-direction: column; min-width: 0; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+.head-store { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.head-meta { font-size: 11.5px; color: rgba(255, 255, 255, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.post-bottom { position: absolute; left: 14px; right: 12px; bottom: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; z-index: 2; pointer-events: none; }
+.post-info { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+
+.verdict-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28); }
 .verdict-pill.halal { background: var(--ion-color-success); }
 .verdict-pill.muslim-friendly { background: var(--ion-color-primary); }
 .verdict-pill.syubhah { background: var(--ion-color-warning); color: var(--ion-color-warning-contrast, #000); }
 .verdict-pill.haram { background: var(--ion-color-danger); }
-.tier-badge { position: absolute; left: 12px; top: 12px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff; }
+.tier-badge { position: absolute; right: 12px; top: 54px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff; z-index: 2; }
 .tier-badge.gold { background: linear-gradient(135deg, #facc15, #ca8a04); color: #000; }
 .tier-badge.silver { background: linear-gradient(135deg, #cbd5e1, #64748b); }
 .tier-badge.bronze { background: linear-gradient(135deg, #d97706, #78350f); }
-.post-hint { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(20, 20, 20, 0.72); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+.post-hint { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); background: rgba(20, 20, 20, 0.72); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; white-space: nowrap; z-index: 2; }
 
 .burst { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; fill: var(--ion-color-carrot); stroke: #fff; stroke-width: 1; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.18)); pointer-events: none; animation: burst 800ms ease-out forwards; }
 .burst-ring { position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; border: 4px solid var(--ion-color-carrot); box-sizing: border-box; pointer-events: none; animation: ring 600ms ease-out forwards; }
@@ -165,9 +184,9 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 @keyframes burst { 0% { transform: scale(0); opacity: 0; } 20% { transform: scale(1.2); opacity: 1; } 35% { transform: scale(0.95); } 50% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .burst, .burst-ring { animation: none; opacity: 0; } }
 
-.post-actions { display: flex; align-items: center; gap: 2px; padding: 6px 8px 0; }
-.act { width: 44px; height: 44px; border: 0; background: none; color: var(--ion-text-color); display: flex; align-items: center; justify-content: center; font-size: 23px; cursor: pointer; }
-.spacer { flex-grow: 1; }
-.act-why { height: 32px; padding: 0 12px; margin-right: 6px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.1); background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.post-name { margin: 0; padding: 2px 16px 16px; font-size: 16px; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.post-actions { display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: auto; flex-shrink: 0; }
+.post-actions :deep(.love-btn) { color: #fff; }
+.act { width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.36); backdrop-filter: blur(8px); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 21px; cursor: pointer; }
+.act-why { height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.42); backdrop-filter: blur(8px); color: #fff; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.post-name { margin: 0; padding: 0; font-size: 17px; line-height: 1.25; font-weight: 800; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; pointer-events: auto; }
 </style>

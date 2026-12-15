@@ -1,13 +1,13 @@
 <template>
-  <div class="discover-feed">
+  <div ref="feedEl" class="discover-feed" @scroll.passive="onFeedScroll">
     <div ref="topSentinel" class="top-sentinel"></div>
     <div class="quest-wrap" :class="{ compact }">
       <discovery-quest-chip :compact="compact" @open-sheet="questOpen = true" />
     </div>
 
     <template v-if="loading && posts.length === 0">
-      <div v-for="n in 3" :key="n" class="skeleton-card" aria-hidden="true">
-        <div class="sk-head"></div><div class="sk-photo"></div><div class="sk-line"></div>
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="sk-photo"></div>
       </div>
     </template>
 
@@ -20,17 +20,20 @@
 
     <template v-else>
       <template v-for="(post, i) in posts" :key="post.id">
-        <div :ref="(el) => trackImpression(el as Element | null, post.id)">
+        <div class="feed-cell" :ref="(el) => trackImpression(el as Element | null, post.id)">
           <discover-post-card
             :post="post"
             :show-hint="i === 0"
+            :store-logo="storeLogoFor(post.storeNames?.[0])"
             @open="openPost(post, i)"
             @why="whyPost(post, i)"
             @save="savePost"
             @share="sharePost"
           />
         </div>
-        <house-ad-native-card v-if="!isDonor && (i + 1) % AD_EVERY === 0" mode="list" :slot="Math.floor(i / AD_EVERY)" />
+        <div v-if="!isDonor && (i + 1) % AD_EVERY === 0" class="feed-ad">
+          <house-ad-native-card mode="list" :slot="Math.floor(i / AD_EVERY)" />
+        </div>
       </template>
 
       <ion-infinite-scroll :disabled="done" threshold="300px" @ionInfinite="onInfinite">
@@ -75,7 +78,14 @@ import type { DiscoverPost } from '@/types/Discover'
 
 const AD_EVERY = 6
 
-defineProps<{ isDonor: boolean }>()
+const props = defineProps<{ isDonor: boolean; stores?: { id: string; name: string; logo_url?: string }[] }>()
+
+function storeLogoFor(storeName?: string): string | null {
+  if (!storeName || !props.stores?.length) return null
+  const needle = storeName.trim().toLowerCase()
+  const match = props.stores.find((s) => s.name?.trim().toLowerCase() === needle)
+  return match?.logo_url || null
+}
 
 const { t } = useI18n()
 const router = useRouter()
@@ -93,10 +103,15 @@ const questOpen = ref(false)
 const guest = ref(true)
 const saving = ref<DiscoverPost | null>(null)
 const topSentinel = ref<HTMLElement | null>(null)
+const feedEl = ref<HTMLElement | null>(null)
+const loadingMore = ref(false)
 
 let page = 0
 let seed = taipeiSeed()
 let sentinelObserver: IntersectionObserver | null = null
+let dwellObserver: IntersectionObserver | null = null
+let activeDwellId: string | null = null
+const dwellIds = new WeakMap<Element, string>()
 const observed = new Map<string, Element>()
 
 async function loadFirst() {
@@ -114,8 +129,9 @@ async function loadFirst() {
   }
 }
 
-async function onInfinite(ev: CustomEvent) {
-  const target = ev.target as HTMLIonInfiniteScrollElement
+async function loadMore() {
+  if (loadingMore.value || done.value) return
+  loadingMore.value = true
   try {
     const rows = await fetchDiscoverFeed(page + 1, seed)
     page += 1
@@ -128,13 +144,67 @@ async function onInfinite(ev: CustomEvent) {
   } catch {
     /* leave the list as it is; the next scroll tries again */
   } finally {
+    loadingMore.value = false
+  }
+}
+
+async function onInfinite(ev: CustomEvent) {
+  const target = ev.target as HTMLIonInfiniteScrollElement
+  try {
+    await loadMore()
+  } finally {
     target.complete()
   }
 }
 
+function onFeedScroll() {
+  const el = feedEl.value
+  if (!el || loadingMore.value || done.value) return
+  if (el.scrollTop + el.clientHeight >= el.scrollHeight - el.clientHeight * 1.5) {
+    void loadMore()
+  }
+}
+
+function ensureDwellObserver() {
+  if (dwellObserver || typeof IntersectionObserver === 'undefined') return
+  dwellObserver = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const id = dwellIds.get(e.target)
+      if (!id) continue
+      if (e.isIntersecting && e.intersectionRatio >= 0.6) {
+        if (activeDwellId !== id) {
+          activeDwellId = id
+          quest.startDwell?.(id)
+        }
+      } else if (activeDwellId === id) {
+        activeDwellId = null
+        quest.cancelDwell?.()
+      }
+    }
+  }, { root: feedEl.value, threshold: [0.6] })
+}
+
 function trackImpression(el: Element | null, id: string) {
-  if (el) { if (observed.get(id) !== el) { observed.set(id, el); void impressions.observe(el, id) } }
-  else { const old = observed.get(id); if (old) { impressions.unobserve(old); observed.delete(id) } }
+  if (el) {
+    if (observed.get(id) !== el) {
+      observed.set(id, el)
+      void impressions.observe(el, id)
+      ensureDwellObserver()
+      dwellIds.set(el, id)
+      dwellObserver?.observe(el)
+    }
+  } else {
+    const old = observed.get(id)
+    if (old) {
+      impressions.unobserve(old)
+      dwellObserver?.unobserve(old)
+      if (activeDwellId === id) {
+        activeDwellId = null
+        quest.cancelDwell?.()
+      }
+      observed.delete(id)
+    }
+  }
 }
 
 function openPost(post: DiscoverPost, position: number) {
@@ -179,22 +249,52 @@ onMounted(async () => {
   await loadFirst()
 })
 
-onBeforeUnmount(() => { sentinelObserver?.disconnect() })
+onBeforeUnmount(() => {
+  sentinelObserver?.disconnect()
+  dwellObserver?.disconnect()
+  activeDwellId = null
+  quest.cancelDwell?.()
+})
 
 defineExpose({ reload: loadFirst })
 </script>
 
 <style scoped>
-.discover-feed { padding: 4px 16px 24px; }
+.discover-feed {
+  position: relative;
+  height: calc(100dvh - 216px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  min-height: 400px;
+  padding: 0 12px;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+.discover-feed::-webkit-scrollbar { display: none; }
 .top-sentinel { height: 1px; margin-top: -1px; }
-.quest-wrap { position: sticky; top: 0; z-index: 5; min-height: 88px; box-sizing: border-box; padding: 6px 0 12px; background: linear-gradient(var(--ion-background-color) 70%, transparent); }
+.quest-wrap { position: sticky; top: 0; z-index: 6; min-height: 0; box-sizing: border-box; padding: 6px 0 8px; }
 /* Scrolled: only the small n/10 pill stays, tucked under the header on the right. */
-.quest-wrap.compact { top: 60px; display: flex; justify-content: flex-end; align-items: flex-start; background: none; pointer-events: none; }
+.quest-wrap.compact { display: flex; justify-content: flex-end; align-items: flex-start; background: none; pointer-events: none; }
 .quest-wrap.compact > * { pointer-events: auto; }
-.skeleton-card { background: var(--ion-card-background, #fff); border-radius: 22px; margin-bottom: 14px; overflow: hidden; }
-.sk-head { height: 56px; }
-.sk-photo { aspect-ratio: 1 / 1; background: rgba(0, 0, 0, 0.06); animation: pulse 1.4s ease-in-out infinite; }
-.sk-line { height: 48px; }
+.feed-cell {
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding-bottom: 10px;
+  box-sizing: border-box;
+}
+.feed-ad {
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: center;
+  padding-bottom: 10px;
+  box-sizing: border-box;
+}
+.feed-ad > * { width: 100%; }
+.skeleton-card { height: 100%; border-radius: 22px; overflow: hidden; }
+.sk-photo { width: 100%; height: 100%; background: rgba(0, 0, 0, 0.08); animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) { .sk-photo { animation: none; } }
 .state { text-align: center; padding: 48px 16px; color: var(--ion-color-medium); }
