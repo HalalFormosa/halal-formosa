@@ -30,7 +30,19 @@ export async function fetchDiscoverFeed(page: number, seed: number): Promise<Dis
     p_limit: DISCOVER_PAGE_SIZE, p_offset: page * DISCOVER_PAGE_SIZE, p_seed: seed,
   })
   if (error) throw new Error(error.message)
-  return (data ?? []).map(toPost)
+  const posts: DiscoverPost[] = (data ?? []).map(toPost)
+  await attachDescriptions(posts)
+  return posts
+}
+
+/** Adds each product's description for the card's quick glance. Best effort: the feed works without it. */
+async function attachDescriptions(posts: DiscoverPost[]): Promise<void> {
+  if (!posts.length) return
+  try {
+    const { data } = await supabase.from('products').select('id, description').in('id', posts.map((p) => p.id))
+    const byId = new Map<string, string | null>((data ?? []).map((r: any) => [r.id, r.description ?? null]))
+    for (const p of posts) p.description = byId.get(p.id) ?? null
+  } catch { /* leave descriptions empty */ }
 }
 
 /** Loves or unloves. Resolves to the product's new public love count; rejects with the server's code as the message. */

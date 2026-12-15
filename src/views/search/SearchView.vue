@@ -607,11 +607,11 @@
       <!-- 🟠 Stacked FABs: Add Product on top, Scan Barcode just below it.
            Built as our own fixed column rather than nested <ion-fab>s, since
            ion-fab only auto-positions a single direct button per anchor. -->
-      <div v-show="searchMode === 'browse'" class="stacked-fabs" slot="fixed">
+      <div class="stacked-fabs" :class="{ 'on-discover': searchMode !== 'browse' }" slot="fixed">
         <ion-fab-button v-if="isAuthenticated" color="carrot" @click="goToAddProduct">
           <ion-icon :icon="addOutline"/>
         </ion-fab-button>
-        <ion-fab-button color="carrot" @click="goToBarcodeScan" data-tour="search-barcode">
+        <ion-fab-button v-show="searchMode === 'browse'" color="carrot" @click="goToBarcodeScan" data-tour="search-barcode">
           <ion-icon :icon="barcodeOutline"/>
         </ion-fab-button>
       </div>
@@ -2218,6 +2218,11 @@ ion-searchbar.rounded {
   align-items: center;
   gap: 12px;
   z-index: 10;
+}
+
+/* Discover: only Add Product. Sits above the post card's action column (love, save, share) so it never covers them. */
+.stacked-fabs.on-discover {
+  bottom: calc(var(--floating-tab-bar-offset) + 270px);
 }
 
 .classic-action-btn {

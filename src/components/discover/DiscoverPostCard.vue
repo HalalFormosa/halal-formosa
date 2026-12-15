@@ -46,6 +46,7 @@
           <span>{{ t('search.status.' + post.status) }}</span>
         </span>
         <h3 class="post-name" @click="emit('open', post)">{{ post.name }}</h3>
+        <p v-if="post.description" class="post-desc" @click="emit('open', post)">{{ post.description }}</p>
       </div>
 
       <div class="post-actions">
@@ -188,5 +189,6 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .post-actions :deep(.love-btn) { color: #fff; }
 .act { width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.36); backdrop-filter: blur(8px); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 21px; cursor: pointer; }
 .act-why { height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.42); backdrop-filter: blur(8px); color: #fff; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.post-desc { margin: 0; padding: 0; font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; pointer-events: auto; }
 .post-name { margin: 0; padding: 0; font-size: 17px; line-height: 1.25; font-weight: 800; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; pointer-events: auto; }
 </style>

@@ -52,6 +52,11 @@ describe('DiscoverPostCard', () => {
     expect(mountIt(post({ contributorName: null })).text()).not.toContain('discover.post.addedBy')
   })
 
+  it('shows the description for a quick glance, and nothing when there is none', () => {
+    expect(mountIt(post({ description: 'Wafer with matcha cream' })).find('.post-desc').text()).toBe('Wafer with matcha cream')
+    expect(mountIt(post({ description: null })).find('.post-desc').exists()).toBe(false)
+  })
+
   it('serves the stored front thumbnail', () => {
     const w = mountIt(post())
     expect(w.find('.post-photo img').attributes('src')).toMatch(/front_thumb\.jpg$/)

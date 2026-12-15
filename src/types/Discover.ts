@@ -18,6 +18,8 @@ export interface DiscoverPost {
   storeNames: string[]
   contributorName: string | null
   contributorIsAlias: boolean
+  /** Short description for the card's quick glance; empty until loaded or when the product has none. */
+  description?: string | null
   viewerLoved: boolean
   viewerSaved: boolean
 }
