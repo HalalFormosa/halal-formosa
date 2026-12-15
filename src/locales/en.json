@@ -3755,7 +3755,22 @@
       "at": "at {store}",
       "addedBy": "added by {name}",
       "why": "Why?",
-      "doubleTapHint": "Double-tap to love"
+      "doubleTapHint": "Double-tap to love",
+      "backPhoto": "Back of {name}"
+    },
+    "why": {
+      "title": "Why this verdict",
+      "loading": "Checking ingredients…",
+      "error": "Couldn't load the ingredients. Try again.",
+      "halal": "Halal product: no flagged ingredients.",
+      "noIngredients": "No ingredients are listed for this product yet.",
+      "none": "No flagged ingredients were found in the list.",
+      "open": "See full details",
+      "level": {
+        "haram": "Haram",
+        "syubhah": "Syubhah",
+        "muslim-friendly": "Muslim-friendly"
+      }
     },
     "love": {
       "add": "Love",
@@ -3781,7 +3796,9 @@
     "feed": {
       "error": "Couldn't load products.",
       "empty": "No products to show yet.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "searching": "Looking for matching products…",
+      "noMatch": "No products match these filters yet."
     }
   }
 }

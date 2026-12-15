@@ -35,13 +35,17 @@ export async function fetchDiscoverFeed(page: number, seed: number): Promise<Dis
   return posts
 }
 
-/** Adds each product's description for the card's quick glance. Best effort: the feed works without it. */
+/** Adds each product's description and back photo for the card. Best effort: the feed works without them. */
 async function attachDescriptions(posts: DiscoverPost[]): Promise<void> {
   if (!posts.length) return
   try {
-    const { data } = await supabase.from('products').select('id, description').in('id', posts.map((p) => p.id))
-    const byId = new Map<string, string | null>((data ?? []).map((r: any) => [r.id, r.description ?? null]))
-    for (const p of posts) p.description = byId.get(p.id) ?? null
+    const { data } = await supabase.from('products').select('id, description, photo_back_url').in('id', posts.map((p) => p.id))
+    const byId = new Map<string, any>((data ?? []).map((r: any) => [r.id, r]))
+    for (const p of posts) {
+      const r = byId.get(p.id)
+      p.description = r?.description ?? null
+      p.photoBackUrl = r?.photo_back_url || null
+    }
   } catch { /* leave descriptions empty */ }
 }
 

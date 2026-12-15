@@ -3792,7 +3792,22 @@
       "at": "於 {store}",
       "addedBy": "由 {name} 新增",
       "why": "為什麼？",
-      "doubleTapHint": "連點兩下即可喜愛"
+      "doubleTapHint": "連點兩下即可喜愛",
+      "backPhoto": "{name} 背面"
+    },
+    "why": {
+      "title": "為什麼是這個結果",
+      "loading": "正在檢查成分…",
+      "error": "無法載入成分，請再試一次。",
+      "halal": "清真產品：沒有被標記的成分。",
+      "noIngredients": "此產品尚未列出成分。",
+      "none": "成分清單中沒有被標記的項目。",
+      "open": "查看完整資訊",
+      "level": {
+        "haram": "非清真",
+        "syubhah": "疑慮",
+        "muslim-friendly": "穆斯林友善"
+      }
     },
     "love": {
       "add": "喜愛",
@@ -3818,7 +3833,9 @@
     "feed": {
       "error": "無法載入商品。",
       "empty": "目前沒有可顯示的商品。",
-      "retry": "再試一次"
+      "retry": "再試一次",
+      "searching": "正在尋找符合的商品…",
+      "noMatch": "目前沒有符合這些篩選條件的商品。"
     }
   }
 }

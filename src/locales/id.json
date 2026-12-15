@@ -3687,7 +3687,22 @@
       "at": "di {store}",
       "addedBy": "ditambahkan oleh {name}",
       "why": "Kenapa?",
-      "doubleTapHint": "Ketuk dua kali untuk menyukai"
+      "doubleTapHint": "Ketuk dua kali untuk menyukai",
+      "backPhoto": "Bagian belakang {name}"
+    },
+    "why": {
+      "title": "Mengapa status ini",
+      "loading": "Memeriksa bahan…",
+      "error": "Bahan tidak dapat dimuat. Coba lagi.",
+      "halal": "Produk halal: tidak ada bahan yang ditandai.",
+      "noIngredients": "Bahan produk ini belum dicantumkan.",
+      "none": "Tidak ada bahan yang ditandai dalam daftar.",
+      "open": "Lihat detail lengkap",
+      "level": {
+        "haram": "Haram",
+        "syubhah": "Syubhah",
+        "muslim-friendly": "Ramah Muslim"
+      }
     },
     "love": {
       "add": "Suka",
@@ -3713,7 +3728,9 @@
     "feed": {
       "error": "Produk gagal dimuat.",
       "empty": "Belum ada produk untuk ditampilkan.",
-      "retry": "Coba lagi"
+      "retry": "Coba lagi",
+      "searching": "Mencari produk yang cocok…",
+      "noMatch": "Belum ada produk yang cocok dengan filter ini."
     }
   }
 }

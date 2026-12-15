@@ -1,13 +1,24 @@
 <template>
   <article class="post-card" :class="statusClass">
-    <button type="button" class="post-photo" :aria-label="post.name" @click="onPhotoTap">
-      <img
-        :src="getOptimizedImageUrl(post.photoFrontUrl, 800, 800, 'cover')"
-        :alt="post.name"
-        loading="lazy"
-        decoding="async"
-        @error="onProductImageError"
-      />
+    <div class="post-photo" role="button" tabindex="0" :aria-label="post.name" @click="onPhotoTap" @keydown.enter="onPhotoTap">
+      <div ref="slidesEl" class="slides" @scroll.passive="onSlidesScroll">
+        <div class="slide">
+          <img
+            :src="getOptimizedImageUrl(post.photoFrontUrl, 800, 800, 'contain')"
+            :alt="post.name"
+            loading="lazy"
+            decoding="async"
+            @error="onProductImageError"
+          />
+        </div>
+        <div v-if="hasBack" class="slide">
+          <img :src="post.photoBackUrl!" :alt="t('discover.post.backPhoto', { name: post.name })" loading="lazy" decoding="async" @error="backFailed = true" />
+        </div>
+      </div>
+      <div v-if="hasBack" class="dots" aria-hidden="true">
+        <span class="dot" :class="{ on: slide === 0 }"></span>
+        <span class="dot" :class="{ on: slide === 1 }"></span>
+      </div>
       <div class="scrim-top" aria-hidden="true"></div>
       <div class="scrim-bottom" aria-hidden="true"></div>
 
@@ -17,7 +28,7 @@
         <span class="burst-ring" aria-hidden="true"></span>
         <svg class="burst" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-2 4.5 4.5 0 0 1 9 2c-2 4.5-9 9-9 9z" /></svg>
       </template>
-    </button>
+    </div>
 
     <header class="post-head">
       <div class="store-avatar" aria-hidden="true">
@@ -42,7 +53,7 @@
     <div class="post-bottom">
       <div class="post-info">
         <span class="verdict-pill" :class="verdictClass">
-          <component :is="verdictIcon" :size="14" aria-hidden="true" />
+          <component :is="verdictIcon" :size="20" aria-hidden="true" />
           <span>{{ t('search.status.' + post.status) }}</span>
         </span>
         <h3 class="post-name" @click="emit('open', post)">{{ post.name }}</h3>
@@ -86,6 +97,16 @@ const DOUBLE_TAP_MS = 300
 
 const props = defineProps<{ post: DiscoverPost; showHint?: boolean; storeLogo?: string | null }>()
 const storeLogoFailed = ref(false)
+// Swipe left for the back of the pack. Used raw: back photos have no stored thumbnail, and the image transform is billed per image.
+const backFailed = ref(false)
+const slide = ref(0)
+const slidesEl = ref<HTMLElement | null>(null)
+const hasBack = computed(() => !!props.post.photoBackUrl && !backFailed.value)
+function onSlidesScroll() {
+  const el = slidesEl.value
+  if (el && el.clientWidth) slide.value = Math.round(el.scrollLeft / el.clientWidth)
+}
+watch(() => props.post.photoBackUrl, () => { backFailed.value = false })
 watch(() => props.storeLogo, () => { storeLogoFailed.value = false })
 const emit = defineEmits<{
   (e: 'open', post: DiscoverPost): void
@@ -154,7 +175,13 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 <style scoped>
 .post-card { position: relative; width: 100%; height: 100%; border-radius: 22px; overflow: hidden; background: #111; color: #fff; }
 .post-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: #111; cursor: pointer; overflow: hidden; }
-.post-photo img { width: 100%; height: 100%; object-fit: cover; padding: 0; display: block; }
+.slides { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.slides::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.slide img { width: 100%; height: 100%; object-fit: contain; padding: 0; display: block; }
+.dots { position: absolute; top: 56px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; pointer-events: none; z-index: 2; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); }
+.dot.on { background: #fff; }
 .scrim-top { position: absolute; inset: 0 0 auto 0; height: 110px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.58), transparent); pointer-events: none; }
 .scrim-bottom { position: absolute; inset: auto 0 0 0; height: 220px; background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.35) 55%, transparent); pointer-events: none; }
 
@@ -168,7 +195,7 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .post-bottom { position: absolute; left: 14px; right: 12px; bottom: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; z-index: 2; pointer-events: none; }
 .post-info { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 
-.verdict-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28); }
+.verdict-pill { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28); }
 .verdict-pill.halal { background: var(--ion-color-success); }
 .verdict-pill.muslim-friendly { background: var(--ion-color-primary); }
 .verdict-pill.syubhah { background: var(--ion-color-warning); color: var(--ion-color-warning-contrast, #000); }

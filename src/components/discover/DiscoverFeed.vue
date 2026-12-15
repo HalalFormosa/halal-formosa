@@ -16,7 +16,9 @@
       <ion-button fill="outline" class="retry" @click="loadFirst">{{ t('discover.feed.retry') }}</ion-button>
     </div>
 
-    <div v-else-if="posts.length === 0" class="state"><p>{{ t('discover.feed.empty') }}</p></div>
+    <div v-else-if="posts.length === 0 && loadingMore" class="state"><p>{{ t('discover.feed.searching') }}</p></div>
+
+    <div v-else-if="posts.length === 0" class="state"><p>{{ t(filtered ? 'discover.feed.noMatch' : 'discover.feed.empty') }}</p></div>
 
     <template v-else>
       <template v-for="(post, i) in posts" :key="post.id">
@@ -42,6 +44,7 @@
     </template>
 
     <discovery-quest-sheet :is-open="questOpen" :guest="guest" @dismiss="questOpen = false" />
+    <discover-why-sheet :is-open="!!whyOf" :post="whyOf" @dismiss="whyOf = null" @open="openFromWhy" />
     <save-product-sheet
       v-if="saving"
       :open="!!saving"
@@ -57,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { IonButton, IonInfiniteScroll, IonInfiniteScrollContent, toastController } from '@ionic/vue'
 import { Share } from '@capacitor/share'
@@ -72,13 +75,15 @@ import { useFeedImpressions } from '@/composables/useFeedImpressions'
 import DiscoverPostCard from '@/components/discover/DiscoverPostCard.vue'
 import DiscoveryQuestChip from '@/components/discover/DiscoveryQuestChip.vue'
 import DiscoveryQuestSheet from '@/components/discover/DiscoveryQuestSheet.vue'
+import DiscoverWhySheet from '@/components/discover/DiscoverWhySheet.vue'
 import SaveProductSheet from '@/components/SaveProductSheet.vue'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
+import { applyDiscoverFilters, hasDiscoverFilters, NO_DISCOVER_FILTERS, type DiscoverFilters } from '@/utils/discoverFilters'
 import type { DiscoverPost } from '@/types/Discover'
 
 const AD_EVERY = 6
 
-const props = defineProps<{ isDonor: boolean; stores?: { id: string; name: string; logo_url?: string }[] }>()
+const props = defineProps<{ isDonor: boolean; stores?: { id: string; name: string; logo_url?: string }[]; filters?: DiscoverFilters }>()
 
 function storeLogoFor(storeName?: string): string | null {
   if (!storeName || !props.stores?.length) return null
@@ -94,7 +99,10 @@ const savedItems = useSavedItems()
 const quest = useDiscoveryQuest()
 const impressions = useFeedImpressions('discover_feed')
 
-const posts = ref<DiscoverPost[]>([])
+// Everything fetched so far; `posts` is what the active filters and sort let through.
+const loaded = ref<DiscoverPost[]>([])
+const filtered = computed(() => hasDiscoverFilters(props.filters ?? NO_DISCOVER_FILTERS))
+const posts = computed(() => applyDiscoverFilters(loaded.value, props.filters ?? NO_DISCOVER_FILTERS))
 const loading = ref(false)
 const error = ref(false)
 const done = ref(false)
@@ -102,6 +110,7 @@ const compact = ref(false)
 const questOpen = ref(false)
 const guest = ref(true)
 const saving = ref<DiscoverPost | null>(null)
+const whyOf = ref<DiscoverPost | null>(null)
 const topSentinel = ref<HTMLElement | null>(null)
 const feedEl = ref<HTMLElement | null>(null)
 const loadingMore = ref(false)
@@ -118,7 +127,7 @@ async function loadFirst() {
   loading.value = true; error.value = false; done.value = false; page = 0; seed = taipeiSeed()
   try {
     const rows = await fetchDiscoverFeed(0, seed)
-    posts.value = rows
+    loaded.value = rows
     loves.seed(rows)
     savedItems.seedSaved(rows.filter((r) => r.viewerSaved).map((r) => r.id))
     done.value = rows.length < DISCOVER_PAGE_SIZE
@@ -127,6 +136,7 @@ async function loadFirst() {
   } finally {
     loading.value = false
   }
+  await fillFiltered()
 }
 
 async function loadMore() {
@@ -135,9 +145,9 @@ async function loadMore() {
   try {
     const rows = await fetchDiscoverFeed(page + 1, seed)
     page += 1
-    const known = new Set(posts.value.map((p) => p.id))
+    const known = new Set(loaded.value.map((p) => p.id))
     const fresh = rows.filter((r) => !known.has(r.id))
-    posts.value = [...posts.value, ...fresh]
+    loaded.value = [...loaded.value, ...fresh]
     loves.seed(fresh)
     savedItems.seedSaved(fresh.filter((r) => r.viewerSaved).map((r) => r.id))
     if (rows.length < DISCOVER_PAGE_SIZE) done.value = true
@@ -148,10 +158,21 @@ async function loadMore() {
   }
 }
 
+// A narrow filter can leave a loaded page with few matches: keep fetching until there is a screenful, or no more.
+const FILL_MAX_PAGES = 15
+async function fillFiltered() {
+  if (!filtered.value) return
+  for (let i = 0; i < FILL_MAX_PAGES && !done.value && !error.value && posts.value.length < DISCOVER_PAGE_SIZE; i++) {
+    await loadMore()
+  }
+}
+watch(() => props.filters, () => { void fillFiltered() }, { deep: true })
+
 async function onInfinite(ev: CustomEvent) {
   const target = ev.target as HTMLIonInfiniteScrollElement
   try {
     await loadMore()
+    await fillFiltered()
   } finally {
     target.complete()
   }
@@ -212,8 +233,12 @@ function openPost(post: DiscoverPost, position: number) {
   router.push(`/item/${post.barcode}`)
 }
 function whyPost(post: DiscoverPost, position: number) {
-  ActivityLogService.log('discover_post_open', { product_id: post.id, position })
-  router.push(`/item/${post.barcode}`)
+  ActivityLogService.log('discover_why_open', { product_id: post.id, position })
+  whyOf.value = post
+}
+function openFromWhy(post: DiscoverPost) {
+  whyOf.value = null
+  openPost(post, posts.value.findIndex((p) => p.id === post.id))
 }
 
 async function savePost(post: DiscoverPost) {

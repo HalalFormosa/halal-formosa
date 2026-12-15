@@ -4,8 +4,9 @@ import { ActivityLogService } from '@/services/ActivityLogService'
 export type SearchMode = 'discover' | 'browse'
 
 /**
- * Discover | Browse for the Search tab. Starts in Discover. A query or a filter means the person is looking for
- * something, so it flips to Browse; clearing both returns to Discover, unless they tapped Browse themselves.
+ * Discover | Browse for the Search tab. Starts in Discover. Typing a query means the person is looking for
+ * something, so it flips to Browse; clearing it returns to Discover, unless they tapped Browse themselves.
+ * (Filters and sort stay in Discover: the feed applies them itself.)
  */
 export function useSearchMode(hasActiveFilters: Ref<boolean>, searchQuery: Ref<string>) {
   const searchMode = ref<SearchMode>('discover')

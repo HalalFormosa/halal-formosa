@@ -180,7 +180,7 @@
 
       <div>
         <div v-if="searchMode === 'discover'" class="discover-wrap">
-          <discover-feed ref="discoverFeedRef" :is-donor="isDonor" :stores="stores" />
+          <discover-feed ref="discoverFeedRef" :is-donor="isDonor" :stores="stores" :filters="discoverFilters" />
         </div>
 
         <div v-show="searchMode === 'browse'" class="ion-padding search-results-wrap">
@@ -688,6 +688,7 @@ import { useRecaptcha } from '@/composables/useRecaptcha';
 
 import AppHeader from '@/components/AppHeader.vue'
 import FilterContent from '@/components/FilterContent.vue'
+import type { DiscoverFilters } from '@/utils/discoverFilters'
 import TabTour, { type TabTourStepDef } from '@/components/tour/TabTour.vue'
 import { useTabTourReady } from '@/composables/useTabTourReady'
 
@@ -1042,7 +1043,15 @@ const hasActiveFilters = computed(() => {
 })
 
 const discoverFeedRef = ref<InstanceType<typeof DiscoverFeed> | null>(null)
-const { searchMode, setSearchMode } = useSearchMode(hasActiveFilters, searchQuery)
+// Filters and sort apply inside Discover too; only typing a search query flips to Browse.
+const hasSearchQuery = computed(() => searchQuery.value.length > 0)
+const discoverFilters = computed<DiscoverFilters>(() => ({
+  statuses: activeStatuses.value,
+  categoryNames: activeCategories.value.map(c => c.name),
+  storeNames: activeStores.value.map(s => s.name),
+  sort: sortBy.value,
+}))
+const { searchMode, setSearchMode } = useSearchMode(hasSearchQuery, searchQuery)
 
 function clearAllFilters() {
   activeStores.value = []
