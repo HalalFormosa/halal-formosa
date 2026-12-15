@@ -13,7 +13,10 @@
 
       <template v-else>
         <header class="profile">
-          <div class="avatar" aria-hidden="true">{{ initial }}</div>
+          <div class="avatar" aria-hidden="true">
+            <img v-if="summary.avatarUrl && !avatarFailed" :src="summary.avatarUrl" alt="" @error="avatarFailed = true" />
+            <template v-else>{{ initial }}</template>
+          </div>
           <h1>{{ summary.name }}</h1>
           <p v-if="summary.isAlias" class="alias-note">{{ t('discover.contributor.aliasNote') }}</p>
           <dl class="stats">
@@ -58,6 +61,7 @@ const productId = String(route.params.productId)
 const summary = ref<ContributorSummary | null>(null)
 const posts = ref<DiscoverPost[]>([])
 const loading = ref(true)
+const avatarFailed = ref(false)
 const done = ref(false)
 let page = 0
 
@@ -93,7 +97,8 @@ async function onInfinite(ev: CustomEvent) {
 <style scoped>
 .center { display: flex; justify-content: center; padding: 48px 16px; color: var(--ion-color-medium); }
 .profile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 16px 16px; text-align: center; }
-.avatar { width: 84px; height: 84px; border-radius: 50%; background: var(--ion-color-carrot); color: #000; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; }
+.avatar { width: 84px; height: 84px; border-radius: 50%; overflow: hidden; background: var(--ion-color-carrot); color: #000; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 h1 { margin: 6px 0 0; font-size: 20px; font-weight: 800; }
 .alias-note { margin: 0; font-size: 12px; color: var(--ion-color-medium); }
 .stats { display: flex; gap: 32px; margin: 10px 0 0; }
