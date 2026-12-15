@@ -3793,7 +3793,14 @@
       "addedBy": "由 {name} 新增",
       "why": "為什麼？",
       "doubleTapHint": "連點兩下即可喜愛",
-      "backPhoto": "{name} 背面"
+      "backPhoto": "{name} 背面",
+      "onlyStatus": "只看{status}"
+    },
+    "contributor": {
+      "notFound": "無法顯示此個人檔案。",
+      "aliasNote": "私人檔案，以別名顯示",
+      "posts": "貼文",
+      "loves": "喜愛"
     },
     "why": {
       "title": "為什麼是這個結果",

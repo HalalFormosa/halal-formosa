@@ -52,6 +52,26 @@ async function attachDescriptions(posts: DiscoverPost[]): Promise<void> {
   } catch { /* leave descriptions empty */ }
 }
 
+export interface ContributorSummary { name: string; isAlias: boolean; productCount: number; loveTotal: number }
+
+/** The profile header for whoever added this product: their public name, or the themed alias when their profile is private. */
+export async function fetchContributorSummary(productId: string): Promise<ContributorSummary | null> {
+  const { data, error } = await supabase.rpc('discover_contributor_summary', { p_by_product: productId })
+  if (error) throw new Error(error.message)
+  const r = Array.isArray(data) ? data[0] : data
+  if (!r) return null
+  return { name: r.contributor_name, isAlias: r.is_alias === true, productCount: r.product_count ?? 0, loveTotal: r.love_total ?? 0 }
+}
+
+/** Everything the person who added this product has posted, newest first. */
+export async function fetchContributorPosts(productId: string, page: number): Promise<DiscoverPost[]> {
+  const { data, error } = await supabase.rpc('discover_feed_filtered', {
+    p_limit: DISCOVER_PAGE_SIZE, p_offset: page * DISCOVER_PAGE_SIZE, p_seed: 0, p_sort: 'recent', p_by_product: productId,
+  })
+  if (error) throw new Error(error.message)
+  return (data ?? []).map(toPost)
+}
+
 /** Loves or unloves. Resolves to the product's new public love count; rejects with the server's code as the message. */
 export async function setProductLove(productId: string, loved: boolean, surface: FeedSurface | 'details' = 'details'): Promise<number> {
   const { data, error } = await supabase.rpc('set_product_love', { p_product_id: productId, p_loved: loved, p_surface: surface })

@@ -47,9 +47,22 @@ describe('DiscoverPostCard', () => {
     expect(w.find('.verdict-pill').classes()).toContain('syubhah')
   })
 
-  it('credits the contributor, or shows nothing when there is none', () => {
-    expect(mountIt(post({ contributorName: 'Mochi', contributorIsAlias: true })).text()).toContain('discover.post.addedBy|Mochi')
-    expect(mountIt(post({ contributorName: null })).text()).not.toContain('discover.post.addedBy')
+  it('shows the store and contributor under each other; the contributor is absent when there is none', () => {
+    const w = mountIt(post({ contributorName: 'Mochi', contributorIsAlias: true }))
+    expect(w.find('.by-store').text()).toBe('@7-Eleven')
+    expect(w.find('.by-user').text()).toBe('Mochi')
+    expect(mountIt(post({ contributorName: null })).find('.by-user').exists()).toBe(false)
+  })
+
+  it('tapping the store, the contributor or the status pill tells the feed', async () => {
+    const w = mountIt(post({ contributorName: 'Mochi' }))
+    await w.find('.by-store').trigger('click')
+    await w.find('.by-user').trigger('click')
+    await w.find('.verdict-pill').trigger('click')
+    expect(w.emitted('store')![0]).toEqual(['7-Eleven'])
+    expect(w.emitted('contributor')).toHaveLength(1)
+    expect(w.emitted('status')![0]).toEqual(['Syubhah'])
+    expect(w.emitted('open')).toBeUndefined()
   })
 
   it('shows the description for a quick glance, and nothing when there is none', () => {

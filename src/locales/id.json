@@ -3688,7 +3688,14 @@
       "addedBy": "ditambahkan oleh {name}",
       "why": "Kenapa?",
       "doubleTapHint": "Ketuk dua kali untuk menyukai",
-      "backPhoto": "Bagian belakang {name}"
+      "backPhoto": "Bagian belakang {name}",
+      "onlyStatus": "Tampilkan hanya {status}"
+    },
+    "contributor": {
+      "notFound": "Profil ini tidak tersedia.",
+      "aliasNote": "Profil pribadi, ditampilkan dengan alias",
+      "posts": "Postingan",
+      "loves": "Suka"
     },
     "why": {
       "title": "Mengapa status ini",

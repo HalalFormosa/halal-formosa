@@ -3756,7 +3756,14 @@
       "addedBy": "added by {name}",
       "why": "Why?",
       "doubleTapHint": "Double-tap to love",
-      "backPhoto": "Back of {name}"
+      "backPhoto": "Back of {name}",
+      "onlyStatus": "Show only {status}"
+    },
+    "contributor": {
+      "notFound": "This profile isn't available.",
+      "aliasNote": "Private profile, shown by alias",
+      "posts": "Posts",
+      "loves": "Loves"
     },
     "why": {
       "title": "Why this verdict",

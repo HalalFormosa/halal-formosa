@@ -30,32 +30,24 @@
       </template>
     </div>
 
-    <header class="post-head">
-      <div class="store-avatar" aria-hidden="true">
-        <img
-          v-if="storeLogo && !storeLogoFailed"
-          :src="storeLogo"
-          :alt="post.storeNames[0] || ''"
-          class="store-avatar-img"
-          @error="storeLogoFailed = true"
-        />
-        <span v-else>{{ storeInitials }}</span>
-      </div>
-      <div class="head-text">
-        <span class="head-store">{{ post.storeNames[0] ? t('discover.post.at', { store: post.storeNames[0] }) : categoryLabel }}</span>
-        <span class="head-meta">
-          <template v-if="post.storeNames[0] && categoryLabel">{{ categoryLabel }} · </template>{{ ago }}
-          <template v-if="post.contributorName"> · {{ t('discover.post.addedBy', { name: post.contributorName }) }}</template>
-        </span>
-      </div>
-    </header>
-
     <div class="post-bottom">
       <div class="post-info">
-        <span class="verdict-pill" :class="verdictClass">
+        <div class="byline">
+          <div class="store-avatar" aria-hidden="true">
+            <img v-if="storeLogo && !storeLogoFailed" :src="storeLogo" :alt="post.storeNames[0] || ''" class="store-avatar-img" @error="storeLogoFailed = true" />
+            <span v-else>{{ storeInitials }}</span>
+          </div>
+          <div class="byline-text">
+            <button v-if="post.storeNames[0]" type="button" class="by-store" @click.stop="emit('store', post.storeNames[0])">@{{ post.storeNames[0] }}</button>
+            <span v-else class="by-store plain">{{ categoryLabel }}</span>
+            <button v-if="post.contributorName" type="button" class="by-user" @click.stop="emit('contributor', post)">{{ post.contributorName }}</button>
+            <span class="by-meta"><template v-if="post.storeNames[0] && categoryLabel">{{ categoryLabel }} · </template>{{ ago }}</span>
+          </div>
+        </div>
+        <button type="button" class="verdict-pill" :class="verdictClass" :aria-label="t('discover.post.onlyStatus', { status: t('search.status.' + post.status) })" @click.stop="emit('status', post.status)">
           <component :is="verdictIcon" :size="20" aria-hidden="true" />
           <span>{{ t('search.status.' + post.status) }}</span>
-        </span>
+        </button>
         <h3 class="post-name" @click="emit('open', post)">{{ post.name }}</h3>
         <p v-if="post.description" class="post-desc" @click="emit('open', post)">{{ post.description }}</p>
       </div>
@@ -113,6 +105,9 @@ const emit = defineEmits<{
   (e: 'save', post: DiscoverPost): void
   (e: 'share', post: DiscoverPost): void
   (e: 'why', post: DiscoverPost): void
+  (e: 'store', name: string): void
+  (e: 'contributor', post: DiscoverPost): void
+  (e: 'status', status: string): void
 }>()
 
 const { t, te } = useI18n()
@@ -199,7 +194,14 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .post-bottom { position: absolute; left: 14px; right: 12px; bottom: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; z-index: 2; pointer-events: none; }
 .post-info { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 
-.verdict-pill { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28); }
+.byline { display: flex; align-items: center; gap: 9px; pointer-events: auto; max-width: 100%; }
+.byline-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+.by-store, .by-user { padding: 0; border: 0; background: none; font: inherit; color: #fff; text-align: left; cursor: pointer; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.by-store { font-size: 14px; font-weight: 800; }
+.by-store.plain { cursor: default; }
+.by-user { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.92); }
+.by-meta { font-size: 11px; color: rgba(255, 255, 255, 0.75); white-space: nowrap; }
+.verdict-pill { pointer-events: auto; border: 0; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28); }
 .verdict-pill.halal { background: var(--ion-color-success); }
 .verdict-pill.muslim-friendly { background: var(--ion-color-primary); }
 .verdict-pill.syubhah { background: var(--ion-color-warning); color: var(--ion-color-warning-contrast, #000); }

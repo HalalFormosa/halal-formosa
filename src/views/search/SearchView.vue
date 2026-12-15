@@ -180,7 +180,7 @@
 
       <div>
         <div v-if="searchMode === 'discover'" class="discover-wrap">
-          <discover-feed ref="discoverFeedRef" :is-donor="isDonor" :stores="stores" :filters="discoverFilters" />
+          <discover-feed ref="discoverFeedRef" :is-donor="isDonor" :stores="stores" :filters="discoverFilters" @store="filterToStore" @status="filterToStatus" />
         </div>
 
         <div v-show="searchMode === 'browse'" class="ion-padding search-results-wrap">
@@ -1052,6 +1052,15 @@ const discoverFilters = computed<DiscoverFilters>(() => ({
   sort: sortBy.value,
 }))
 const { searchMode, setSearchMode } = useSearchMode(hasSearchQuery, searchQuery)
+
+// Tapping a store or the verdict pill on a Discover card narrows the feed to just that one, like opening a tag.
+function filterToStore(name: string) {
+  const match = stores.value.find(s => s.name?.trim().toLowerCase() === name.trim().toLowerCase())
+  if (match) activeStores.value = [{ id: match.id, name: match.name }]
+}
+function filterToStatus(status: string) {
+  activeStatuses.value = [status]
+}
 
 function clearAllFilters() {
   activeStores.value = []

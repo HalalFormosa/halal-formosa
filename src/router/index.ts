@@ -221,6 +221,7 @@ const routes: Array<RouteRecordRaw> = [
     { path: '/event/:id/door', name: 'EventDoor', component: () => import('@/views/community/EventDoorView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
     { path: '/event/:id/edit', name: 'EventEdit', component: () => import('@/views/community/EventFormView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
 
+    { path: '/contributor/:productId', name: 'discover-contributor', component: () => import('@/views/discover/ContributorView.vue') },
     { path: '/item/:barcode', name: 'item-details', component: () => import('@/views/search/ItemDetailsView.vue'), meta: { adSpaceId: 'ad-space-item-details', levelPlayAdId: getLevelPlayAdId(import.meta.env.VITE_LEVELPLAY_IOS_ITEM_DETAILS_BANNER_ID, import.meta.env.VITE_LEVELPLAY_ANDROID_ITEM_DETAILS_BANNER_ID) } },
 
     {

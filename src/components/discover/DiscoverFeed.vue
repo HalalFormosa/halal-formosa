@@ -30,6 +30,9 @@
             @why="whyPost(post, i)"
             @save="savePost"
             @share="sharePost"
+            @store="(n: string) => emit('store', n)"
+            @contributor="(p: DiscoverPost) => router.push(`/contributor/${p.id}`)"
+            @status="(st: string) => emit('status', st)"
           />
         </div>
         <div v-if="!isDonor && (i + 1) % AD_EVERY === 0" class="feed-ad">
@@ -91,6 +94,7 @@ function storeLogoFor(storeName?: string): string | null {
   return match?.logo_url || null
 }
 
+const emit = defineEmits<{ (e: 'store', name: string): void; (e: 'status', status: string): void }>()
 const { t } = useI18n()
 const router = useRouter()
 const loves = useLoves()
