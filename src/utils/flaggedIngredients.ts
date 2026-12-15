@@ -26,7 +26,9 @@ export function flaggedIngredients(
     const color = part.html.match(/var\((--ion-color-[^)]+)\)/)?.[1] ?? ''
     const level = LEVEL_BY_COLOR[color]
     if (!level) continue
-    out.push({ name: part.html.replace(/<[^>]*>/g, '').trim(), level })
+    // The name is the text inside the highlight span, taken as is rather than by stripping tags.
+    const name = part.html.match(/^<span[^>]*>([\s\S]*)<\/span>$/)?.[1] ?? part.html
+    out.push({ name: name.trim(), level })
   }
   return out.sort((a, b) => ORDER[a.level] - ORDER[b.level])
 }
