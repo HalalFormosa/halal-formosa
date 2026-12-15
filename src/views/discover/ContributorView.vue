@@ -20,10 +20,11 @@
           <h1>{{ summary.name }}</h1>
           <p v-if="summary.isAlias" class="alias-note">{{ t('discover.contributor.aliasNote') }}</p>
           <dl class="stats">
-            <div><dt>{{ t('discover.contributor.products') }}</dt><dd>{{ summary.productCount }}</dd></div>
-            <div><dt>{{ t('discover.contributor.places') }}</dt><dd>{{ summary.placeCount }}</dd></div>
-            <div><dt>{{ t('discover.contributor.reviews') }}</dt><dd>{{ summary.reviewCount }}</dd></div>
-            <div><dt>{{ t('discover.contributor.loves') }}</dt><dd>{{ summary.loveTotal }}</dd></div>
+            <div><dt>{{ t('discover.contributor.products') }}</dt><dd>{{ n(summary.productCount) }}</dd></div>
+            <div><dt>{{ t('discover.contributor.places') }}</dt><dd>{{ n(summary.placeCount) }}</dd></div>
+            <div><dt>{{ t('discover.contributor.reviews') }}</dt><dd>{{ n(summary.reviewCount) }}</dd></div>
+            <div><dt>{{ t('discover.contributor.loves') }}</dt><dd>{{ n(summary.loveTotal) }}</dd></div>
+            <div><dt>{{ t('discover.contributor.views') }}</dt><dd>{{ n(summary.viewTotal) }}</dd></div>
           </dl>
         </header>
 
@@ -55,7 +56,8 @@ import { DISCOVER_PAGE_SIZE, fetchContributorPosts, fetchContributorSummary, typ
 import { getOptimizedImageUrl, onProductImageError } from '@/utils/imageHelpers'
 import type { DiscoverPost } from '@/types/Discover'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const n = (v: number) => new Intl.NumberFormat(locale.value, { notation: 'compact', maximumFractionDigits: 1 }).format(v)
 const route = useRoute()
 const router = useRouter()
 const productId = String(route.params.productId)
@@ -103,7 +105,7 @@ async function onInfinite(ev: CustomEvent) {
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 h1 { margin: 6px 0 0; font-size: 20px; font-weight: 800; }
 .alias-note { margin: 0; font-size: 12px; color: var(--ion-color-medium); }
-.stats { display: flex; gap: 22px; margin: 10px 0 0; }
+.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 22px; margin: 10px 0 0; }
 .stats div { display: flex; flex-direction: column; align-items: center; }
 .stats dt { font-size: 12px; color: var(--ion-color-medium); order: 2; }
 .stats dd { margin: 0; font-size: 18px; font-weight: 800; }
