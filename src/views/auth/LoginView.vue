@@ -448,7 +448,7 @@ function setLanguage(lang: 'en' | 'id' | 'ms' | 'zh') {
 
 // 1️⃣ Determine initial theme synchronously
 function getInitialTheme(): Theme {
-  const saved = localStorage.getItem('theme') as Theme | null
+  const saved = localStorage.getItem('preferred-theme') as Theme | null
   if (saved === 'dark' || saved === 'light') return saved
 
   // fallback to system preference
@@ -459,7 +459,7 @@ function getInitialTheme(): Theme {
 
 function applyTheme(t: Theme) {
   document.documentElement.classList.toggle('ion-palette-dark', t === 'dark')
-  localStorage.setItem('theme', t)
+  localStorage.setItem('preferred-theme', t)
   theme.value = t
 }
 
