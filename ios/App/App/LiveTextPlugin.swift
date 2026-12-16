@@ -48,8 +48,7 @@ public class LiveTextPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setTorch", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "takePhoto", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "recognizeImage", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "takePhoto", returnType: CAPPluginReturnPromise)
     ]
 
     /// Minimum gap between recognised frames. Accurate Chinese recognition is heavy; this keeps the phone cool.
@@ -366,33 +365,7 @@ public class LiveTextPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
 
-        notifyListeners("textFrame", data: Self.frameData(request.results ?? [], width: width, height: height))
-    }
-
-    /// Reads the text in one photo handed over as base64 (no camera needed) and answers in the same shape as a
-    /// live frame, so the same matcher can find the flagged ingredients. The photo stays in memory only.
-    @objc func recognizeImage(_ call: CAPPluginCall) {
-        guard let base64 = call.getString("base64"), !base64.isEmpty,
-              let data = Data(base64Encoded: base64, options: .ignoreUnknownCharacters),
-              let image = UIImage(data: data), let cgImage = image.cgImage else {
-            call.reject("Could not read the image")
-            return
-        }
-        analysisQueue.async {
-            let request = self.makeRequest()
-            let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
-            do {
-                try handler.perform([request])
-            } catch {
-                call.reject("Could not read the text")
-                return
-            }
-            call.resolve(Self.frameData(request.results ?? [], width: cgImage.width, height: cgImage.height))
-        }
-    }
-
-    /// One recognised frame (or photo) in the shape JavaScript expects.
-    private static func frameData(_ observations: [VNRecognizedTextObservation], width: Int, height: Int) -> [String: Any] {
+        let observations = request.results ?? []
         var lines: [LiveLine] = []
         for observation in observations {
             guard let candidate = observation.topCandidates(1).first else { continue }
@@ -419,7 +392,7 @@ public class LiveTextPlugin: CAPPlugin, CAPBridgedPlugin {
                 }
             ]
         }
-        return ["width": width, "height": height, "blocks": blocks]
+        notifyListeners("textFrame", data: ["width": width, "height": height, "blocks": blocks])
     }
 
     private struct LiveLine {

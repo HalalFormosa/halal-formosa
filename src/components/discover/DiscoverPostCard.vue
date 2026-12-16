@@ -13,16 +13,8 @@
             @error="onProductImageError"
           />
         </div>
-        <div v-if="hasBack" class="slide" :class="{ 'has-hl': !!backHl }">
-          <ingredient-highlight-image
-            v-if="backHl"
-            :src="post.photoBackUrl!"
-            :ocr-image-width="backHl.width"
-            :ocr-image-height="backHl.height"
-            :highlights="backHl.highlights"
-            fill
-          />
-          <img v-else :src="post.photoBackUrl!" :alt="t('discover.post.backPhoto', { name: post.name })" loading="lazy" decoding="async" @error="backFailed = true" />
+        <div v-if="hasBack" class="slide">
+          <img :src="post.photoBackUrl!" :alt="t('discover.post.backPhoto', { name: post.name })" loading="lazy" decoding="async" @error="backFailed = true" />
         </div>
       </div>
       <div v-if="hasBack" class="dots" aria-hidden="true">
@@ -65,10 +57,13 @@
 
     <div class="post-bottom">
       <div class="post-info">
+        <div class="verdict-row">
         <button type="button" class="verdict-pill" :class="verdictClass" :aria-label="t('discover.post.onlyStatus', { status: t('search.status.' + post.status) })" @click.stop="emit('status', post.status)">
           <component :is="verdictIcon" :size="20" aria-hidden="true" />
           <span>{{ t('search.status.' + post.status) }}</span>
         </button>
+        <button type="button" class="why-chip" @click.stop="emit('why', post)">{{ t('discover.post.why') }}</button>
+        </div>
         <h3 class="post-name" @click="emit('open', post)">{{ post.name }}</h3>
         <div v-if="post.description" class="desc-wrap">
           <p ref="descEl" class="post-desc" :class="{ clamped: !expanded }" @click.stop="expanded ? (expanded = false) : emit('open', post)">{{ post.description }}</p>
@@ -106,8 +101,6 @@ import utc from 'dayjs/plugin/utc'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import LoveButton from '@/components/discover/LoveButton.vue'
 import RailProfileButton from '@/components/discover/RailProfileButton.vue'
-import IngredientHighlightImage from '@/components/scan/IngredientHighlightImage.vue'
-import { backPhotoHighlights, type BackPhotoHighlights } from '@/composables/useBackPhotoHighlights'
 import { useLoves } from '@/composables/useLoves'
 import { useSavedItems } from '@/composables/useSavedItems'
 import { getOptimizedImageUrl, onProductImageError } from '@/utils/imageHelpers'
@@ -165,14 +158,6 @@ function startAutoSlide() {
 }
 watch(() => [props.active, hasBack.value, expanded.value, touched.value], startAutoSlide, { immediate: true })
 
-// On the back photo of a Syubhah or Haram product, mark the words that caused it (read on the device, nothing uploaded).
-const backHl = ref<BackPhotoHighlights | null>(null)
-let backHlAsked = false
-watch(() => [props.active, slide.value, hasBack.value] as const, ([active, s, back]) => {
-  if (!active || s !== 1 || !back || backHlAsked) return
-  backHlAsked = true
-  void backPhotoHighlights(props.post.photoBackUrl!, props.post.status).then((r) => { if (r) backHl.value = r })
-})
 onBeforeUnmount(clearAutoSlide)
 watch(() => props.post.photoBackUrl, () => { backFailed.value = false })
 watch(() => props.storeLogo, () => { storeLogoFailed.value = false })
@@ -184,6 +169,7 @@ const emit = defineEmits<{
   (e: 'store', name: string): void
   (e: 'contributor', post: DiscoverPost): void
   (e: 'status', status: string): void
+  (e: 'why', post: DiscoverPost): void
 }>()
 
 const { t, te, locale } = useI18n()
@@ -258,7 +244,6 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 @keyframes drift { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.06) translate3d(-1.2%, -1%, 0); } }
 @media (prefers-reduced-motion: reduce) { .post-card.playing .slide img { animation: none; } }
 /* The marked words sit on the photo itself, so it must not drift under them. */
-.post-card.playing .slide.has-hl img { animation: none; }
 .dots { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; pointer-events: none; z-index: 2; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); }
 .dot.on { background: #fff; }
@@ -284,6 +269,8 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .by-store.plain { cursor: default; }
 .by-user { font-size: 13px; font-weight: 600; line-height: 1.2; color: rgba(255, 255, 255, 0.95); }
 .by-meta { font-size: 11.5px; line-height: 1.2; color: rgba(255, 255, 255, 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.verdict-row { display: flex; align-items: center; gap: 8px; }
+.why-chip { pointer-events: auto; border: 1px solid rgba(255, 255, 255, 0.55); background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
 .verdict-pill { pointer-events: auto; border: 0; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28); }
 .verdict-pill.halal { background: var(--ion-color-success); }
 .verdict-pill.muslim-friendly { background: var(--ion-color-primary); }

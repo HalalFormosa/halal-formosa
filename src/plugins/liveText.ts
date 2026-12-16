@@ -40,8 +40,6 @@ export interface LiveTextPlugin {
      * contribute a product; returns an upright JPEG as base64.
      */
     takePhoto(): Promise<{ base64: string; width: number; height: number }>
-    /** Reads the text in one photo (raw base64 JPEG, no camera needed) and answers like a live frame. */
-    recognizeImage(options: { base64: string }): Promise<LiveTextFrame>
     addListener(
         eventName: 'textFrame',
         listener: (frame: LiveTextFrame) => void,

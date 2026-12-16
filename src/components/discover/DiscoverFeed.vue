@@ -34,6 +34,7 @@
             :store-logo="storeLogoFor(post.storeNames?.[0])"
             @open="openPost(post, i)"
             @more="openMenu(post, i)"
+            @why="whyPost(post, i)"
             @save="savePost"
             @share="sharePost"
             @store="(n: string) => emit('store', n)"
