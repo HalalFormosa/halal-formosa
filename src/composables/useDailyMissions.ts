@@ -102,6 +102,18 @@ function requestOpenMissionsModal() {
 }
 
 const claimedMissions = ref<Record<string, boolean>>({})
+// The log types the missions count. The query must ask for only these: the API returns at most 1,000
+// rows, and a busy day of screen views and impressions pushes later scans past that.
+const COUNTED_ACTIVITY = [
+    'home_page_open',
+    'scan_ingredients_success',
+    'barcode_scan_success',
+    'explore_place_detail_open',
+    'add_product_success',
+    'add_place_success',
+    'location_review_success',
+]
+
 const awardingMissions = new Set<string>() // 🛡️ Prevent double-awarding during rapid refresh
 
 export function useDailyMissions() {
@@ -130,6 +142,7 @@ export function useDailyMissions() {
                 .from('activity_log')
                 .select('activity_type, activity_detail')
                 .eq('user_id', user.id)
+                .in('activity_type', COUNTED_ACTIVITY)
                 .gte('created_at', today)
                 .lt('created_at', tomorrow)
 

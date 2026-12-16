@@ -8,20 +8,18 @@ vi.mock('@/composables/usePoints', () => ({
 
 describe('useDailyMissions', () => {
     it('should fetch activity logs and calculate progress', async () => {
-        vi.mocked(supabase.from).mockReturnValue({
-            select: vi.fn().mockReturnValue({
-                eq: vi.fn().mockReturnValue({
-                    gte: vi.fn().mockReturnValue({
-                        lt: vi.fn().mockResolvedValue({
-                            data: [
-                                { activity_type: 'home_page_open', activity_detail: {} },
-                                { activity_type: 'location_review_success', activity_detail: {} }
-                            ],
-                            error: null
-                        })
-                    })
-                })
+        const gte = vi.fn().mockReturnValue({
+            lt: vi.fn().mockResolvedValue({
+                data: [
+                    { activity_type: 'home_page_open', activity_detail: {} },
+                    { activity_type: 'location_review_success', activity_detail: {} }
+                ],
+                error: null
             })
+        })
+        const only = vi.fn().mockReturnValue({ gte })
+        vi.mocked(supabase.from).mockReturnValue({
+            select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ in: only, gte }) })
         } as any)
 
         const { fetchProgress, missions } = useDailyMissions()
@@ -32,5 +30,8 @@ describe('useDailyMissions', () => {
 
         const reviewPlace = missions.value.find(m => m.id === 'review_place')
         expect(reviewPlace?.current).toBeGreaterThan(0)
+
+        // Only mission activity is asked for, or a busy day passes the API's 1,000-row limit
+        expect(only).toHaveBeenCalledWith('activity_type', expect.arrayContaining(['barcode_scan_success']))
     })
 })
