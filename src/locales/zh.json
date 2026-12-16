@@ -3814,6 +3814,7 @@
     },
     "store": { "website": "前往網站", "notFound": "找不到這間商店。" },
     "contributor": {
+      "noReviews": "這位使用者還沒有寫過評論。",
       "viewProfile": "查看個人頁面",
       "noProfile": "還沒有個人頁面。",
       "notFound": "無法顯示此個人檔案。",

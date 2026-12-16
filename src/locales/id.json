@@ -3709,6 +3709,7 @@
     },
     "store": { "website": "Kunjungi situs", "notFound": "Toko tidak ditemukan." },
     "contributor": {
+      "noReviews": "Belum ada ulasan dari orang ini.",
       "viewProfile": "Lihat profil",
       "noProfile": "Belum ada halaman profil.",
       "notFound": "Profil ini tidak tersedia.",

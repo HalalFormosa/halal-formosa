@@ -114,6 +114,21 @@ export async function fetchContributorPlaces(productId: string, page: number): P
   }))
 }
 
+export interface ContributorReview { kind: 'place' | 'product'; targetId: string; targetName: string; targetImage: string | null; targetCode: string | null; rating: number | null; comment: string | null; createdAt: string }
+export const REVIEWS_PAGE_SIZE = 20
+
+/** What this person has written about places and products, newest first. */
+export async function fetchContributorReviews(productId: string, page: number): Promise<ContributorReview[]> {
+  const { data, error } = await supabase.rpc('discover_contributor_reviews', {
+    p_by_product: productId === 'me' ? null : productId, p_limit: REVIEWS_PAGE_SIZE, p_offset: page * REVIEWS_PAGE_SIZE,
+  })
+  if (error) throw new Error(error.message)
+  return (data ?? []).map((r: any) => ({
+    kind: r.kind === 'product' ? 'product' : 'place', targetId: String(r.target_id), targetName: r.target_name || '', targetImage: r.target_image || null,
+    targetCode: r.target_code || null, rating: r.rating ?? null, comment: (r.comment || '').trim() || null, createdAt: r.created_at,
+  }))
+}
+
 /** How many products this person has discovered, out of all that can be discovered. */
 export async function fetchDiscoverProgress(): Promise<{ seen: number; total: number } | null> {
   const { data, error } = await supabase.rpc('discover_progress')

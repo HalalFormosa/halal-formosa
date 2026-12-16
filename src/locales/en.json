@@ -3777,6 +3777,7 @@
     },
     "store": { "website": "Visit website", "notFound": "Store not found." },
     "contributor": {
+      "noReviews": "This person has not written any reviews yet.",
       "viewProfile": "View profile",
       "noProfile": "No profile page yet.",
       "notFound": "This profile isn't available.",

@@ -26,7 +26,7 @@
             <dl class="stats">
               <div><dd>{{ n(summary.productCount) }}</dd><dt>{{ t('discover.contributor.products') }}</dt></div>
               <div><dd>{{ n(summary.placeCount) }}</dd><dt>{{ t('discover.contributor.places') }}</dt></div>
-              <div><dd>{{ n(summary.reviewCount) }}</dd><dt>{{ t('discover.contributor.reviews') }}</dt></div>
+              <div class="stat-btn" role="button" tabindex="0" @click="openReviews" @keydown.enter="openReviews"><dd>{{ n(summary.reviewCount) }}</dd><dt>{{ t('discover.contributor.reviews') }}</dt></div>
             </dl>
           </div>
 
@@ -51,6 +51,7 @@
         <div class="tabs" role="tablist">
           <button type="button" role="tab" :aria-selected="tab === 'products'" class="tab" :class="{ on: tab === 'products' }" :aria-label="t('discover.contributor.products')" @click="tab = 'products'"><ion-icon :icon="gridOutline" /></button>
           <button type="button" role="tab" :aria-selected="tab === 'places'" class="tab" :class="{ on: tab === 'places' }" :aria-label="t('discover.contributor.places')" @click="openPlaces"><ion-icon :icon="locationOutline" /></button>
+          <button type="button" role="tab" :aria-selected="tab === 'reviews'" class="tab" :class="{ on: tab === 'reviews' }" :aria-label="t('discover.contributor.reviews')" @click="openReviews"><ion-icon :icon="chatbubbleOutline" /></button>
         </div>
 
         <template v-if="tab === 'places'">
@@ -67,6 +68,27 @@
           </div>
         </template>
 
+        <template v-else-if="tab === 'reviews'">
+          <div v-if="reviewsLoading" class="center"><ion-spinner /></div>
+          <p v-else-if="!reviews.length" class="empty">{{ t('discover.contributor.noReviews') }}</p>
+          <ul v-else class="reviews">
+            <li v-for="(r, i) in reviews" :key="r.kind + r.targetId + i">
+              <button type="button" class="review" @click="openReviewTarget(r)">
+                <img v-if="r.targetImage" class="review-img" :src="r.kind === 'product' ? getOptimizedImageUrl(r.targetImage, 120, 120, 'cover') : r.targetImage" alt="" loading="lazy" decoding="async" />
+                <span v-else class="review-img ph" aria-hidden="true"><ion-icon :icon="r.kind === 'place' ? locationOutline : gridOutline" /></span>
+                <span class="review-body">
+                  <span class="review-title">{{ r.targetName }}</span>
+                  <span v-if="r.rating" class="review-stars" :aria-label="r.rating + ' / 5'">
+                    <ion-icon v-for="k in 5" :key="k" :icon="k <= r.rating ? star : starOutline" aria-hidden="true" />
+                  </span>
+                  <span v-if="r.comment" class="review-text">{{ r.comment }}</span>
+                  <span class="review-date">{{ reviewDate(r.createdAt) }}</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </template>
+
         <div v-else class="grid">
           <button v-for="p in posts" :key="p.id" type="button" class="tile" :aria-label="p.name" @click="router.push(`/item/${p.barcode}`)">
             <img :src="getOptimizedImageUrl(p.photoFrontUrl, 500, 500, 'contain')" :alt="p.name" loading="lazy" decoding="async" @error="onProductImageError" />
@@ -76,7 +98,7 @@
           </button>
         </div>
 
-        <ion-infinite-scroll :disabled="tab === 'places' ? placesDone : done" threshold="200px" @ionInfinite="onInfinite">
+        <ion-infinite-scroll :disabled="tab === 'places' ? placesDone : tab === 'reviews' ? reviewsDone : done" threshold="200px" @ionInfinite="onInfinite">
           <ion-infinite-scroll-content />
         </ion-infinite-scroll>
       </template>
@@ -92,9 +114,9 @@ import {
   IonInfiniteScroll, IonInfiniteScrollContent,
 } from '@ionic/vue'
 import { IonIcon } from '@ionic/vue'
-import { eyeOutline, gridOutline, heartOutline, locationOutline, star } from 'ionicons/icons'
+import { chatbubbleOutline, eyeOutline, gridOutline, heartOutline, locationOutline, star, starOutline } from 'ionicons/icons'
 import { useI18n } from 'vue-i18n'
-import { DISCOVER_PAGE_SIZE, fetchContributorPlaces, fetchContributorPosts, fetchContributorSummary, PLACES_PAGE_SIZE, type ContributorPlace, type ContributorSummary } from '@/services/DiscoverService'
+import { DISCOVER_PAGE_SIZE, fetchContributorPlaces, fetchContributorPosts, fetchContributorReviews, fetchContributorSummary, PLACES_PAGE_SIZE, REVIEWS_PAGE_SIZE, type ContributorPlace, type ContributorReview, type ContributorSummary } from '@/services/DiscoverService'
 import { getOptimizedImageUrl, onProductImageError } from '@/utils/imageHelpers'
 import type { DiscoverPost } from '@/types/Discover'
 
@@ -110,7 +132,28 @@ const loading = ref(true)
 const avatarFailed = ref(false)
 const done = ref(false)
 let page = 0
-const tab = ref<'products' | 'places'>('products')
+const tab = ref<'products' | 'places' | 'reviews'>('products')
+const reviews = ref<ContributorReview[]>([])
+const reviewsLoading = ref(false)
+const reviewsDone = ref(false)
+let reviewsPage = 0
+let reviewsLoaded = false
+
+async function openReviews() {
+  tab.value = 'reviews'
+  if (reviewsLoaded) return
+  reviewsLoading.value = true
+  try {
+    const rows = await fetchContributorReviews(productId, 0)
+    reviews.value = rows
+    reviewsDone.value = rows.length < REVIEWS_PAGE_SIZE
+    reviewsLoaded = true
+  } catch { reviewsDone.value = true } finally { reviewsLoading.value = false }
+}
+function openReviewTarget(r: ContributorReview) {
+  router.push(r.kind === 'place' ? `/place/${r.targetId}` : `/item/${r.targetCode}`)
+}
+const reviewDate = (iso: string) => new Intl.DateTimeFormat(locale.value, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(iso))
 const places = ref<ContributorPlace[]>([])
 const placesLoading = ref(false)
 const placesDone = ref(false)
@@ -146,6 +189,15 @@ onMounted(async () => {
 
 async function onInfinite(ev: CustomEvent) {
   const target = ev.target as HTMLIonInfiniteScrollElement
+  if (tab.value === 'reviews') {
+    try {
+      const rows = await fetchContributorReviews(productId, reviewsPage + 1)
+      reviewsPage += 1
+      reviews.value = [...reviews.value, ...rows]
+      if (rows.length < REVIEWS_PAGE_SIZE) reviewsDone.value = true
+    } catch { /* the next scroll tries again */ } finally { target.complete() }
+    return
+  }
   if (tab.value === 'places') {
     try {
       const rows = await fetchContributorPlaces(productId, placesPage + 1)
@@ -191,6 +243,15 @@ h1 { margin: 12px 0 0; font-size: 15px; font-weight: 800; }
 .tabs { display: flex; border-top: 1px solid var(--ion-border-color, rgba(128, 128, 128, 0.25)); }
 .tab { flex: 1; height: 44px; border: 0; background: none; color: var(--ion-color-medium); font-size: 22px; display: flex; align-items: center; justify-content: center; border-bottom: 2px solid transparent; }
 .tab.on { color: var(--ion-text-color, #000); border-bottom-color: var(--ion-text-color, #000); }
+.stat-btn { cursor: pointer; }
+.reviews { list-style: none; margin: 0; padding: 4px 0 24px; }
+.review { width: 100%; display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--ion-border-color, rgba(128, 128, 128, 0.2)); background: none; color: inherit; font: inherit; cursor: pointer; }
+.review-img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: rgba(128, 128, 128, 0.18); display: flex; align-items: center; justify-content: center; color: var(--ion-color-medium); font-size: 22px; }
+.review-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.review-title { font-size: 15px; font-weight: 700; }
+.review-stars { display: flex; gap: 1px; color: var(--ion-color-carrot); font-size: 14px; }
+.review-text { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.review-date { font-size: 12px; color: var(--ion-color-medium); }
 .empty { text-align: center; padding: 40px 16px; color: var(--ion-color-medium); }
 .tile-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 36px; color: var(--ion-color-medium); }
 .pill.rating { display: inline-flex; align-items: center; gap: 3px; background: rgba(0, 0, 0, 0.6); }
