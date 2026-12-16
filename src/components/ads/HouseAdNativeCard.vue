@@ -28,6 +28,16 @@
       </div>
     </header>
 
+    <div class="ad-reel-rail">
+      <button type="button" class="ad-rail-btn" :class="{ loved }" :aria-pressed="loved" :aria-label="$t(loved ? 'discover.love.remove' : 'discover.love.add')" @click.stop="onLove">
+        <ion-icon :icon="loved ? heart : heartOutline" aria-hidden="true" />
+        <span v-if="loveCount >= 1" class="ad-rail-count">{{ loveCount }}</span>
+      </button>
+      <button type="button" class="ad-rail-btn" :aria-label="$t('search.details.share')" @click.stop="onShare">
+        <ion-icon :icon="shareOutline" aria-hidden="true" />
+      </button>
+    </div>
+
     <div class="ad-reel-bottom">
       <div :class="['ad-reel-tier', item.tier]">
         <ion-icon :icon="checkmarkCircle" v-if="item.tier === 'gold'" />
@@ -242,7 +252,9 @@ import { IonIcon } from '@ionic/vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Browser } from '@capacitor/browser'
-import { checkmarkCircle, starOutline, storefront, pricetag, locationSharp, airplane } from 'ionicons/icons'
+import { Share } from '@capacitor/share'
+import { checkmarkCircle, starOutline, storefront, pricetag, locationSharp, airplane, heart, heartOutline, shareOutline } from 'ionicons/icons'
+import { fetchAdLove, setAdLove } from '@/services/DiscoverService'
 import {
   useHouseAds,
   getHouseAdAtOffset,
@@ -398,6 +410,54 @@ async function onOpen() {
   router.push(ad.to)
 }
 
+/* ---- Reel mode: heart and share, like a product card ---- */
+const loved = ref(false)
+const loveCount = ref(0)
+
+async function loadLove() {
+  loved.value = false
+  loveCount.value = 0
+  const ad = item.value
+  if (!ad || props.mode !== 'reel') return
+  const info = await fetchAdLove(ad.kind, String(ad.id))
+  if (item.value === ad) { loved.value = info.loved; loveCount.value = info.count }
+}
+watch(() => (item.value ? item.value.kind + ':' + item.value.id : ''), () => { void loadLove() }, { immediate: true })
+
+async function onLove() {
+  const ad = item.value
+  if (!ad) return
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user || user.is_anonymous === true) { router.push('/login?redirect=/search'); return }
+  const next = !loved.value
+  const before = { loved: loved.value, count: loveCount.value }
+  loved.value = next
+  loveCount.value = Math.max(0, loveCount.value + (next ? 1 : -1))
+  try {
+    loveCount.value = await setAdLove(ad.kind, String(ad.id), next)
+  } catch {
+    loved.value = before.loved
+    loveCount.value = before.count
+  }
+}
+
+/** The page the ad leads to: a trip's own booking page, otherwise the matching page in the app. */
+function adLink(ad: NonNullable<typeof item.value>): string {
+  if (ad.kind === 'trip' && ad.externalUrl) return ad.externalUrl
+  return 'https://app.halalformosa.com' + router.resolve(ad.to).href
+}
+
+async function onShare() {
+  const ad = item.value
+  if (!ad) return
+  ActivityLogService.log('house_ad_share', adLogDetail(ad))
+  const url = adLink(ad)
+  const text = ad.subtitle ? ad.title + ' — ' + ad.subtitle : ad.title
+  try {
+    await Share.share({ title: ad.title, text, url, dialogTitle: t('search.details.share') })
+  } catch { /* the person closed the share sheet */ }
+}
+
 // Logs one impression each time a genuinely different ad rotates into this
 // slot — not on every re-render (progressPercent ticks every 500ms but
 // doesn't change `item`, so this watcher stays quiet in between turns).
@@ -428,6 +488,11 @@ function onVisibilityChange() {
 .ad-reel-head-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
 .ad-reel-name { font-size: 15px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ad-reel-sponsored { font-size: 12px; font-weight: 600; line-height: 1.2; color: rgba(255, 255, 255, 0.85); }
+.ad-reel-rail { position: absolute; right: 8px; bottom: 150px; display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 3; }
+.ad-rail-btn { min-height: 44px; width: 48px; padding: 0; border: 0; background: none; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 32px; cursor: pointer; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55)); }
+.ad-rail-btn.loved { color: var(--ion-color-carrot); }
+.ad-rail-count { font-size: 12px; font-weight: 700; line-height: 1; }
+.ad-reel-title, .ad-reel-meta, .ad-reel-caption { max-width: calc(100% - 52px); }
 .ad-reel-bottom { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; z-index: 2; }
 .ad-reel-tier { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 800; color: #fff; background: #64748b; }
 .ad-reel-tier.gold { background: linear-gradient(135deg, #facc15, #ca8a04); color: #000; }

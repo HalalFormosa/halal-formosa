@@ -123,6 +123,21 @@ export async function fetchDiscoverProgress(): Promise<{ seen: number; total: nu
   return { seen: Number(row.seen) || 0, total: row.total }
 }
 
+/** Whether this person hearted a sponsored card, and its public heart count. */
+export async function fetchAdLove(kind: string, id: string): Promise<{ loved: boolean; count: number }> {
+  const { data, error } = await supabase.rpc('house_ad_love_info', { p_kind: kind, p_id: id })
+  if (error) return { loved: false, count: 0 }
+  const r = Array.isArray(data) ? data[0] : data
+  return { loved: r?.loved === true, count: r?.love_count ?? 0 }
+}
+
+/** Hearts or un-hearts a sponsored card. Resolves to the new public count; rejects when signed out. */
+export async function setAdLove(kind: string, id: string, loved: boolean): Promise<number> {
+  const { data, error } = await supabase.rpc('set_house_ad_love', { p_kind: kind, p_id: id, p_loved: loved })
+  if (error) throw new Error(error.message)
+  return data as number
+}
+
 /** Counts one share (once per person per product per day). Resolves to the product's new share count, or null for a guest. */
 export async function recordProductShare(productId: string): Promise<number | null> {
   const { data, error } = await supabase.rpc('record_product_share', { p_product_id: productId })
