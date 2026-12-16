@@ -15,8 +15,9 @@
 
       <ion-toolbar class="header-search-toolbar">
         <!-- Search & Add Row -->
-        <div class="search-row-container" ref="searchRowRef">
-          <div class="search-bar-wrapper" :class="{ 'nav-collapsed': navSearchCollapsed }">
+        <!-- One row: search, Places | Events, filter, map/list. Search, filter and list belong to Places. -->
+        <div class="search-row-container" :class="{ 'events-on': eventsMode }" ref="searchRowRef">
+          <div class="search-bar-wrapper" data-tour="explore-search" :class="{ 'nav-collapsed': navSearchCollapsed, 'with-switch': !navActive }">
             <!-- Navigation mode: the search bar becomes a round search button, like the two beside it -->
             <button
                 v-if="navSearchCollapsed"
@@ -29,7 +30,6 @@
             </button>
             <ion-searchbar
                 class="compact-searchbar"
-                data-tour="explore-search"
                 v-model="searchQuery"
                 @ionInput="onSearchInput"
                 @ionFocus="isSearchFocused = true; preloadRecaptcha()"
@@ -67,6 +67,11 @@
                 <ion-icon :icon="closeCircleOutline" />
               </button>
             </div>
+          </div>
+
+          <div v-if="!navActive && (navSearchCollapsed || !isSmallScreen)" class="explore-switch" role="tablist" :aria-label="$t('events.member.viewLabel')">
+            <button type="button" role="tab" data-testid="switch-places" :aria-selected="!eventsMode" :class="{ active: !eventsMode }" @click="setEventsMode(false)">{{ $t('events.member.placesTab') }}</button>
+            <button type="button" role="tab" data-testid="switch-events" :aria-selected="eventsMode" :class="{ active: eventsMode }" @click="setEventsMode(true)">{{ $t('events.member.chip') }}</button>
           </div>
 
           <div class="header-actions">
@@ -140,9 +145,13 @@
           </Teleport>
         </div>
 
+        <div v-if="eventsMode" class="event-ranges">
+          <button v-for="r in eventRanges" :key="r.id" type="button" :data-testid="'range-' + r.id" :aria-pressed="eventRange === r.id" :class="{ active: eventRange === r.id }" @click="eventRange = r.id">{{ $t(r.label) }}</button>
+        </div>
+
         <!-- Quick Filters Bar (Mobile Only) -->
         <div
-          v-if="isSmallScreen && !loadingCategories && visibleCategories.length > 0"
+          v-if="isSmallScreen && !eventsMode && !loadingCategories && visibleCategories.length > 0"
           class="quick-filters-bar"
           :class="{ 'nav-collapsed': navActive }"
           :style="{ transformOrigin: quickBarOrigin }"
@@ -176,16 +185,6 @@
               <ion-label>{{ $t('explore.discountChip') }}</ion-label>
             </ion-chip>
             <ion-chip
-              class="quick-filter-chip"
-              :class="{ active: eventsMode }"
-              data-testid="events-chip"
-              :style="{ '--cat-color': 'var(--ion-color-carrot)', '--cat-bg': eventsMode ? 'var(--ion-color-carrot)' : 'rgba(255, 122, 0, 0.15)' }"
-              @click="toggleEvents"
-            >
-              <ion-icon :icon="calendarOutline" class="category-icon" />
-              <ion-label>{{ $t('events.member.chip') }}</ion-label>
-            </ion-chip>
-            <ion-chip
               class="quick-filter-chip more-chip"
               @click="isFilterModalOpen = true"
             >
@@ -195,7 +194,7 @@
         </div>
 
         <!-- Desktop Filters (Inline) -->
-        <template v-if="!isSmallScreen">
+        <template v-if="!isSmallScreen && !eventsMode">
           <!-- Category bar row -->
           <div class="category-bar-row">
             <div v-show="!loadingCategories" class="category-bar scrollable" ref="desktopCategoryBar">
@@ -256,19 +255,6 @@
                 <ion-label>{{ $t('explore.discountFilter') }}</ion-label>
               </ion-chip>
 
-              <ion-chip
-                  class="modern-category-chip"
-                  :class="{ active: eventsMode }"
-                  data-testid="events-chip-desktop"
-                  :style="{
-                    '--cat-color': 'var(--ion-color-carrot)',
-                    '--cat-bg': eventsMode ? 'var(--ion-color-carrot)' : 'transparent'
-                  }"
-                  @click="toggleEvents"
-              >
-                <ion-icon :icon="calendarOutline" class="category-icon" />
-                <ion-label>{{ $t('events.member.chip') }}</ion-label>
-              </ion-chip>
             </div>
 
             <ion-chip
@@ -723,7 +709,7 @@
       </transition>
 
       <ion-button
-        v-if="viewMode === 'map'"
+        v-if="viewMode === 'map' && !eventsMode"
         class="floating-action-btn locate-me-btn"
         data-tour="explore-locate"
         :class="{ following: followUser, navigating: navActive }"
@@ -748,7 +734,8 @@
       :events="exploreEvents"
       :loading="eventsLoading"
       :failed="eventsFailed"
-      @close="eventsMode = false"
+      :filtered="eventRange !== 'all'"
+      @all="eventRange = 'all'"
     />
 
     <!-- 6. Bottom Results Slider (Map Only) -->
@@ -1146,7 +1133,7 @@ import {
 } from '@ionic/vue'
 import type { InfiniteScrollCustomEvent } from '@ionic/vue'
 import { useI18n } from 'vue-i18n'
-import { useExploreEvents } from '@/composables/useExploreEvents'
+import { useExploreEvents, type EventRange } from '@/composables/useExploreEvents'
 import ExploreEventsSheet from '@/components/events/ExploreEventsSheet.vue'
 import {
   navigateCircleOutline,
@@ -1579,8 +1566,24 @@ const MAP_LOAD_TIMEOUT_MS = 10000
 let advancedMarkerLib: typeof google.maps.marker | null = null
 const { locale: uiLocale } = useI18n()
 const {
-  eventsMode, events: exploreEvents, loading: eventsLoading, failed: eventsFailed, toggle: toggleEvents, redraw: redrawEventPins,
+  eventsMode, range: eventRange, events: exploreEvents, loading: eventsLoading, failed: eventsFailed, redraw: redrawEventPins,
 } = useExploreEvents(() => mapInstance, () => advancedMarkerLib, () => uiLocale.value)
+const eventRanges: { id: EventRange; label: string }[] = [
+  { id: 'all', label: 'events.member.all' },
+  { id: 'week', label: 'events.member.rangeWeek' },
+  { id: 'today', label: 'events.member.rangeToday' },
+]
+function setEventsMode(on: boolean) {
+  if (eventsMode.value === on) return
+  if (on) {
+    followUser.value = false // or the next location fix pulls the map off the events
+    viewMode.value = 'map'
+    infoWindow?.close()
+  }
+  eventsMode.value = on
+}
+// Events view shows event pins only: take the place pins off, and put them back afterwards.
+watch(eventsMode, () => initMarkers())
 let infoWindow: google.maps.InfoWindow | null = null
 let geocoder: google.maps.Geocoder | null = null
 const markerMap = new Map<number, google.maps.marker.AdvancedMarkerElement>()
@@ -1642,7 +1645,10 @@ onUnmounted(() => document.body.classList.remove('explore-nav-active'))
 
 // The search bar folds into a round button too; tapping it opens the bar again until it is left.
 const navSearchOpen = ref(false)
-const navSearchCollapsed = computed(() => navActive.value && !navSearchOpen.value)
+// On phones search is a round button until it is used, so the Places | Events switch fits beside it
+const navSearchCollapsed = computed(() => navActive.value
+  ? !navSearchOpen.value
+  : isSmallScreen.value && !navSearchOpen.value && !searchQuery.value)
 watch(navActive, () => { navSearchOpen.value = false })
 const openNavSearch = () => {
   navSearchOpen.value = true
@@ -3466,7 +3472,8 @@ const initMarkers = (places: Place[] = sortedLocations.value) => {
     // so every pin looked newly arrived and popped up again on each data
     // refresh (3-4 times while Explore opened).
     clusterer.clearMarkers(true)
-    clusterer.addMarkers(markersToCluster)
+    if (!eventsMode.value) clusterer.addMarkers(markersToCluster)
+    else clusterer.render()
   }
   if (markersToCluster.length) markOnce('explore:pins')
 
@@ -3632,6 +3639,7 @@ const burstSparkles = (marker: google.maps.marker.AdvancedMarkerElement) => {
 
 const CARD_MOVE_MAX_MS = 450 // longest the card waits for the map to settle after a pin tap
 const selectPlace = (place: Place) => {
+  eventsMode.value = false // opening a place (a tap or a link) returns to Places
   nearbyActiveId = null // user took over the info window
   nearbyCloseToken++
   if (nearbyTimer) { clearTimeout(nearbyTimer); nearbyTimer = null }
@@ -4751,6 +4759,11 @@ button.gm-ui-hover-effect > span {
   opacity: 0;
   pointer-events: none;
 }
+.search-bar-wrapper.nav-collapsed.with-switch { margin-left: 0; }
+/* Events view: hidden, not removed, so the switch stays where it was */
+.search-row-container.events-on .search-bar-wrapper,
+.search-row-container.events-on .header-actions { visibility: hidden; }
+
 .nav-search-btn {
   position: absolute;
   inset: 0;
@@ -5250,6 +5263,13 @@ button.gm-ui-hover-effect > span {
   margin-top: 0;
   min-height: 0;
 }
+
+.explore-switch { display: flex; flex: 1; min-width: 0; height: 46px; padding: 4px; border-radius: 999px; background: var(--ion-background-color, #fff); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); pointer-events: auto; }
+.explore-switch button { flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 0 10px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.explore-switch button.active { background: var(--ion-color-carrot); color: #000; }
+.event-ranges { display: flex; justify-content: center; gap: 8px; padding: 8px 16px 4px; pointer-events: auto; }
+.event-ranges button { border: 0; border-radius: 999px; padding: 6px 14px; background: var(--ion-background-color, #fff); color: var(--ion-text-color, #000); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.event-ranges button.active { background: var(--ion-color-carrot); color: #000; }
 
 .search-row-container {
   position: relative;

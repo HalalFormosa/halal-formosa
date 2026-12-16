@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { eventDayTag, isHappeningNow } from '@/composables/useExploreEvents'
+import { eventDayTag, isHappeningNow, eventsInRange } from '@/composables/useExploreEvents'
 
 describe('eventDayTag', () => {
   it('shows weekday and day number', () => {
@@ -15,4 +15,13 @@ describe('isHappeningNow', () => {
     expect(isHappeningNow(e, Date.parse('2027-02-18T09:59:00Z'))).toBe(false)
     expect(isHappeningNow(e, Date.parse('2027-02-18T12:01:00Z'))).toBe(false)
   })
+})
+
+describe('eventsInRange', () => {
+  const now = new Date(2027, 1, 18, 12, 0)
+  const at = (day: number) => ({ starts_at: new Date(2027, 1, day, 19, 0).toISOString() })
+  const list = [at(18), at(24), at(25)]
+  it('keeps today only', () => expect(eventsInRange(list, 'today', now)).toEqual([at(18)]))
+  it('keeps the next seven days', () => expect(eventsInRange(list, 'week', now)).toEqual([at(18), at(24)]))
+  it('keeps everything for all', () => expect(eventsInRange(list, 'all', now)).toHaveLength(3))
 })

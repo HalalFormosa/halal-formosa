@@ -3375,6 +3375,12 @@
     "member": {
       "homeTitle": "Acara minggu ini",
       "chip": "Acara",
+      "viewLabel": "Tampilan Jelajah",
+      "placesTab": "Tempat",
+      "rangeWeek": "Minggu ini",
+      "rangeToday": "Hari ini",
+      "emptyRange": "Tidak ada acara pada periode ini.",
+      "seeAll": "Lihat semua acara",
       "upcomingHere": "Akan datang di sini",
       "listTitle": "Acara",
       "eventTitle": "Acara",

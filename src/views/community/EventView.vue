@@ -34,7 +34,8 @@
         <p v-if="event.description" class="about">{{ event.description }}</p>
 
         <router-link class="host" :to="`/community/${event.community.slug}`" data-testid="event-host">
-          <span class="logo">{{ event.community.name.slice(0, 1).toUpperCase() }}</span>
+          <img v-if="event.community.logo_url" :src="event.community.logo_url" class="logo" alt="" />
+          <span v-else class="logo">{{ event.community.name.slice(0, 1).toUpperCase() }}</span>
           <span>
             <small>{{ $t('events.member.hostedBy') }}</small>
             <b>{{ event.community.name }}</b>
@@ -218,7 +219,7 @@ h1 { margin: 6px 0 0; font-size: 1.35rem; font-weight: 800; overflow-wrap: anywh
 .chip { padding: 3px 10px; border-radius: 999px; background: rgba(var(--ion-color-carrot-rgb), 0.12); font-size: 0.74rem; font-weight: 600; }
 .host { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; border: 1px solid rgba(127, 127, 127, 0.18); color: inherit; text-decoration: none; }
 .host small { display: block; font-size: 0.7rem; color: var(--ion-color-medium); }
-.logo { width: 38px; height: 38px; border-radius: 12px; background: var(--ion-color-carrot); color: #000; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.logo { width: 38px; height: 38px; border-radius: 12px; background: var(--ion-color-carrot); color: #000; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; object-fit: cover; flex: none; }
 .count { margin: 8px 0 0; font-weight: 700; font-size: 0.85rem; }
 .actions { display: flex; gap: 8px; }
 .actions ion-button { flex: 1; }

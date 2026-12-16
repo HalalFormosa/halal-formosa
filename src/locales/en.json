@@ -3148,6 +3148,12 @@
     "member": {
       "homeTitle": "Events this week",
       "chip": "Events",
+      "viewLabel": "Explore view",
+      "placesTab": "Places",
+      "rangeWeek": "This week",
+      "rangeToday": "Today",
+      "emptyRange": "Nothing in this period.",
+      "seeAll": "See all events",
       "upcomingHere": "Upcoming here",
       "listTitle": "Events",
       "eventTitle": "Event",

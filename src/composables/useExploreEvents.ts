@@ -1,4 +1,4 @@
-import { ref, watch, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { EventsService } from '@/services/EventsService'
 import type { EventListItem } from '@/types/Events'
@@ -14,10 +14,21 @@ export function isHappeningNow(e: { starts_at: string; ends_at: string }, now = 
   return new Date(e.starts_at).getTime() <= now && new Date(e.ends_at).getTime() >= now
 }
 
+export type EventRange = 'all' | 'week' | 'today'
+
+/** Events that start before the range ends. The list only holds running and upcoming ones. */
+export function eventsInRange<T extends { starts_at: string }>(list: T[], range: EventRange, now = new Date()): T[] {
+  if (range === 'all') return list
+  const end = new Date(now)
+  end.setHours(23, 59, 59, 999)
+  if (range === 'week') end.setDate(end.getDate() + 6)
+  return list.filter(e => new Date(e.starts_at).getTime() <= end.getTime())
+}
+
 /**
- * Explore's "Events" mode: the chip turns it on, the next 14 days of approved events load, and each event with
- * a position gets a day-tagged pin on top of the map. It sits beside the place pins and never touches the
- * clusterer or the card strip, so switching it on or off cannot disturb them.
+ * Explore's "Events" view: the Places | Events switch turns it on, the next 14 days of approved events load, and each event with
+ * a position gets a day-tagged pin on top of the map. The page hides the place pins and
+ * the card strip while this view is on.
  */
 export function useExploreEvents(
   getMap: () => google.maps.Map | null,
@@ -29,6 +40,8 @@ export function useExploreEvents(
   const events = ref<EventListItem[]>([])
   const loading = ref(false)
   const failed = ref(false)
+  const range = ref<EventRange>('all')
+  const shown = computed(() => eventsInRange(events.value, range.value))
   let markers: google.maps.marker.AdvancedMarkerElement[] = []
 
   function clearMarkers() {
@@ -55,14 +68,36 @@ export function useExploreEvents(
     const lib = getMarkerLib()
     if (!eventsMode.value || !map || !lib) return
     injectPulseStyle()
-    for (const e of events.value) {
-      if (e.lat == null || e.lng == null) continue
+    // One pin per spot: a weekly series would stack its dates there, with a later one on top.
+    const taken = new Set<string>()
+    for (const e of shown.value) {
+      if (e.lat == null || e.lng == null || taken.has(`${e.lat},${e.lng}`)) continue
+      taken.add(`${e.lat},${e.lng}`)
       const m = new lib.AdvancedMarkerElement({
         position: { lat: e.lat, lng: e.lng }, map, content: pinElement(e), title: e.title, zIndex: 900,
       })
       m.addListener('click', () => router.push(`/event/${e.id}`))
       markers.push(m)
     }
+  }
+
+  /** Bring the pins into the part of the map left between the header and the list. */
+  function frame() {
+    const map = getMap()
+    const at = shown.value.flatMap(e => e.lat == null || e.lng == null ? [] : [{ lat: e.lat, lng: e.lng }])
+    if (!eventsMode.value || !map || !at.length) return
+    const height = map.getDiv().clientHeight
+    const top = 240                      // ad, switch and date filters
+    const bottom = height * 0.4 + 76     // the list and the tab bar
+    if (at.every(p => p.lat === at[0].lat && p.lng === at[0].lng)) {
+      map.setZoom(15)
+      map.panTo(at[0])
+      map.panBy(0, (bottom - top) / 2)
+      return
+    }
+    const bounds = new google.maps.LatLngBounds()
+    at.forEach(p => bounds.extend(p))
+    map.fitBounds(bounds, { top, bottom, left: 40, right: 40 })
   }
 
   async function load() {
@@ -77,21 +112,24 @@ export function useExploreEvents(
     } finally {
       loading.value = false
       drawMarkers()
+      frame()
     }
   }
 
-  function toggle() {
-    eventsMode.value = !eventsMode.value
-  }
 
   watch(eventsMode, (on) => {
     if (on) load()
     else clearMarkers()
   })
 
+  watch(range, () => {
+    drawMarkers()
+    frame()
+  })
+
   onBeforeUnmount(clearMarkers)
 
-  return { eventsMode, events, loading, failed, toggle, redraw: drawMarkers }
+  return { eventsMode, range, events: shown, loading, failed, redraw: drawMarkers }
 }
 
 let pulseInjected = false

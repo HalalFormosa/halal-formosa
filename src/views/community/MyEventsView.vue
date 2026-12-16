@@ -15,7 +15,8 @@
           <p class="section">{{ $t('events.member.following') }}</p>
           <p v-if="!communities.length" class="muted">{{ $t('events.mine.empty') }}</p>
           <router-link v-for="c in communities" :key="c.id" :to="`/community/${c.slug}`" class="comm" :data-testid="`followed-${c.slug}`">
-            <span class="logo">{{ c.name.slice(0, 1).toUpperCase() }}</span>
+            <img v-if="c.logo_url" :src="c.logo_url" class="logo" alt="" />
+            <span v-else class="logo">{{ c.name.slice(0, 1).toUpperCase() }}</span>
             <span><b>{{ c.name }}</b><small>{{ $t(`events.type.${c.type}`) }}</small></span>
           </router-link>
         </template>
@@ -56,5 +57,5 @@ onIonViewWillEnter(async () => {
 .section { margin: 10px 0 0; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ion-color-carrot); }
 .comm { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; border: 1px solid rgba(127, 127, 127, 0.18); color: inherit; text-decoration: none; }
 .comm small { display: block; font-size: 0.72rem; color: var(--ion-color-medium); }
-.logo { width: 38px; height: 38px; border-radius: 12px; background: var(--ion-color-carrot); color: #000; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.logo { width: 38px; height: 38px; border-radius: 12px; background: var(--ion-color-carrot); color: #000; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; object-fit: cover; flex: none; }
 </style>

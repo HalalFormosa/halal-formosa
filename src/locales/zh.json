@@ -3480,6 +3480,12 @@
     "member": {
       "homeTitle": "本週活動",
       "chip": "活動",
+      "viewLabel": "探索檢視",
+      "placesTab": "地點",
+      "rangeWeek": "本週",
+      "rangeToday": "今天",
+      "emptyRange": "這段期間沒有活動。",
+      "seeAll": "查看所有活動",
       "upcomingHere": "此處即將舉辦",
       "listTitle": "活動",
       "eventTitle": "活動",
