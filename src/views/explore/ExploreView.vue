@@ -5026,8 +5026,8 @@ button.gm-ui-hover-effect > span {
  * NAVIGATION MODE: map icon (marker content, built in utils/navAvatars.ts)
  *********************************************/
 .nav-avatar {
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
   pointer-events: none;
 }
 .nav-avatar-inner {

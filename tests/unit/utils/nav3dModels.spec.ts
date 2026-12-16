@@ -66,10 +66,10 @@ describe('nav3d models', () => {
   it('sizes: follows the map zoom, within limits, and keeps vehicles bigger than a person', () => {
     const car = buildNav3dModel('car')
     const px = (mpp: number) => sizeOnMap(car, mpp) / mpp
-    expect(px(2.17)).toBeCloseTo(car.minPx * 0.65) // navigation zoom
+    expect(px(2.17)).toBeCloseTo(car.minPx * 0.8) // navigation zoom
     expect(px(3)).toBeLessThan(px(2.17)) // zoomed out: smaller
-    expect(px(50)).toBeCloseTo(car.minPx * 0.65 * 0.6) // never tiny
-    expect(px(0.1)).toBeCloseTo(car.minPx * 0.65 * 1.2) // never huge
+    expect(px(50)).toBeCloseTo(car.minPx * 0.8 * 0.6) // never tiny
+    expect(px(0.1)).toBeCloseTo(car.minPx * 0.8 * 1.2) // never huge
     const walk = buildNav3dModel('walk')
     expect(walk.minPx).toBeLessThan(car.minPx) // a person is smaller than a car
     expect(buildNav3dModel('bike').minPx).toBeLessThan(car.minPx)

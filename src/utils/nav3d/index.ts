@@ -39,7 +39,7 @@ const RAD = Math.PI / 180
  * BASE of it is what you see at the navigation zoom (ground metres per pixel = NAV_MPP), and it grows
  * or shrinks gently (square root of the zoom scale) as the map is pinched in or out.
  */
-const BASE = 0.65
+const BASE = 0.8
 const NAV_MPP = 2.17
 export function zoomScale(metersPerPx: number): number {
   return Math.min(1.2, Math.max(0.6, Math.sqrt(NAV_MPP / metersPerPx)))
