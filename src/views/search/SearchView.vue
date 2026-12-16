@@ -168,11 +168,6 @@
           </button>
         </div>
 
-        <div v-if="!searchExpanded && searchMode === 'browse'" class="top-user">
-          <header-bell />
-          <rail-profile-button plain />
-        </div>
-
         <div class="right-actions-group">
           <!-- 📱 Grid/List Toggle (Browse only) -->
           <ion-button
@@ -726,8 +721,6 @@ import { scheduleBannerUpdate } from '@/plugins/admob'
 import HouseAdCard from '@/components/ads/HouseAdCard.vue'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import DiscoverFeed from '@/components/discover/DiscoverFeed.vue'
-import HeaderBell from '@/components/discover/HeaderBell.vue'
-import RailProfileButton from '@/components/discover/RailProfileButton.vue'
 import { useSearchMode } from '@/composables/useSearchMode'
 import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/useAdFallback'
 import {isDonor, refreshSubscriptionStatus} from "@/composables/useSubscriptionStatus";
@@ -2872,23 +2865,21 @@ ion-header {
 .discover-page .header-main-actions .classic-action-btn ion-icon { color: #fff; font-size: 30px; width: 30px; height: 30px; min-width: 30px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.7)); }
 </style>
 
-<!-- Browse wears the same top bar as Discover (no title bar, text tabs, bell and profile picture floating) so switching
+<!-- Browse wears the same top bar as Discover (no title bar, text tabs, bare icons) so switching
      between the two does not jump. The page is light or dark here, so the colour follows the theme. -->
 <style>
 .browse-page { --imm-fg: var(--ion-text-color, #111); }
 .discover-page { --imm-fg: #fff; }
 .browse-page ion-header .premium-header { display: none; }
 .browse-page ion-header:not(:has(.house-ad-card, #ad-space-search)) { padding-top: var(--ion-safe-area-top, 0px); }
-.browse-page .header-main-actions { left: 10px; right: 10px; display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 0; }
+.browse-page .header-main-actions { left: 10px; right: 10px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0; }
 .browse-page .header-main-actions .search-toggle-btn { grid-column: 1; grid-row: 1; justify-self: start; }
 .browse-page .header-main-actions .search-mode-switch { grid-column: 2; grid-row: 1; justify-self: center; margin: 0; }
-.browse-page .header-main-actions .top-user { grid-column: 3; grid-row: 1; display: flex; align-items: center; gap: 6px; }
 .browse-page .header-main-actions .inline-searchbar { grid-column: 1 / -1; grid-row: 1; }
-.browse-page .header-main-actions .right-actions-group { position: absolute; right: 0; top: 54px; }
-.browse-page .search-results-wrap { padding-top: 112px !important; }
+.browse-page .header-main-actions .right-actions-group { position: static; grid-column: 3; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: 0; }
 .browse-page .search-mode-switch { flex: 0 1 auto; margin: 0; height: 44px; padding: 0; gap: 20px; background: transparent; border: 0; border-radius: 0; }
 .browse-page .search-mode-switch button { flex: 0 0 auto; padding: 0 2px; border-radius: 0; background: transparent; color: var(--ion-color-medium); font-size: 17px; font-weight: 700; border-bottom: 2px solid transparent; }
 .browse-page .search-mode-switch button.active { background: transparent; color: var(--imm-fg); border-bottom-color: var(--imm-fg); }
-.browse-page .header-main-actions .search-toggle-btn { --background: transparent !important; --background-hover: transparent; --background-activated: transparent; --color: var(--imm-fg); border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.browse-page .header-main-actions .search-toggle-btn ion-icon { color: var(--imm-fg); font-size: 30px; width: 30px; height: 30px; min-width: 30px; }
+.browse-page .header-main-actions .classic-action-btn { --background: transparent !important; --background-hover: transparent; --background-activated: transparent; --color: var(--imm-fg); border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.browse-page .header-main-actions .classic-action-btn ion-icon { color: var(--imm-fg); font-size: 30px; width: 30px; height: 30px; min-width: 30px; }
 </style>
