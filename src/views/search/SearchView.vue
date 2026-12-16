@@ -168,8 +168,16 @@
             <ion-icon :icon="viewMode === 'grid' ? listOutline : gridOutline" />
           </ion-button>
 
+          <!-- Discover: no filter button, only a clear button once a filter is on (a store or status was tapped) -->
+          <ion-button v-if="searchMode === 'discover' && activeFiltersCount > 0" fill="clear" class="classic-action-btn" :aria-label="$t('discover.mode.clearFilters')" @click="clearAllFilters">
+            <ion-icon :icon="closeCircleOutline" />
+            <div class="badge-dot">
+              <span class="badge-count">{{ activeFiltersCount }}</span>
+            </div>
+          </ion-button>
+
           <!-- 🎚️ Filter Toggle (sort now lives inside here too) -->
-          <ion-button fill="clear" @click="toggleFilters" class="classic-action-btn" data-tour="search-filters">
+          <ion-button v-if="searchMode === 'browse'" fill="clear" @click="toggleFilters" class="classic-action-btn" data-tour="search-filters">
             <ion-icon :icon="optionsOutline" />
             <div v-if="activeFiltersCount > 0" class="badge-dot">
               <span class="badge-count">{{ activeFiltersCount }}</span>
@@ -658,6 +666,7 @@ import {
   chevronUpOutline,
   chevronDownOutline,
   optionsOutline,
+  closeCircleOutline,
   pricetagsOutline, storefrontOutline, shieldCheckmarkOutline,
   warning, alertCircle, sparkles,
   eyeOutline,

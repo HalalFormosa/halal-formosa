@@ -23,6 +23,7 @@ function toPost(r: any): DiscoverPost {
     loveCount: r.love_count ?? 0, viewCount: r.view_count ?? 0, createdAt: r.created_at,
     storeNames: r.store_names ?? [], contributorName: r.contributor_name ?? null,
     contributorIsAlias: r.contributor_is_alias === true, viewerLoved: r.viewer_loved === true, viewerSaved: r.viewer_saved === true,
+    saveCount: r.save_count ?? 0, shareCount: r.share_count ?? 0,
   }
 }
 
@@ -70,6 +71,13 @@ export async function fetchContributorPosts(productId: string, page: number): Pr
   })
   if (error) throw new Error(error.message)
   return (data ?? []).map(toPost)
+}
+
+/** Counts one share (once per person per product per day). Resolves to the product's new share count, or null for a guest. */
+export async function recordProductShare(productId: string): Promise<number | null> {
+  const { data, error } = await supabase.rpc('record_product_share', { p_product_id: productId })
+  if (error) return null
+  return typeof data === 'number' ? data : null
 }
 
 /** Loves or unloves. Resolves to the product's new public love count; rejects with the server's code as the message. */

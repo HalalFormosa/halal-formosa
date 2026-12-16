@@ -2,7 +2,7 @@
   <button
     type="button"
     class="love-btn"
-    :class="[size, { loved: state.loved, pop: popping }]"
+    :class="[size, { loved: state.loved, pop: popping, stack }]"
     :aria-pressed="state.loved"
     :aria-label="state.loved ? t('discover.love.remove') : t('discover.love.add')"
     @click.stop="onTap"
@@ -21,7 +21,7 @@ import { useLoves } from '@/composables/useLoves'
 import type { LoveSource } from '@/types/Discover'
 
 /** The heart: carrot orange (never red, red means Haram), public count from 1 up, 200 ms pop when loved. */
-const props = withDefaults(defineProps<{ productId: string; source: LoveSource; size?: 'md' | 'sm' }>(), { size: 'md' })
+const props = withDefaults(defineProps<{ productId: string; source: LoveSource; size?: 'md' | 'sm'; stack?: boolean }>(), { size: 'md', stack: false })
 const { t } = useI18n()
 const loves = useLoves()
 const state = computed(() => loves.stateOf(props.productId))
@@ -42,6 +42,8 @@ function onTap() {
   display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 8px;
   border: 0; background: none; color: var(--ion-text-color); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
+.love-btn.stack { flex-direction: column; gap: 2px; padding: 0; font-size: 12px; }
+.love-btn.stack .love-icon { font-size: 32px; }
 .love-btn.sm { min-width: 32px; min-height: 32px; padding: 0 6px; font-size: 12px; }
 .love-icon { font-size: 26px; }
 .sm .love-icon { font-size: 18px; }

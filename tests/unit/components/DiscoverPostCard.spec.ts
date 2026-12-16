@@ -82,13 +82,33 @@ describe('DiscoverPostCard', () => {
     expect(mountIt(post(), { showHint: true }).find('.post-hint').exists()).toBe(false)
   })
 
-  it('emits save, share and why from the action row', async () => {
+  it('the right-hand rail has save, share and the ⋯ menu', async () => {
     const w = mountIt(post())
-    await w.find('.act-save').trigger('click')
-    await w.find('.act-share').trigger('click')
-    await w.find('.act-why').trigger('click')
+    const btns = w.findAll('.rail-btn')
+    expect(btns).toHaveLength(3)
+    await btns[0].trigger('click')
+    await btns[1].trigger('click')
+    await btns[2].trigger('click')
     expect(w.emitted('save')).toHaveLength(1)
     expect(w.emitted('share')).toHaveLength(1)
-    expect(w.emitted('why')).toHaveLength(1)
+    expect(w.emitted('more')).toHaveLength(1)
+  })
+
+  it('shows how many people saved and shared it, and nothing at zero', () => {
+    const w = mountIt(post({ saveCount: 1200, shareCount: 7 }))
+    const counts = w.findAll('.rail-count').map((c) => c.text())
+    expect(counts).toEqual(['1.2K', '7'])
+    expect(mountIt(post({ saveCount: 0, shareCount: 0 })).find('.rail-count').exists()).toBe(false)
+  })
+
+  it('"more" opens the whole description and the photo tap closes it again', async () => {
+    const w = mountIt(post({ description: 'x '.repeat(200) }))
+    ;(w.vm as any).canExpand = true
+    await w.vm.$nextTick()
+    await w.find('.more-btn').trigger('click')
+    expect(w.find('.post-desc').classes()).not.toContain('clamped')
+    expect(w.find('.scrim-full').exists()).toBe(true)
+    await w.find('.post-photo').trigger('click')
+    expect(w.find('.post-desc').classes()).toContain('clamped')
   })
 })

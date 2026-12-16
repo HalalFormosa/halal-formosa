@@ -358,6 +358,7 @@
     "totalLocations": "Locations",
     "partnerTier": "{tier} PARTNER",
     "sponsored": "Sponsored",
+    "learnMore": "Learn More",
     "houseAdKind": {
       "partner": "Partner",
       "product": "Product",
@@ -3735,7 +3736,8 @@
       "label": "Search mode",
       "discover": "Discover",
       "browse": "Browse",
-      "browseCount": "Browse · {count} results"
+      "browseCount": "Browse · {count} results",
+      "clearFilters": "Clear filters"
     },
     "quest": {
       "eyebrow": "TODAY'S DISCOVERY",
@@ -3757,6 +3759,18 @@
       "why": "Why?",
       "doubleTapHint": "Double-tap to love",
       "backPhoto": "Back of {name}",
+      "more": "more",
+      "less": "less",
+      "menu": {
+        "title": "More options",
+        "why": "Why this verdict?",
+        "goTo": "Go to product",
+        "share": "Share to…",
+        "copyLink": "Copy link",
+        "linkCopied": "Link copied",
+        "report": "Report",
+        "cancel": "Cancel"
+      },
       "onlyStatus": "Show only {status}"
     },
     "contributor": {

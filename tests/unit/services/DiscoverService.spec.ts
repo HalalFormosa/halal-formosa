@@ -32,7 +32,7 @@ describe('fetchDiscoverFeed', () => {
     expect(posts[0]).toEqual({
       id: 'p1', barcode: '123', name: 'Wafer', status: 'Halal', photoFrontUrl: 'u', categoryName: 'Snacks', partnerTier: null,
       loveCount: 3, viewCount: 9, createdAt: '2026-12-01T00:00:00Z', storeNames: ['7-Eleven'],
-      contributorName: 'Mochi', contributorIsAlias: true, viewerLoved: true, viewerSaved: false,
+      contributorName: 'Mochi', contributorIsAlias: true, viewerLoved: true, viewerSaved: false, saveCount: 0, shareCount: 0,
     })
   })
   it('throws when the server errors', async () => {

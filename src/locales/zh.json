@@ -419,6 +419,7 @@
     "altProduct": "產品",
     "pro": "Pro",
     "sponsored": "贊助",
+    "learnMore": "了解更多",
     "houseAdKind": {
       "partner": "合作夥伴",
       "product": "產品",
@@ -3772,7 +3773,8 @@
       "label": "搜尋模式",
       "discover": "探索",
       "browse": "瀏覽",
-      "browseCount": "瀏覽 · {count} 筆結果"
+      "browseCount": "瀏覽 · {count} 筆結果",
+      "clearFilters": "清除篩選"
     },
     "quest": {
       "eyebrow": "今日探索",
@@ -3794,6 +3796,18 @@
       "why": "為什麼？",
       "doubleTapHint": "連點兩下即可喜愛",
       "backPhoto": "{name} 背面",
+      "more": "更多",
+      "less": "收合",
+      "menu": {
+        "title": "更多選項",
+        "why": "為什麼是這個結果？",
+        "goTo": "前往商品",
+        "share": "分享到…",
+        "copyLink": "複製連結",
+        "linkCopied": "已複製連結",
+        "report": "檢舉",
+        "cancel": "取消"
+      },
       "onlyStatus": "只看{status}"
     },
     "contributor": {

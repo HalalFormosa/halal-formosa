@@ -573,6 +573,7 @@
     "totalLocations": "Total Lokasi",
     "partnerTier": "MITRA {tier}",
     "sponsored": "Bersponsor",
+    "learnMore": "Pelajari Lebih Lanjut",
     "houseAdKind": {
       "partner": "Mitra",
       "product": "Produk",
@@ -3667,7 +3668,8 @@
       "label": "Mode pencarian",
       "discover": "Jelajah",
       "browse": "Telusuri",
-      "browseCount": "Telusuri · {count} hasil"
+      "browseCount": "Telusuri · {count} hasil",
+      "clearFilters": "Hapus filter"
     },
     "quest": {
       "eyebrow": "JELAJAH HARI INI",
@@ -3689,6 +3691,18 @@
       "why": "Kenapa?",
       "doubleTapHint": "Ketuk dua kali untuk menyukai",
       "backPhoto": "Bagian belakang {name}",
+      "more": "selengkapnya",
+      "less": "sembunyikan",
+      "menu": {
+        "title": "Opsi lainnya",
+        "why": "Mengapa status ini?",
+        "goTo": "Buka produk",
+        "share": "Bagikan ke…",
+        "copyLink": "Salin tautan",
+        "linkCopied": "Tautan disalin",
+        "report": "Laporkan",
+        "cancel": "Batal"
+      },
       "onlyStatus": "Tampilkan hanya {status}"
     },
     "contributor": {

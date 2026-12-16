@@ -1,4 +1,45 @@
 <template>
+  <!-- REEL MODE — a full-height card in the Discover feed, laid out like a product reel:
+       photo, a "Sponsored" byline at the top, headline and caption at the bottom. -->
+  <article
+      v-if="item && mode === 'reel'"
+      :class="['ad-reel', 'tier-' + item.tier]"
+      role="button"
+      tabindex="0"
+      @click="onOpen"
+      @keydown.enter="onOpen"
+  >
+    <img
+        class="ad-reel-photo"
+        :class="{ 'is-logo': item.kind === 'partner' }"
+        loading="lazy"
+        decoding="async"
+        :src="item.image || `https://placehold.co/600x600?text=${encodeURIComponent(item.title)}`"
+        :alt="item.title"
+    />
+    <div class="ad-reel-scrim-top" aria-hidden="true"></div>
+    <div class="ad-reel-scrim-bottom" aria-hidden="true"></div>
+
+    <header class="ad-reel-head">
+      <div class="ad-reel-avatar" aria-hidden="true"><ion-icon :icon="kindIcon" /></div>
+      <div class="ad-reel-head-text">
+        <span class="ad-reel-name">{{ item.title }}</span>
+        <span class="ad-reel-sponsored">{{ $t('home.sponsored') }}</span>
+      </div>
+    </header>
+
+    <div class="ad-reel-bottom">
+      <div :class="['ad-reel-tier', item.tier]">
+        <ion-icon :icon="checkmarkCircle" v-if="item.tier === 'gold'" />
+        <span>{{ item.tier.toUpperCase() }}</span>
+      </div>
+      <h3 class="ad-reel-title">{{ item.title }}</h3>
+      <p class="ad-reel-meta">{{ providerLabel }}</p>
+      <p v-if="item.subtitle" class="ad-reel-caption">{{ item.subtitle }}</p>
+      <button type="button" class="ad-reel-cta" @click.stop="onOpen">{{ $t('home.learnMore') }}</button>
+    </div>
+  </article>
+
   <!-- LIST MODE — mirrors SearchView's .modern-product-card layout so it
        sits in the feed as a native-looking row, not a banner. -->
   <div
@@ -215,7 +256,7 @@ import { ActivityLogService } from '@/services/ActivityLogService'
 import { supabase } from '@/plugins/supabaseClient'
 
 const props = defineProps<{
-  mode: 'list' | 'grid' | 'trip' | 'store' | 'location'
+  mode: 'list' | 'grid' | 'trip' | 'store' | 'location' | 'reel'
   // Which slot occurrence this is (0, 1, 2, ...) — each recurring slot in
   // the feed shows a different item from the rotation, not the same one
   // repeated, by offsetting from the shared rotation index.
@@ -247,6 +288,7 @@ const EXCLUDE_KIND_BY_MODE: Record<typeof props.mode, HouseAdKind | undefined> =
   trip: 'trip',
   store: 'product',
   location: 'location',
+  reel: 'product',
 }
 
 const item = computed(() => {
@@ -375,6 +417,27 @@ function onVisibilityChange() {
 </script>
 
 <style scoped>
+/* Reel mode: same frame as a Discover product card (rounded, dark, photo shown whole). */
+.ad-reel { position: relative; width: 100%; height: 100%; border-radius: 22px; overflow: hidden; background: #111; color: #fff; cursor: pointer; }
+.ad-reel-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.ad-reel-photo.is-logo { padding: 18%; box-sizing: border-box; background: #fff; }
+.ad-reel-scrim-top { position: absolute; inset: 0 0 auto 0; height: 130px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.58), transparent); pointer-events: none; }
+.ad-reel-scrim-bottom { position: absolute; inset: auto 0 0 0; height: 260px; background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.4) 55%, transparent); pointer-events: none; }
+.ad-reel-head { position: absolute; top: 12px; left: 12px; right: 96px; display: flex; align-items: center; gap: 12px; z-index: 2; }
+.ad-reel-avatar { width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: #111; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.ad-reel-head-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+.ad-reel-name { font-size: 15px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-reel-sponsored { font-size: 12px; font-weight: 600; line-height: 1.2; color: rgba(255, 255, 255, 0.85); }
+.ad-reel-bottom { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; z-index: 2; }
+.ad-reel-tier { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 800; color: #fff; background: #64748b; }
+.ad-reel-tier.gold { background: linear-gradient(135deg, #facc15, #ca8a04); color: #000; }
+.ad-reel-tier.silver { background: linear-gradient(135deg, #cbd5e1, #64748b); }
+.ad-reel-tier.bronze { background: linear-gradient(135deg, #d97706, #78350f); }
+.ad-reel-title { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 800; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ad-reel-meta { margin: 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.8); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+.ad-reel-caption { margin: 0; font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ad-reel-cta { align-self: stretch; height: 44px; margin-top: 4px; border: 0; border-radius: 10px; background: var(--ion-color-carrot); color: #000; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+
 /* Rotation progress bar — shared across every mode. Sits at the very
    bottom edge of whichever root card is active; each root already has
    position:relative + overflow:hidden (own or duplicated CSS above), so

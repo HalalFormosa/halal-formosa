@@ -1,5 +1,5 @@
 <template>
-  <article class="post-card" :class="[statusClass, { playing: active }]">
+  <article class="post-card" :class="[statusClass, { playing: active, expanded }]">
     <div class="post-photo" role="button" tabindex="0" :aria-label="post.name" @click="onPhotoTap" @keydown.enter="onPhotoTap">
       <div ref="slidesEl" class="slides" @scroll.passive="onSlidesScroll">
         <div class="slide">
@@ -20,6 +20,7 @@
         <span class="dot" :class="{ on: slide === 1 }"></span>
       </div>
       <div class="scrim-top" aria-hidden="true"></div>
+      <div v-if="expanded" class="scrim-full" aria-hidden="true"></div>
       <div class="scrim-bottom" aria-hidden="true"></div>
 
       <span v-if="post.partnerTier" class="tier-badge" :class="post.partnerTier.toLowerCase()">{{ post.partnerTier.toUpperCase() }}</span>
@@ -52,27 +53,34 @@
           <span>{{ t('search.status.' + post.status) }}</span>
         </button>
         <h3 class="post-name" @click="emit('open', post)">{{ post.name }}</h3>
-        <p v-if="post.description" class="post-desc" @click="emit('open', post)">{{ post.description }}</p>
+        <div v-if="post.description" class="desc-wrap">
+          <p ref="descEl" class="post-desc" :class="{ clamped: !expanded }" @click.stop="expanded ? (expanded = false) : emit('open', post)">{{ post.description }}</p>
+          <button v-if="canExpand || expanded" type="button" class="more-btn" @click.stop="expanded = !expanded">{{ expanded ? t('discover.post.less') : t('discover.post.more') }}</button>
+        </div>
       </div>
 
-      <div class="post-actions">
-        <love-button :product-id="post.id" source="feed" />
-        <button type="button" class="act act-save" :aria-label="t('search.details.save')" @click.stop="emit('save', post)">
+      <div class="post-rail">
+        <love-button :product-id="post.id" source="feed" stack />
+        <button type="button" class="rail-btn" :aria-label="t('search.details.save')" @click.stop="emit('save', post)">
           <ion-icon :icon="saved ? bookmark : bookmarkOutline" aria-hidden="true" />
+          <span v-if="(post.saveCount ?? 0) > 0" class="rail-count">{{ compact(post.saveCount ?? 0) }}</span>
         </button>
-        <button type="button" class="act act-share" :aria-label="t('search.details.share')" @click.stop="emit('share', post)">
+        <button type="button" class="rail-btn" :aria-label="t('search.details.share')" @click.stop="emit('share', post)">
           <ion-icon :icon="shareOutline" aria-hidden="true" />
+          <span v-if="(post.shareCount ?? 0) > 0" class="rail-count">{{ compact(post.shareCount ?? 0) }}</span>
         </button>
-        <button type="button" class="act-why" @click.stop="emit('why', post)">{{ t('discover.post.why') }}</button>
+        <button type="button" class="rail-btn" :aria-label="t('discover.post.menu.title')" @click.stop="emit('more', post)">
+          <ion-icon :icon="ellipsisHorizontal" aria-hidden="true" />
+        </button>
       </div>
     </div>
   </article>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
-import { bookmark, bookmarkOutline, shareOutline } from 'ionicons/icons'
+import { bookmark, bookmarkOutline, ellipsisHorizontal, shareOutline } from 'ionicons/icons'
 import { CheckCircle2, ShieldCheck, AlertCircle, XCircle, AlertTriangle } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import dayjs from 'dayjs'
@@ -95,6 +103,16 @@ const storeLogoFailed = ref(false)
 // Swipe left for the back of the pack. Used raw: back photos have no stored thumbnail, and the image transform is billed per image.
 const backFailed = ref(false)
 const slide = ref(0)
+// Caption: two lines with "more"; "more" opens the whole description over a darker photo.
+const expanded = ref(false)
+const canExpand = ref(false)
+const descEl = ref<HTMLElement | null>(null)
+function measureDesc() {
+  const el = descEl.value
+  canExpand.value = !!el && !expanded.value && el.scrollHeight > el.clientHeight + 1
+}
+onMounted(() => { void nextTick(measureDesc) })
+watch(() => props.post.description, () => { expanded.value = false; void nextTick(measureDesc) })
 const slidesEl = ref<HTMLElement | null>(null)
 const hasBack = computed(() => !!props.post.photoBackUrl && !backFailed.value)
 function onSlidesScroll() {
@@ -107,13 +125,14 @@ const emit = defineEmits<{
   (e: 'open', post: DiscoverPost): void
   (e: 'save', post: DiscoverPost): void
   (e: 'share', post: DiscoverPost): void
-  (e: 'why', post: DiscoverPost): void
+  (e: 'more', post: DiscoverPost): void
   (e: 'store', name: string): void
   (e: 'contributor', post: DiscoverPost): void
   (e: 'status', status: string): void
 }>()
 
-const { t, te } = useI18n()
+const { t, te, locale } = useI18n()
+const compact = (n: number) => new Intl.NumberFormat(locale?.value, { notation: 'compact', maximumFractionDigits: 1 }).format(n)
 const loves = useLoves()
 const savedItems = useSavedItems()
 
@@ -156,6 +175,7 @@ const burst = ref(false)
 let burstTimer: ReturnType<typeof setTimeout> | null = null
 
 function onPhotoTap() {
+  if (expanded.value) { expanded.value = false; return }
   if (tapTimer) {
     clearTimeout(tapTimer); tapTimer = null
     loves.toggle(props.post.id, 'feed', { forceLove: true })
@@ -193,7 +213,7 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .head-store { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .head-meta { font-size: 11.5px; color: rgba(255, 255, 255, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.post-bottom { position: absolute; left: 14px; right: 12px; bottom: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; z-index: 2; pointer-events: none; }
+.post-bottom { position: absolute; left: 14px; right: 6px; bottom: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; z-index: 2; pointer-events: none; }
 .post-info { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 
 .post-head { position: absolute; top: 12px; left: 12px; right: 96px; z-index: 2; pointer-events: none; }
@@ -222,10 +242,17 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 @keyframes burst { 0% { transform: scale(0); opacity: 0; } 20% { transform: scale(1.2); opacity: 1; } 35% { transform: scale(0.95); } 50% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .burst, .burst-ring { animation: none; opacity: 0; } }
 
-.post-actions { display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: auto; flex-shrink: 0; }
-.post-actions :deep(.love-btn) { color: #fff; }
-.act { width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.36); backdrop-filter: blur(8px); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 21px; cursor: pointer; }
-.act-why { height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.42); backdrop-filter: blur(8px); color: #fff; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
-.post-desc { margin: 0; padding: 0; font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; pointer-events: auto; }
+.post-rail { display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: auto; flex-shrink: 0; width: 48px; }
+.post-rail :deep(.love-btn) { color: #fff; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55)); }
+.post-rail :deep(.love-btn.loved) { color: var(--ion-color-carrot); }
+.rail-btn { min-height: 44px; width: 48px; padding: 0; border: 0; background: none; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 30px; cursor: pointer; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55)); }
+.rail-count { font-size: 12px; font-weight: 700; line-height: 1; }
+.scrim-full { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.62); pointer-events: none; }
+.desc-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; max-width: 100%; }
+.post-card.expanded .post-info { max-height: 62%; }
+.post-card.expanded .desc-wrap { overflow-y: auto; pointer-events: auto; max-height: 40dvh; }
+.more-btn { padding: 0; border: 0; background: none; color: rgba(255, 255, 255, 0.78); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; pointer-events: auto; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+.post-desc { margin: 0; padding: 0; font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); cursor: pointer; pointer-events: auto; }
+.post-desc.clamped { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .post-name { margin: 0; padding: 0; font-size: 17px; line-height: 1.25; font-weight: 800; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; pointer-events: auto; }
 </style>

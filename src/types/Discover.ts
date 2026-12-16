@@ -20,6 +20,9 @@ export interface DiscoverPost {
   contributorIsAlias: boolean
   /** Short description for the card's quick glance; empty until loaded or when the product has none. */
   description?: string | null
+  /** How many people saved it / shared it. */
+  saveCount?: number
+  shareCount?: number
   /** Back-of-pack photo for the swipe carousel; empty until loaded or when there is none. */
   photoBackUrl?: string | null
   viewerLoved: boolean

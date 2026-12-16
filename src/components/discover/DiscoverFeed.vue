@@ -27,7 +27,7 @@
             :active="activeCardId === post.id"
             :store-logo="storeLogoFor(post.storeNames?.[0])"
             @open="openPost(post, i)"
-            @why="whyPost(post, i)"
+            @more="openMenu(post, i)"
             @save="savePost"
             @share="sharePost"
             @store="(n: string) => emit('store', n)"
@@ -36,7 +36,7 @@
           />
         </div>
         <div v-if="!isDonor && (i + 1) % AD_EVERY === 0" class="feed-ad">
-          <house-ad-native-card mode="list" :slot="Math.floor(i / AD_EVERY)" />
+          <house-ad-native-card mode="reel" :slot="Math.floor(i / AD_EVERY)" />
         </div>
       </template>
 
@@ -64,12 +64,13 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { IonButton, IonInfiniteScroll, IonInfiniteScrollContent, toastController } from '@ionic/vue'
-import { Share } from '@capacitor/share'
+import { IonButton, IonInfiniteScroll, IonInfiniteScrollContent, actionSheetController, toastController } from '@ionic/vue'
+import { Clipboard } from '@capacitor/clipboard'
 import { useI18n } from 'vue-i18n'
 import { supabase } from '@/plugins/supabaseClient'
 import { ActivityLogService } from '@/services/ActivityLogService'
-import { DISCOVER_PAGE_SIZE, fetchDiscoverFeed, taipeiSeed } from '@/services/DiscoverService'
+import { DISCOVER_PAGE_SIZE, fetchDiscoverFeed, recordProductShare, taipeiSeed } from '@/services/DiscoverService'
+import { shareProduct } from '@/utils/shareProduct'
 import { useLoves } from '@/composables/useLoves'
 import { useSavedItems } from '@/composables/useSavedItems'
 import { useDiscoveryQuest } from '@/composables/useDiscoveryQuest'
@@ -241,6 +242,38 @@ function openFromWhy(post: DiscoverPost) {
   openPost(post, posts.value.findIndex((p) => p.id === post.id))
 }
 
+// The ⋯ menu on a card: why the verdict, open, share, copy link, report.
+async function openMenu(post: DiscoverPost, position: number) {
+  const sheet = await actionSheetController.create({
+    header: post.name,
+    buttons: [
+      { text: t('discover.post.menu.why'), handler: () => { whyPost(post, position) } },
+      { text: t('discover.post.menu.goTo'), handler: () => { openPost(post, position) } },
+      { text: t('discover.post.menu.share'), handler: () => { void sharePost(post) } },
+      { text: t('discover.post.menu.copyLink'), handler: () => { void copyLink(post) } },
+      { text: t('discover.post.menu.report'), role: 'destructive', handler: () => { void reportPost(post) } },
+      { text: t('discover.post.menu.cancel'), role: 'cancel' },
+    ],
+  })
+  await sheet.present()
+}
+
+async function copyLink(post: DiscoverPost) {
+  try {
+    await Clipboard.write({ string: `https://app.halalformosa.com/item/${post.barcode}` })
+    const toast = await toastController.create({ message: t('discover.post.menu.linkCopied'), duration: 1600, position: 'bottom' })
+    await toast.present()
+  } catch { /* the page lost focus: nothing to copy to */ }
+}
+
+async function reportPost(post: DiscoverPost) {
+  const { data } = await supabase.auth.getSession()
+  const user = data?.session?.user
+  if (!user || user.is_anonymous === true) { router.push('/login?redirect=/search'); return }
+  ActivityLogService.log('product_report_click', { barcode: post.barcode, product_name: post.name })
+  router.push(`/report/${post.barcode}`)
+}
+
 async function savePost(post: DiscoverPost) {
   const { data } = await supabase.auth.getSession()
   const user = data?.session?.user
@@ -248,17 +281,27 @@ async function savePost(post: DiscoverPost) {
   saving.value = post
 }
 async function onSaved(result: 'saved' | 'already_saved' | 'error') {
+  const justSaved = saving.value
   saving.value = null
   if (result === 'saved') {
+    if (justSaved) justSaved.saveCount = (justSaved.saveCount ?? 0) + 1
     const toast = await toastController.create({ message: t('discover.save.saved'), duration: 1800, position: 'bottom' })
     await toast.present()
   }
 }
 
 async function sharePost(post: DiscoverPost) {
-  try {
-    await Share.share({ title: post.name, text: `${post.name} (${t('search.status.' + post.status)})\nbit.ly/DownloadHalalFormosa` })
-  } catch { /* the user closed the share sheet */ }
+  ActivityLogService.log('product_share', { barcode: post.barcode, product_name: post.name, surface: 'discover' })
+  const shown = await shareProduct({
+    name: post.name,
+    statusLabel: t('search.status.' + post.status),
+    barcode: post.barcode,
+    photoUrl: post.photoFrontUrl,
+    dialogTitle: t('search.details.share'),
+  })
+  if (!shown) return
+  const count = await recordProductShare(post.id)
+  if (count !== null) post.shareCount = count
 }
 
 onMounted(async () => {
@@ -314,7 +357,7 @@ defineExpose({ reload: loadFirst })
   scroll-snap-align: start;
   scroll-snap-stop: always;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   padding-bottom: 10px;
   box-sizing: border-box;
 }
