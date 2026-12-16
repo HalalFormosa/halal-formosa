@@ -34,10 +34,18 @@
 
     <header class="post-head">
     <div class="byline">
-      <div class="store-avatar" aria-hidden="true">
+      <component
+        :is="post.storeNames[0] ? 'button' : 'div'"
+        class="store-avatar"
+        :class="{ tappable: !!post.storeNames[0] }"
+        :type="post.storeNames[0] ? 'button' : undefined"
+        :aria-label="post.storeNames[0] || undefined"
+        :aria-hidden="post.storeNames[0] ? undefined : 'true'"
+        @click.stop="post.storeNames[0] && emit('store', post.storeNames[0])"
+      >
         <img v-if="storeLogo && !storeLogoFailed" :src="storeLogo" :alt="post.storeNames[0] || ''" class="store-avatar-img" @error="storeLogoFailed = true" />
         <span v-else>{{ storeInitials }}</span>
-      </div>
+      </component>
       <div class="byline-text">
         <button v-if="post.storeNames[0]" type="button" class="by-store" @click.stop="emit('store', post.storeNames[0])">@{{ post.storeNames[0] }}</button>
         <span v-else class="by-store plain">{{ categoryLabel }}</span>
@@ -235,6 +243,7 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .scrim-bottom { position: absolute; inset: auto 0 0 0; height: 220px; background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.35) 55%, transparent); pointer-events: none; }
 
 .store-avatar { width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.45); color: #111; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; overflow: hidden; }
+.store-avatar.tappable { padding: 0; cursor: pointer; font-family: inherit; }
 .store-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .head-text { display: flex; flex-direction: column; min-width: 0; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
 .head-store { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
