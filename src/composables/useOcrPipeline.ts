@@ -5,6 +5,7 @@ import { supabase, invokeFunction } from '@/plugins/supabaseClient'
 import { deviceIdHeaders } from '@/utils/deviceIdHeader'
 import { GuestScanRefusedError, guestRefusalLogReason, guestScanRefusalFromError, isGuestScanRefusedError } from '@/utils/guestScanRefusal'
 import { ActivityLogService } from '@/services/ActivityLogService'
+import { nameAboveIngredientsText } from '@/utils/liveProductName'
 
 export interface BlacklistPattern {
     pattern: string
@@ -168,6 +169,9 @@ export default function useOcrPipeline(options: OcrPipelineOptions) {
                 // 🟢 Extract product name from full translation
                 productName.value = extractProductName(translatedFullNormalized) || '';
             }
+
+            // No "品名:" line: Taiwanese labels often print the name right above the ingredients.
+            if (!productName.value) productName.value = nameAboveIngredientsText(rawText)
 
             progress.value = 0.70
             progressLabel.value = t('scanIngredients.progress.extractingIng')
