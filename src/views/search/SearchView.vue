@@ -114,11 +114,22 @@
            pill keeps its own background, so the product grid is visible
            (and later scrolls) behind them rather than a solid bar. -->
       <div class="header-main-actions" slot="fixed">
+        <!-- Discover: Add product top-left, search top-right (like TikTok). Browse keeps its usual places. -->
+        <ion-button
+            v-if="!searchExpanded && searchMode === 'discover' && isAuthenticated"
+            fill="clear"
+            class="classic-action-btn add-top-btn"
+            :aria-label="$t('common.add') || 'Add'"
+            @click="goToAddProduct"
+        >
+          <ion-icon :icon="addOutline" />
+        </ion-button>
         <ion-button
             v-if="!searchExpanded"
             fill="clear"
             @click="expandSearch"
             class="classic-action-btn search-toggle-btn"
+            :class="{ 'search-at-end': searchMode === 'discover' }"
             data-tour="search-bar"
         >
           <ion-icon :icon="searchOutline" />
@@ -616,7 +627,7 @@
            Built as our own fixed column rather than nested <ion-fab>s, since
            ion-fab only auto-positions a single direct button per anchor. -->
       <div class="stacked-fabs" :class="{ 'on-discover': searchMode !== 'browse' }" slot="fixed">
-        <ion-fab-button v-if="isAuthenticated" color="carrot" @click="goToAddProduct">
+        <ion-fab-button v-if="isAuthenticated && searchMode === 'browse'" color="carrot" @click="goToAddProduct">
           <ion-icon :icon="addOutline"/>
         </ion-fab-button>
         <ion-fab-button v-show="searchMode === 'browse'" color="carrot" @click="goToBarcodeScan" data-tour="search-barcode">
@@ -2201,6 +2212,9 @@ ion-searchbar.rounded {
 .search-toggle-btn {
   flex-shrink: 0;
 }
+/* Discover: the search button moves to the far right, after the Discover | Browse switch. */
+.search-toggle-btn.search-at-end { order: 9; }
+.add-top-btn { flex-shrink: 0; }
 
 .searchbar-wrap {
   position: relative;

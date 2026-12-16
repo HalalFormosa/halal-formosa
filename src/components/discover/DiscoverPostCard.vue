@@ -26,7 +26,6 @@
       <div class="scrim-bottom" aria-hidden="true"></div>
 
       <span v-if="post.partnerTier" class="tier-badge" :class="post.partnerTier.toLowerCase()">{{ post.partnerTier.toUpperCase() }}</span>
-      <span v-if="hintVisible" class="post-hint">{{ t('discover.post.doubleTapHint') }}</span>
       <template v-if="burst">
         <span class="burst-ring" aria-hidden="true"></span>
         <svg class="burst" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-2 4.5 4.5 0 0 1 9 2c-2 4.5-9 9-9 9z" /></svg>
@@ -229,7 +228,7 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .post-card.playing .slide img { animation: drift 9s ease-in-out infinite alternate; transform-origin: 50% 55%; will-change: transform; }
 @keyframes drift { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.06) translate3d(-1.2%, -1%, 0); } }
 @media (prefers-reduced-motion: reduce) { .post-card.playing .slide img { animation: none; } }
-.dots { position: absolute; top: 70px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; pointer-events: none; z-index: 2; }
+.dots { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; pointer-events: none; z-index: 2; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); }
 .dot.on { background: #fff; }
 .scrim-top { position: absolute; inset: 0 0 auto 0; height: 130px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.58), transparent); pointer-events: none; }

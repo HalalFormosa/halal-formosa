@@ -9,10 +9,10 @@ vi.mock('@capacitor/share', () => ({ Share: { share: vi.fn() } }))
 vi.mock('@/plugins/supabaseClient', () => ({ supabase: { auth: { getSession: vi.fn().mockResolvedValue({ data: { session: null } }) } } }))
 vi.mock('@/services/ActivityLogService', () => ({ ActivityLogService: { log: vi.fn() } }))
 const fetchFeed = vi.fn()
-vi.mock('@/services/DiscoverService', () => ({ DISCOVER_PAGE_SIZE: 20, fetchDiscoverFeed: (...a: unknown[]) => fetchFeed(...a), taipeiSeed: () => 20261209 }))
+vi.mock('@/services/DiscoverService', () => ({ DISCOVER_PAGE_SIZE: 20, fetchDiscoverFeed: (...a: unknown[]) => fetchFeed(...a), fetchDiscoverProgress: () => Promise.resolve({ seen: 12, total: 40 }), taipeiSeed: () => 20261209 }))
 vi.mock('@/composables/useLoves', () => ({ useLoves: () => ({ seed: vi.fn(), stateOf: () => ({ loved: false, count: 0 }), toggle: vi.fn() }) }))
 vi.mock('@/composables/useSavedItems', () => ({ useSavedItems: () => ({ seedSaved: vi.fn(), isSaved: () => false }) }))
-vi.mock('@/composables/useDiscoveryQuest', () => ({ useDiscoveryQuest: () => ({ refresh: vi.fn() }) }))
+vi.mock('@/composables/useDiscoveryQuest', () => ({ useDiscoveryQuest: () => ({ refresh: vi.fn(), progress: { value: { countToday: 0, milestonesHit: [] } } }) }))
 vi.mock('@/composables/useFeedImpressions', () => ({ useFeedImpressions: () => ({ observe: vi.fn(), unobserve: vi.fn(), flush: vi.fn() }) }))
 
 import DiscoverFeed from '@/components/discover/DiscoverFeed.vue'

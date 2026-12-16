@@ -3758,6 +3758,7 @@
     "feed": {
       "error": "Produk gagal dimuat.",
       "empty": "Kamu sudah melihat semua produk di sini. Buka Jelajah untuk melihat semuanya lagi.",
+      "progress": "Ditemukan {seen} dari {total} · sisa {left}",
       "retry": "Coba lagi",
       "noMatch": "Belum ada produk yang cocok dengan filter ini."
     }

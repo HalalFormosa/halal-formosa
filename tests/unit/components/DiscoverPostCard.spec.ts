@@ -75,13 +75,6 @@ describe('DiscoverPostCard', () => {
     expect(w.find('.post-photo img').attributes('src')).toMatch(/front_thumb\.jpg$/)
   })
 
-  it('shows the double-tap hint only until the first love', async () => {
-    const w = mountIt(post(), { showHint: true })
-    expect(w.find('.post-hint').exists()).toBe(true)
-    localStorage.setItem('discover_double_tap_hint_seen', '1')
-    expect(mountIt(post(), { showHint: true }).find('.post-hint').exists()).toBe(false)
-  })
-
   it('the right-hand rail has save, share and the ⋯ menu', async () => {
     const w = mountIt(post())
     const btns = w.findAll('.rail-btn')

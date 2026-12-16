@@ -3826,6 +3826,7 @@
     "feed": {
       "error": "Couldn't load products.",
       "empty": "You're all caught up — you've seen every product here. Switch to Browse to see them all again.",
+      "progress": "Discovered {seen} of {total} · {left} left",
       "retry": "Try again",
       "noMatch": "No products match these filters yet."
     }

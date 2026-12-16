@@ -94,6 +94,15 @@ export async function fetchContributorPlaces(productId: string, page: number): P
   }))
 }
 
+/** How many products this person has discovered, out of all that can be discovered. */
+export async function fetchDiscoverProgress(): Promise<{ seen: number; total: number } | null> {
+  const { data, error } = await supabase.rpc('discover_progress')
+  if (error) return null
+  const row = Array.isArray(data) ? data[0] : data
+  if (!row || typeof row.total !== 'number') return null
+  return { seen: Number(row.seen) || 0, total: row.total }
+}
+
 /** Counts one share (once per person per product per day). Resolves to the product's new share count, or null for a guest. */
 export async function recordProductShare(productId: string): Promise<number | null> {
   const { data, error } = await supabase.rpc('record_product_share', { p_product_id: productId })

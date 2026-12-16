@@ -3,11 +3,17 @@
     <div ref="topSentinel" class="top-sentinel"></div>
     <div class="quest-wrap" :class="{ compact }">
       <discovery-quest-chip :compact="compact" @open-sheet="questOpen = true" />
+      <div v-if="!compact && overall" class="overall" data-testid="discover-progress">
+        <span class="overall-bar" aria-hidden="true"><i :style="{ width: overallPct + '%' }"></i></span>
+        <span class="overall-text">{{ t('discover.feed.progress', { seen: overall.seen, total: overall.total, left: Math.max(overall.total - overall.seen, 0) }) }}</span>
+      </div>
     </div>
 
     <template v-if="loading && posts.length === 0">
       <div class="skeleton-card" aria-hidden="true">
         <div class="sk-photo"></div>
+        <div class="sk-rail"><i></i><i></i><i></i></div>
+        <div class="sk-text"><i class="w60"></i><i class="w90"></i><i class="w40"></i></div>
       </div>
     </template>
 
@@ -62,14 +68,14 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { IonButton, IonInfiniteScroll, IonInfiniteScrollContent, actionSheetController, toastController } from '@ionic/vue'
 import { Clipboard } from '@capacitor/clipboard'
 import { useI18n } from 'vue-i18n'
 import { supabase } from '@/plugins/supabaseClient'
 import { ActivityLogService } from '@/services/ActivityLogService'
-import { DISCOVER_PAGE_SIZE, fetchDiscoverFeed, recordProductShare, taipeiSeed } from '@/services/DiscoverService'
+import { DISCOVER_PAGE_SIZE, fetchDiscoverFeed, fetchDiscoverProgress, recordProductShare, taipeiSeed } from '@/services/DiscoverService'
 import { shareProduct } from '@/utils/shareProduct'
 import { useLoves } from '@/composables/useLoves'
 import { useSavedItems } from '@/composables/useSavedItems'
@@ -105,7 +111,10 @@ const impressions = useFeedImpressions('discover_feed')
 
 const posts = ref<DiscoverPost[]>([])
 const filtered = () => !!props.filters && hasDiscoverFilters(props.filters)
-const loading = ref(false)
+const overall = ref<{ seen: number; total: number } | null>(null)
+const overallPct = computed(() => (overall.value && overall.value.total > 0 ? Math.min(100, Math.round((overall.value.seen / overall.value.total) * 100)) : 0))
+async function refreshOverall() { overall.value = (await fetchDiscoverProgress()) ?? overall.value }
+const loading = ref(true)
 const error = ref(false)
 const done = ref(false)
 const compact = ref(false)
@@ -128,6 +137,7 @@ const dwellIds = new WeakMap<Element, string>()
 const observed = new Map<string, Element>()
 
 async function loadFirst() {
+  void refreshOverall()
   loading.value = true; error.value = false; done.value = false; page = 0; seed = taipeiSeed()
   try {
     const rows = await fetchDiscoverFeed(0, seed, props.filters)
@@ -160,6 +170,9 @@ async function loadMore() {
     loadingMore.value = false
   }
 }
+
+// Each product discovered today moves the overall counter.
+watch(() => quest.progress.value.countToday, () => { void refreshOverall() })
 
 // Filters and sort are applied by the server: a change starts the feed over from the top.
 watch(() => props.filters, () => {
@@ -362,9 +375,19 @@ defineExpose({ reload: loadFirst })
   box-sizing: border-box;
 }
 .feed-ad > * { width: 100%; }
-.skeleton-card { height: 100%; border-radius: 22px; overflow: hidden; }
-.sk-photo { width: 100%; height: 100%; background: rgba(0, 0, 0, 0.08); animation: pulse 1.4s ease-in-out infinite; }
+.overall { display: flex; align-items: center; gap: 8px; padding: 6px 4px 0; font-size: 12px; font-weight: 600; color: var(--ion-color-medium); }
+.overall-bar { flex: 0 0 64px; height: 5px; border-radius: 3px; background: rgba(128, 128, 128, 0.25); overflow: hidden; }
+.overall-bar i { display: block; height: 100%; background: var(--ion-color-carrot); border-radius: 3px; }
+.overall-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skeleton-card { position: relative; height: 100%; border-radius: 22px; overflow: hidden; }
+/* Mid-grey tint so it shows on both light and dark backgrounds. */
+.sk-photo { width: 100%; height: 100%; background: rgba(128, 128, 128, 0.22); animation: pulse 1.4s ease-in-out infinite; }
+.sk-rail { position: absolute; right: 12px; bottom: 120px; display: flex; flex-direction: column; gap: 16px; }
+.sk-rail i { width: 40px; height: 40px; border-radius: 50%; background: rgba(128, 128, 128, 0.3); animation: pulse 1.4s ease-in-out infinite; }
+.sk-text { position: absolute; left: 14px; right: 80px; bottom: 28px; display: flex; flex-direction: column; gap: 10px; }
+.sk-text i { height: 12px; border-radius: 6px; background: rgba(128, 128, 128, 0.3); animation: pulse 1.4s ease-in-out infinite; }
+.sk-text .w60 { width: 60%; } .sk-text .w90 { width: 90%; } .sk-text .w40 { width: 40%; }
 @keyframes pulse { 50% { opacity: 0.5; } }
-@media (prefers-reduced-motion: reduce) { .sk-photo { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sk-photo, .sk-rail i, .sk-text i { animation: none; } }
 .state { text-align: center; padding: 48px 16px; color: var(--ion-color-medium); }
 </style>
