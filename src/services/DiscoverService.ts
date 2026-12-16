@@ -27,12 +27,17 @@ function toPost(r: any): DiscoverPost {
   }
 }
 
-export async function fetchDiscoverFeed(page: number, seed: number, filters?: DiscoverFilters): Promise<DiscoverPost[]> {
-  const paging = { p_limit: DISCOVER_PAGE_SIZE, p_offset: page * DISCOVER_PAGE_SIZE, p_seed: seed }
-  const extra = filteredFeedParams(filters)
-  const { data, error } = extra
-    ? await supabase.rpc('discover_feed_filtered', { ...paging, ...extra })
-    : await supabase.rpc('discover_feed', paging)
+/**
+ * One page of Discover. Products the signed-in person already discovered are left out (Browse still lists everything).
+ * `loadedIds` are the cards already on screen: with them the next page is always the first page of what is left, so
+ * products turning "seen" while scrolling can never make the paging skip anything.
+ */
+export async function fetchDiscoverFeed(page: number, seed: number, filters?: DiscoverFilters, loadedIds?: string[]): Promise<DiscoverPost[]> {
+  const paging = { p_limit: DISCOVER_PAGE_SIZE, p_offset: loadedIds ? 0 : page * DISCOVER_PAGE_SIZE, p_seed: seed }
+  const extra = filteredFeedParams(filters) ?? { p_sort: 'feed' }
+  const { data, error } = await supabase.rpc('discover_feed_filtered', {
+    ...paging, ...extra, p_unseen: true, p_exclude_ids: loadedIds?.length ? loadedIds : null,
+  })
   if (error) throw new Error(error.message)
   const posts: DiscoverPost[] = (data ?? []).map(toPost)
   await attachDescriptions(posts)

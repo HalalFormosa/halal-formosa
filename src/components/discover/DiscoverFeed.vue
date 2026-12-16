@@ -146,7 +146,7 @@ async function loadMore() {
   if (loadingMore.value || done.value) return
   loadingMore.value = true
   try {
-    const rows = await fetchDiscoverFeed(page + 1, seed, props.filters)
+    const rows = await fetchDiscoverFeed(page + 1, seed, props.filters, posts.value.map((p) => p.id))
     page += 1
     const known = new Set(posts.value.map((p) => p.id))
     const fresh = rows.filter((r) => !known.has(r.id))

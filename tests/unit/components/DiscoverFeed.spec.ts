@@ -44,7 +44,7 @@ describe('DiscoverFeed', () => {
     const complete = vi.fn()
     w.findComponent({ name: 'IonInfiniteScroll' }).vm.$emit('ionInfinite', { target: { complete } })
     await flushPromises()
-    expect(fetchFeed).toHaveBeenLastCalledWith(1, 20261209, undefined)
+    expect(fetchFeed).toHaveBeenLastCalledWith(1, 20261209, undefined, expect.any(Array))
     expect(complete).toHaveBeenCalled()
     expect(w.findAll('.card')).toHaveLength(25)
   })

@@ -28,12 +28,17 @@ describe('fetchDiscoverFeed', () => {
       contributor_name: 'Mochi', contributor_is_alias: true, viewer_loved: true, viewer_saved: false,
     }], error: null })
     const posts = await fetchDiscoverFeed(2, 20261207)
-    expect(rpc).toHaveBeenCalledWith('discover_feed', { p_limit: 20, p_offset: 40, p_seed: 20261207 })
+    expect(rpc).toHaveBeenCalledWith('discover_feed_filtered', { p_limit: 20, p_offset: 40, p_seed: 20261207, p_sort: 'feed', p_unseen: true, p_exclude_ids: null })
     expect(posts[0]).toEqual({
       id: 'p1', barcode: '123', name: 'Wafer', status: 'Halal', photoFrontUrl: 'u', categoryName: 'Snacks', partnerTier: null,
       loveCount: 3, viewCount: 9, createdAt: '2026-12-01T00:00:00Z', storeNames: ['7-Eleven'],
       contributorName: 'Mochi', contributorIsAlias: true, viewerLoved: true, viewerSaved: false, saveCount: 0, shareCount: 0,
     })
+  })
+  it('with the cards already shown it always asks for the first page of what is left', async () => {
+    rpc.mockResolvedValue({ data: [], error: null })
+    await fetchDiscoverFeed(3, 1, undefined, ['a', 'b'])
+    expect(rpc).toHaveBeenCalledWith('discover_feed_filtered', expect.objectContaining({ p_offset: 0, p_unseen: true, p_exclude_ids: ['a', 'b'] }))
   })
   it('throws when the server errors', async () => {
     rpc.mockResolvedValue({ data: null, error: { message: 'boom' } })

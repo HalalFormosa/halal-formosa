@@ -3751,7 +3751,7 @@
     },
     "feed": {
       "error": "Produk gagal dimuat.",
-      "empty": "Belum ada produk untuk ditampilkan.",
+      "empty": "Kamu sudah melihat semua produk di sini. Buka Jelajah untuk melihat semuanya lagi.",
       "retry": "Coba lagi",
       "noMatch": "Belum ada produk yang cocok dengan filter ini."
     }
