@@ -35,16 +35,17 @@ export interface Nav3d {
 const RAD = Math.PI / 180
 
 /**
- * Real vehicles are a few pixels long at navigation zoom, far too small to see, so the models are
- * drawn bigger than life: EXAGGERATION times their real size, but never smaller than `minPx` (what
- * you see at ordinary zoom) and never bigger than MAX_GROW times that. Zoom in close and they grow
- * with the map, the way real things would.
+ * The icon's size follows the map's zoom. A model's `minPx` is its relative size between the icons;
+ * BASE of it is what you see at the navigation zoom (ground metres per pixel = NAV_MPP), and it grows
+ * or shrinks gently (square root of the zoom scale) as the map is pinched in or out.
  */
-const EXAGGERATION = 7
-const MAX_GROW = 2.4
-export function sizeOnMap(m: { minPx: number; meters: number }, metersPerPx: number): number {
-  const px = Math.min(m.minPx * MAX_GROW, Math.max(m.minPx, (m.meters * EXAGGERATION) / metersPerPx))
-  return px * metersPerPx // ground metres for the model's unit length
+const BASE = 0.65
+const NAV_MPP = 2.17
+export function zoomScale(metersPerPx: number): number {
+  return Math.min(1.2, Math.max(0.6, Math.sqrt(NAV_MPP / metersPerPx)))
+}
+export function sizeOnMap(m: { minPx: number }, metersPerPx: number): number {
+  return m.minPx * BASE * zoomScale(metersPerPx) * metersPerPx // ground metres for the model's unit length
 }
 
 export function createNav3d(map: google.maps.Map): Nav3d {

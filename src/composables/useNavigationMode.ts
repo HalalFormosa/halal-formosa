@@ -290,7 +290,9 @@ export function useNavigationMode(opts: NavigationModeOptions) {
       // Ground icons lie down a little on a tilted map, like a sticker on the
       // road; badges stay upright like pins so their glyph reads clearly
       const flat = vector && !avatar.badge ? Math.cos(camTilt * 0.7 * RAD) : 1
-      avatar.inner.style.transform = `translateY(50%) scaleY(${flat.toFixed(3)})`
+      // The flat icon follows the zoom the same way the 3D models do (see utils/nav3d zoomScale)
+      const size = Math.min(1.2, Math.max(0.6, 2 ** (((map.getZoom() ?? NAV_ZOOM) - NAV_ZOOM) / 2)))
+      avatar.inner.style.transform = `translateY(50%) scale(${size.toFixed(3)}) scaleY(${flat.toFixed(3)})`
       avatar.el.classList.toggle('no-heading', !Number.isFinite(heading))
     }
   }
