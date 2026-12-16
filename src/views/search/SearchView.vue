@@ -114,16 +114,6 @@
            pill keeps its own background, so the product grid is visible
            (and later scrolls) behind them rather than a solid bar. -->
       <div class="header-main-actions" slot="fixed">
-        <!-- Discover: Add product top-left, search top-right (like TikTok). Browse keeps its usual places. -->
-        <ion-button
-            v-if="!searchExpanded && searchMode === 'discover' && isAuthenticated"
-            fill="clear"
-            class="classic-action-btn add-top-btn"
-            :aria-label="$t('common.add') || 'Add'"
-            @click="goToAddProduct"
-        >
-          <ion-icon :icon="addOutline" />
-        </ion-button>
         <ion-button
             v-if="!searchExpanded"
             fill="clear"
@@ -178,16 +168,19 @@
             <ion-icon :icon="viewMode === 'grid' ? listOutline : gridOutline" />
           </ion-button>
 
-          <!-- Discover: no filter button, only a clear button once a filter is on (a store or status was tapped) -->
-          <ion-button v-if="searchMode === 'discover' && activeFiltersCount > 0" fill="clear" class="classic-action-btn" :aria-label="$t('discover.mode.clearFilters')" @click="clearAllFilters">
-            <ion-icon :icon="closeCircleOutline" />
-            <div class="badge-dot">
-              <span class="badge-count">{{ activeFiltersCount }}</span>
-            </div>
+          <!-- Discover: Add product sits where Browse has the grid/list toggle -->
+          <ion-button
+              v-if="searchMode === 'discover' && isAuthenticated"
+              fill="clear"
+              class="classic-action-btn add-top-btn"
+              :aria-label="$t('common.add') || 'Add'"
+              @click="goToAddProduct"
+          >
+            <ion-icon :icon="addOutline" />
           </ion-button>
 
-          <!-- 🎚️ Filter Toggle (sort now lives inside here too) -->
-          <ion-button v-if="searchMode === 'browse'" fill="clear" @click="toggleFilters" class="classic-action-btn" data-tour="search-filters">
+          <!-- 🎚️ Filter Toggle (sort now lives inside here too), same place in Discover and Browse -->
+          <ion-button fill="clear" @click="toggleFilters" class="classic-action-btn" data-tour="search-filters">
             <ion-icon :icon="optionsOutline" />
             <div v-if="activeFiltersCount > 0" class="badge-dot">
               <span class="badge-count">{{ activeFiltersCount }}</span>
@@ -2850,8 +2843,7 @@ ion-header {
 .discover-page .post-card, .discover-page .ad-reel { border-radius: 0; }
 .discover-page .post-head, .discover-page .ad-reel-head { top: 64px; }
 /* Same row as Browse, mirrored: search on the left, Add on the right, and the Discover | Browse labels in the same two halves, so nothing jumps. */
-.discover-page .header-main-actions .add-top-btn { order: 10; }
-.discover-page .header-main-actions .right-actions-group { min-width: 44px; justify-content: flex-end; }
+
 .discover-page .search-mode-switch { flex: 1; min-width: 0; margin: 0; height: 44px; padding: 4px; background: transparent; border: 0; border-radius: 0; }
 .discover-page .search-mode-switch button { flex: 1; padding: 0; border-radius: 0; background: transparent; color: rgba(255, 255, 255, 0.68); font-size: 17px; font-weight: 700; text-decoration: underline transparent 2px; text-underline-offset: 9px; }
 .discover-page .search-mode-switch button.active { background: transparent; color: #fff; text-decoration-color: #fff; }
