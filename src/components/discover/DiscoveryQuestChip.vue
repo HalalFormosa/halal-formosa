@@ -8,8 +8,8 @@
       <span class="done-body">{{ t('discover.quest.completeBody', { xp: DAILY_XP }) }}</span>
     </button>
 
-    <!-- Scrolled: a small pill with the ring and n/10. -->
-    <button v-else-if="compact" type="button" class="quest-pill" :aria-label="t('discover.quest.eyebrow') + ' ' + count + '/10'" @click="emit('open-sheet')">
+    <!-- Scrolled: a small pill with the ring and n/10. Once the day's 10 are done it goes away: nothing left to track. -->
+    <button v-else-if="compact && !allDone" type="button" class="quest-pill" :aria-label="t('discover.quest.eyebrow') + ' ' + count + '/10'" @click="emit('open-sheet')">
       <span class="ring sm" :class="{ full: allDone }" :style="ringStyle" aria-hidden="true">
         <ion-icon v-if="allDone" :icon="checkmark" />
         <span v-else class="hole"></span>
