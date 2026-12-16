@@ -2852,10 +2852,15 @@ ion-header {
 .discover-page .feed-cell, .discover-page .feed-ad { padding-bottom: 0; }
 .discover-page .post-card, .discover-page .ad-reel { border-radius: 0; }
 .discover-page .post-head, .discover-page .ad-reel-head { top: 64px; }
-.discover-page .header-main-actions { left: 10px; right: 10px; }
-.discover-page .search-mode-switch { flex: 0 1 auto; margin: 0 auto; height: 44px; padding: 0; gap: 20px; background: transparent; border: 0; border-radius: 0; }
+.discover-page .header-main-actions { left: 10px; right: 10px; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 0; }
+.discover-page .header-main-actions .add-top-btn { grid-column: 1; grid-row: 1; justify-self: start; }
+.discover-page .header-main-actions .search-mode-switch { grid-column: 2; grid-row: 1; justify-self: center; margin: 0; }
+.discover-page .header-main-actions .search-toggle-btn { grid-column: 3; grid-row: 1; justify-self: end; }
+.discover-page .header-main-actions .inline-searchbar { grid-column: 1 / -1; grid-row: 1; }
+.discover-page .header-main-actions .right-actions-group { position: absolute; right: 52px; top: 0; }
+.discover-page .search-mode-switch { flex: 0 1 auto; margin: 0; height: 44px; padding: 0; gap: 20px; background: transparent; border: 0; border-radius: 0; }
 .discover-page .search-mode-switch button { flex: 0 0 auto; padding: 0 2px; border-radius: 0; background: transparent; color: rgba(255, 255, 255, 0.68); font-size: 17px; font-weight: 700; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); border-bottom: 2px solid transparent; }
 .discover-page .search-mode-switch button.active { background: transparent; color: #fff; border-bottom-color: #fff; }
 .discover-page .header-main-actions .classic-action-btn { --background: transparent !important; --background-hover: transparent; --background-activated: transparent; --color: #fff; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.discover-page .header-main-actions .classic-action-btn ion-icon { color: #fff; font-size: 28px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.7)); }
+.discover-page .header-main-actions .classic-action-btn ion-icon { color: #fff; font-size: 30px; width: 30px; height: 30px; min-width: 30px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.7)); }
 </style>
