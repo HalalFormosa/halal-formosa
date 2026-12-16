@@ -403,6 +403,7 @@ defineExpose({ reload: loadFirst })
 </style>
 <!-- Not scoped on purpose: under the full-screen Discover (see SearchView) the progress pill floats over the photo, under the controls. -->
 <style>
+.discover-page .skeleton-card { border-radius: 0; }
 .discover-page .quest-wrap { height: 0; padding: 0; overflow: visible; }
 .discover-page .quest-wrap > .quest-anchor { position: absolute; top: 58px; right: 12px; }
 .discover-page .quest-wrap > .overall { cursor: pointer; pointer-events: auto; position: absolute; top: 98px; right: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.5); color: #fff; }
