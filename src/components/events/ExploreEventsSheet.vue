@@ -42,7 +42,7 @@ const groups = computed(() => {
 <style scoped>
 .events-sheet {
   position: absolute; left: 8px; right: 8px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 950; max-height: 40%;
-  display: flex; flex-direction: column; border-radius: 18px; background: var(--ion-background-color, #fff);
+  display: flex; flex-direction: column; border-radius: 18px; background: var(--ion-background-color, #fff); color: var(--ion-text-color, #000);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
 }
 .bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 4px; }

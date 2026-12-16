@@ -111,5 +111,5 @@ onMounted(loadFirst)
 .pill.haram { background: var(--ion-color-danger); }
 .unlove { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; font-size: 16px !important; border: 0; border-radius: 50%; background: #fff; color: var(--ion-color-carrot); display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; }
 .unlove:disabled { opacity: 0.5; }
-.name { padding: 8px 10px 10px; font-size: 13px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.name { margin: 8px 10px 10px; font-size: 13px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 </style>
