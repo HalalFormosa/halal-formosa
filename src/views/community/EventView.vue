@@ -1,19 +1,29 @@
 <template>
   <ion-page>
-    <ion-header class="ion-no-border">
-      <app-header :title="event?.title || $t('events.member.eventTitle')" show-back back-route="/events" icon="none" />
+    <!-- Same immersive header as the product and place pages: clear over the cover, solid with the title once scrolled -->
+    <ion-header class="ion-no-border immersive-header" :class="{ 'is-scrolled': solidHeader }">
+      <app-header
+        :title="solidHeader ? event?.title || $t('events.member.eventTitle') : ''" show-back back-route="/events" icon="none"
+        :transparent="!solidHeader" :contrast="!solidHeader"
+      />
     </ion-header>
 
-    <ion-content class="ion-padding">
+    <ion-content fullscreen :scroll-events="true" @ionScroll="onScroll">
       <div v-if="loading" class="center"><ion-spinner name="crescent" color="carrot" /></div>
       <div v-else-if="!event" class="empty" data-testid="event-missing">
         <h3>{{ $t('events.member.notFound') }}</h3>
       </div>
 
       <div v-else class="wrap">
-        <EventCover :path="event.cover_path" :alt="$t('events.member.posterAlt', { title: event.title })" class="poster" data-testid="event-cover">
-          <div class="cover" aria-hidden="true"><span>✦</span></div>
-        </EventCover>
+        <!-- The poster is shown whole, below the header; a blurred copy of it fills up to the top of the screen -->
+        <div class="hero">
+          <EventCover v-if="event.cover_path" :path="event.cover_path" alt="" class="backdrop" aria-hidden="true" />
+          <EventCover :path="event.cover_path" :alt="$t('events.member.posterAlt', { title: event.title })" class="poster" data-testid="event-cover">
+            <div class="cover" aria-hidden="true"><span>✦</span></div>
+          </EventCover>
+        </div>
+
+        <div class="sheet">
 
         <p v-if="event.status === 'cancelled'" class="banner" data-testid="event-cancelled">
           {{ $t('events.member.cancelled') }}<template v-if="event.cancel_reason">: {{ event.cancel_reason }}</template>
@@ -22,7 +32,19 @@
         <h1>{{ event.title }}</h1>
         <p class="when">{{ formatEventWhen(event.starts_at, event.ends_at, locale) }}</p>
         <p v-if="event.is_weekly" class="muted">{{ $t('events.member.weekly') }}</p>
-        <p v-if="event.venue_text" class="where">{{ event.venue_text }}</p>
+        <!-- The venue is a way in: to its page on Explore, or to Google Maps when it is not a listed place -->
+        <component
+          :is="event.location_id ? 'router-link' : mapsUrl ? 'a' : 'div'" v-if="event.venue_text"
+          class="venue" data-testid="event-venue"
+          v-bind="event.location_id ? { to: `/place/${event.location_id}` } : mapsUrl ? { href: mapsUrl, target: '_blank', rel: 'noopener' } : {}"
+        >
+          <ion-icon :icon="locationOutline" class="pin" />
+          <span class="address">
+            {{ event.venue_text }}
+            <b v-if="event.location_id || mapsUrl">{{ $t(event.location_id ? 'events.member.viewPlace' : 'events.member.openMaps') }}</b>
+          </span>
+          <ion-icon v-if="event.location_id || mapsUrl" :icon="chevronForwardOutline" class="go" />
+        </component>
 
         <div class="tags">
           <span class="chip">{{ $t(`events.audience.${event.audience}`) }}</span>
@@ -86,6 +108,7 @@
         <ion-button v-if="event.status === 'approved' && !isPast" fill="clear" color="medium" size="small" mode="md" data-testid="report-event" @click="report">
           {{ $t('events.report.button') }}
         </ion-button>
+        </div>
       </div>
     </ion-content>
   </ion-page>
@@ -95,7 +118,8 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { alertController, IonPage, IonHeader, IonContent, IonButton, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
+import { alertController, IonPage, IonHeader, IonContent, IonButton, IonIcon, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
+import { chevronForwardOutline, locationOutline } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import EventCover from '@/components/events/EventCover.vue'
 import { EventsService } from '@/services/EventsService'
@@ -116,6 +140,12 @@ const counts = ref<EventCounts | null>(null)
 const sponsor = ref<{ name: string; logo_url: string | null; link_url: string | null } | null>(null)
 const loading = ref(true)
 const busy = ref(false)
+const mapsUrl = computed(() => event.value?.lat != null && event.value.lng != null
+  ? `https://www.google.com/maps/search/?api=1&query=${event.value.lat},${event.value.lng}` : '')
+const scrolled = ref(false)
+// loading and "not found" have no cover to sit on, so the header stays solid there
+const solidHeader = computed(() => scrolled.value || !event.value)
+const onScroll = (e: CustomEvent<{ scrollTop: number }>) => { scrolled.value = e.detail.scrollTop > 80 }
 
 const isPast = computed(() => !!event.value && new Date(event.value.ends_at).getTime() < Date.now())
 const checkInIsOpen = computed(() => !!event.value && event.value.status === 'approved' && checkInOpen(event.value.starts_at, event.value.ends_at))
@@ -204,19 +234,29 @@ function addToCalendar() {
 </script>
 
 <style scoped>
-.center { display: flex; justify-content: center; padding: 40px 0; }
-.empty { text-align: center; padding: 40px 0; color: var(--ion-color-medium); }
-.wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 32px; }
+.center { display: flex; justify-content: center; padding: 120px 16px 40px; }
+.empty { text-align: center; padding: 120px 16px 40px; color: var(--ion-color-medium); }
+.wrap { max-width: 560px; margin: 0 auto; }
+.hero { position: relative; overflow: hidden; padding: calc(var(--ion-safe-area-top, env(safe-area-inset-top, 0px)) + 56px) 0 20px; }
+.backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(28px) brightness(0.65); transform: scale(1.2); }
+.sheet {
+  position: relative; margin-top: -20px; padding: 18px 16px 32px; border-radius: 24px 24px 0 0;
+  background: var(--ion-background-color, #fff); display: flex; flex-direction: column; gap: 8px;
+}
 .cover {
-  height: 120px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #000;
+  height: 140px; margin: 0 16px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #000;
   background: repeating-linear-gradient(45deg, var(--ion-color-carrot) 0 14px, rgba(var(--ion-color-carrot-rgb), 0.8) 14px 28px);
 }
 /* the whole poster, never cropped: they carry text. Portrait ones are capped so the title stays reachable */
-.poster { display: block; flex: none; width: 100%; height: auto; max-height: 70vh; object-fit: contain; border-radius: 18px; background: rgba(127, 127, 127, 0.12); }
+.poster { position: relative; display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
 h1 { margin: 6px 0 0; font-size: 1.35rem; font-weight: 800; overflow-wrap: anywhere; }
 .when { margin: 0; font-weight: 700; }
-.where, .about { margin: 0; line-height: 1.5; white-space: pre-line; }
-.where { color: var(--ion-color-medium); }
+.about { margin: 0; line-height: 1.5; white-space: pre-line; }
+.venue { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.55); color: inherit; text-decoration: none; }
+.pin { flex: none; font-size: 1.4rem; color: var(--ion-color-carrot); }
+.address { flex: 1; min-width: 0; font-size: 0.85rem; line-height: 1.45; }
+.address b { display: block; margin-top: 2px; color: var(--ion-color-carrot); }
+.go { flex: none; color: var(--ion-color-carrot); }
 .muted { margin: 0; color: var(--ion-color-medium); font-size: 0.8rem; }
 .banner { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(127, 127, 127, 0.15); font-weight: 700; }
 .prayer { margin: 0; font-size: 0.88rem; }

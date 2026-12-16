@@ -3150,6 +3150,8 @@
       "chip": "Events",
       "viewLabel": "Explore view",
       "placesTab": "Places",
+      "viewPlace": "View place",
+      "openMaps": "Open in Maps",
       "rangeWeek": "This week",
       "rangeToday": "Today",
       "emptyRange": "Nothing in this period.",

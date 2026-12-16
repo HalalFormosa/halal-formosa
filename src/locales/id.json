@@ -3377,6 +3377,8 @@
       "chip": "Acara",
       "viewLabel": "Tampilan Jelajah",
       "placesTab": "Tempat",
+      "viewPlace": "Lihat tempat",
+      "openMaps": "Buka di Maps",
       "rangeWeek": "Minggu ini",
       "rangeToday": "Hari ini",
       "emptyRange": "Tidak ada acara pada periode ini.",

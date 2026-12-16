@@ -11,7 +11,7 @@ const ui = vi.hoisted(() => ({ reason: 'scam' as string | null, alerts: [] as an
 vi.mock('@ionic/vue', () => {
   const box = { template: '<div><slot /></div>' }
   return {
-    IonPage: box, IonHeader: box, IonContent: box, IonSpinner: { template: '<i />' },
+    IonPage: box, IonHeader: box, IonContent: box, IonSpinner: { template: '<i />' }, IonIcon: { template: '<i />' },
     IonButton: { props: ['disabled'], template: '<button type="button" :disabled="disabled"><slot /></button>' },
     onIonViewWillEnter: (cb: () => void) => { cb() },
     alertController: {

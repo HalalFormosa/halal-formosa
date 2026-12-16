@@ -3482,6 +3482,8 @@
       "chip": "活動",
       "viewLabel": "探索檢視",
       "placesTab": "地點",
+      "viewPlace": "查看地點",
+      "openMaps": "在地圖中開啟",
       "rangeWeek": "本週",
       "rangeToday": "今天",
       "emptyRange": "這段期間沒有活動。",

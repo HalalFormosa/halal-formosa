@@ -11,7 +11,7 @@ const rpc = vi.hoisted(() => vi.fn(async () => ({ data: 'e1', error: null })))
 vi.mock('@ionic/vue', () => {
   const box = { template: '<div><slot /></div>' }
   return {
-    IonPage: box, IonHeader: box, IonContent: box, IonSpinner: { template: '<i />' }, IonButton: box,
+    IonPage: box, IonHeader: box, IonContent: box, IonSpinner: { template: '<i />' }, IonIcon: { template: '<i />' }, IonButton: box,
     onIonViewWillEnter: (cb: () => void) => { cb() },
     alertController: { create: vi.fn() },
     toastController: { create: vi.fn() },
