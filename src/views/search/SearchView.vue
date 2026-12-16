@@ -2853,7 +2853,7 @@ ion-header {
 .discover-page .header-main-actions .add-top-btn { order: 10; }
 .discover-page .header-main-actions .right-actions-group { min-width: 44px; justify-content: flex-end; }
 .discover-page .search-mode-switch { flex: 1; min-width: 0; margin: 0; height: 44px; padding: 4px; background: transparent; border: 0; border-radius: 0; }
-.discover-page .search-mode-switch button { flex: 1; padding: 0; border-radius: 0; background: transparent; color: rgba(255, 255, 255, 0.68); font-size: 17px; font-weight: 700; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); text-decoration: underline transparent 2px; text-underline-offset: 9px; }
+.discover-page .search-mode-switch button { flex: 1; padding: 0; border-radius: 0; background: transparent; color: rgba(255, 255, 255, 0.68); font-size: 17px; font-weight: 700; text-decoration: underline transparent 2px; text-underline-offset: 9px; }
 .discover-page .search-mode-switch button.active { background: transparent; color: #fff; text-decoration-color: #fff; }
 .discover-page .header-main-actions .classic-action-btn { --background: transparent !important; --background-hover: transparent; --background-activated: transparent; --color: #fff; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .discover-page .header-main-actions .classic-action-btn ion-icon { color: #fff; font-size: 30px; width: 30px; height: 30px; min-width: 30px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.7)); }
