@@ -3774,6 +3774,7 @@
       },
       "onlyStatus": "Show only {status}"
     },
+    "store": { "website": "Visit website", "notFound": "Store not found." },
     "contributor": {
       "notFound": "This profile isn't available.",
       "aliasNote": "Private profile, shown by alias",

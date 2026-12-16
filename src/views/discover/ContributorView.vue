@@ -33,7 +33,7 @@
           <h1>{{ summary.name }}</h1>
           <p v-if="summary.bio" class="bio">{{ summary.bio }}</p>
           <div v-if="summary.rank || summary.showcase" class="badges">
-            <button v-if="summary.rank" type="button" class="chip" @click="router.push('/leaderboard')">🏆 {{ t('discover.contributor.rank', { n: summary.rank }) }}</button>
+            <button v-if="summary.rank" type="button" class="chip" @click="router.push({ path: '/leaderboard', query: { rank: String(summary.rank) } })">🏆 {{ t('discover.contributor.rank', { n: summary.rank }) }}</button>
             <span v-if="summary.showcase" class="chip">{{ summary.showcase.icon }} {{ t('achievements.categories.' + summary.showcase.category + '.tiers.' + summary.showcase.tier) }}</span>
           </div>
           <p class="reach">

@@ -79,6 +79,26 @@ export async function fetchContributorPosts(productId: string, page: number): Pr
   return (data ?? []).map(toPost)
 }
 
+export interface StoreSummary { name: string; logoUrl: string | null; website: string | null; productCount: number; halalCount: number; muslimFriendlyCount: number; loveTotal: number; viewTotal: number }
+
+/** The header numbers for one store's page. */
+export async function fetchStoreSummary(storeId: string): Promise<StoreSummary | null> {
+  const { data, error } = await supabase.rpc('discover_store_summary', { p_store_id: storeId })
+  if (error) throw new Error(error.message)
+  const r = Array.isArray(data) ? data[0] : data
+  if (!r) return null
+  return { name: r.name, logoUrl: r.logo_url || null, website: r.website || null, productCount: r.product_count ?? 0, halalCount: r.halal_count ?? 0, muslimFriendlyCount: r.muslim_friendly_count ?? 0, loveTotal: Number(r.love_total ?? 0), viewTotal: Number(r.view_total ?? 0) }
+}
+
+/** Every approved product the store carries, newest first. */
+export async function fetchStorePosts(storeId: string, page: number): Promise<DiscoverPost[]> {
+  const { data, error } = await supabase.rpc('discover_feed_filtered', {
+    p_limit: DISCOVER_PAGE_SIZE, p_offset: page * DISCOVER_PAGE_SIZE, p_seed: 0, p_sort: 'recent', p_store_ids: [storeId],
+  })
+  if (error) throw new Error(error.message)
+  return (data ?? []).map(toPost)
+}
+
 export interface ContributorPlace { id: number; name: string; image: string | null; address: string | null; halalStatus: string | null; avgRating: number | null; reviewCount: number; viewCount: number }
 export const PLACES_PAGE_SIZE = 24
 

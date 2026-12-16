@@ -305,12 +305,12 @@
 
 <script setup lang="ts">
 import { ref, onMounted, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
   IonPage, IonContent, IonHeader, IonSearchbar, IonList, IonItem, IonAvatar, IonLabel, IonBadge,
   IonIcon, IonPopover, IonInfiniteScroll, IonInfiniteScrollContent, IonSkeletonText,
-  IonSegment, IonSegmentButton, alertController, IonButton, IonSpinner
+  IonSegment, IonSegmentButton, alertController, IonButton, IonSpinner, onIonViewWillEnter
 } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
 import {
@@ -333,6 +333,7 @@ import { isPublicProfile, currentUser } from '@/composables/userProfile'
 import { ActivityLogService } from '@/services/ActivityLogService'
 
 const router = useRouter()
+const route = useRoute()
 const { t, locale } = useI18n()
 
 /* ---------------- State ---------------- */
@@ -821,10 +822,40 @@ function isBackgroundLight(cosmetic?: any | null): boolean {
 }
 
 /* ---------------- Lifecycle ---------------- */
+// /leaderboard?rank=249 (from a contributor's profile): open the all-time board and scroll to that place.
+let appliedRank: number | null = null
+async function scrollToRank(rank: number) {
+  leaderboardType.value = 'all_time'
+  searchQuery.value = ''
+  isInfiniteScrollDisabled.value = false
+  infiniteScrollKey.value++
+  rankingLoading.value = true
+  try {
+    await fetchUsersUpToPage(Math.floor((rank - 1) / pageSize))
+    await nextTick()
+    const target = users.value[rank - 1] ?? users.value[users.value.length - 1]
+    if (!target) return
+    setTimeout(() => {
+      document.getElementById('leaderboard-user-' + target.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      highlightedUserId.value = target.id
+      setTimeout(() => { highlightedUserId.value = null }, 3000)
+    }, 150)
+  } finally {
+    rankingLoading.value = false
+  }
+}
+function applyRankQuery(): boolean {
+  const rank = Number(route.query.rank)
+  if (!Number.isInteger(rank) || rank < 1 || rank === appliedRank) return false
+  appliedRank = rank
+  void scrollToRank(rank)
+  return true
+}
 onMounted(() => {
-  fetchUsersPage(false)
   fetchCurrentUserRank()
+  if (!applyRankQuery()) fetchUsersPage(false)
 })
+onIonViewWillEnter(() => { applyRankQuery() })
 </script>
 
 <style scoped>

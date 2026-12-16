@@ -3706,6 +3706,7 @@
       },
       "onlyStatus": "Tampilkan hanya {status}"
     },
+    "store": { "website": "Kunjungi situs", "notFound": "Toko tidak ditemukan." },
     "contributor": {
       "notFound": "Profil ini tidak tersedia.",
       "aliasNote": "Profil pribadi, ditampilkan dengan alias",

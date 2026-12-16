@@ -3811,6 +3811,7 @@
       },
       "onlyStatus": "只看{status}"
     },
+    "store": { "website": "前往網站", "notFound": "找不到這間商店。" },
     "contributor": {
       "notFound": "無法顯示此個人檔案。",
       "aliasNote": "私人檔案，以別名顯示",

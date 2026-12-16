@@ -1076,7 +1076,7 @@ const { searchMode, setSearchMode } = useSearchMode(hasSearchQuery, searchQuery)
 // Tapping a store or the verdict pill on a Discover card narrows the feed to just that one, like opening a tag.
 function filterToStore(name: string) {
   const match = stores.value.find(s => s.name?.trim().toLowerCase() === name.trim().toLowerCase())
-  if (match) activeStores.value = [{ id: match.id, name: match.name }]
+  if (match) router.push(`/stores/${match.id}`)
 }
 function filterToStatus(status: string) {
   activeStatuses.value = [status]
