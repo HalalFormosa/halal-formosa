@@ -5038,6 +5038,16 @@ button.gm-ui-hover-effect > span {
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
   will-change: transform;
 }
+/* A soft disc under the arrow, so it stands out from roads and labels. It sits in the inner
+   box, which is flattened with the map's tilt and scaled with its zoom. */
+.nav-avatar-arrow .nav-avatar-inner::before {
+  content: '';
+  position: absolute;
+  inset: -36%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
 .nav-avatar-badge,
 .nav-avatar-body {
   position: absolute;
