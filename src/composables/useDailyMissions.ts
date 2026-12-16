@@ -88,6 +88,7 @@ const missions = ref<Mission[]>([
 
 const loading = ref(false)
 const claimedBonus = ref(false)
+const OPTIONAL_MISSIONS = ['add_product', 'review_place']
 
 // Lets a caller elsewhere in the app (e.g. the notifications feed's "Daily
 // Mission still available" nudge) ask DailyMissions.vue to open its details
@@ -109,8 +110,10 @@ export function useDailyMissions() {
     const allCompleted = computed(() => {
         return missions.value.every(m => m.completed)
     })
-    // The daily bonus can be claimed after finishing any one mission.
-    const bonusReady = computed(() => missions.value.some(m => m.completed))
+    // The daily bonus needs the five everyday missions; adding a product and reviewing a place are extras.
+    const bonusMissions = computed(() => missions.value.filter(m => !OPTIONAL_MISSIONS.includes(m.id)))
+    const bonusReady = computed(() => bonusMissions.value.every(m => m.completed))
+    const bonusProgress = computed(() => bonusMissions.value.filter(m => m.completed).length / Math.max(bonusMissions.value.length, 1))
 
     async function fetchProgress() {
         loading.value = true
@@ -293,6 +296,7 @@ export function useDailyMissions() {
         claimedBonus,
         allCompleted,
         bonusReady,
+        bonusProgress,
         openModalRequested,
         requestOpenMissionsModal,
         fetchProgress,

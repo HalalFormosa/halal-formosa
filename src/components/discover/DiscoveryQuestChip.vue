@@ -18,7 +18,7 @@
     </button>
 
     <!-- Top of the feed: ring with n/10, next milestone, and one dot per milestone. -->
-    <button v-else type="button" class="quest-chip" @click="emit('open-sheet')">
+    <button v-else-if="!compact" type="button" class="quest-chip" @click="emit('open-sheet')">
       <span class="ring" :style="ringStyle" aria-hidden="true"><span class="hole">{{ count }}/10</span></span>
       <span class="text">
         <span class="eyebrow">{{ t('discover.quest.eyebrow') }}</span>

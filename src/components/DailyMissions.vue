@@ -148,7 +148,7 @@
               <div class="v-points">+50 {{ $t('dailyMissions.xp') }}</div>
             </div>
             <ion-progress-bar 
-              :value="claimedBonus ? 1 : (bonusReady ? 1 : missions.filter(m => m.completed).length / missions.length)" 
+              :value="claimedBonus ? 1 : (bonusReady ? 1 : bonusProgress)" 
               :color="claimedBonus ? 'success' : (bonusReady ? 'success' : 'carrot')"
             ></ion-progress-bar>
           </div>
@@ -180,7 +180,7 @@ import {
 import { useDailyMissions } from '@/composables/useDailyMissions'
 
 const showModal = ref(false)
-const { missions, loading, claimedBonus, allCompleted, bonusReady, openModalRequested, fetchProgress, checkAndAwardBonus } = useDailyMissions()
+const { missions, loading, claimedBonus, allCompleted, bonusReady, bonusProgress, openModalRequested, fetchProgress, checkAndAwardBonus } = useDailyMissions()
 const router = useRouter()
 
 // Lets external entry points (e.g. the notifications feed's "Daily Mission
