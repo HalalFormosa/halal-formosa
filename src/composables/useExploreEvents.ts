@@ -80,7 +80,7 @@ export function useExploreEvents(
   getMap: () => google.maps.Map | null,
   getMarkerLib: () => typeof google.maps.marker | null,
   locale: () => string,
-  labels: () => { live: string; today: string },
+  labels: () => { live: string; today: string; weekly: string },
 ) {
   const router = useRouter()
   const eventsMode = ref(false)
@@ -100,8 +100,84 @@ export function useExploreEvents(
   let markers: google.maps.marker.AdvancedMarkerElement[] = []
 
   function clearMarkers() {
+    closePopup()
     for (const m of markers) m.map = null
     markers = []
+  }
+
+  // The first tap on a pin opens a small card above it, like the place pins; a second tap, or a tap on the card, opens the event.
+  let popup: google.maps.InfoWindow | null = null
+  let popupId: string | null = null
+  let slideTimer: ReturnType<typeof setTimeout> | undefined
+
+  function closePopup() {
+    clearTimeout(slideTimer)
+    popupId = null
+    popup?.close()
+  }
+
+  function tapPin(e: EventListItem, m: google.maps.marker.AdvancedMarkerElement) {
+    if (popupId === e.id) {
+      router.push(`/event/${e.id}`)
+      return
+    }
+    const map = getMap()
+    if (!map) return
+    clearTimeout(slideTimer)
+    if (!popup) {
+      popup = new google.maps.InfoWindow({ disableAutoPan: true }) // it knows nothing of the header and the list: see slideIntoView
+      popup.addListener('closeclick', () => { popupId = null })
+    }
+    const card = popupElement(e)
+    popup.setContent(card)
+    popup.open(map, m)
+    popupId = e.id
+    // Not at once: a quick second tap must still find the pin where it was
+    slideTimer = setTimeout(() => { if (popupId === e.id) slideIntoView(card, m) }, 400)
+  }
+
+  /** Slide the map when the card is cut off by the filters above, the list below or a side. */
+  function slideIntoView(card: HTMLElement, m: google.maps.marker.AdvancedMarkerElement) {
+    const map = getMap()
+    const box = (card.closest('.gm-style-iw-c') ?? card).getBoundingClientRect()
+    const pin = (m.content as HTMLElement | null)?.getBoundingClientRect()
+    if (!map || !pin || !box.height) return
+    const area = map.getDiv().getBoundingClientRect()
+    const top = (document.querySelector('.event-ranges')?.getBoundingClientRect().bottom ?? area.top) + 8
+    const bottom = (document.querySelector('.events-sheet')?.getBoundingClientRect().top ?? area.bottom) - 12
+    const by = (from: number, to: number, min: number, max: number) => from < min ? from - min : to > max ? Math.min(to - max, from - min) : 0
+    const dx = by(box.left, box.right, area.left + 8, area.right - 8)
+    const dy = by(box.top, pin.bottom, top, bottom)
+    if (dx || dy) map.panBy(dx, dy)
+  }
+
+  /** Built from text nodes: titles and venues are written by organizers, never put them in as HTML. */
+  function popupElement(e: EventListItem): HTMLElement {
+    const card = document.createElement('button')
+    card.type = 'button'
+    card.setAttribute('data-testid', 'event-popup')
+    card.style.cssText = 'display:block;width:210px;padding:2px;border:0;background:none;color:#222;text-align:start;font-family:Inter,system-ui,sans-serif;cursor:pointer;'
+    const line = (text: string, css: string) => {
+      const el = document.createElement('span')
+      el.textContent = text
+      el.style.cssText = 'display:block;line-height:1.35;' + css
+      card.append(el)
+    }
+    if (e.cover_path) {
+      const img = document.createElement('img')
+      img.src = EventsService.coverUrl(e.cover_path)
+      img.alt = ''
+      img.style.cssText = 'display:block;width:100%;height:52px;object-fit:cover;border-radius:6px;margin-bottom:5px;'
+      img.onerror = () => img.remove()
+      card.append(img)
+    }
+    const start = new Date(e.starts_at)
+    const when = `${start.toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric' })} · ${start.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })}`
+    line(e.title, 'font-size:14px;font-weight:700;overflow-wrap:anywhere;')
+    line(e.is_weekly ? `${when} · ${labels().weekly}` : when, 'margin-top:2px;font-size:11.5px;font-weight:600;')
+    if (e.venue_text) line(e.venue_text.split(',')[0], 'font-size:12px;color:#6b7280;overflow-wrap:anywhere;')
+    card.addEventListener('click', () => router.push(`/event/${e.id}`))
+    return card
   }
 
   function pinElement(e: EventListItem): HTMLElement {
@@ -111,6 +187,13 @@ export function useExploreEvents(
     const timing = eventTiming(e)
     el.dataset.timing = timing
     el.setAttribute('aria-label', e.title)
+    // Google reports a fast double tap as one click, so the second tap is caught here
+    let last = { time: 0, x: 0, y: 0 }
+    el.addEventListener('pointerup', (ev) => {
+      const near = Math.hypot(ev.clientX - last.x, ev.clientY - last.y) < 20
+      if (near && ev.timeStamp - last.time < 400) router.push(`/event/${e.id}`)
+      last = { time: ev.timeStamp, x: ev.clientX, y: ev.clientY }
+    })
     const base = 'display:flex;align-items:center;gap:6px;border-radius:999px;cursor:pointer;white-space:nowrap;font-family:Inter,system-ui,sans-serif;'
     if (timing === 'live') {
       el.style.cssText = base + 'padding:8px 15px;border:3px solid #E67E22;background:#000;color:#fff;font-size:15px;font-weight:800;letter-spacing:.08em;' +
@@ -147,7 +230,7 @@ export function useExploreEvents(
         position: { lat: e.lat, lng: e.lng }, map, content: pinElement(e), title: e.title,
         zIndex: { live: 920, today: 910, later: 900 }[eventTiming(e)],
       })
-      m.addListener('click', () => router.push(`/event/${e.id}`))
+      m.addListener('click', () => tapPin(e, m))
       markers.push(m)
     }
   }

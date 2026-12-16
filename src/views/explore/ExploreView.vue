@@ -1585,7 +1585,7 @@ const { locale: uiLocale } = useI18n()
 const {
   eventsMode, range: eventRange, query: eventQuery, filters: eventFilters, reset: resetEvents, events: exploreEvents, loading: eventsLoading, failed: eventsFailed, redraw: redrawEventPins,
 } = useExploreEvents(() => mapInstance, () => advancedMarkerLib, () => uiLocale.value,
-  () => ({ live: t('events.member.liveBadge'), today: t('events.member.rangeToday') }))
+  () => ({ live: t('events.member.liveBadge'), today: t('events.member.rangeToday'), weekly: t('events.manage.weekly') }))
 const eventFiltersOpen = ref(false)
 const eventFilterCount = computed(() => Object.values(eventFilters.value).reduce((n, v) => n + v.length, 0))
 const eventRanges: { id: EventRange; label: string }[] = [
