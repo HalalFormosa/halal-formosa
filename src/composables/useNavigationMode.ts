@@ -24,9 +24,14 @@ const COURSE_MAX_AGE_MS = 3000
 const COMPASS_MAX_AGE_MS = 2000
 /** Smoothing time constants, seconds. */
 const POS_TAU = 0.45
-const HEADING_TAU = 0.3
+const HEADING_TAU = 0.45
 const CAMERA_TAU = 0.6
 const ZOOM_TAU = 0.8
+/** One steady zoom, wide enough that the vector map draws no 3D buildings (they start around 17). */
+const NAV_ZOOM = 16
+const NAV_MAX_ZOOM = 16.4
+/** Between GPS fixes the icon carries on at the last speed, for at most this long. */
+const PREDICT_MAX_S = 1.2
 /** The map's idle event never fires while the camera keeps gliding; refresh places this often instead. */
 const MOVING_TICK_MS = 2500
 const SNAP_METERS = 300
@@ -48,13 +53,6 @@ function offsetPoint(p: LatLng, bearingDeg: number, meters: number): LatLng {
     lat: p.lat + (meters * Math.cos(b)) / M_PER_DEG_LAT,
     lng: p.lng + (meters * Math.sin(b)) / (M_PER_DEG_LAT * Math.cos(p.lat * RAD)),
   }
-}
-
-/** Zoom by speed, like car navigation: closer when walking, wider when driving fast. */
-function zoomForSpeed(speed: number): number {
-  if (speed > 13) return 16 // > ~47 km/h
-  if (speed > 6) return 16.75 // > ~22 km/h
-  return 17.5
 }
 
 export interface NavigationModeOptions {
@@ -87,6 +85,7 @@ export function useNavigationMode(opts: NavigationModeOptions) {
   let camTurning = true // line up with the heading once when navigation starts
   let camTilt = 0
   let zoomByUser = false
+  let zoomCapped: google.maps.Map | null = null
   let lastZoomSet = NaN
   let lastMoveAt = 0
   let lastTickAt = 0
@@ -211,11 +210,15 @@ export function useNavigationMode(opts: NavigationModeOptions) {
     showAvatar(marker)
 
     if (vector) {
-      // Glide the icon (and the camera with it) between GPS fixes
-      if (!pos || metersBetween(pos, loc) > SNAP_METERS) pos = { lat: loc.lat, lng: loc.lng }
+      // Glide the icon (and the camera with it) between GPS fixes. While moving, aim where
+      // the user is by now, so it rolls steadily instead of rushing to each fix and stopping
+      const speed = freshSpeed()
+      const age = Math.min(PREDICT_MAX_S, Math.max(0, (Date.now() - userCourse.value.at) / 1000))
+      const target = speed >= 1 && Number.isFinite(heading) ? offsetPoint(loc, heading, speed * age) : loc
+      if (!pos || metersBetween(pos, target) > SNAP_METERS) pos = { lat: target.lat, lng: target.lng }
       else {
         const a = ease(dt, POS_TAU)
-        pos = { lat: pos.lat + (loc.lat - pos.lat) * a, lng: pos.lng + (loc.lng - pos.lng) * a }
+        pos = { lat: pos.lat + (target.lat - pos.lat) * a, lng: pos.lng + (target.lng - pos.lng) * a }
       }
       if (marker) marker.position = pos
 
@@ -231,9 +234,15 @@ export function useNavigationMode(opts: NavigationModeOptions) {
       if (!zoomByUser && Number.isFinite(lastZoomSet) && Math.abs(zoomNow - lastZoomSet) > 0.05) zoomByUser = true
       let zoom: number | undefined
       if (!zoomByUser) {
-        const z = zoomNow + (zoomForSpeed(freshSpeed()) - zoomNow) * ease(dt, ZOOM_TAU)
+        const z = zoomNow + (NAV_ZOOM - zoomNow) * ease(dt, ZOOM_TAU)
         if (Math.abs(z - zoomNow) > 0.002) zoom = lastZoomSet = z
         else lastZoomSet = zoomNow
+      }
+
+      // Once zoomed out far enough, hold it there so buildings cannot come back with a pinch
+      if (!zoomCapped && zoomNow <= NAV_MAX_ZOOM) {
+        zoomCapped = map
+        map.setOptions({ maxZoom: NAV_MAX_ZOOM })
       }
 
       // Put the icon low on the screen, so most of the map shows what is ahead
@@ -332,6 +341,8 @@ export function useNavigationMode(opts: NavigationModeOptions) {
     stopNav3d()
     compass.stop()
     restoreMarker()
+    zoomCapped?.setOptions({ maxZoom: null })
+    zoomCapped = null
     const map = opts.getMap()
     if (map) resetCamera(map)
     const wasDriving = drivesCamera.value

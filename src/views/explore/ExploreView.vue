@@ -2591,7 +2591,9 @@ const visibleMapLocations = computed(() => {
     if (!isSelectedVisible) {
       const selPlace = displayedLocations.value.find(p => p.id === selectedPlace.value!.id)
       if (selPlace) {
-        filtered = [selPlace, ...filtered]
+        // After the featured partner, never ahead of it: the strip scrolls to the picked card anyway
+        const lead = filtered[0]?.partner_tier ? 1 : 0
+        filtered = [...filtered.slice(0, lead), selPlace, ...filtered.slice(lead)]
       }
     }
   }

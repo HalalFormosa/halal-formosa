@@ -76,7 +76,8 @@ export function useLocation() {
     const modeUsed = highAccuracy
     locationWatchId = await Geolocation.watchPosition(
       modeUsed
-        ? { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+        // Android's update interval defaults to `timeout`, i.e. one fix every 15 s: ask for one a second
+        ? { enableHighAccuracy: true, maximumAge: 0, timeout: 15000, interval: 1000, minimumUpdateInterval: 500 }
         : {
             enableHighAccuracy: false, // 🔋 Major battery save & ANR mitigation
             maximumAge: 60000,         // Relax to 1 minute cache
