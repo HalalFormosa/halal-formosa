@@ -120,7 +120,7 @@
               </div>
             </div>
 
-            <!-- Type, open now, partner or owner badge: one line that wraps -->
+            <!-- Type, open now, partner badge: one line that wraps -->
             <div class="status-action-row">
               <ion-chip v-if="place?.type" color="carrot" class="capitalize">{{ place.type }}</ion-chip>
               <ion-skeleton-text v-else animated class="skeleton-type-chip" />
@@ -130,10 +130,6 @@
               <div v-if="place?.partner_tier" class="official-verified-tag">
                 <ion-icon :icon="shieldCheckmarkOutline" />
                 <span>{{ $t('explore.details.officialPartner') }}</span>
-              </div>
-              <div v-else-if="place?.is_claimed" class="claimed-verified-tag">
-                <ion-icon :icon="checkmarkCircle" />
-                <span>{{ $t('business.claimedBadge') }}</span>
               </div>
             </div>
 
@@ -154,10 +150,10 @@
             <!-- Order below: how to reach it, is it suitable, what is on, what it offers, when and where, what people say.
                  Everything from here needs the full row; until it arrives (opened from a card) show placeholders -->
             <template v-if="detailsReady">
-            <!-- Verified owner attribution -->
-            <p v-if="place?.is_claimed && ownerName" class="owned-by-line">
+            <!-- Who runs the listing. Says nothing about halal, so no green and no "verified" here -->
+            <p v-if="place?.is_claimed && ownerName !== undefined" class="owned-by-line">
               <ion-icon :icon="checkmarkCircle" />
-              {{ $t('business.ownedBy', { name: ownerName }) }}
+              {{ ownerName ? $t('business.ownedBy', { name: ownerName }) : $t('business.claimedBadge') }}
             </p>
 
             <!-- Pending claim banner — only shown to the user who submitted the claim -->
@@ -1168,7 +1164,7 @@ function dismissClaimHint() {
   claimHintDismissed.value = true
   try { if (place.value) localStorage.setItem(`claim_hint_dismissed:${place.value.id}`, '1') } catch { /* ignore */ }
 }
-const ownerName = ref<string | null>(null)
+const ownerName = ref<string | null | undefined>() // undefined until looked up, null = no name to show
 const claimStatus = ref<'pending' | 'approved' | 'rejected' | null>(null)
 const modules = [Pagination, Zoom]
 const isLoggedIn = ref(false)
@@ -2969,20 +2965,6 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
   letter-spacing: 0.5px;
 }
 
-.claimed-verified-tag {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--ion-color-success);
-  font-weight: 700;
-  font-size: 10px;
-  letter-spacing: 0.5px;
-}
-
-.claimed-verified-tag ion-icon {
-  font-size: 14px;
-}
-
 .claim-review-banner {
   display: flex;
   align-items: flex-start;
@@ -3013,7 +2995,7 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
 
 .owned-by-line ion-icon {
   font-size: 16px;
-  color: var(--ion-color-success);
+  color: var(--ion-color-medium);
 }
 
 .claim-review-text strong {

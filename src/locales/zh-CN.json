@@ -2612,7 +2612,7 @@
       "error": "无法储存，请再试一次。"
     },
     "manage": "管理商家",
-    "claimedBadge": "已认证",
+    "claimedBadge": "店家已认领",
     "ownedBy": "由 {name} 经营",
     "plan": {
       "current": "方案",

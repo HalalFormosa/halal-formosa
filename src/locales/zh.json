@@ -2911,7 +2911,7 @@
       "error": "無法儲存，請再試一次。"
     },
     "manage": "管理商家",
-    "claimedBadge": "已認證",
+    "claimedBadge": "店家已認領",
     "ownedBy": "由 {name} 經營",
     "plan": {
       "current": "方案",
