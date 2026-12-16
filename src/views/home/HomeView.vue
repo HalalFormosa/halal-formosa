@@ -1088,6 +1088,10 @@
               </div>
             </div>
           </template>
+
+          <button type="button" class="popover-view-profile" :disabled="openingProfile" @click="openProfile(selectedUser)">
+            {{ $t('discover.contributor.viewProfile') }}
+          </button>
           </div>
         </div>
       </ion-content>
@@ -1160,6 +1164,7 @@ import {
 } from '@ionic/vue'
 import { useRouter } from 'vue-router'
 import { supabase } from '@/plugins/supabaseClient'
+import { openMemberProfile } from '@/utils/openMemberProfile'
 import { isMemberSession } from '@/utils/guestAwareness'
 import { isOlderThanInstall } from '@/utils/firstOpen'
 import AppHeader from "@/components/AppHeader.vue"
@@ -2313,6 +2318,18 @@ function openUserProfile(user: any, ev: Event) {
 
   selectedUser.value = user
   popoverEvent.value = ev   // 👈 attach the click event for positioning
+}
+
+const openingProfile = ref(false)
+async function openProfile(user: any) {
+  if (!user?.id || openingProfile.value) return
+  openingProfile.value = true
+  try {
+    const ok = await openMemberProfile(router, user.id, t('discover.contributor.noProfile'))
+    if (ok) closePopover()
+  } finally {
+    openingProfile.value = false
+  }
 }
 
 function closePopover() {
@@ -4237,6 +4254,8 @@ ion-segment-button {
   color: #ffffff;
 }
 
+.popover-view-profile { margin: 14px auto 2px; display: block; border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.7); background: transparent; color: var(--ion-color-carrot); font: inherit; font-size: 14px; font-weight: 700; padding: 9px 20px; border-radius: 999px; cursor: pointer; }
+.popover-view-profile:disabled { opacity: 0.6; }
 .mock-popover-bio {
   margin: 16px 0 0;
   font-size: 0.85rem;

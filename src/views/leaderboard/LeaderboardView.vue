@@ -314,7 +314,7 @@ import { useI18n } from 'vue-i18n'
 import {
   IonPage, IonContent, IonHeader, IonSearchbar, IonList, IonItem, IonAvatar, IonLabel, IonBadge,
   IonIcon, IonPopover, IonInfiniteScroll, IonInfiniteScrollContent, IonSkeletonText,
-  IonSegment, IonSegmentButton, alertController, toastController, IonButton, IonSpinner, onIonViewWillEnter
+  IonSegment, IonSegmentButton, alertController, IonButton, IonSpinner, onIonViewWillEnter
 } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
 import {
@@ -329,6 +329,7 @@ import {
   locationOutline
 } from 'ionicons/icons'
 import { supabase } from '@/plugins/supabaseClient'
+import { openMemberProfile } from '@/utils/openMemberProfile'
 import { getThemedAnonymousName } from '@/composables/useLeaderboard'
 import { getLevelAccentRgb, formatCompactPoints } from '@/composables/useLevels'
 import { getLevelFromPoints } from '@/utils/xp'
@@ -665,21 +666,13 @@ function openUserProfile(user: any, ev: Event) {
   popoverEvent.value = ev
 }
 
-// Opens the same profile page the feed opens. It is keyed by one of the person's products, so a private
-// person still only appears as their alias there.
 const openingProfile = ref(false)
 async function openProfile(user: any) {
   if (!user?.id || openingProfile.value) return
   openingProfile.value = true
   try {
-    const { data } = await supabase.rpc('discover_product_of_user', { p_user: user.id })
-    if (typeof data === 'string' && data) {
-      closePopover()
-      router.push('/contributor/' + data)
-    } else {
-      const toast = await toastController.create({ message: t('discover.contributor.noProfile'), duration: 2200, position: 'bottom' })
-      await toast.present()
-    }
+    const ok = await openMemberProfile(router, user.id, t('discover.contributor.noProfile'))
+    if (ok) closePopover()
   } finally {
     openingProfile.value = false
   }
