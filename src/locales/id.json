@@ -3709,6 +3709,8 @@
     },
     "store": { "website": "Kunjungi situs", "notFound": "Toko tidak ditemukan." },
     "contributor": {
+      "viewProfile": "Lihat profil",
+      "noProfile": "Belum ada halaman profil.",
       "notFound": "Profil ini tidak tersedia.",
       "aliasNote": "Profil pribadi, ditampilkan dengan alias",
       "editProfile": "Edit profil",

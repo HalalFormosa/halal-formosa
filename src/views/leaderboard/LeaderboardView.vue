@@ -296,6 +296,10 @@
                 </div>
               </div>
             </template>
+
+            <button type="button" class="popover-view-profile" :disabled="openingProfile" @click="openProfile(selectedUser)">
+              {{ $t('discover.contributor.viewProfile') }}
+            </button>
           </div>
         </div>
       </ion-content>
@@ -310,7 +314,7 @@ import { useI18n } from 'vue-i18n'
 import {
   IonPage, IonContent, IonHeader, IonSearchbar, IonList, IonItem, IonAvatar, IonLabel, IonBadge,
   IonIcon, IonPopover, IonInfiniteScroll, IonInfiniteScrollContent, IonSkeletonText,
-  IonSegment, IonSegmentButton, alertController, IonButton, IonSpinner, onIonViewWillEnter
+  IonSegment, IonSegmentButton, alertController, toastController, IonButton, IonSpinner, onIonViewWillEnter
 } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
 import {
@@ -659,6 +663,26 @@ function openUserProfile(user: any, ev: Event) {
 
   selectedUser.value = user
   popoverEvent.value = ev
+}
+
+// Opens the same profile page the feed opens. It is keyed by one of the person's products, so a private
+// person still only appears as their alias there.
+const openingProfile = ref(false)
+async function openProfile(user: any) {
+  if (!user?.id || openingProfile.value) return
+  openingProfile.value = true
+  try {
+    const { data } = await supabase.rpc('discover_product_of_user', { p_user: user.id })
+    if (typeof data === 'string' && data) {
+      closePopover()
+      router.push('/contributor/' + data)
+    } else {
+      const toast = await toastController.create({ message: t('discover.contributor.noProfile'), duration: 2200, position: 'bottom' })
+      await toast.present()
+    }
+  } finally {
+    openingProfile.value = false
+  }
 }
 
 function closePopover() {
@@ -1188,6 +1212,8 @@ ion-searchbar {
   color: #ffffff;
 }
 
+.popover-view-profile { margin: 14px auto 2px; display: block; border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.7); background: transparent; color: var(--ion-color-carrot); font: inherit; font-size: 14px; font-weight: 700; padding: 9px 20px; border-radius: 999px; cursor: pointer; }
+.popover-view-profile:disabled { opacity: 0.6; }
 .mock-popover-bio {
   margin: 16px 0 0;
   font-size: 0.85rem;
