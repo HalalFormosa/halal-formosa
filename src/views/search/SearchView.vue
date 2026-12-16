@@ -2872,7 +2872,7 @@ ion-header {
 .discover-page { --imm-fg: #fff; }
 .browse-page ion-header .premium-header { display: none; }
 .browse-page ion-header:not(:has(.house-ad-card, #ad-space-search)) { padding-top: var(--ion-safe-area-top, 0px); }
-.browse-page .header-main-actions { left: 10px; right: 10px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0; }
+.browse-page .header-main-actions { top: 0; left: 0; right: 0; padding: 10px 10px 6px; background: var(--ion-background-color, #fff); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0; }
 .browse-page .header-main-actions .search-toggle-btn { grid-column: 1; grid-row: 1; justify-self: start; }
 .browse-page .header-main-actions .search-mode-switch { grid-column: 2; grid-row: 1; justify-self: center; margin: 0; }
 .browse-page .header-main-actions .inline-searchbar { grid-column: 1 / -1; grid-row: 1; }
