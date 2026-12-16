@@ -1,6 +1,8 @@
 <template>
   <article class="post-card" :class="[statusClass, { playing: active, expanded }]">
     <div class="post-photo" role="button" tabindex="0" :aria-label="post.name" @click="onPhotoTap" @keydown.enter="onPhotoTap">
+      <!-- The same photo, blurred and enlarged, fills what the whole photo leaves empty. -->
+      <img class="bg-blur" :src="getOptimizedImageUrl(post.photoFrontUrl, 800, 800, 'contain')" alt="" aria-hidden="true" decoding="async" />
       <div ref="slidesEl" class="slides" @scroll.passive="onSlidesScroll">
         <div class="slide">
           <img
@@ -193,6 +195,7 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 <style scoped>
 .post-card { position: relative; width: 100%; height: 100%; border-radius: 22px; overflow: hidden; background: #111; color: #fff; }
 .post-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: #111; cursor: pointer; overflow: hidden; }
+.bg-blur { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(32px) brightness(0.62) saturate(1.2); pointer-events: none; }
 .slides { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .slides::-webkit-scrollbar { display: none; }
 .slide { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }

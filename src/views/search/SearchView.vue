@@ -2249,7 +2249,7 @@ ion-searchbar.rounded {
 
 /* Discover: only Add Product. Sits above the post card's action column (love, save, share) so it never covers them. */
 .stacked-fabs.on-discover {
-  bottom: calc(var(--floating-tab-bar-offset) + 270px);
+  bottom: calc(var(--floating-tab-bar-offset) + 340px);
 }
 
 .classic-action-btn {
