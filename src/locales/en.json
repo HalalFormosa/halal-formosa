@@ -3838,6 +3838,12 @@
       "intro": "Everything you loved, newest first. Free and unlimited.",
       "empty": "Nothing loved yet. Double-tap a product in Discover."
     },
+    "reel": {
+      "eyebrow": "What's New",
+      "watchOn": "Watch on {platform}",
+      "unmute": "Turn sound on",
+      "mute": "Turn sound off"
+    },
     "feed": {
       "error": "Couldn't load products.",
       "empty": "You're all caught up — you've seen every product here. Switch to Browse to see them all again.",

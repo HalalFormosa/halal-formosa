@@ -100,7 +100,8 @@
 
     </ion-header>
     <ion-content ref="contentRef">
-      <ion-refresher style="margin-top: 78px;" slot="fixed" @ionRefresh="refreshList">
+      <!-- Discover scrolls inside itself, so without this a swipe back to the previous card would reload the feed -->
+      <ion-refresher style="margin-top: 78px;" slot="fixed" :disabled="searchMode === 'discover' && !discoverAtTop" @ionRefresh="refreshList">
         <ion-refresher-content
             :pulling-icon="chevronDownCircleOutline"
             :pullingText="$t('search.pullToRefresh')"
@@ -191,7 +192,7 @@
 
       <div :class="{ 'discover-shell': searchMode === 'discover' }">
         <div v-if="searchMode === 'discover'" class="discover-wrap">
-          <discover-feed ref="discoverFeedRef" immersive :is-donor="isDonor" :stores="stores" :filters="discoverFilters" @store="filterToStore" @status="filterToStatus" />
+          <discover-feed ref="discoverFeedRef" immersive :is-donor="isDonor" :stores="stores" :filters="discoverFilters" @store="filterToStore" @status="filterToStatus" @at-top="discoverAtTop = $event" />
         </div>
 
         <div v-show="searchMode === 'browse'" class="ion-padding search-results-wrap">
@@ -1057,6 +1058,7 @@ const hasActiveFilters = computed(() => {
 })
 
 const discoverFeedRef = ref<InstanceType<typeof DiscoverFeed> | null>(null)
+const discoverAtTop = ref(true)
 // Filters and sort apply inside Discover too; only typing a search query flips to Browse.
 const hasSearchQuery = computed(() => searchQuery.value.length > 0)
 const discoverFilters = computed<DiscoverFilters>(() => ({
@@ -1066,6 +1068,7 @@ const discoverFilters = computed<DiscoverFilters>(() => ({
   sort: sortBy.value,
 }))
 const { searchMode, setSearchMode } = useSearchMode(hasSearchQuery, searchQuery)
+watch(searchMode, () => { discoverAtTop.value = true }) // a feed that is shown again starts at the top
 
 // Discover is a full-attention feed: while it is on screen the bottom bar docks flat to the screen edge (MainView styles body.discover-immersive).
 const viewActive = ref(false)
@@ -2850,7 +2853,7 @@ ion-header {
 .discover-page .discover-shell .discover-wrap { padding-top: 0; height: 100%; }
 .discover-page .discover-shell .discover-feed { height: 100%; min-height: 0; padding: 0; }
 .discover-page .feed-cell, .discover-page .feed-ad { padding-bottom: 0; }
-.discover-page .post-card, .discover-page .ad-reel { border-radius: 0; }
+.discover-page .post-card, .discover-page .ad-reel, .discover-page .feed-cell .reel-card { border-radius: 0; }
 .discover-page .post-head, .discover-page .ad-reel-head { top: 64px; }
 /* Same row as Browse, mirrored: search on the left, Add on the right, and the Discover | Browse labels in the same two halves, so nothing jumps. */
 

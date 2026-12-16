@@ -3770,6 +3770,12 @@
       "intro": "Semua yang kamu sukai, terbaru dulu. Gratis dan tanpa batas.",
       "empty": "Belum ada yang disukai. Ketuk dua kali produk di Jelajah."
     },
+    "reel": {
+      "eyebrow": "Terbaru",
+      "watchOn": "Tonton di {platform}",
+      "unmute": "Nyalakan suara",
+      "mute": "Matikan suara"
+    },
     "feed": {
       "error": "Produk gagal dimuat.",
       "empty": "Kamu sudah melihat semua produk di sini. Buka Jelajah untuk melihat semuanya lagi.",

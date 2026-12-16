@@ -42,6 +42,9 @@
             @status="(st: string) => emit('status', st)"
           />
         </div>
+        <div v-if="reelAt(i)" class="feed-cell">
+          <discover-reel-card :reel="reelAt(i)!" />
+        </div>
         <div v-if="!isDonor && (i + 1) % AD_EVERY === 0" class="feed-ad">
           <house-ad-native-card mode="reel" :slot="Math.floor(i / AD_EVERY)" />
         </div>
@@ -83,6 +86,8 @@ import { useSavedItems } from '@/composables/useSavedItems'
 import { useDiscoveryQuest } from '@/composables/useDiscoveryQuest'
 import { useFeedImpressions } from '@/composables/useFeedImpressions'
 import DiscoverPostCard from '@/components/discover/DiscoverPostCard.vue'
+import DiscoverReelCard from '@/components/discover/DiscoverReelCard.vue'
+import { useRecentReels } from '@/composables/useRecentReels'
 import DiscoveryQuestChip from '@/components/discover/DiscoveryQuestChip.vue'
 import DiscoveryQuestSheet from '@/components/discover/DiscoveryQuestSheet.vue'
 import DiscoverWhySheet from '@/components/discover/DiscoverWhySheet.vue'
@@ -92,6 +97,9 @@ import { hasDiscoverFilters, type DiscoverFilters } from '@/utils/discoverFilter
 import type { DiscoverPost } from '@/types/Discover'
 
 const AD_EVERY = 6
+// A What's New sneak peek after the 4th product, then every 12th: never right beside an ad.
+const REEL_FIRST = 4
+const REEL_EVERY = 12
 
 const props = defineProps<{ immersive?: boolean; isDonor: boolean; stores?: { id: string; name: string; logo_url?: string }[]; filters?: DiscoverFilters }>()
 
@@ -102,7 +110,7 @@ function storeLogoFor(storeName?: string): string | null {
   return match?.logo_url || null
 }
 
-const emit = defineEmits<{ (e: 'store', name: string): void; (e: 'status', status: string): void }>()
+const emit = defineEmits<{ (e: 'store', name: string): void; (e: 'status', status: string): void; (e: 'at-top', atTop: boolean): void }>()
 const { t } = useI18n()
 const router = useRouter()
 const loves = useLoves()
@@ -112,6 +120,12 @@ const impressions = useFeedImpressions('discover_feed')
 
 const posts = ref<DiscoverPost[]>([])
 const filtered = () => !!props.filters && hasDiscoverFilters(props.filters)
+const { reels, load: loadReels } = useRecentReels()
+/** The reel that follows the product at this position, if any. Not while filtering: they are looking for something. */
+function reelAt(i: number) {
+  const n = i + 1 - REEL_FIRST
+  return !filtered() && n >= 0 && n % REEL_EVERY === 0 ? reels.value[n / REEL_EVERY] : undefined
+}
 const overall = ref<{ seen: number; total: number } | null>(null)
 const overallPct = computed(() => (overall.value && overall.value.total > 0 ? Math.min(100, Math.round((overall.value.seen / overall.value.total) * 100)) : 0))
 async function refreshOverall() { overall.value = (await fetchDiscoverProgress()) ?? overall.value }
@@ -192,7 +206,10 @@ async function onInfinite(ev: CustomEvent) {
 
 function onFeedScroll() {
   const el = feedEl.value
-  if (!el || loadingMore.value || done.value) return
+  if (!el) return
+  // pull-to-refresh is the parent's: it may only start on the first card
+  emit('at-top', el.scrollTop <= 1)
+  if (loadingMore.value || done.value) return
   if (el.scrollTop + el.clientHeight >= el.scrollHeight - el.clientHeight * 1.5) {
     void loadMore()
   }
@@ -328,6 +345,7 @@ async function sharePost(post: DiscoverPost) {
 }
 
 onMounted(async () => {
+  void loadReels()
   ActivityLogService.log('discover_open', {})
   const { data } = await supabase.auth.getSession()
   const user = data?.session?.user
