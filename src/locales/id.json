@@ -3761,6 +3761,9 @@
       "error": "Produk gagal dimuat.",
       "empty": "Kamu sudah melihat semua produk di sini. Buka Jelajah untuk melihat semuanya lagi.",
       "progress": "Ditemukan {seen} dari {total} · sisa {left}",
+      "progressTitle": "Kemajuan penemuanmu",
+      "progressExplain": "Kamu sudah menemukan {seen} dari {total} produk yang masih bisa ditemukan di sini, sisa {left}. Setiap produk yang kamu lewati dihitung dan hanya muncul sekali, jadi angkanya bertambah saat kamu menggeser. Beralih ke Jelajah kapan saja untuk melihat semuanya lagi.",
+      "progressOk": "Mengerti",
       "retry": "Coba lagi",
       "noMatch": "Belum ada produk yang cocok dengan filter ini."
     }

@@ -3829,6 +3829,9 @@
       "error": "Couldn't load products.",
       "empty": "You're all caught up — you've seen every product here. Switch to Browse to see them all again.",
       "progress": "Discovered {seen} of {total} · {left} left",
+      "progressTitle": "Your discovery progress",
+      "progressExplain": "You have discovered {seen} of the {total} products you can still find here. {left} are left. Every product you scroll past is counted, and you only see each one once, so the counter goes up as you swipe. Switch to Browse any time to see them all again.",
+      "progressOk": "Got it",
       "retry": "Try again",
       "noMatch": "No products match these filters yet."
     }

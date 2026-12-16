@@ -3,7 +3,7 @@
     <div ref="topSentinel" class="top-sentinel"></div>
     <div v-if="!guest" class="quest-wrap" :class="{ compact: compact || immersive }">
       <discovery-quest-chip :compact="compact || immersive" @open-sheet="questOpen = true" />
-      <div v-if="(!compact || immersive) && overall" class="overall" data-testid="discover-progress">
+      <div v-if="(!compact || immersive) && overall" class="overall" :class="{ tappable: immersive }" data-testid="discover-progress" :role="immersive ? 'button' : undefined" :tabindex="immersive ? 0 : undefined" @click="immersive && explainProgress()">
         <span class="overall-bar" aria-hidden="true"><i :style="{ width: overallPct + '%' }"></i></span>
         <span class="overall-text" :title="t('discover.feed.progress', { seen: overall.seen, total: overall.total, left: Math.max(overall.total - overall.seen, 0) })">{{ immersive ? overall.seen + ' / ' + overall.total : t('discover.feed.progress', { seen: overall.seen, total: overall.total, left: Math.max(overall.total - overall.seen, 0) }) }}</span>
       </div>
@@ -71,7 +71,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { IonButton, IonInfiniteScroll, IonInfiniteScrollContent, actionSheetController, toastController } from '@ionic/vue'
+import { IonButton, IonInfiniteScroll, IonInfiniteScrollContent, actionSheetController, alertController, toastController } from '@ionic/vue'
 import { Clipboard } from '@capacitor/clipboard'
 import { useI18n } from 'vue-i18n'
 import { supabase } from '@/plugins/supabaseClient'
@@ -247,6 +247,15 @@ function openPost(post: DiscoverPost, position: number) {
   ActivityLogService.log('discover_post_open', { product_id: post.id, position })
   router.push(`/item/${post.barcode}`)
 }
+async function explainProgress() {
+  if (!overall.value) return
+  const alert = await alertController.create({
+    header: t('discover.feed.progressTitle'),
+    message: t('discover.feed.progressExplain', { seen: overall.value.seen, total: overall.value.total, left: Math.max(overall.value.total - overall.value.seen, 0) }),
+    buttons: [t('discover.feed.progressOk')],
+  })
+  await alert.present()
+}
 function whyPost(post: DiscoverPost, position: number) {
   ActivityLogService.log('discover_why_open', { product_id: post.id, position })
   whyOf.value = post
@@ -396,6 +405,6 @@ defineExpose({ reload: loadFirst })
 <style>
 .discover-page .quest-wrap { height: 0; padding: 0; overflow: visible; }
 .discover-page .quest-wrap > .quest-anchor { position: absolute; top: 58px; right: 12px; }
-.discover-page .quest-wrap > .overall { position: absolute; top: 98px; right: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.5); color: #fff; }
+.discover-page .quest-wrap > .overall { cursor: pointer; pointer-events: auto; position: absolute; top: 98px; right: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.5); color: #fff; }
 .discover-page .quest-wrap > .overall .overall-bar { display: none; }
 </style>
