@@ -50,6 +50,14 @@ export function nextOfEachSeries(list: EventListItem[]): EventListItem[] {
   })
 }
 
+/** Map space covered at the top and bottom. On a short screen both shrink, so there is always room to frame the pins. */
+export function framePadding(height: number): { top: number; bottom: number } {
+  const top = 280                      // ad, switch and date filters, plus a pin (it stands above its point)
+  const bottom = height * 0.32 + 100   // the list and the tab bar, plus room for the pin's glow
+  const fit = Math.min(1, (height * 0.8) / (top + bottom))
+  return { top: Math.round(top * fit), bottom: Math.round(bottom * fit) }
+}
+
 export interface EventFilters { audience: string[]; food: string[]; language: string[] }
 export const noEventFilters = (): EventFilters => ({ audience: [], food: [], language: [] })
 
@@ -144,14 +152,23 @@ export function useExploreEvents(
     }
   }
 
+  let sizeWatch: ResizeObserver | null = null
+
   /** Bring the pins into the part of the map left between the header and the list. */
   function frame() {
     const map = getMap()
     const at = shown.value.flatMap(e => e.lat == null || e.lng == null ? [] : [{ lat: e.lat, lng: e.lng }])
+    sizeWatch?.disconnect()
     if (!eventsMode.value || !map || !at.length) return
-    const height = map.getDiv().clientHeight
-    const top = 280                      // ad, switch and date filters, plus a pin (it stands above its point)
-    const bottom = height * 0.32 + 100   // the list and the tab bar, plus room for the pin's glow
+    const div = map.getDiv()
+    const height = div.clientHeight
+    // Explore is still hidden behind another page: fitting into nothing zooms out to half of Asia.
+    if (!height) {
+      sizeWatch = new ResizeObserver(() => { if (div.clientHeight) requestAnimationFrame(frame) })
+      sizeWatch.observe(div)
+      return
+    }
+    const { top, bottom } = framePadding(height)
     if (at.every(p => p.lat === at[0].lat && p.lng === at[0].lng)) {
       map.setZoom(15)
       map.panTo(at[0])
@@ -190,7 +207,10 @@ export function useExploreEvents(
     frame()
   })
 
-  onBeforeUnmount(clearMarkers)
+  onBeforeUnmount(() => {
+    sizeWatch?.disconnect()
+    clearMarkers()
+  })
 
   return { eventsMode, range, query, filters, reset, events: shown, loading, failed, redraw: () => { drawMarkers(); frame() } }
 }

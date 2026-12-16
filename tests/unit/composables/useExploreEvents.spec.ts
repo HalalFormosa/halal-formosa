@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { eventDayTag, eventTiming, isHappeningNow, eventsInRange, filterEvents, nextOfEachSeries, noEventFilters } from '@/composables/useExploreEvents'
+import { eventDayTag, eventTiming, isHappeningNow, eventsInRange, filterEvents, framePadding, nextOfEachSeries, noEventFilters } from '@/composables/useExploreEvents'
 
 describe('eventDayTag', () => {
   it('shows weekday and day number', () => {
@@ -63,5 +63,14 @@ describe('filterEvents', () => {
     expect(titles('', { audience: ['sisters', 'mixed'], food: ['byo'] })).toEqual(['Sisters circle'])
     expect(titles('', { language: ['ar'] })).toEqual(['Sisters circle'])
     expect(titles('bazaar', { language: ['ar'] })).toEqual([])
+  })
+})
+
+describe('framePadding', () => {
+  it('always leaves a fifth of the map for the pins, also on a short phone', () => {
+    for (const h of [480, 595, 740, 1300]) {
+      const { top, bottom } = framePadding(h)
+      expect(h - top - bottom).toBeGreaterThanOrEqual(h * 0.2 - 1)
+    }
   })
 })
