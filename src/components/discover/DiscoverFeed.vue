@@ -353,8 +353,6 @@ defineExpose({ reload: loadFirst })
   scrollbar-width: none;
 }
 .discover-feed::-webkit-scrollbar { display: none; }
-/* The bar below is docked and 34px shorter than the floating one, so the feed grows by as much. */
-:global(body.discover-immersive) .discover-feed { height: calc(100dvh - 238px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 .top-sentinel { height: 1px; margin-top: -1px; }
 .quest-wrap { position: sticky; top: 0; z-index: 6; min-height: 0; box-sizing: border-box; padding: 6px 0 8px; }
 /* Scrolled: only the small n/10 pill stays, tucked under the header on the right. */
@@ -392,4 +390,8 @@ defineExpose({ reload: loadFirst })
 @keyframes pulse { 50% { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) { .sk-photo, .sk-rail i, .sk-text i { animation: none; } }
 .state { text-align: center; padding: 48px 16px; color: var(--ion-color-medium); }
+</style>
+<!-- Not scoped on purpose: the class is on <body>, set by SearchView while Discover is on screen. The bar below is docked and 34px shorter than the floating one, so the feed grows by as much. -->
+<style>
+body.discover-immersive .discover-feed { height: calc(100dvh - 238px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 </style>
