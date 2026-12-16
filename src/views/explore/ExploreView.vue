@@ -5267,9 +5267,13 @@ button.gm-ui-hover-effect > span {
 .explore-switch { display: flex; flex: 1; min-width: 0; height: 46px; padding: 4px; border-radius: 999px; background: var(--ion-background-color, #fff); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); pointer-events: auto; }
 .explore-switch button { flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 0 10px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
 .explore-switch button.active { background: var(--ion-color-carrot); color: #000; }
-.event-ranges { display: flex; justify-content: center; gap: 8px; padding: 8px 16px 4px; pointer-events: auto; }
-.event-ranges button { border: 0; border-radius: 999px; padding: 6px 14px; background: var(--ion-background-color, #fff); color: var(--ion-text-color, #000); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
-.event-ranges button.active { background: var(--ion-color-carrot); color: #000; }
+/* Same size, place and look as the Places quick filters (.quick-filter-chip) */
+.event-ranges { display: flex; gap: 8px; padding: 10px 16px 12px; pointer-events: auto; }
+.event-ranges button {
+  height: 32px; padding: 4px 16px; border-radius: 999px; border: 1px solid var(--card-border); background: var(--card-bg);
+  color: var(--ion-color-medium); box-shadow: var(--card-shadow); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.event-ranges button.active { background: var(--ion-color-carrot); border-color: transparent; color: #000; box-shadow: 0 3px 8px rgba(var(--ion-color-carrot-rgb), 0.25); }
 
 .search-row-container {
   position: relative;
