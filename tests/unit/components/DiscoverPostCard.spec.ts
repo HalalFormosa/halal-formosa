@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (k: string, p?: Record<string, string>) => (p ? `${k}|${Object.values(p).join(',')}` : k), te: () => false }) }))
 const toggle = vi.fn()
+vi.mock('@/components/discover/RailProfileButton.vue', () => ({ default: { template: '<i class="rail-profile"></i>' } }))
 const stateOf = vi.fn(() => ({ loved: false, count: 0 }))
 vi.mock('@/composables/useLoves', () => ({ useLoves: () => ({ toggle, stateOf, seed: vi.fn() }) }))
 vi.mock('@/composables/useSavedItems', () => ({ useSavedItems: () => ({ isSaved: () => false }) }))

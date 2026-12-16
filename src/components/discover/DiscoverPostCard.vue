@@ -77,6 +77,7 @@
       </div>
 
       <div class="post-rail">
+        <rail-profile-button />
         <love-button :product-id="post.id" source="feed" stack />
         <button type="button" class="rail-btn" :aria-label="t('search.details.save')" @click.stop="emit('save', post)">
           <ion-icon :icon="saved ? bookmark : bookmarkOutline" aria-hidden="true" />
@@ -104,6 +105,7 @@ import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import LoveButton from '@/components/discover/LoveButton.vue'
+import RailProfileButton from '@/components/discover/RailProfileButton.vue'
 import IngredientHighlightImage from '@/components/scan/IngredientHighlightImage.vue'
 import { backPhotoHighlights, type BackPhotoHighlights } from '@/composables/useBackPhotoHighlights'
 import { useLoves } from '@/composables/useLoves'

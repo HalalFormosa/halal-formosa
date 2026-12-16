@@ -29,6 +29,7 @@
     </header>
 
     <div class="ad-reel-rail">
+      <rail-profile-button />
       <button type="button" class="ad-rail-btn" :class="{ loved }" :aria-pressed="loved" :aria-label="$t(loved ? 'discover.love.remove' : 'discover.love.add')" @click.stop="onLove">
         <ion-icon :icon="loved ? heart : heartOutline" aria-hidden="true" />
         <span v-if="loveCount >= 1" class="ad-rail-count">{{ loveCount }}</span>
@@ -255,6 +256,7 @@ import { Browser } from '@capacitor/browser'
 import { Share } from '@capacitor/share'
 import { checkmarkCircle, starOutline, storefront, pricetag, locationSharp, airplane, heart, heartOutline, shareOutline } from 'ionicons/icons'
 import { fetchAdLove, setAdLove } from '@/services/DiscoverService'
+import RailProfileButton from '@/components/discover/RailProfileButton.vue'
 import {
   useHouseAds,
   getHouseAdAtOffset,
