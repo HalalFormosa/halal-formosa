@@ -1069,6 +1069,7 @@
     "noUserLogged": "未登入用戶",
     "proMember": "⭐ 專業會員",
     "noBio": "尚未新增簡介",
+    "previewPublic": {"title": "預覽我的公開頁面", "subtitle": "以他人的角度查看你的頁面"},
     "level": "等級 {level}",
     "savedItems": "已儲存項目",
     "scanHistory": "掃描歷史",
@@ -3813,6 +3814,9 @@
     "contributor": {
       "notFound": "無法顯示此個人檔案。",
       "aliasNote": "私人檔案，以別名顯示",
+      "editProfile": "編輯個人資料",
+      "previewPublic": "這是大家看到的你的頁面。點「編輯個人資料」即可修改。",
+      "previewPrivate": "你的個人資料是私人的，其他人只會看到你的代號，沒有照片與簡介。到「編輯個人資料」改為公開即可顯示名稱、照片與簡介。",
       "products": "產品",
       "places": "地點",
       "reviews": "評論",

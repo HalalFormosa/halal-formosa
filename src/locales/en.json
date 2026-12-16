@@ -1116,6 +1116,7 @@
       "complimentaryNote": "This plan was assigned by our team — there's nothing to pay or cancel."
     },
     "noBio": "No bio added yet",
+    "previewPublic": {"title": "Preview my public page", "subtitle": "See your page the way others see it"},
     "level": "Level {level}",
     "levelShort": "Lv. {level}",
     "savedItems": "Saved Items",
@@ -3776,6 +3777,9 @@
     "contributor": {
       "notFound": "This profile isn't available.",
       "aliasNote": "Private profile, shown by alias",
+      "editProfile": "Edit profile",
+      "previewPublic": "This is how everyone sees your page. Tap Edit profile to change it.",
+      "previewPrivate": "Your profile is private, so others see only your alias, no photo and no bio. Make it public in Edit profile to show your name, photo and bio.",
       "products": "Products",
       "places": "Places",
       "reviews": "Reviews",

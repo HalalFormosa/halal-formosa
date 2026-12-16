@@ -1242,6 +1242,7 @@
     "noUserLogged": "Tidak ada pengguna masuk",
     "proMember": "⭐ Pro",
     "noBio": "Belum ada bio",
+    "previewPublic": {"title": "Pratinjau halaman publikku", "subtitle": "Lihat halamanmu seperti yang dilihat orang lain"},
     "level": "Level {level}",
     "savedItems": "Item Tersimpan",
     "supportSuccess": "Terima kasih telah mendukung Halal Formosa ❤️",
@@ -3708,6 +3709,9 @@
     "contributor": {
       "notFound": "Profil ini tidak tersedia.",
       "aliasNote": "Profil pribadi, ditampilkan dengan alias",
+      "editProfile": "Edit profil",
+      "previewPublic": "Beginilah semua orang melihat halamanmu. Ketuk Edit profil untuk mengubahnya.",
+      "previewPrivate": "Profilmu privat, jadi orang lain hanya melihat aliasmu, tanpa foto dan bio. Jadikan publik di Edit profil untuk menampilkan nama, foto, dan bio.",
       "products": "Produk",
       "places": "Tempat",
       "reviews": "Ulasan",

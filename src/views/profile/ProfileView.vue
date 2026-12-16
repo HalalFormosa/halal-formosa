@@ -351,6 +351,16 @@
               <ion-icon :icon="icons.settingsOutline" slot="end" size="small" style="opacity: 0.3" />
             </ion-item>
 
+            <ion-item v-if="userEmail" button data-testid="profile-preview-public" @click="$router.push('/contributor/me')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.eyeOutline" />
+              </div>
+              <ion-label>
+                <h3>{{ $t('profile.previewPublic.title') }}</h3>
+                <p>{{ $t('profile.previewPublic.subtitle') }}</p>
+              </ion-label>
+            </ion-item>
+
             <ion-item button @click="goToSettings">
               <div class="icon-box" slot="start">
                 <ion-icon :icon="icons.settingsOutline" />
@@ -1080,7 +1090,8 @@ import {
   linkOutline,
   diamondOutline,
   libraryOutline,
-  giftOutline
+  giftOutline,
+  eyeOutline,
 } from "ionicons/icons";
 
 // ✅ Composables
@@ -1125,6 +1136,7 @@ const { notifyEvent } = useNotifier();
 
 // Icons for use in template
 const icons = {
+  eyeOutline,
   clipboardOutline,
   closeCircleOutline, 
   timeOutline, 
