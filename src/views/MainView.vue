@@ -250,7 +250,8 @@ body.discover-immersive #footer-tabs {
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(56px + env(safe-area-inset-bottom, 0px));
+  /* ion-tab-bar is content-box (Ionic forces it), so: 52 content + 4 top padding + the safe area = 56 + safe area in all. */
+  height: 52px;
   padding: 4px 8px env(safe-area-inset-bottom, 0px);
   border-radius: 0;
   border: 0;

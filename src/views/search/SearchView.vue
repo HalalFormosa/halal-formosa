@@ -1,5 +1,5 @@
 <template>
-  <ion-page :class="searchMode === 'discover' ? 'discover-page' : 'browse-page'">
+  <ion-page :class="searchMode === 'discover' ? ['discover-page', { 'discover-flush': isDonor }] : 'browse-page'">
     <ion-header :class="{ 'house-ad-top': houseAdAtTop }">
       <!-- Native (mobile) banner ad — LevelPlay renders with isOverlap:true,
            so it draws on top of the WebView rather than pushing it down.
@@ -713,6 +713,8 @@ import { scheduleBannerUpdate } from '@/plugins/admob'
 import HouseAdCard from '@/components/ads/HouseAdCard.vue'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import DiscoverFeed from '@/components/discover/DiscoverFeed.vue'
+import { setDiscoverStatusBar } from '@/plugins/systemBars'
+import { isDark as themeIsDark } from '@/composables/useTheme'
 import { useSearchMode } from '@/composables/useSearchMode'
 import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/useAdFallback'
 import {isDonor, refreshSubscriptionStatus} from "@/composables/useSubscriptionStatus";
@@ -1068,12 +1070,14 @@ const { searchMode, setSearchMode } = useSearchMode(hasSearchQuery, searchQuery)
 // Discover is a full-attention feed: while it is on screen the bottom bar docks flat to the screen edge (MainView styles body.discover-immersive).
 const viewActive = ref(false)
 function syncImmersive() {
-  document.body.classList.toggle('discover-immersive', viewActive.value && searchMode.value === 'discover')
+  const on = viewActive.value && searchMode.value === 'discover'
+  document.body.classList.toggle('discover-immersive', on)
+  void setDiscoverStatusBar(on, isDonor.value, themeIsDark.value)
 }
-watch([viewActive, searchMode], syncImmersive)
+watch([viewActive, searchMode, isDonor], syncImmersive)
 onIonViewWillEnter(() => { viewActive.value = true })
 onIonViewWillLeave(() => { viewActive.value = false })
-onUnmounted(() => { document.body.classList.remove('discover-immersive') })
+onUnmounted(() => { document.body.classList.remove('discover-immersive'); void setDiscoverStatusBar(false, false, themeIsDark.value) })
 
 // Tapping a store or the verdict pill on a Discover card narrows the feed to just that one, like opening a tag.
 function filterToStore(name: string) {
@@ -2834,6 +2838,11 @@ ion-header {
      the controls, like TikTok: the title bar is gone, the Discover | Browse switch sits on the photo, the cards are square. -->
 <style>
 .discover-page ion-header .premium-header { display: none; }
+/* Pro (no ad on top): the header floats over the photo, so the card runs under the status bar. With an ad strip the header keeps its place on black. */
+.discover-page.discover-flush ion-header { position: absolute; top: 0; left: 0; right: 0; z-index: 5; background: transparent; --background: transparent; pointer-events: none; }
+.discover-page:not(.discover-flush) ion-header { background: #000; --background: #000; }
+.discover-page.discover-flush .header-main-actions { top: calc(var(--ion-safe-area-top, 0px) + 10px); }
+.discover-page.discover-flush .post-head, .discover-page.discover-flush .ad-reel-head { top: calc(64px + var(--ion-safe-area-top, 0px)); }
 .discover-page ion-header:not(:has(.house-ad-card, #ad-space-search)) { padding-top: var(--ion-safe-area-top, 0px); }
 .discover-page ion-content { --padding-bottom: 0px !important; }
 .discover-page .discover-shell { height: calc(100% - 56px - env(safe-area-inset-bottom, 0px)); }

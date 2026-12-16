@@ -29,3 +29,26 @@ export async function initSystemBars(isDark: boolean = false) {
         console.warn('System bars init failed:', e)
     }
 }
+
+/**
+ * Discover runs full screen: white icons on a transparent (Pro) or black (ad strip on top) status bar.
+ * Turning it off puts the normal theme colours back.
+ */
+export async function setDiscoverStatusBar(on: boolean, transparent: boolean, isDark: boolean) {
+    if (!Capacitor.isNativePlatform()) return
+    try {
+        if (on) {
+            // Capacitor's names describe the bar's background: Style.Dark = a dark bar, so white icons.
+            await StatusBar.setStyle({ style: Style.Dark })
+            await StatusBar.setBackgroundColor({ color: transparent ? '#00000000' : '#000000' })
+        } else if (isDark) {
+            await StatusBar.setStyle({ style: Style.Dark })
+            await StatusBar.setBackgroundColor({ color: '#ffffff' })
+        } else {
+            await StatusBar.setStyle({ style: Style.Light })
+            await StatusBar.setBackgroundColor({ color: '#1c1c1d' })
+        }
+    } catch (e) {
+        console.warn('Status bar update failed:', e)
+    }
+}

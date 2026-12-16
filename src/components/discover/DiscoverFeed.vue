@@ -406,6 +406,8 @@ defineExpose({ reload: loadFirst })
 .discover-page .skeleton-card { border-radius: 0; }
 .discover-page .quest-wrap { height: 0; padding: 0; overflow: visible; }
 .discover-page .quest-wrap > .quest-anchor { position: absolute; top: 58px; right: 12px; }
+.discover-page.discover-flush .quest-wrap > .quest-anchor { top: calc(58px + var(--ion-safe-area-top, 0px)); }
+.discover-page.discover-flush .quest-wrap > .overall { top: calc(98px + var(--ion-safe-area-top, 0px)) !important; }
 .discover-page .quest-wrap > .overall { cursor: pointer; pointer-events: auto; position: absolute; top: 98px; right: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.5); color: #fff; }
 .discover-page .quest-wrap > .overall .overall-bar { display: none; }
 </style>
