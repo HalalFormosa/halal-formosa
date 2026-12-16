@@ -13,8 +13,16 @@
             @error="onProductImageError"
           />
         </div>
-        <div v-if="hasBack" class="slide">
-          <img :src="post.photoBackUrl!" :alt="t('discover.post.backPhoto', { name: post.name })" loading="lazy" decoding="async" @error="backFailed = true" />
+        <div v-if="hasBack" class="slide" :class="{ 'has-hl': !!backHl }">
+          <ingredient-highlight-image
+            v-if="backHl"
+            :src="post.photoBackUrl!"
+            :ocr-image-width="backHl.width"
+            :ocr-image-height="backHl.height"
+            :highlights="backHl.highlights"
+            fill
+          />
+          <img v-else :src="post.photoBackUrl!" :alt="t('discover.post.backPhoto', { name: post.name })" loading="lazy" decoding="async" @error="backFailed = true" />
         </div>
       </div>
       <div v-if="hasBack" class="dots" aria-hidden="true">
@@ -96,6 +104,8 @@ import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import LoveButton from '@/components/discover/LoveButton.vue'
+import IngredientHighlightImage from '@/components/scan/IngredientHighlightImage.vue'
+import { backPhotoHighlights, type BackPhotoHighlights } from '@/composables/useBackPhotoHighlights'
 import { useLoves } from '@/composables/useLoves'
 import { useSavedItems } from '@/composables/useSavedItems'
 import { getOptimizedImageUrl, onProductImageError } from '@/utils/imageHelpers'
@@ -152,6 +162,15 @@ function startAutoSlide() {
   }, AUTO_SLIDE_MS)
 }
 watch(() => [props.active, hasBack.value, expanded.value, touched.value], startAutoSlide, { immediate: true })
+
+// On the back photo of a Syubhah or Haram product, mark the words that caused it (read on the device, nothing uploaded).
+const backHl = ref<BackPhotoHighlights | null>(null)
+let backHlAsked = false
+watch(() => [props.active, slide.value, hasBack.value] as const, ([active, s, back]) => {
+  if (!active || s !== 1 || !back || backHlAsked) return
+  backHlAsked = true
+  void backPhotoHighlights(props.post.photoBackUrl!, props.post.status).then((r) => { if (r) backHl.value = r })
+})
 onBeforeUnmount(clearAutoSlide)
 watch(() => props.post.photoBackUrl, () => { backFailed.value = false })
 watch(() => props.storeLogo, () => { storeLogoFailed.value = false })
@@ -236,6 +255,8 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .post-card.playing .slide img { animation: drift 9s ease-in-out infinite alternate; transform-origin: 50% 55%; will-change: transform; }
 @keyframes drift { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.06) translate3d(-1.2%, -1%, 0); } }
 @media (prefers-reduced-motion: reduce) { .post-card.playing .slide img { animation: none; } }
+/* The marked words sit on the photo itself, so it must not drift under them. */
+.post-card.playing .slide.has-hl img { animation: none; }
 .dots { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; pointer-events: none; z-index: 2; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); }
 .dot.on { background: #fff; }

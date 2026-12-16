@@ -73,6 +73,9 @@ public class LiveTextPlugin extends Plugin {
     private ImageCapture imageCapture;
     private TextRecognizer recognizer;
     private ExecutorService analysisExecutor;
+    // Separate from the live camera's recognizer: reads one stored photo (a product's back photo) with no camera running.
+    private TextRecognizer imageRecognizer;
+    private ExecutorService imageExecutor;
 
     @PluginMethod
     public void start(PluginCall call) {
@@ -81,6 +84,47 @@ public class LiveTextPlugin extends Plugin {
             return;
         }
         getActivity().runOnUiThread(() -> startCamera(call));
+    }
+
+    /**
+     * Reads the text in one photo handed over as base64 (no camera needed) and answers in the same shape as a
+     * live frame, so the same matcher can find the flagged ingredients. The photo stays in memory only.
+     */
+    @PluginMethod
+    public void recognizeImage(PluginCall call) {
+        final String base64 = call.getString("base64");
+        if (base64 == null || base64.isEmpty()) {
+            call.reject("No image");
+            return;
+        }
+        if (imageExecutor == null) {
+            imageExecutor = Executors.newSingleThreadExecutor();
+        }
+        imageExecutor.execute(() -> {
+            try {
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                if (bitmap == null) {
+                    call.reject("Could not read the image");
+                    return;
+                }
+                if (imageRecognizer == null) {
+                    imageRecognizer = TextRecognition.getClient(new ChineseTextRecognizerOptions.Builder().build());
+                }
+                final int width = bitmap.getWidth();
+                final int height = bitmap.getHeight();
+                imageRecognizer
+                    .process(InputImage.fromBitmap(bitmap, 0))
+                    .addOnSuccessListener(text -> call.resolve(toJs(text, width, height)))
+                    .addOnFailureListener(e -> {
+                        Log.w(TAG, "Image recognition failed", e);
+                        call.reject("Could not read the text: " + e.getMessage());
+                    });
+            } catch (Exception e) {
+                Log.w(TAG, "Image recognition failed", e);
+                call.reject("Could not read the text: " + e.getMessage());
+            }
+        });
     }
 
     @PluginMethod
@@ -368,6 +412,14 @@ public class LiveTextPlugin extends Plugin {
         if (analysisExecutor != null) {
             analysisExecutor.shutdown();
             analysisExecutor = null;
+        }
+        if (imageRecognizer != null) {
+            imageRecognizer.close();
+            imageRecognizer = null;
+        }
+        if (imageExecutor != null) {
+            imageExecutor.shutdown();
+            imageExecutor = null;
         }
         super.handleOnDestroy();
     }
