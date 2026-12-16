@@ -1,11 +1,11 @@
 <template>
   <div ref="feedEl" class="discover-feed" @scroll.passive="onFeedScroll">
     <div ref="topSentinel" class="top-sentinel"></div>
-    <div v-if="!guest" class="quest-wrap" :class="{ compact }">
-      <discovery-quest-chip :compact="compact" @open-sheet="questOpen = true" />
-      <div v-if="!compact && overall" class="overall" data-testid="discover-progress">
+    <div v-if="!guest" class="quest-wrap" :class="{ compact: compact || immersive }">
+      <discovery-quest-chip :compact="compact || immersive" @open-sheet="questOpen = true" />
+      <div v-if="(!compact || immersive) && overall" class="overall" data-testid="discover-progress">
         <span class="overall-bar" aria-hidden="true"><i :style="{ width: overallPct + '%' }"></i></span>
-        <span class="overall-text">{{ t('discover.feed.progress', { seen: overall.seen, total: overall.total, left: Math.max(overall.total - overall.seen, 0) }) }}</span>
+        <span class="overall-text" :title="t('discover.feed.progress', { seen: overall.seen, total: overall.total, left: Math.max(overall.total - overall.seen, 0) })">{{ immersive ? overall.seen + ' / ' + overall.total : t('discover.feed.progress', { seen: overall.seen, total: overall.total, left: Math.max(overall.total - overall.seen, 0) }) }}</span>
       </div>
     </div>
 
@@ -92,7 +92,7 @@ import type { DiscoverPost } from '@/types/Discover'
 
 const AD_EVERY = 6
 
-const props = defineProps<{ isDonor: boolean; stores?: { id: string; name: string; logo_url?: string }[]; filters?: DiscoverFilters }>()
+const props = defineProps<{ immersive?: boolean; isDonor: boolean; stores?: { id: string; name: string; logo_url?: string }[]; filters?: DiscoverFilters }>()
 
 function storeLogoFor(storeName?: string): string | null {
   if (!storeName || !props.stores?.length) return null
@@ -391,7 +391,10 @@ defineExpose({ reload: loadFirst })
 @media (prefers-reduced-motion: reduce) { .sk-photo, .sk-rail i, .sk-text i { animation: none; } }
 .state { text-align: center; padding: 48px 16px; color: var(--ion-color-medium); }
 </style>
-<!-- Not scoped on purpose: the class is on <body>, set by SearchView while Discover is on screen. The bar below is docked and 34px shorter than the floating one, so the feed grows by as much. -->
+<!-- Not scoped on purpose: under the full-screen Discover (see SearchView) the progress pill floats over the photo, under the controls. -->
 <style>
-body.discover-immersive .discover-feed { height: calc(100dvh - 238px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+.discover-page .quest-wrap { height: 0; padding: 0; overflow: visible; }
+.discover-page .quest-wrap > .quest-anchor { position: absolute; top: 58px; right: 12px; }
+.discover-page .quest-wrap > .overall { position: absolute; top: 98px; right: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.5); color: #fff; }
+.discover-page .quest-wrap > .overall .overall-bar { display: none; }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <ion-page>
+  <ion-page :class="{ 'discover-page': searchMode === 'discover' }">
     <ion-header :class="{ 'house-ad-top': houseAdAtTop }">
       <!-- Native (mobile) banner ad — LevelPlay renders with isOverlap:true,
            so it draws on top of the WebView rather than pushing it down.
@@ -197,9 +197,9 @@
         </div>
       </div>
 
-      <div>
+      <div :class="{ 'discover-shell': searchMode === 'discover' }">
         <div v-if="searchMode === 'discover'" class="discover-wrap">
-          <discover-feed ref="discoverFeedRef" :is-donor="isDonor" :stores="stores" :filters="discoverFilters" @store="filterToStore" @status="filterToStatus" />
+          <discover-feed ref="discoverFeedRef" immersive :is-donor="isDonor" :stores="stores" :filters="discoverFilters" @store="filterToStore" @status="filterToStatus" />
         </div>
 
         <div v-show="searchMode === 'browse'" class="ion-padding search-results-wrap">
@@ -2838,4 +2838,24 @@ ion-header {
 .search-mode-switch { flex: 1; min-width: 0; display: flex; height: 44px; padding: 4px; box-sizing: border-box; border-radius: 22px; background: var(--ion-card-background, #fff); border: 1px solid rgba(0, 0, 0, 0.07); }
 .search-mode-switch button { flex: 1; min-width: 0; border: 0; border-radius: 18px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .search-mode-switch button.active { background: var(--ion-color-carrot); color: #000; font-weight: 700; }
+</style>
+
+<!-- Not scoped on purpose: these reach into the Discover cards. While Discover is on screen the feed runs edge to edge under
+     the controls, like TikTok: the title bar is gone, the Discover | Browse switch sits on the photo, the cards are square. -->
+<style>
+.discover-page ion-header .premium-header { display: none; }
+.discover-page ion-header:not(:has(.house-ad-card, #ad-space-search)) { padding-top: var(--ion-safe-area-top, 0px); }
+.discover-page ion-content { --padding-bottom: 0px !important; }
+.discover-page .discover-shell { height: calc(100% - 56px - env(safe-area-inset-bottom, 0px)); }
+.discover-page .discover-shell .discover-wrap { padding-top: 0; height: 100%; }
+.discover-page .discover-shell .discover-feed { height: 100%; min-height: 0; padding: 0; }
+.discover-page .feed-cell, .discover-page .feed-ad { padding-bottom: 0; }
+.discover-page .post-card, .discover-page .ad-reel { border-radius: 0; }
+.discover-page .post-head, .discover-page .ad-reel-head { top: 64px; }
+.discover-page .header-main-actions { left: 10px; right: 10px; }
+.discover-page .search-mode-switch { flex: 0 1 auto; margin: 0 auto; height: 44px; padding: 0; gap: 20px; background: transparent; border: 0; border-radius: 0; }
+.discover-page .search-mode-switch button { flex: 0 0 auto; padding: 0 2px; border-radius: 0; background: transparent; color: rgba(255, 255, 255, 0.68); font-size: 17px; font-weight: 700; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); border-bottom: 2px solid transparent; }
+.discover-page .search-mode-switch button.active { background: transparent; color: #fff; border-bottom-color: #fff; }
+.discover-page .header-main-actions .classic-action-btn { --background: transparent !important; --background-hover: transparent; --background-activated: transparent; --color: #fff; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.discover-page .header-main-actions .classic-action-btn ion-icon { color: #fff; font-size: 28px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.7)); }
 </style>
