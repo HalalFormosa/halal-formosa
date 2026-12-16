@@ -3,7 +3,7 @@
     <div class="post-photo" role="button" tabindex="0" :aria-label="post.name" @click="onPhotoTap" @keydown.enter="onPhotoTap">
       <!-- The same photo, blurred and enlarged, fills what the whole photo leaves empty. -->
       <img class="bg-blur" :src="getOptimizedImageUrl(post.photoFrontUrl, 800, 800, 'contain')" alt="" aria-hidden="true" decoding="async" />
-      <div ref="slidesEl" class="slides" @scroll.passive="onSlidesScroll">
+      <div ref="slidesEl" class="slides" @scroll.passive="onSlidesScroll" @pointerdown="stopAutoSlide" @touchstart.passive="stopAutoSlide" @wheel.passive="stopAutoSlide">
         <div class="slide">
           <img
             :src="getOptimizedImageUrl(post.photoFrontUrl, 800, 800, 'contain')"
@@ -121,6 +121,31 @@ function onSlidesScroll() {
   const el = slidesEl.value
   if (el && el.clientWidth) slide.value = Math.round(el.scrollLeft / el.clientWidth)
 }
+// Like a TikTok photo post: the card on screen slides between its photos by itself (front, back, front...) until
+// the person touches it, reads the full caption, or has reduce-motion on.
+const AUTO_SLIDE_MS = 3500
+let autoTimer: ReturnType<typeof setInterval> | null = null
+const touched = ref(false)
+function stopAutoSlide() {
+  touched.value = true
+  clearAutoSlide()
+}
+function clearAutoSlide() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null }
+}
+function startAutoSlide() {
+  clearAutoSlide()
+  if (!props.active || !hasBack.value || touched.value || expanded.value) return
+  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  autoTimer = setInterval(() => {
+    const el = slidesEl.value
+    if (!el || !el.clientWidth) return
+    const next = slide.value === 0 ? 1 : 0
+    el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' })
+  }, AUTO_SLIDE_MS)
+}
+watch(() => [props.active, hasBack.value, expanded.value, touched.value], startAutoSlide, { immediate: true })
+onBeforeUnmount(clearAutoSlide)
 watch(() => props.post.photoBackUrl, () => { backFailed.value = false })
 watch(() => props.storeLogo, () => { storeLogoFailed.value = false })
 const emit = defineEmits<{

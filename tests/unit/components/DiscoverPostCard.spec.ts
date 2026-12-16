@@ -101,6 +101,33 @@ describe('DiscoverPostCard', () => {
     expect(mountIt(post({ saveCount: 0, shareCount: 0 })).find('.rail-count').exists()).toBe(false)
   })
 
+  it('the card on screen slides from the front photo to the back photo by itself, until touched', async () => {
+    vi.useFakeTimers()
+    const scrollTo = vi.fn()
+    const w = mountIt(post({ photoBackUrl: 'https://x/back.jpg' }), { active: true })
+    const el = w.find('.slides').element as HTMLElement
+    Object.defineProperty(el, 'clientWidth', { value: 300 })
+    el.scrollTo = scrollTo as any
+    vi.advanceTimersByTime(3600)
+    expect(scrollTo).toHaveBeenCalledWith({ left: 300, behavior: 'smooth' })
+    await w.find('.slides').trigger('pointerdown')
+    vi.advanceTimersByTime(8000)
+    expect(scrollTo).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
+  })
+
+  it('does not slide a card with no back photo, or one that is not on screen', () => {
+    vi.useFakeTimers()
+    const w = mountIt(post({ photoBackUrl: null }), { active: true })
+    const scrollTo = vi.fn()
+    ;(w.find('.slides').element as any).scrollTo = scrollTo
+    const idle = mountIt(post({ photoBackUrl: 'https://x/b.jpg' }), { active: false })
+    ;(idle.find('.slides').element as any).scrollTo = scrollTo
+    vi.advanceTimersByTime(8000)
+    expect(scrollTo).not.toHaveBeenCalled()
+    vi.useRealTimers()
+  })
+
   it('"more" opens the whole description and the photo tap closes it again', async () => {
     const w = mountIt(post({ description: 'x '.repeat(200) }))
     ;(w.vm as any).canExpand = true
