@@ -245,6 +245,23 @@ ion-tab-button ion-label {
 
 <!-- Not scoped on purpose: the class is on <body>, set by ExploreView while navigation mode is on -->
 <style>
+/* Discover: the bar docks flat at the bottom edge, dark, like Instagram Reels, so the feed gets the focus. */
+body.discover-immersive #footer-tabs {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(56px + env(safe-area-inset-bottom, 0px));
+  padding: 4px 8px env(safe-area-inset-bottom, 0px);
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+  background: #000;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body.discover-immersive #footer-tabs ion-tab-button { --color: rgba(255, 255, 255, 0.62); --color-selected: #fff; }
+body.discover-immersive #footer-tabs ion-tab-button.tab-selected .tab-content { background: rgba(255, 255, 255, 0.14); transform: none; }
 body.explore-nav-active #footer-tabs {
   transform: translateY(calc(100% + 40px));
   opacity: 0;

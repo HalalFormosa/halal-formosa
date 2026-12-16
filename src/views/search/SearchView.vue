@@ -660,7 +660,7 @@ import {
   IonPage, IonHeader, IonContent, IonSearchbar, IonText, IonModal, IonPopover, IonToolbar, IonButton, IonIcon, IonFooter, IonChip,
   IonInfiniteScroll, IonInfiniteScrollContent, IonRefresher, IonRefresherContent,
   IonSkeletonText, IonThumbnail, IonCard, IonCardContent,
-  onIonViewDidEnter, IonLabel, IonFab, IonFabButton, onIonViewWillEnter, IonList, IonItem,
+  onIonViewDidEnter, IonLabel, IonFab, IonFabButton, onIonViewWillEnter, onIonViewWillLeave, IonList, IonItem,
   toastController, IonTitle, IonButtons
 } from '@ionic/vue'
 import { ref, onMounted, onUnmounted, nextTick, watch, computed } from 'vue'
@@ -1072,6 +1072,16 @@ const discoverFilters = computed<DiscoverFilters>(() => ({
   sort: sortBy.value,
 }))
 const { searchMode, setSearchMode } = useSearchMode(hasSearchQuery, searchQuery)
+
+// Discover is a full-attention feed: while it is on screen the bottom bar docks flat to the screen edge (MainView styles body.discover-immersive).
+const viewActive = ref(false)
+function syncImmersive() {
+  document.body.classList.toggle('discover-immersive', viewActive.value && searchMode.value === 'discover')
+}
+watch([viewActive, searchMode], syncImmersive)
+onIonViewWillEnter(() => { viewActive.value = true })
+onIonViewWillLeave(() => { viewActive.value = false })
+onUnmounted(() => { document.body.classList.remove('discover-immersive') })
 
 // Tapping a store or the verdict pill on a Discover card narrows the feed to just that one, like opening a tag.
 function filterToStore(name: string) {
