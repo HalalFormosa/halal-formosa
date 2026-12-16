@@ -127,9 +127,6 @@
 
 
 
-      <!-- === Events this week (hidden when there are none) === -->
-      <HomeEventsRow />
-
       <!-- === Yearly evaluation: one question per session === -->
       <YearlySurveyCard v-if="isAuthenticated" />
 
@@ -245,6 +242,9 @@
           </button>
         </div>
       </ion-card>
+
+      <!-- === Events this week (hidden when there are none) === -->
+      <HomeEventsRow />
 
       <!-- === Daily Missions === -->
       <LazySection placeholderHeight="120px" @load="isAuthenticated && fetchProgress()">
