@@ -125,30 +125,16 @@ loadCountriesFromCache()
 
 /* Android hardware back button handling */
 if (Capacitor.isNativePlatform()) {
-    CapacitorApp.addListener('backButton', () => {
-        const currentPath = router.currentRoute.value.path;
+    // Ionic already closes the top overlay, or else goes back one page. The plugin only sends the
+    // press on to Ionic while a listener exists; going back here as well would skip a page.
+    CapacitorApp.addListener('backButton', () => {});
 
-        console.info('[BackButton] pressed on:', currentPath);
-
-        // ✅ Only block if overlay is ACTUALLY visible
-        const activeOverlay = document.querySelector(
-            'ion-modal.overlay-visible, ion-alert.overlay-visible, ion-action-sheet.overlay-visible, ion-popover.overlay-visible'
-        );
-
-        if (activeOverlay) {
-            console.info('[BackButton] active overlay visible → Ionic will close it');
-            return;
-        }
-
-        // 🔙 Not home → go back
-        if (currentPath !== '/home') {
-            router.back();
-            return;
-        }
-
-        // 🚪 Home → exit app
-        console.info('[BackButton] exiting app');
-        CapacitorApp.exitApp();
+    // Runs after Ionic's own handlers (and not at all when an overlay took the press)
+    document.addEventListener('ionBackButton', (ev) => {
+        (ev as CustomEvent<{ register: (priority: number, handler: () => void) => void }>).detail.register(-1, () => {
+            // 🚪 Home → exit app
+            if (router.currentRoute.value.path === '/home') CapacitorApp.exitApp();
+        });
     });
 }
 
