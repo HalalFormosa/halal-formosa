@@ -5,8 +5,9 @@
       <img class="bg-blur" :src="getOptimizedImageUrl(post.photoFrontUrl, 800, 800, 'contain')" alt="" aria-hidden="true" decoding="async" />
       <div ref="slidesEl" class="slides" @scroll.passive="onSlidesScroll" @pointerdown="stopAutoSlide" @touchstart.passive="stopAutoSlide" @wheel.passive="stopAutoSlide">
         <div class="slide">
+          <!-- The stored front is shown whole: the small thumbnail the grids use is a square crop of it. -->
           <img
-            :src="getOptimizedImageUrl(post.photoFrontUrl, 800, 800, 'contain')"
+            :src="post.photoFrontUrl || getOptimizedImageUrl(post.photoFrontUrl, 800, 800, 'contain')"
             :alt="post.name"
             loading="lazy"
             decoding="async"

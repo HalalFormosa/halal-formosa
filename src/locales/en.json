@@ -3794,6 +3794,7 @@
       "views": "Views"
     },
     "why": {
+      "more": "+{n} more in the details",
       "title": "Why this verdict",
       "loading": "Checking ingredients…",
       "error": "Couldn't load the ingredients. Try again.",

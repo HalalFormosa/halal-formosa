@@ -3726,6 +3726,7 @@
       "views": "Dilihat"
     },
     "why": {
+      "more": "+{n} lagi di detail",
       "title": "Mengapa status ini",
       "loading": "Memeriksa bahan…",
       "error": "Bahan tidak dapat dimuat. Coba lagi.",

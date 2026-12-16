@@ -11,14 +11,16 @@
       <p v-else-if="failed" class="note">{{ t('discover.why.error') }}</p>
       <p v-else-if="post.status === 'Halal'" class="note">{{ t('discover.why.halal') }}</p>
       <p v-else-if="!hasIngredients" class="note">{{ t('discover.why.noIngredients') }}</p>
-      <p v-else-if="flagged.length === 0" class="note">{{ t('discover.why.none') }}</p>
+      <p v-else-if="relevant.length === 0" class="note">{{ t('discover.why.none') }}</p>
       <ul v-else class="flags">
-        <li v-for="(f, i) in flagged" :key="i" :class="f.level">
+        <li v-for="(f, i) in shown" :key="i" :class="f.level">
           <span class="dot" aria-hidden="true"></span>
           <span class="name">{{ f.name }}</span>
           <span class="level">{{ t('discover.why.level.' + f.level) }}</span>
         </li>
       </ul>
+
+      <button v-if="hidden > 0" type="button" class="more" @click="emit('open', post)">{{ t('discover.why.more', { n: hidden }) }}</button>
 
       <button type="button" class="open" @click="emit('open', post)">{{ t('discover.why.open') }}</button>
     </section>
@@ -26,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { IonModal } from '@ionic/vue'
 import { useI18n } from 'vue-i18n'
 import { supabase } from '@/plugins/supabaseClient'
@@ -43,6 +45,13 @@ const loading = ref(false)
 const failed = ref(false)
 const hasIngredients = ref(true)
 const flagged = ref<FlaggedIngredient[]>([])
+
+// A Syubhah or Haram verdict is explained by those ingredients alone, so the Muslim-friendly ones stay out of it.
+// A Muslim-friendly verdict lists three, and the rest are on the product page.
+const SHOWN_WHEN_MUSLIM_FRIENDLY = 3
+const relevant = computed(() => props.post?.status === 'Muslim-friendly' ? flagged.value : flagged.value.filter((f) => f.level !== 'muslim-friendly'))
+const shown = computed(() => props.post?.status === 'Muslim-friendly' ? relevant.value.slice(0, SHOWN_WHEN_MUSLIM_FRIENDLY) : relevant.value)
+const hidden = computed(() => relevant.value.length - shown.value.length)
 
 async function load(post: DiscoverPost) {
   loading.value = true; failed.value = false; flagged.value = []; hasIngredients.value = true
@@ -88,5 +97,6 @@ h2 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.25; }
 .muslim-friendly .dot { background: var(--ion-color-primary); }
 .name { flex: 1; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .level { font-size: 12px; font-weight: 700; color: var(--ion-color-medium); }
+.more { align-self: flex-start; border: 0; background: none; color: var(--ion-color-carrot-shade, #c96718); font: inherit; font-size: 14px; font-weight: 700; padding: 2px 4px; cursor: pointer; }
 .open { height: 50px; border-radius: 999px; border: 0; background: var(--ion-color-carrot); color: #000; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 </style>
