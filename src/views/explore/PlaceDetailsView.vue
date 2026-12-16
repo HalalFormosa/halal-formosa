@@ -90,7 +90,7 @@
             </SwiperSlide>
             <SwiperSlide v-if="!place?.image && locationPhotos.length === 0 && photosLoaded">
               <img
-                  src="https://placehold.co/600x300?text=No+Image"
+                  src="/placeholders/place.svg"
                   alt="Place image"
                   style="width: 100%; height: 100%; object-fit: cover;"
               />
@@ -672,7 +672,7 @@
                   </div>
 
                   <img
-                      :src="p.image || 'https://placehold.co/200x200?text=No+Image'"
+                      :src="p.image || '/placeholders/place.svg'"
                       alt="place"
                       class="discover-img"
                   />

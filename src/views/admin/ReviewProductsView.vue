@@ -168,7 +168,7 @@
             </div>
             <ion-item lines="none" class="uploader-info ion-margin-bottom">
               <ion-avatar slot="start">
-                <img :src="selectedProduct.uploader?.avatar_url || 'https://placehold.co/100x100?text=👤'" @error="handleImgError" />
+                <img :src="selectedProduct.uploader?.avatar_url || '/placeholders/person.svg'" @error="handleImgError" />
               </ion-avatar>
               <ion-label>
                 <h3 style="font-weight: 600;">{{ selectedProduct.uploader?.display_name || $t('admin.anonymousUser') }}</h3>
@@ -229,7 +229,7 @@
                   </div>
                   <div class="duplicates-banner-thumbs">
                     <div v-for="match in similarProducts.slice(0, 3)" :key="match.id" class="duplicates-banner-thumb">
-                      <img :src="match.photo_front_url || 'https://placehold.co/64x64?text=%20'" :alt="match.name" />
+                      <img :src="match.photo_front_url || '/placeholders/product.svg'" :alt="match.name" />
                       <span>{{ match.name }}</span>
                     </div>
                     <div v-if="similarProducts.length > 3" class="duplicates-banner-more">
@@ -493,7 +493,7 @@
                   <!-- Front Image -->
                   <div class="img-preview-container">
                     <div class="img-preview-box" @click="openImageModal(0)">
-                      <img :src="frontPreview || selectedProduct.photo_front_url || 'https://placehold.co/300x200?text=No+Front+Image'" />
+                      <img :src="frontPreview || selectedProduct.photo_front_url || '/placeholders/product.svg'" />
                       <span class="img-label">{{ $t('review.frontImageAlt') }}</span>
                     </div>
                     <div class="img-controls">
@@ -520,7 +520,7 @@
                   <!-- Back Image -->
                   <div class="img-preview-container">
                     <div class="img-preview-box" @click="openImageModal(1)">
-                      <img :src="backPreview || selectedProduct.photo_back_url || 'https://placehold.co/300x200?text=No+Back+Image'" />
+                      <img :src="backPreview || selectedProduct.photo_back_url || '/placeholders/product.svg'" />
                       <span class="img-label">{{ $t('review.backImageAlt') }}</span>
                     </div>
                     <div class="img-controls">
@@ -691,7 +691,7 @@
                 <div class="duplicate-compare-col">
                   <img
                     class="duplicate-compare-thumb"
-                    :src="frontPreview || selectedProduct?.photo_front_url || 'https://placehold.co/200x200?text=No+Image'"
+                    :src="frontPreview || selectedProduct?.photo_front_url || '/placeholders/product.svg'"
                     :alt="selectedProduct?.name"
                     @click="openFullscreenImage(frontPreview || selectedProduct?.photo_front_url)"
                   />
@@ -712,7 +712,7 @@
                 <div class="duplicate-compare-col">
                   <img
                     class="duplicate-compare-thumb"
-                    :src="match.photo_front_url || 'https://placehold.co/200x200?text=No+Image'"
+                    :src="match.photo_front_url || '/placeholders/product.svg'"
                     :alt="match.name"
                     @click="openFullscreenImage(match.photo_front_url)"
                   />
@@ -1337,7 +1337,7 @@ const handleImgError = (ev: Event) => {
   const target = ev.target as HTMLImageElement | null
   if (target) {
     target.onerror = null
-    target.src = 'https://placehold.co/100x100?text=👤'
+    target.src = '/placeholders/person.svg'
   }
 }
 const publishing = ref(false)
@@ -1492,7 +1492,7 @@ async function cleanBackgroundImage(type: 'front' | 'back') {
     ? (frontFile.value || frontPreview.value || selectedProduct.value.photo_front_url) 
     : (backFile.value || backPreview.value || selectedProduct.value.photo_back_url);
 
-  if (!currentSrc || (typeof currentSrc === 'string' && currentSrc.includes('placehold.co'))) return;
+  if (!currentSrc || (typeof currentSrc === 'string' && currentSrc.includes('/placeholders/'))) return;
 
   const cleaningProp = type === 'front' ? cleaningFront : cleaningBack;
   cleaningProp.value = true;
@@ -1863,7 +1863,7 @@ async function rotateImage(type: 'front' | 'back') {
     ? (frontPreview.value || selectedProduct.value.photo_front_url) 
     : (backPreview.value || selectedProduct.value.photo_back_url);
     
-  if (!src || src.includes('placehold.co')) return;
+  if (!src || src.includes('/placeholders/')) return;
 
   const rotatingProp = type === 'front' ? rotatingFront : rotatingBack;
   rotatingProp.value = true;

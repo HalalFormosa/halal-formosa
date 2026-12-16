@@ -909,7 +909,7 @@
                             fill="clear"
                             size="small"
                             color="carrot"
-                            @click.stop="sharePlace({ name: visibleMapLocations[0].name, type: visibleMapLocations[0].type, imageUrl: visibleMapLocations[0].image || 'https://placehold.co/200x100', lat: visibleMapLocations[0].position.lat, lng: visibleMapLocations[0].position.lng })"
+                            @click.stop="sharePlace({ name: visibleMapLocations[0].name, type: visibleMapLocations[0].type, imageUrl: visibleMapLocations[0].image || '/placeholders/place.svg', lat: visibleMapLocations[0].position.lat, lng: visibleMapLocations[0].position.lng })"
                             class="icon-btn"
                           >
                             <ion-icon :icon="shareSocialOutline" />
@@ -1013,7 +1013,7 @@
                           fill="clear" 
                           size="small" 
                           color="carrot" 
-                          @click.stop="sharePlace({ name: place.name, type: place.type, imageUrl: place.image || 'https://placehold.co/200x100', lat: place.position.lat, lng: place.position.lng })"
+                          @click.stop="sharePlace({ name: place.name, type: place.type, imageUrl: place.image || '/placeholders/place.svg', lat: place.position.lat, lng: place.position.lng })"
                           class="icon-btn"
                         >
                           <ion-icon :icon="shareSocialOutline" />
@@ -1338,7 +1338,7 @@ const MAP_ID = 'a40f1ec0ad0afbbb12694f19'
 // See the renderingType note in initMap() before changing this.
 const USE_VECTOR_MAP = true
 const DEFAULT_CENTER: LatLng = EXPLORE_DEFAULT_CENTER
-const PLACEHOLDER = 'https://placehold.co/200x100'
+const PLACEHOLDER = '/placeholders/place.svg'
 
 // Partner cards usually carry a wide banner/logo. Cropping it to the 100px
 // thumbnail cuts the logo off, so those cards show the whole image on a
@@ -2757,7 +2757,7 @@ const buildInfoHtml = (p: Place) => {
   return `
     <div style="max-width: 200px; padding: 4px; ${textColorStyle}">
       <img
-        src="${p.image || 'https://placehold.co/120x80'}"
+        src="${p.image || '/placeholders/place.svg'}"
         alt="${p.name}"
         style="
           width: 100%;
@@ -2766,7 +2766,7 @@ const buildInfoHtml = (p: Place) => {
           border-radius: 6px;
           margin-bottom: 6px;
         "
-        onerror="this.src='https://placehold.co/120x80';"
+        onerror="this.src='/placeholders/place.svg';"
       />
 
       <strong style="display:block; font-size:14px; margin-bottom:4px; line-height: 1.3; ${textColorStyle}">
@@ -3561,7 +3561,7 @@ const bindInfoWindowActions = (place: Place) => {
     sharePlace({
       name: place.name,
       type: place.type,
-      imageUrl: place.image || 'https://placehold.co/200x100',
+      imageUrl: place.image || '/placeholders/place.svg',
       lat: place.position.lat,
       lng: place.position.lng
     })

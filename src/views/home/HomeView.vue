@@ -305,7 +305,7 @@
               <!-- Inner Content Crossfade -->
               <Transition name="featured-content-fade">
                 <div :key="featuredProduct.barcode" class="featured-inner-content">
-                  <img v-visible-src="productThumbUrl(featuredProduct.image) || 'https://placehold.co/200x200'" :alt="$t('home.altProduct')" class="discover-img" @error="onProductImageError" />
+                  <img v-visible-src="productThumbUrl(featuredProduct.image) || '/placeholders/product.svg'" :alt="$t('home.altProduct')" class="discover-img" @error="onProductImageError" />
                   <ion-label class="discover-label">
                     <div class="name-row">
                       <h3 class="discover-name">
@@ -358,7 +358,7 @@
               <!-- Shine Effect (Gold ONLY) -->
               <div v-if="['gold', 'silver'].includes(String(p.partner_tier || '').toLowerCase())" class="premium-flare"></div>
 
-              <img v-visible-src="productThumbUrl(p.image) || 'https://placehold.co/200x200'" :alt="$t('home.altProduct')" class="discover-img" @error="onProductImageError" />
+              <img v-visible-src="productThumbUrl(p.image) || '/placeholders/product.svg'" :alt="$t('home.altProduct')" class="discover-img" @error="onProductImageError" />
               <ion-label class="discover-label">
                 <div class="name-row">
                   <h3 class="discover-name">
@@ -442,7 +442,7 @@
               <Transition name="featured-content-fade">
                 <div :key="featuredLocation.id" class="featured-inner-content">
                   <img
-                      v-visible-src="featuredLocation.image || 'https://placehold.co/200x200'"
+                      v-visible-src="featuredLocation.image || '/placeholders/place.svg'"
                       :alt="$t('home.altLocation')"
                       class="discover-img"
                   />
@@ -493,7 +493,7 @@
               <div v-if="['gold', 'silver'].includes(String(loc.partner_tier || '').toLowerCase())" class="premium-flare"></div>
 
               <img
-                  v-visible-src="loc.image || 'https://placehold.co/200x200'"
+                  v-visible-src="loc.image || '/placeholders/place.svg'"
                   :alt="$t('home.altLocation')"
                   class="discover-img"
               />
@@ -562,7 +562,7 @@
               </div>
               <div v-if="['gold', 'silver'].includes(String(trip.provider?.partner_tier || '').toLowerCase())" class="premium-flare"></div>
 
-              <img v-visible-src="trip.cover_url || 'https://placehold.co/400x250?text=Trip'" class="discover-img" alt="trip" />
+              <img v-visible-src="trip.cover_url || '/placeholders/image.svg'" class="discover-img" alt="trip" />
               <ion-label class="discover-label">
                 <h3 class="discover-name">{{ localized(trip.title_zh, trip.title) }}</h3>
                 <p>{{ trip.duration }} • {{ trip.provider?.name }}</p>
@@ -606,7 +606,7 @@
                 button
                 @click="openMarketplaceProduct(p)"
             >
-              <img v-visible-src="(p.images && p.images[0]) || 'https://placehold.co/200x200?text=Product'" class="discover-img" alt="product" />
+              <img v-visible-src="(p.images && p.images[0]) || '/placeholders/product.svg'" class="discover-img" alt="product" />
               <ion-label class="discover-label">
                 <h3 class="discover-name">{{ localized(p.name_zh, p.name) }}</h3>
                 <p class="marketplace-price">{{ $t('store.twd') }}{{ p.price?.toLocaleString() }}</p>
@@ -688,7 +688,7 @@
                 @click="openNews(news)"
             >
               <img
-                  v-visible-src="news.cover || 'https://placehold.co/400x250?text=News'"
+                  v-visible-src="news.cover || '/placeholders/image.svg'"
                   class="discover-img"
                   :alt="$t('home.altNews')"
               />
@@ -924,7 +924,7 @@
               <div slot="start" class="leaderboard-avatar-cell" :style="getLeaderboardGlowStyle(user)" style="margin-right: 10px;">
                 <ion-avatar style="width: 36px; height: 36px; position: relative;" :style="getLeaderboardFrameStyle(user)">
                   <img
-                      :src="(user.public_profile || currentUser?.id === user.id) ? (user.public_profile ? (user.avatar_url || 'https://placehold.co/64x64/e5e7eb/374151') : (currentUser?.user_metadata?.avatar_url || 'https://placehold.co/64x64/e5e7eb/374151')) : `https://placehold.co/64x64/e5e7eb/374151?text=${$t('home.unknownAvatar')}`"
+                      :src="(user.public_profile || currentUser?.id === user.id) ? (user.public_profile ? (user.avatar_url || '/placeholders/person.svg') : (currentUser?.user_metadata?.avatar_url || '/placeholders/person.svg')) : '/placeholders/person.svg'"
                        :alt="$t('home.altAvatar')"
                        loading="lazy"/>
                   <span v-if="user.donor_type && user.donor_type.toLowerCase().includes('pro')" class="avatar-pro-badge" :title="$t('home.pro') || 'Pro'">
@@ -1001,7 +1001,7 @@
             <template v-if="selectedUser.public_profile || currentUser?.id === selectedUser.id">
               <div class="popover-cosmetic-wrapper" :style="getPopoverGlowStyle(selectedUser)">
                 <ion-avatar style="width:72px;height:72px;margin:0;" :style="getPopoverFrameStyle(selectedUser)">
-                  <img :src="(selectedUser.public_profile ? selectedUser.avatar_url : currentUser?.user_metadata?.avatar_url) || 'https://placehold.co/72px/e5e7eb/374151?text=?'"  :alt="$t('home.altAvatar')"/>
+                  <img :src="(selectedUser.public_profile ? selectedUser.avatar_url : currentUser?.user_metadata?.avatar_url) || '/placeholders/person.svg'"  :alt="$t('home.altAvatar')"/>
                 </ion-avatar>
               </div>
 
@@ -2062,7 +2062,7 @@ async function fetchRecentNews() {
     return data.map(n => ({
       id: n.id,
       title: n.title,
-      cover: n.header_image || 'https://placehold.co/400x250?text=News',
+      cover: n.header_image || '/placeholders/image.svg',
       created_at: n.created_at
     }))
   })
@@ -2669,7 +2669,7 @@ async function fetchHomePartners() {
       partner_tier: b.partner_tier,
       logo:
           b.logo_url ||
-          `https://placehold.co/300x300?text=${encodeURIComponent(b.name)}`,
+          '/placeholders/image.svg',
       _weight: tierWeights[(b.partner_tier || '').toLowerCase()] || 0
     }))
 

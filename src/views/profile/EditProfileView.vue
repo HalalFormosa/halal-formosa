@@ -673,7 +673,7 @@ const showCountryModal = ref(false);
 const searchQuery = ref("");
 const selectedCountry = ref<Country | null>(null);
 const loadingProfile = ref(true);
-const DEFAULT_AVATAR_PLACEHOLDER = "https://placehold.co/150x150/e0e0e0/666666.png?text=No+Avatar";
+const DEFAULT_AVATAR_PLACEHOLDER = "/placeholders/person.svg";
 
 /* Where to go after first-run setup. The router guard sends a new user here with
  * ?redirect=<where they were going> (usually /scan after tapping Scan on Home), so

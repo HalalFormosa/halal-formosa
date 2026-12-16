@@ -29,7 +29,7 @@
             <div class="mock-popover-card" :style="getShowcaseContentStyle()" :class="{ 'is-light-bg': isBackgroundLight(previewCosmetics['background']) }">
               <div class="popover-cosmetic-wrapper" :style="getShowcaseGlowStyle()">
                 <ion-avatar style="width:72px;height:72px;margin:0;" :style="getShowcaseFrameStyle()">
-                  <img :src="userAvatar || 'https://placehold.co/72px?text=U'" />
+                  <img :src="userAvatar || '/placeholders/person.svg'" />
                 </ion-avatar>
               </div>
 
@@ -139,7 +139,7 @@
               <div :style="getCardAvatarCellStyle(item)">
                 <div :style="getCardAvatarImgStyle(item)">
                   <img
-                    :src="userAvatar || 'https://placehold.co/40x40?text=U'"
+                    :src="userAvatar || '/placeholders/person.svg'"
                     class="mock-avatar-img"
                     loading="lazy"
                   />

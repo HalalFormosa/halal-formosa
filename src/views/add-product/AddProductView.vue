@@ -1387,7 +1387,7 @@ async function cleanBackgroundImage(type: 'front' | 'back') {
   const cleaningProp = type === 'front' ? cleaningFront : cleaningBack;
 
   const currentSrc = fileRef.value || previewRef.value;
-  if (!currentSrc || (typeof currentSrc === 'string' && currentSrc.includes('placehold.co'))) return;
+  if (!currentSrc || (typeof currentSrc === 'string' && currentSrc.includes('/placeholders/'))) return;
 
   cleaningProp.value = true;
 
@@ -1418,7 +1418,7 @@ async function rotateImage(type: 'front' | 'back') {
   const rotatingProp = type === 'front' ? rotatingFront : rotatingBack;
 
   const src = previewRef.value;
-  if (!src || src.includes('placehold.co')) return;
+  if (!src || src.includes('/placeholders/')) return;
 
   rotatingProp.value = true;
 

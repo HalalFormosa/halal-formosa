@@ -14,7 +14,7 @@
         :class="{ 'is-logo': item.kind === 'partner' }"
         loading="lazy"
         decoding="async"
-        :src="item.image || `https://placehold.co/600x600?text=${encodeURIComponent(item.title)}`"
+        :src="item.image || '/placeholders/image.svg'"
         :alt="item.title"
     />
     <div class="ad-reel-scrim-top" aria-hidden="true"></div>
@@ -63,7 +63,7 @@
         <img
             loading="lazy"
             decoding="async"
-            :src="item.image || `https://placehold.co/300x300?text=${encodeURIComponent(item.title)}`"
+            :src="item.image || '/placeholders/image.svg'"
             :alt="item.title"
         />
       </div>
@@ -107,7 +107,7 @@
       <img
           loading="lazy"
           decoding="async"
-          :src="item.image || `https://placehold.co/300x300?text=${encodeURIComponent(item.title)}`"
+          :src="item.image || '/placeholders/image.svg'"
           :alt="item.title"
       />
       <div :class="['grid-tier-badge', item.tier]">
@@ -138,7 +138,7 @@
       <div class="card-image-section" :class="{ 'is-logo': item.kind === 'partner' }">
         <img
             loading="lazy"
-            :src="item.image || `https://placehold.co/300x300?text=${encodeURIComponent(item.title)}`"
+            :src="item.image || '/placeholders/image.svg'"
             :alt="item.title"
         />
         <div class="floating-tier-badge">
@@ -180,7 +180,7 @@
     <div :class="['trip-cover-wrap', { 'trip-cover-wrap--logo': item.kind === 'partner' }]">
       <img
           loading="lazy"
-          :src="item.image || `https://placehold.co/600x380?text=${encodeURIComponent(item.title)}`"
+          :src="item.image || '/placeholders/image.svg'"
           :alt="item.title"
           class="trip-cover"
       />
@@ -220,7 +220,7 @@
     <div class="product-image-wrapper">
       <img
           loading="lazy"
-          :src="item.image || `https://placehold.co/300x300?text=${encodeURIComponent(item.title)}`"
+          :src="item.image || '/placeholders/image.svg'"
           :alt="item.title"
           class="product-image"
       />

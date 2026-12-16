@@ -207,7 +207,7 @@
               </ion-button>
 
               <div class="item-img-wrapper">
-                <img :src="saved.products.photo_front_url || 'https://via.placeholder.com/80.webp'" alt="Product Image" />
+                <img :src="saved.products.photo_front_url || '/placeholders/product.svg'" alt="Product Image" />
               </div>
               <div class="item-info">
                 <span class="folder-name">{{ saved.products.name }}</span>
@@ -231,7 +231,7 @@
           <ion-list v-else style="background: transparent;">
             <ion-item v-for="saved in activeFolder.saved_items" :key="saved.id" button @click="goToItem(saved.products.barcode, saved.products)" style="margin-bottom: 8px; --border-radius: 8px; --background: var(--ion-color-light);" lines="none">
               <ion-thumbnail slot="start" style="border-radius: 8px; overflow: hidden;">
-                <img :src="saved.products.photo_front_url || 'https://via.placeholder.com/80.webp'" alt="Product Image" style="width: 100%; height: 100%; object-fit: cover;" />
+                <img :src="saved.products.photo_front_url || '/placeholders/product.svg'" alt="Product Image" style="width: 100%; height: 100%; object-fit: cover;" />
               </ion-thumbnail>
               <ion-label>
                 <h3 style="font-weight: 600;">{{ saved.products.name }}</h3>

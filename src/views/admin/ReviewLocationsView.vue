@@ -123,7 +123,7 @@
             <!-- 👤 Uploader Attribution -->
             <ion-item lines="none" class="uploader-info ion-margin-bottom">
               <ion-avatar slot="start">
-                <img :src="selectedLocation.uploader?.avatar_url || 'https://placehold.co/100x100?text=👤'" @error="handleImgError" />
+                <img :src="selectedLocation.uploader?.avatar_url || '/placeholders/person.svg'" @error="handleImgError" />
               </ion-avatar>
               <ion-label>
                 <p style="font-size: 12px; margin-bottom: 2px;">{{ $t('review.uploadedBy') }}</p>
@@ -294,7 +294,7 @@
                 <ion-label><strong>{{ $t('admin.locationImage') }}</strong></ion-label>
                 <div class="img-preview-container ion-margin-top">
                   <div class="img-preview-box">
-                    <img :src="imagePreviewUrl || 'https://placehold.co/300x200?text=No+Image'" />
+                    <img :src="imagePreviewUrl || '/placeholders/place.svg'" />
                   </div>
                   <div class="img-controls">
                     <ion-button size="small" fill="clear" @click="takePicture">
@@ -402,7 +402,7 @@ function handleImgError(ev: Event) {
   const target = ev.target as HTMLImageElement | null
   if (target) {
     target.onerror = null
-    target.src = 'https://placehold.co/100x100?text=👤'
+    target.src = '/placeholders/person.svg'
   }
 }
 

@@ -175,7 +175,7 @@ async function fetchNewsBatch() {
       id: item.id,
       title: truncateText(item.title, 12),
       summary: generateSummary(item.content, item.title, 20),
-      thumbnail: item.header_image || 'https://placehold.co/600x400',
+      thumbnail: item.header_image || '/placeholders/image.svg',
       created_at: item.created_at
     }));
 

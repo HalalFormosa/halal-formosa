@@ -9,7 +9,7 @@
       <div class="house-ad-image-section" :class="{ 'is-logo': item.kind === 'partner' }">
         <img
             loading="lazy"
-            :src="item.image || `https://placehold.co/300x300?text=${encodeURIComponent(item.title)}`"
+            :src="item.image || '/placeholders/image.svg'"
             :alt="item.title"
         />
       </div>

@@ -81,7 +81,7 @@
           <div slot="start" class="leaderboard-avatar-cell" :style="getLeaderboardGlowStyle(user)" style="margin-right: 10px;">
             <ion-avatar style="width: 36px; height: 36px; position: relative;" :style="getLeaderboardFrameStyle(user)">
               <img
-                :src="(user.public_profile || currentUser?.id === user.id) ? (user.public_profile ? (user.avatar_url || 'https://placehold.co/64x64/e5e7eb/374151') : (currentUser?.user_metadata?.avatar_url || 'https://placehold.co/64x64/e5e7eb/374151')) : `https://placehold.co/64x64/e5e7eb/374151?text=${$t('home.unknownAvatar')}`"
+                :src="(user.public_profile || currentUser?.id === user.id) ? (user.public_profile ? (user.avatar_url || '/placeholders/person.svg') : (currentUser?.user_metadata?.avatar_url || '/placeholders/person.svg')) : '/placeholders/person.svg'"
                 :alt="$t('home.altAvatar')"
                 loading="lazy"
                 @error="handleImgError"
@@ -205,7 +205,7 @@
             <template v-if="selectedUser.public_profile || currentUser?.id === selectedUser.id">
               <div class="popover-cosmetic-wrapper" :style="getPopoverGlowStyle(selectedUser)">
                 <ion-avatar style="width:72px;height:72px;margin:0;" :style="getPopoverFrameStyle(selectedUser)">
-                  <img :src="(selectedUser.public_profile ? selectedUser.avatar_url : currentUser?.user_metadata?.avatar_url) || 'https://placehold.co/72px/e5e7eb/374151?text=?'" :alt="$t('home.altAvatar')" @error="handleImgError"/>
+                  <img :src="(selectedUser.public_profile ? selectedUser.avatar_url : currentUser?.user_metadata?.avatar_url) || '/placeholders/person.svg'" :alt="$t('home.altAvatar')" @error="handleImgError"/>
                 </ion-avatar>
               </div>
 
@@ -369,7 +369,7 @@ function getDisplayRank(user: any, index: number): number {
 }
 
 function handleImgError(ev: Event) {
-  (ev.target as HTMLImageElement).src = 'https://placehold.co/64x64?text=👤'
+  (ev.target as HTMLImageElement).src = '/placeholders/person.svg'
 }
 
 async function resolveRanks(usersList: any[]) {
@@ -440,7 +440,7 @@ async function fetchUsersPage(isAppend = false) {
         return {
           ...u,
           display_name: u.public_profile ? u.display_name : getThemedAnonymousName(u.id, absRank || 1),
-          avatar_url: u.public_profile ? u.avatar_url : 'https://placehold.co/64x64',
+          avatar_url: u.public_profile ? u.avatar_url : '/placeholders/person.svg',
           rank: absRank,
           total_points: u.total_points ?? u.points
         }
@@ -551,7 +551,7 @@ async function fetchUsersUpToPage(targetPage: number) {
       return {
         ...u,
         display_name: u.public_profile ? u.display_name : getThemedAnonymousName(u.id, absRank || 1),
-        avatar_url: u.public_profile ? u.avatar_url : 'https://placehold.co/64x64',
+        avatar_url: u.public_profile ? u.avatar_url : '/placeholders/person.svg',
         rank: absRank,
         total_points: u.total_points ?? u.points
       }

@@ -646,7 +646,7 @@
       </ion-header>
       <ion-content>
         <div class="pv-hero">
-          <img :src="heroImage || 'https://placehold.co/600x300?text=No+Image'" />
+          <img :src="heroImage || '/placeholders/place.svg'" />
         </div>
         <div class="pv-body">
           <h1 class="pv-name">{{ info.name || '—' }}</h1>

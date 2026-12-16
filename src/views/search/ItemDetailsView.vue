@@ -436,7 +436,7 @@
                   <div v-if="p.partner_tier === 'Gold' || p.partner_tier === 'Silver'" class="premium-flare"></div>
 
                   <img
-                      :src="p.photo_front_url || 'https://placehold.co/200x200'"
+                      :src="p.photo_front_url || '/placeholders/product.svg'"
                       alt="product"
                       class="discover-img"
                   />

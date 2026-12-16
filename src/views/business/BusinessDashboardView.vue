@@ -33,7 +33,7 @@
               >
                 <div class="biz-card-inner">
                   <div class="biz-thumb">
-                    <img :src="claim.locations?.image || 'https://placehold.co/120x120?text=%20'" />
+                    <img :src="claim.locations?.image || '/placeholders/place.svg'" />
                   </div>
                   <div class="biz-info">
                     <div class="biz-title-row">
@@ -66,7 +66,7 @@
               <ion-card v-for="pp in partnerPages" :key="pp.id" class="biz-card" button @click="router.push(`/partner/${pp.id}`)">
                 <div class="biz-card-inner">
                   <div class="biz-thumb">
-                    <img :src="pp.logo_url || 'https://placehold.co/120x120?text=%20'" />
+                    <img :src="pp.logo_url || '/placeholders/image.svg'" />
                   </div>
                   <div class="biz-info">
                     <div class="biz-title-row"><h2>{{ pp.name }}</h2></div>
@@ -96,7 +96,7 @@
             >
               <div class="biz-card-inner">
                 <div class="biz-thumb">
-                  <img :src="loc.image || 'https://placehold.co/120x120?text=%20'" />
+                  <img :src="loc.image || '/placeholders/place.svg'" />
                 </div>
                 <div class="biz-info">
                   <div class="biz-title-row">

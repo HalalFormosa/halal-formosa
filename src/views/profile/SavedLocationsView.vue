@@ -196,7 +196,7 @@
                 </ion-button>
 
                 <div class="location-img-wrapper">
-                  <img :src="saved.locations?.image || 'https://via.placeholder.com/80.webp'" alt="Location Image" />
+                  <img :src="saved.locations?.image || '/placeholders/place.svg'" alt="Location Image" />
                 </div>
                 <div class="location-info">
                   <span class="location-name">{{ saved.locations?.name || 'Unknown Location' }}</span>
@@ -223,7 +223,7 @@
                 lines="none"
               >
                 <ion-thumbnail slot="start" class="location-thumbnail">
-                  <img :src="saved.locations?.image || 'https://via.placeholder.com/80.webp'" alt="Location Image" />
+                  <img :src="saved.locations?.image || '/placeholders/place.svg'" alt="Location Image" />
                 </ion-thumbnail>
                 <ion-label>
                   <h3 class="location-list-name">{{ saved.locations?.name || 'Unknown Location' }}</h3>

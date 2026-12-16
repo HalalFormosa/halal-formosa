@@ -38,7 +38,7 @@ export function blobToBase64(file: Blob): Promise<string> {
     })
 }
 
-const PLACEHOLDER_IMAGE = 'https://via.placeholder.com/150x150.webp?text=No+Photo'
+const PLACEHOLDER_IMAGE = '/placeholders/product.svg'
 
 // Flip to true only once every existing product has a front_thumb.jpg (all 2,107 did as of
 // 2026-10-27, and new uploads create one), otherwise a product without one would show a broken
