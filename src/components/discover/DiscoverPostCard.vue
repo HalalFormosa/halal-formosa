@@ -30,20 +30,23 @@
       </template>
     </div>
 
+    <header class="post-head">
+    <div class="byline">
+      <div class="store-avatar" aria-hidden="true">
+        <img v-if="storeLogo && !storeLogoFailed" :src="storeLogo" :alt="post.storeNames[0] || ''" class="store-avatar-img" @error="storeLogoFailed = true" />
+        <span v-else>{{ storeInitials }}</span>
+      </div>
+      <div class="byline-text">
+        <button v-if="post.storeNames[0]" type="button" class="by-store" @click.stop="emit('store', post.storeNames[0])">@{{ post.storeNames[0] }}</button>
+        <span v-else class="by-store plain">{{ categoryLabel }}</span>
+        <button v-if="post.contributorName" type="button" class="by-user" @click.stop="emit('contributor', post)">{{ post.contributorName }}</button>
+        <span class="by-meta"><template v-if="post.storeNames[0] && categoryLabel">{{ categoryLabel }} · </template>{{ ago }}</span>
+      </div>
+    </div>
+    </header>
+
     <div class="post-bottom">
       <div class="post-info">
-        <div class="byline">
-          <div class="store-avatar" aria-hidden="true">
-            <img v-if="storeLogo && !storeLogoFailed" :src="storeLogo" :alt="post.storeNames[0] || ''" class="store-avatar-img" @error="storeLogoFailed = true" />
-            <span v-else>{{ storeInitials }}</span>
-          </div>
-          <div class="byline-text">
-            <button v-if="post.storeNames[0]" type="button" class="by-store" @click.stop="emit('store', post.storeNames[0])">@{{ post.storeNames[0] }}</button>
-            <span v-else class="by-store plain">{{ categoryLabel }}</span>
-            <button v-if="post.contributorName" type="button" class="by-user" @click.stop="emit('contributor', post)">{{ post.contributorName }}</button>
-            <span class="by-meta"><template v-if="post.storeNames[0] && categoryLabel">{{ categoryLabel }} · </template>{{ ago }}</span>
-          </div>
-        </div>
         <button type="button" class="verdict-pill" :class="verdictClass" :aria-label="t('discover.post.onlyStatus', { status: t('search.status.' + post.status) })" @click.stop="emit('status', post.status)">
           <component :is="verdictIcon" :size="20" aria-hidden="true" />
           <span>{{ t('search.status.' + post.status) }}</span>
@@ -178,13 +181,12 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .post-card.playing .slide img { animation: drift 9s ease-in-out infinite alternate; transform-origin: 50% 55%; will-change: transform; }
 @keyframes drift { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.06) translate3d(-1.2%, -1%, 0); } }
 @media (prefers-reduced-motion: reduce) { .post-card.playing .slide img { animation: none; } }
-.dots { position: absolute; top: 56px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; pointer-events: none; z-index: 2; }
+.dots { position: absolute; top: 70px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; pointer-events: none; z-index: 2; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); }
 .dot.on { background: #fff; }
-.scrim-top { position: absolute; inset: 0 0 auto 0; height: 110px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.58), transparent); pointer-events: none; }
+.scrim-top { position: absolute; inset: 0 0 auto 0; height: 130px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.58), transparent); pointer-events: none; }
 .scrim-bottom { position: absolute; inset: auto 0 0 0; height: 220px; background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.35) 55%, transparent); pointer-events: none; }
 
-.post-head { position: absolute; top: 12px; left: 12px; right: 92px; display: flex; align-items: center; gap: 9px; pointer-events: none; z-index: 2; }
 .store-avatar { width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.45); color: #111; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; overflow: hidden; }
 .store-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .head-text { display: flex; flex-direction: column; min-width: 0; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
@@ -194,23 +196,25 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .post-bottom { position: absolute; left: 14px; right: 12px; bottom: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; z-index: 2; pointer-events: none; }
 .post-info { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 
-.byline { display: flex; align-items: center; gap: 9px; pointer-events: auto; max-width: 100%; }
-.byline-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+.post-head { position: absolute; top: 12px; left: 12px; right: 96px; z-index: 2; pointer-events: none; }
+.byline { display: flex; align-items: center; gap: 12px; pointer-events: auto; max-width: 100%; }
+.byline .store-avatar { width: 42px; height: 42px; font-size: 12px; }
+.byline-text { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
 .by-store, .by-user { padding: 0; border: 0; background: none; font: inherit; color: #fff; text-align: left; cursor: pointer; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.by-store { font-size: 14px; font-weight: 800; }
+.by-store { font-size: 15px; font-weight: 800; line-height: 1.2; }
 .by-store.plain { cursor: default; }
-.by-user { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.92); }
-.by-meta { font-size: 11px; color: rgba(255, 255, 255, 0.75); white-space: nowrap; }
+.by-user { font-size: 13px; font-weight: 600; line-height: 1.2; color: rgba(255, 255, 255, 0.95); }
+.by-meta { font-size: 11.5px; line-height: 1.2; color: rgba(255, 255, 255, 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .verdict-pill { pointer-events: auto; border: 0; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28); }
 .verdict-pill.halal { background: var(--ion-color-success); }
 .verdict-pill.muslim-friendly { background: var(--ion-color-primary); }
 .verdict-pill.syubhah { background: var(--ion-color-warning); color: var(--ion-color-warning-contrast, #000); }
 .verdict-pill.haram { background: var(--ion-color-danger); }
-.tier-badge { position: absolute; right: 12px; top: 54px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff; z-index: 2; }
+.tier-badge { position: absolute; right: 12px; top: 56px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff; z-index: 2; }
 .tier-badge.gold { background: linear-gradient(135deg, #facc15, #ca8a04); color: #000; }
 .tier-badge.silver { background: linear-gradient(135deg, #cbd5e1, #64748b); }
 .tier-badge.bronze { background: linear-gradient(135deg, #d97706, #78350f); }
-.post-hint { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); background: rgba(20, 20, 20, 0.72); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; white-space: nowrap; z-index: 2; }
+.post-hint { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); background: rgba(20, 20, 20, 0.72); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; white-space: nowrap; z-index: 2; }
 
 .burst { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; fill: var(--ion-color-carrot); stroke: #fff; stroke-width: 1; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.18)); pointer-events: none; animation: burst 800ms ease-out forwards; }
 .burst-ring { position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; border: 4px solid var(--ion-color-carrot); box-sizing: border-box; pointer-events: none; animation: ring 600ms ease-out forwards; }
