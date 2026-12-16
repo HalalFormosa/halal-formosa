@@ -52,6 +52,7 @@
           <button v-for="p in posts" :key="p.id" type="button" class="tile" :aria-label="p.name" @click="router.push(`/item/${p.barcode}`)">
             <img :src="getOptimizedImageUrl(p.photoFrontUrl, 500, 500, 'contain')" :alt="p.name" loading="lazy" decoding="async" @error="onProductImageError" />
             <span class="pill" :class="p.status.toLowerCase()">{{ t('search.status.' + p.status) }}</span>
+            <span class="views" :aria-label="t('discover.contributor.views')"><ion-icon :icon="eyeOutline" aria-hidden="true" />{{ n(p.viewCount) }}</span>
             <span class="name">{{ p.name }}</span>
           </button>
         </div>
@@ -145,6 +146,7 @@ h1 { margin: 12px 0 0; font-size: 15px; font-weight: 800; }
 .tile { position: relative; aspect-ratio: 1; padding: 0; border: 0; background: #111; overflow: hidden; cursor: pointer; }
 .tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .name { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 5px; font-size: 11px; font-weight: 600; color: #fff; text-align: left; background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.views { position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.1; color: #fff; background: rgba(0, 0, 0, 0.55); }
 .pill { position: absolute; top: 6px; left: 6px; max-width: calc(100% - 12px); padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; line-height: 1.1; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
 .pill.halal { background: var(--ion-color-success); }
 .pill.muslim-friendly { background: var(--ion-color-primary); }
