@@ -31,6 +31,8 @@
             <ion-icon :icon="kindIcon" />
             {{ providerLabel }}
           </span>
+          <!-- Pro has no ads: a tap here opens the Pro paywall -->
+          <button v-if="!isDonor" type="button" class="house-ad-remove" @click.stop="onRemoveAds">{{ $t('home.removeAds') }}</button>
         </div>
       </div>
     </div>
@@ -71,6 +73,8 @@ import {
   type HouseAdKind,
 } from '@/composables/useHouseAds'
 import { ActivityLogService } from '@/services/ActivityLogService'
+import { presentProPaywall } from '@/utils/proPaywall'
+import { isDonor } from '@/composables/useSubscriptionStatus'
 import { supabase } from '@/plugins/supabaseClient'
 
 // 'banner': flush edge-to-edge, sized to match the real ad slot exactly
@@ -215,6 +219,10 @@ onUnmounted(() => {
   if (tickInterval) clearInterval(tickInterval)
   document.removeEventListener('visibilitychange', onVisibilityChange)
 })
+
+function onRemoveAds() {
+  void presentProPaywall('remove_ads_banner')
+}
 </script>
 
 <style scoped>
@@ -338,6 +346,21 @@ onUnmounted(() => {
 }
 .house-ad-sponsored ion-icon {
   font-size: 9px;
+}
+
+.house-ad-remove {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1px solid rgba(var(--ion-color-carrot-rgb, 237, 137, 46), 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ion-color-carrot);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 .house-ad-info-bottom {
