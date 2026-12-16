@@ -109,7 +109,7 @@
           <!-- Premium Flare for Gold/Silver -->
           <div v-if="['gold', 'silver'].includes(String(place?.partner_tier || '').toLowerCase())" class="premium-flare"></div>
 
-          <div class="ion-padding" style="position: relative; z-index: 2;">
+          <div class="ion-padding place-sections">
             <div class="title-row">
               <h2 class="product-title">{{ place?.name }}</h2>
               <div v-if="place?.partner_tier" class="premium-badge-wrapper">
@@ -120,9 +120,13 @@
               </div>
             </div>
 
+            <!-- Type, open now, partner or owner badge: one line that wraps -->
             <div class="status-action-row">
               <ion-chip v-if="place?.type" color="carrot" class="capitalize">{{ place.type }}</ion-chip>
               <ion-skeleton-text v-else animated class="skeleton-type-chip" />
+              <span v-if="detailsReady && place.opening_hours" class="open-status-badge" :class="{ open: isOpenNow, closed: !isOpenNow }">
+                {{ isOpenNow ? $t('explore.details.openNow') : $t('explore.details.closedNow') }}
+              </span>
               <div v-if="place?.partner_tier" class="official-verified-tag">
                 <ion-icon :icon="shieldCheckmarkOutline" />
                 <span>{{ $t('explore.details.officialPartner') }}</span>
@@ -134,28 +138,22 @@
             </div>
 
             <!-- ⭐ Ratings Header Row -->
-            <div v-if="!ratingKnown" class="rating-header-row ion-margin-top ion-margin-bottom">
+            <div v-if="!ratingKnown" class="rating-header-row">
               <ion-skeleton-text animated class="skeleton-rating-line" />
             </div>
-            <div v-else-if="place?.review_count && place.review_count > 0" class="rating-header-row ion-margin-top ion-margin-bottom" @click="scrollToReviews">
+            <div v-else-if="place?.review_count && place.review_count > 0" class="rating-header-row" @click="scrollToReviews">
               <span class="rating-stars" v-html="renderStars(place.avg_rating || 0)"></span>
               <span class="rating-value">{{ (place.avg_rating || 0).toFixed(1) }}</span>
               <span class="rating-count">{{ $t('store.ratingCount', { count: place.review_count }) }}</span>
             </div>
-            <div v-else-if="isReviewableType" class="rating-header-row ion-margin-top ion-margin-bottom no-ratings" :class="{ 'disabled-click': isOwner }" @click="!isOwner && openFacilityReview()">
+            <div v-else-if="isReviewableType" class="rating-header-row no-ratings" :class="{ 'disabled-click': isOwner }" @click="!isOwner && openFacilityReview()">
               <span class="rating-stars">☆☆☆☆☆</span>
               <span class="rating-count">{{ $t('facilityReview.noReviewsYet') || 'No reviews yet' }}</span>
             </div>
 
-            <!-- Everything below needs the full row; until it arrives (opened from a card) show placeholders -->
+            <!-- Order below: how to reach it, is it suitable, what is on, what it offers, when and where, what people say.
+                 Everything from here needs the full row; until it arrives (opened from a card) show placeholders -->
             <template v-if="detailsReady">
-            <!-- Open/closed at a glance -->
-            <div v-if="place.opening_hours" class="open-status-line">
-              <span class="open-status-badge" :class="{ open: isOpenNow, closed: !isOpenNow }">
-                {{ isOpenNow ? $t('explore.details.openNow') : $t('explore.details.closedNow') }}
-              </span>
-            </div>
-
             <!-- Verified owner attribution -->
             <p v-if="place?.is_claimed && ownerName" class="owned-by-line">
               <ion-icon :icon="checkmarkCircle" />
@@ -203,11 +201,73 @@
               </button>
             </div>
 
+            <!-- ⚠️ Combined Muslim-friendly Disclaimer Banner -->
+            <div
+                v-if="isMuslimFriendly"
+                class="muslim-friendly-disclaimer-card animate__animated animate__fadeIn"
+                :class="{ 'clickable': !!place.description }"
+                @click="place.description ? scrollToDescription() : null"
+            >
+              <div class="disclaimer-content">
+                <ion-icon :icon="alertCircleOutline" class="disclaimer-icon" />
+                <div class="disclaimer-text">
+                  <strong>If in doubt:</strong> {{ combinedDisclaimer }}
+                </div>
+              </div>
+              <ion-icon v-if="place.description" :icon="chevronDown" class="disclaimer-arrow" />
+            </div>
+
+            <!-- 🕌 Muslim facilities: what the owner states and visitors report -->
+            <div v-if="combinedFacilities.length > 0" class="consensus-squares">
+              <div
+                v-for="fac in (showAllBadges ? combinedFacilities : combinedFacilities.slice(0, 3))"
+                :key="fac.code"
+                class="consensus-square"
+                :class="[fac.status, fac.source === 'owner' ? 'owner-source' : 'visitor-source']"
+                @click="fac.source === 'owner' ? showVerifiedToast() : null"
+              >
+                <span class="square-icon">{{ fac.icon }}</span>
+                <span class="square-label">{{ fac.customLabel || getShortLabel(fac.code) }}</span>
+                <!-- Verified owner checkmark icon -->
+                <ion-icon v-if="fac.source === 'owner'" :icon="checkmarkCircle" class="owner-verified-icon" />
+              </div>
+              <div
+                v-if="!showAllBadges && combinedFacilities.length > 3"
+                class="consensus-square more-square"
+                @click="showAllBadges = true"
+              >
+                <span class="square-label">+{{ combinedFacilities.length - 3 }} more</span>
+              </div>
+              <div
+                v-if="showAllBadges && combinedFacilities.length > 3"
+                class="consensus-square more-square"
+                @click="showAllBadges = false"
+              >
+                <span class="square-label">show less</span>
+              </div>
+            </div>
+
+            <!-- What is on here soon -->
+            <PlaceUpcomingEvents :location-id="place?.id" />
+
+            <!-- Partner-store discount codes (Pro perk) -->
+            <OfferCodeCard v-if="place?.id" :location-id="Number(place.id)" />
+
+            <!-- Promotions and Menu Action Buttons -->
+            <div v-if="activePromos.length > 0 || menuItems.length > 0" class="biz-actions-row ion-margin-vertical">
+              <ion-button v-if="activePromos.length > 0" fill="solid" color="carrot" class="action-sheet-btn" @click="showPromosModal = true">
+                <ion-icon :icon="sparkles" slot="start" />
+                {{ $t('business.tabs.promos') || 'Promotions' }}
+              </ion-button>
+              <ion-button v-if="menuItems.length > 0" fill="outline" color="carrot" class="action-sheet-btn" @click="showMenuModal = true">
+                <ion-icon :icon="restaurantOutline" slot="start" />
+                {{ $t('business.tabs.menu') || 'View Menu' }}
+              </ion-button>
+            </div>
+
             <!-- Order Via delivery apps -->
             <div v-if="place.foodpanda_url || place.ubereats_url" class="ion-margin-top ion-margin-bottom">
-              <p class="section-title">
-                <strong><small>{{ $t('explore.details.orderVia') }}</small></strong>
-              </p>
+              <h3 class="section-heading">{{ $t('explore.details.orderVia') }}</h3>
               <div class="order-via-row">
                 <div v-if="place.foodpanda_url" class="order-via-card">
                   <img
@@ -241,83 +301,40 @@
                 </div>
               </div>
             </div>
-            <!-- Partner-store discount codes (Pro perk) -->
-            <OfferCodeCard v-if="place?.id" :location-id="Number(place.id)" />
-
-            <!-- Promotions and Menu Action Buttons -->
-            <div v-if="activePromos.length > 0 || menuItems.length > 0" class="biz-actions-row ion-margin-vertical">
-              <ion-button v-if="activePromos.length > 0" fill="solid" color="carrot" class="action-sheet-btn" @click="showPromosModal = true">
-                <ion-icon :icon="sparkles" slot="start" />
-                {{ $t('business.tabs.promos') || 'Promotions' }}
-              </ion-button>
-              <ion-button v-if="menuItems.length > 0" fill="outline" color="carrot" class="action-sheet-btn" @click="showMenuModal = true">
-                <ion-icon :icon="restaurantOutline" slot="start" />
-                {{ $t('business.tabs.menu') || 'View Menu' }}
-              </ion-button>
-            </div>
-
-            <!-- ⚠️ Combined Muslim-friendly Disclaimer Banner -->
-            <div
-                v-if="isMuslimFriendly"
-                class="muslim-friendly-disclaimer-card animate__animated animate__fadeIn"
-                :class="{ 'clickable': !!place.description }"
-                @click="place.description ? scrollToDescription() : null"
-            >
-              <div class="disclaimer-content">
-                <ion-icon :icon="alertCircleOutline" class="disclaimer-icon" />
-                <div class="disclaimer-text">
-                  <strong>If in doubt:</strong> {{ combinedDisclaimer }}
-                </div>
-              </div>
-              <ion-icon v-if="place.description" :icon="chevronDown" class="disclaimer-arrow" />
-            </div>
 
             <!-- 📝 Description (+ hashtags live inside the same block) -->
-            <template v-if="place.description || place.tags?.length">
-              <ion-item lines="none" id="place-description-section">
-                <ion-icon :icon="documentTextOutline" slot="start" color="carrot"/>
-
-                <ion-label>
-                  <template v-if="place.description">
-                    <p class="text-sm text-gray-500">
-                      {{ isMuslimFriendly ? $t('explore.details.handlingDetails') : $t('search.details.description') }}
-                    </p>
-                    <p style="white-space: pre-line;">
-                     {{ place.description }}
-                    </p>
-                  </template>
-
-                  <!-- 🏷️ Location Tags -->
-                  <div v-if="place.tags?.length" class="hashtag-row in-description">
-                    <template v-if="showAllTags">
-                      <span v-for="tag in place.tags" :key="tag" class="location-hashtag">
-                        #{{ tag }}
-                      </span>
-                      <span class="location-hashtag-more" @click="showAllTags = false">
-                        less
-                      </span>
-                    </template>
-                    <template v-else>
-                      <span v-for="tag in place.tags.slice(0, 3)" :key="tag" class="location-hashtag">
-                        #{{ tag }}
-                      </span>
-                      <span v-if="place.tags.length > 3" class="location-hashtag-more" @click="showAllTags = true">
-                        ... more
-                      </span>
-                    </template>
-                  </div>
-                </ion-label>
-              </ion-item>
-            </template>
+            <div v-if="place.description || place.tags?.length" id="place-description-section" :class="{ 'info-card description-card': place.description }">
+              <template v-if="place.description">
+                <h3 class="section-heading">{{ isMuslimFriendly ? $t('explore.details.handlingDetails') : $t('search.details.description') }}</h3>
+                <p class="description-text">{{ place.description }}</p>
+              </template>
+              <!-- 🏷️ Location Tags -->
+              <div v-if="place.tags?.length" class="hashtag-row in-description">
+                <template v-if="showAllTags">
+                  <span v-for="tag in place.tags" :key="tag" class="location-hashtag">
+                    #{{ tag }}
+                  </span>
+                  <span class="location-hashtag-more" @click="showAllTags = false">
+                    less
+                  </span>
+                </template>
+                <template v-else>
+                  <span v-for="tag in place.tags.slice(0, 3)" :key="tag" class="location-hashtag">
+                    #{{ tag }}
+                  </span>
+                  <span v-if="place.tags.length > 3" class="location-hashtag-more" @click="showAllTags = true">
+                    ... more
+                  </span>
+                </template>
+              </div>
+            </div>
 
             <!-- Certified By (Gold Partner) -->
             <div
                 v-if="!loadingCertifications && certifications.length"
                 class="ion-margin-top"
             >
-              <p class="section-title">
-                <strong><small>{{ $t(certifications.every(c => c.partner.partner_type === 'halal_body') ? 'explore.details.certifiedBy' : 'explore.details.affiliatedWith') }}</small></strong>
-              </p>
+              <h3 class="section-heading">{{ $t(certifications.every(c => c.partner.partner_type === 'halal_body') ? 'explore.details.certifiedBy' : 'explore.details.affiliatedWith') }}</h3>
 
               <div
                   v-for="c in certifications"
@@ -366,6 +383,34 @@
               </div>
             </div>
 
+            <!-- 🕒 Opening Hours -->
+            <template v-if="place.opening_hours">
+              <div class="info-card hours-card ion-margin-top ion-margin-bottom">
+                <div class="info-card-header">
+                  <h3 class="section-heading">{{ $t('explore.details.openingHours') }}</h3>
+                </div>
+
+                <ion-list>
+                  <ion-item v-for="(value, day) in visibleOpeningHours" :key="day" :class="{ 'today-highlight': day === todayDayLabel }">
+                    <ion-label class="capitalize">{{ day }}</ion-label>
+                    <ion-label slot="end" class="ion-text-right">
+          <span v-if="value.active">
+            <template v-if="value.shifts && value.shifts.length > 1">
+              <span v-for="(s, i) in value.shifts" :key="i" style="display: block;">{{ s.open }} – {{ s.close }}</span>
+            </template>
+            <template v-else>{{ value.open }} – {{ value.close }}</template>
+          </span>
+                      <span v-else class="text-gray-400">{{ $t('common.closed') }}</span>
+                    </ion-label>
+                  </ion-item>
+                </ion-list>
+                <div v-if="Object.keys(formattedOpeningHours).length > 1" class="hours-toggle" @click="showAllHours = !showAllHours">
+                  {{ showAllHours ? $t('explore.details.hideHours') : $t('explore.details.allHours') }}
+                  <ion-icon :icon="showAllHours ? chevronUp : chevronDown" />
+                </div>
+              </div>
+            </template>
+
             <!-- 📍 Address + Map (grouped info card) -->
             <div class="info-card address-map-card ion-margin-vertical">
               <ion-item lines="none" class="info-card-item">
@@ -394,196 +439,127 @@
               </div>
             </div>
 
-            <!-- 🏪 "Are you the owner?" — only after repeat visits to an unclaimed place -->
-            <div v-if="showClaimHint" class="claim-hint-card">
-              <ion-icon :icon="storefrontOutline" class="claim-hint-icon" />
-              <div class="claim-hint-text">
-                <strong>{{ $t('business.claim.hintTitle') }}</strong>
-                <p>{{ $t('business.claim.hintBody') }}</p>
-                <ion-button size="small" fill="outline" color="carrot" @click="claimBusiness">
-                  {{ $t('business.claim.action') }}
-                </ion-button>
+            <!-- 📞 Contact Info & Price Range (Additional Details) -->
+            <div v-if="place.phone || place.instagram || place.facebook || place.tiktok || place.website || place.line_id || place.price_range">
+              <div class="collapsible-header" @click="showAdditionalDetails = !showAdditionalDetails">
+                <h3 class="section-heading">{{ $t('explore.details.additionalDetails') || 'Additional Details' }}</h3>
+                <ion-icon :icon="showAdditionalDetails ? chevronUp : chevronDown" class="collapsible-chevron" />
               </div>
-              <button type="button" class="claim-hint-close" :aria-label="$t('common.close')" @click="dismissClaimHint">
-                <ion-icon :icon="closeOutline" />
-              </button>
+
+              <div v-show="showAdditionalDetails" class="collapsible-content info-card">
+                <ion-item lines="none" v-if="place.phone">
+                  <ion-icon :icon="callOutline" slot="start" color="carrot"/>
+                  <ion-label>
+                    <p class="text-sm text-gray-500">{{ $t('common.phone') }}</p>
+                    <p>{{ place.phone }}</p>
+                  </ion-label>
+
+                  <ion-button
+                      fill="clear"
+                      color="carrot"
+                      @click="logCall"
+                      :href="`tel:${place.phone}`"
+                  >
+                    {{ $t('common.call') }}
+                  </ion-button>
+                </ion-item>
+
+                <ion-item lines="none" v-if="place.instagram">
+                  <ion-icon :icon="logoInstagram" slot="start" color="carrot"/>
+                  <ion-label>
+                    <p class="text-sm text-gray-500">{{ $t('common.instagram') }}</p>
+                    <p>@{{ place.instagram.replace('@', '') }}</p>
+                  </ion-label>
+                  <ion-button
+                      fill="clear"
+                      size="small"
+                      @click="logInstagram"
+                      :href="`https://instagram.com/${place.instagram.replace('@','')}`"
+                      target="_blank">
+                    {{ $t('common.open') }}
+                  </ion-button>
+                </ion-item>
+
+                <ion-item lines="none" v-if="place.facebook">
+                  <ion-icon :icon="logoFacebook" slot="start" color="carrot"/>
+                  <ion-label>
+                    <p class="text-sm text-gray-500">{{ $t('business.info.facebook') }}</p>
+                    <p>Facebook</p>
+                  </ion-label>
+                  <ion-button fill="clear" size="small" @click="logFacebook" :href="place.facebook" target="_blank">
+                    {{ $t('common.open') }}
+                  </ion-button>
+                </ion-item>
+
+                <ion-item lines="none" v-if="place.tiktok">
+                  <ion-icon :icon="logoTiktok" slot="start" color="carrot"/>
+                  <ion-label>
+                    <p class="text-sm text-gray-500">{{ $t('business.info.tiktok') }}</p>
+                    <p>@{{ place.tiktok.replace('@', '') }}</p>
+                  </ion-label>
+                  <ion-button fill="clear" size="small" @click="logTiktok" :href="`https://tiktok.com/@${place.tiktok.replace('@','')}`" target="_blank">
+                    {{ $t('common.open') }}
+                  </ion-button>
+                </ion-item>
+
+                <ion-item lines="none" v-if="place.website">
+                  <ion-icon :icon="globeOutline" slot="start" color="carrot"/>
+                  <ion-label>
+                    <p class="text-sm text-gray-500">{{ $t('business.info.website') }}</p>
+                    <p>{{ place.website.replace(/^https?:\/\//, '') }}</p>
+                  </ion-label>
+                  <ion-button fill="clear" size="small" @click="logWebsite" :href="place.website" target="_blank">
+                    {{ $t('common.open') }}
+                  </ion-button>
+                </ion-item>
+
+                <ion-item lines="none" v-if="place.line_id">
+                  <ion-icon :icon="chatboxEllipsesOutline" slot="start" color="carrot"/>
+                  <ion-label>
+                    <p class="text-sm text-gray-500">{{ $t('common.lineId') }}</p>
+                    <p>{{ place.line_id }}</p>
+                  </ion-label>
+
+                  <ion-button
+                      fill="clear"
+                      size="small"
+                      @click="logLine"
+                      :href="`line://ti/p/~${place.line_id}`">
+                    {{ $t('common.open') }}
+                  </ion-button>
+                </ion-item>
+
+                <!-- 💰 Price Range -->
+                <template v-if="place.price_range">
+                  <ion-item lines="none">
+                    <ion-icon :icon="cashOutline" slot="start" color="carrot"/>
+                    <ion-label>
+                      <p class="text-sm text-gray-500">{{ $t('explore.details.estimatedPrice') }}</p>
+                      <p>{{ place.price_range }}</p>
+                    </ion-label>
+                  </ion-item>
+                </template>
+              </div>
             </div>
 
-            <!-- ⭐ Additional Details -->
-            <div class="ion-margin-vertical">
-              <!-- 🕒 Opening Hours -->
-              <template v-if="place.opening_hours">
-                <div class="info-card hours-card ion-margin-top ion-margin-bottom">
-                  <div class="info-card-header">
-                    <h3 class="font-bold text-lg ion-no-margin">{{ $t('explore.details.openingHours') }}</h3>
-                    <div class="open-status-badge" :class="{ open: isOpenNow, closed: !isOpenNow }">
-                      {{ isOpenNow ? $t('explore.details.openNow') : $t('explore.details.closedNow') }}
-                    </div>
-                  </div>
-
-                  <ion-list>
-                    <ion-item v-for="(value, day) in visibleOpeningHours" :key="day" :class="{ 'today-highlight': day === todayDayLabel }">
-                      <ion-label class="capitalize">{{ day }}</ion-label>
-                      <ion-label slot="end" class="ion-text-right">
-            <span v-if="value.active">
-              <template v-if="value.shifts && value.shifts.length > 1">
-                <span v-for="(s, i) in value.shifts" :key="i" style="display: block;">{{ s.open }} – {{ s.close }}</span>
-              </template>
-              <template v-else>{{ value.open }} – {{ value.close }}</template>
-            </span>
-                        <span v-else class="text-gray-400">{{ $t('common.closed') }}</span>
-                      </ion-label>
-                    </ion-item>
-                  </ion-list>
-                  <div v-if="Object.keys(formattedOpeningHours).length > 1" class="hours-toggle" @click="showAllHours = !showAllHours">
-                    {{ showAllHours ? $t('explore.details.hideHours') : $t('explore.details.allHours') }}
-                    <ion-icon :icon="showAllHours ? chevronUp : chevronDown" />
-                  </div>
-                </div>
-              </template>
-
-              <!-- 📞 Contact Info & Price Range (Additional Details) -->
-              <template v-if="place.phone || place.instagram || place.facebook || place.tiktok || place.website || place.line_id || place.price_range">
-                <div class="collapsible-header" @click="showAdditionalDetails = !showAdditionalDetails">
-                  <h3 class="font-bold text-lg ion-no-margin">{{ $t('explore.details.additionalDetails') || 'Additional Details' }}</h3>
-                  <ion-icon :icon="showAdditionalDetails ? chevronUp : chevronDown" class="collapsible-chevron" />
-                </div>
-
-                <div v-show="showAdditionalDetails" class="collapsible-content info-card">
-                  <ion-item lines="none" v-if="place.phone">
-                    <ion-icon :icon="callOutline" slot="start" color="carrot"/>
-                    <ion-label>
-                      <p class="text-sm text-gray-500">{{ $t('common.phone') }}</p>
-                      <p>{{ place.phone }}</p>
-                    </ion-label>
-
-                    <ion-button
-                        fill="clear"
-                        color="carrot"
-                        @click="logCall"
-                        :href="`tel:${place.phone}`"
-                    >
-                      {{ $t('common.call') }}
-                    </ion-button>
-                  </ion-item>
-
-                  <ion-item lines="none" v-if="place.instagram">
-                    <ion-icon :icon="logoInstagram" slot="start" color="carrot"/>
-                    <ion-label>
-                      <p class="text-sm text-gray-500">{{ $t('common.instagram') }}</p>
-                      <p>@{{ place.instagram.replace('@', '') }}</p>
-                    </ion-label>
-                    <ion-button
-                        fill="clear"
-                        size="small"
-                        @click="logInstagram"
-                        :href="`https://instagram.com/${place.instagram.replace('@','')}`"
-                        target="_blank">
-                      {{ $t('common.open') }}
-                    </ion-button>
-                  </ion-item>
-
-                  <ion-item lines="none" v-if="place.facebook">
-                    <ion-icon :icon="logoFacebook" slot="start" color="carrot"/>
-                    <ion-label>
-                      <p class="text-sm text-gray-500">{{ $t('business.info.facebook') }}</p>
-                      <p>Facebook</p>
-                    </ion-label>
-                    <ion-button fill="clear" size="small" @click="logFacebook" :href="place.facebook" target="_blank">
-                      {{ $t('common.open') }}
-                    </ion-button>
-                  </ion-item>
-
-                  <ion-item lines="none" v-if="place.tiktok">
-                    <ion-icon :icon="logoTiktok" slot="start" color="carrot"/>
-                    <ion-label>
-                      <p class="text-sm text-gray-500">{{ $t('business.info.tiktok') }}</p>
-                      <p>@{{ place.tiktok.replace('@', '') }}</p>
-                    </ion-label>
-                    <ion-button fill="clear" size="small" @click="logTiktok" :href="`https://tiktok.com/@${place.tiktok.replace('@','')}`" target="_blank">
-                      {{ $t('common.open') }}
-                    </ion-button>
-                  </ion-item>
-
-                  <ion-item lines="none" v-if="place.website">
-                    <ion-icon :icon="globeOutline" slot="start" color="carrot"/>
-                    <ion-label>
-                      <p class="text-sm text-gray-500">{{ $t('business.info.website') }}</p>
-                      <p>{{ place.website.replace(/^https?:\/\//, '') }}</p>
-                    </ion-label>
-                    <ion-button fill="clear" size="small" @click="logWebsite" :href="place.website" target="_blank">
-                      {{ $t('common.open') }}
-                    </ion-button>
-                  </ion-item>
-
-                  <ion-item lines="none" v-if="place.line_id">
-                    <ion-icon :icon="chatboxEllipsesOutline" slot="start" color="carrot"/>
-                    <ion-label>
-                      <p class="text-sm text-gray-500">{{ $t('common.lineId') }}</p>
-                      <p>{{ place.line_id }}</p>
-                    </ion-label>
-
-                    <ion-button
-                        fill="clear"
-                        size="small"
-                        @click="logLine"
-                        :href="`line://ti/p/~${place.line_id}`">
-                      {{ $t('common.open') }}
-                    </ion-button>
-                  </ion-item>
-
-                  <!-- 💰 Price Range -->
-                  <template v-if="place.price_range">
-                    <ion-item lines="none">
-                      <ion-icon :icon="cashOutline" slot="start" color="carrot"/>
-                      <ion-label>
-                        <p class="text-sm text-gray-500">{{ $t('explore.details.estimatedPrice') }}</p>
-                        <p>{{ place.price_range }}</p>
-                      </ion-label>
-                    </ion-item>
-                  </template>
-                </div>
-              </template>
-
-            </div>
-
-            <!-- Community: visitor reports, check in, review -->
-            <!-- 🕌 Muslim Facilities / Features -->
-            <div v-if="place && isReviewableType" class="facilities-container ion-margin-top ion-margin-bottom">
-              <div class="consensus-squares" v-if="combinedFacilities.length > 0">
-                <div
-                  v-for="fac in (showAllBadges ? combinedFacilities : combinedFacilities.slice(0, 3))"
-                  :key="fac.code"
-                  class="consensus-square"
-                  :class="[fac.status, fac.source === 'owner' ? 'owner-source' : 'visitor-source']"
-                  @click="fac.source === 'owner' ? showVerifiedToast() : null"
-                >
-                  <span class="square-icon">{{ fac.icon }}</span>
-                  <span class="square-label">{{ fac.customLabel || getShortLabel(fac.code) }}</span>
-                  <!-- Verified owner checkmark icon -->
-                  <ion-icon v-if="fac.source === 'owner'" :icon="checkmarkCircle" class="owner-verified-icon" />
-                </div>
-                <div
-                  v-if="!showAllBadges && combinedFacilities.length > 3"
-                  class="consensus-square more-square"
-                  @click="showAllBadges = true"
-                >
-                  <span class="square-label">+{{ combinedFacilities.length - 3 }} more</span>
-                </div>
-                <div
-                  v-if="showAllBadges && combinedFacilities.length > 3"
-                  class="consensus-square more-square"
-                  @click="showAllBadges = false"
-                >
-                  <span class="square-label">show less</span>
-                </div>
+            <!-- ⭐ Visitor Reviews List -->
+            <div v-if="place && isReviewableType" class="reviews-section ion-margin-top" id="visitor-reviews-section">
+              <div 
+                v-if="reviews.length > 1" 
+                class="collapsible-header" 
+                @click="showAllReviews = !showAllReviews"
+              >
+                <h3 class="section-heading">
+                  {{ $t('facilityReview.reviewsHeader') || 'Visitor Reviews' }} ({{ reviews.length }})
+                </h3>
+                <ion-icon :icon="showAllReviews ? chevronUp : chevronDown" class="collapsible-chevron" />
               </div>
-              <p v-else class="no-consensus-text">
-                {{ $t('facilityReview.noConsensusYet') || 'No visitor reports yet. Be the first to share!' }}
-              </p>
-              
+              <h3 v-else class="section-heading">
+                {{ $t('facilityReview.reviewsHeader') || 'Visitor Reviews' }}
+              </h3>
+
               <!-- Check in + Review buttons -->
-              <div class="action-btn-row ion-margin-top" v-if="!isOwner">
+              <div class="action-btn-row" v-if="!isOwner">
                 <ion-button
                   :fill="checkedIn ? 'solid' : 'outline'"
                   color="carrot"
@@ -607,50 +583,6 @@
                   {{ userHasReviewed ? ($t('explore.details.reviewed') || 'Reviewed') : ($t('explore.details.review') || 'Review') }}
                 </ion-button>
               </div>
-
-              <PlaceUpcomingEvents :location-id="place?.id" />
-
-              <!-- Sponsored card — placed after the Rate & Review CTA (not
-                   before it) so it doesn't sit between the user and the
-                   engagement action this page wants them to take. Reuses
-                   the tall image-top "trip" card layout (no side margin of
-                   its own, so it fills the page's ion-padding width like
-                   the surrounding Handling Details / Address cards).
-                   Restricted to partner/trip sponsors only (not another
-                   location or product) and gold/silver tier — reserved for
-                   the more prominent sponsors, but not gold-only anymore
-                   since that pool alone is too thin for good variety.
-                   Skipped entirely when this place is itself a gold
-                   partner — showing another sponsor's ad on a gold
-                   partner's own page is redundant, not just duplicative.
-                   Always shown alongside the real banner (not just as a
-                   fallback when it fails to fill) — same always-on treatment
-                   as the recurring native cards in Search/Explore/Trip/Store. -->
-              <HouseAdNativeCard
-                  v-if="showAds && String(place?.partner_tier || '').toLowerCase() !== 'gold'"
-                  mode="trip"
-                  :only-kinds="['partner', 'trip']"
-                  :only-tiers="['gold', 'silver']"
-                  :slot="0"
-              />
-            </div>
-
-            <!-- ⭐ Visitor Reviews List -->
-            <div v-if="place && isReviewableType" class="reviews-section ion-margin-top" id="visitor-reviews-section">
-              <div 
-                v-if="reviews.length > 1" 
-                class="collapsible-header" 
-                @click="showAllReviews = !showAllReviews"
-                style="margin-top: 0;"
-              >
-                <h3 class="font-bold text-lg ion-no-margin">
-                  {{ $t('facilityReview.reviewsHeader') || 'Visitor Reviews' }} ({{ reviews.length }})
-                </h3>
-                <ion-icon :icon="showAllReviews ? chevronUp : chevronDown" class="collapsible-chevron" />
-              </div>
-              <h3 v-else class="font-bold text-lg ion-margin-top ion-margin-bottom">
-                {{ $t('facilityReview.reviewsHeader') || 'Visitor Reviews' }}
-              </h3>
 
               <div v-if="reviews.length > 0" class="review-list">
                 <div v-for="review in displayedReviews" :key="review.id" class="review-card">
@@ -692,17 +624,39 @@
                   </div>
                 </div>
               </div>
-              <div v-else class="no-reviews">
-                <p>{{ $t('facilityReview.noReviewsYet') || 'No reviews yet' }}</p>
-              </div>
+              <p v-else class="no-consensus-text">
+                {{ combinedFacilities.length ? ($t('facilityReview.noReviewsYet') || 'No reviews yet') : ($t('facilityReview.noConsensusYet') || 'No visitor reports yet. Be the first to share!') }}
+              </p>
             </div>
+
+            <!-- Sponsored card — placed after the Rate & Review CTA (not
+                 before it) so it doesn't sit between the user and the
+                 engagement action this page wants them to take. Reuses
+                 the tall image-top "trip" card layout (no side margin of
+                 its own, so it fills the page's ion-padding width like
+                 the surrounding Handling Details / Address cards).
+                 Restricted to partner/trip sponsors only (not another
+                 location or product) and gold/silver tier — reserved for
+                 the more prominent sponsors, but not gold-only anymore
+                 since that pool alone is too thin for good variety.
+                 Skipped entirely when this place is itself a gold
+                 partner — showing another sponsor's ad on a gold
+                 partner's own page is redundant, not just duplicative.
+                 Always shown alongside the real banner (not just as a
+                 fallback when it fails to fill) — same always-on treatment
+                 as the recurring native cards in Search/Explore/Trip/Store. -->
+            <HouseAdNativeCard
+                v-if="showAds && String(place?.partner_tier || '').toLowerCase() !== 'gold'"
+                mode="trip"
+                :only-kinds="['partner', 'trip']"
+                :only-tiers="['gold', 'silver']"
+                :slot="0"
+            />
 
             <!-- Similar Places (queried when scrolled near) -->
             <LazySection placeholder-height="1px" @load="onSimilarSectionVisible">
             <div v-if="similarPlaces.length" class="related-section">
-              <p class="section-title">
-                <strong><small>{{ $t('explore.details.similarPlaces') }}</small></strong>
-              </p>
+              <h3 class="section-heading">{{ $t('explore.details.similarPlaces') }}</h3>
               <div class="discover-grid">
                 <ion-card
                     v-for="p in similarPlaces"
@@ -742,6 +696,21 @@
               </div>
             </div>
             </LazySection>
+
+            <!-- 🏪 "Are you the owner?" — only after repeat visits to an unclaimed place -->
+            <div v-if="showClaimHint" class="claim-hint-card">
+              <ion-icon :icon="storefrontOutline" class="claim-hint-icon" />
+              <div class="claim-hint-text">
+                <strong>{{ $t('business.claim.hintTitle') }}</strong>
+                <p>{{ $t('business.claim.hintBody') }}</p>
+                <ion-button size="small" fill="outline" color="carrot" @click="claimBusiness">
+                  {{ $t('business.claim.action') }}
+                </ion-button>
+              </div>
+              <button type="button" class="claim-hint-close" :aria-label="$t('common.close')" @click="dismissClaimHint">
+                <ion-icon :icon="closeOutline" />
+              </button>
+            </div>
 
             <!-- Footer meta -->
             <p v-if="place?.author?.public_profile" class="attribution-text">
@@ -2515,6 +2484,16 @@ const scrollToReviews = () => {
 
 
 <style scoped>
+/* One column, one gap. Sections (child components included) bring no outer margin of their own. */
+.place-sections { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 20px; }
+.place-sections > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+/* the heading block reads as one unit */
+.place-sections > .status-action-row,
+.place-sections > .rating-header-row { margin-top: -8px !important; }
+.collapsible-header .section-heading, .info-card-header .section-heading { margin: 0; }
+.description-card { padding: 14px 16px; }
+.description-text { margin: 0; font-size: 0.92rem; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+
 /* HERO GALLERY */
 .hero-wrapper {
   position: relative;
@@ -2564,8 +2543,7 @@ const scrollToReviews = () => {
 .quick-contact {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 4px 16px 12px;
+  gap: 10px;
 }
 .qc-btn {
   height: 40px;
@@ -2586,7 +2564,6 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
 .qc-btn ion-icon { font-size: 20px; }
 .qc-btn:active { opacity: 0.7; }
 
-.open-status-line { margin: 0 0 8px; }
 .hours-toggle { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px; font-size: 13px; font-weight: 600; color: var(--ion-color-carrot); cursor: pointer; }
 
 .claim-hint-card { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 14px 40px 14px 14px; margin: 0 0 16px; border: 1px dashed var(--ion-color-carrot, #ff7a00); border-radius: 16px; }
@@ -2625,10 +2602,6 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.info-card-header .open-status-badge {
-  margin-top: 0;
 }
 
 /* MAP STYLES */
@@ -2727,7 +2700,7 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
   height: 32px;
   border-radius: 50%;
   background: var(--ion-color-carrot);
-  color: white;
+  color: var(--ion-color-carrot-contrast, #000);
   font-size: 16px;
   transition: transform 0.2s ease;
 }
@@ -2783,7 +2756,7 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
 .product-title {
   margin: 0;
   font-weight: 800;
-  font-size: 1.7rem;
+  font-size: 1.65rem;
   letter-spacing: -0.02em;
   line-height: 1.18;
   /* A global, unscoped .product-title rule in SearchView.vue also targets this class
@@ -2870,12 +2843,6 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
   margin: 10px 0 12px 0;
 }
 
-.related-section {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(var(--ion-color-dark-rgb), 0.08);
-}
-
 .discover-label h3 {
   font-size: 0.95rem;
   font-weight: 700;
@@ -2909,33 +2876,25 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
 .product-name-silver { color: #475569 !important; }
 .product-name-bronze { color: #b45309 !important; }
 
-.section-title {
-  margin-bottom: 4px;
-  color: var(--ion-color-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  font-size: 10px;
-}
-
 .open-status-badge {
   display: inline-block;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  font-size: 13px;
-  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 0.72rem;
 }
 
+/* not green/red: those are kept for the halal verdicts */
 .open-status-badge.open {
-  background: rgba(34, 197, 94, 0.15);
-  color: #16a34a;
-  border: 1px solid rgba(34, 197, 94, 0.3);
+  background: var(--ion-color-carrot);
+  color: var(--ion-color-carrot-contrast, #000);
+  border: 1px solid transparent;
 }
 
 .open-status-badge.closed {
-  background: rgba(239, 68, 68, 0.15);
-  color: #dc2626;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: transparent;
+  color: var(--ion-color-medium);
+  border: 1px solid var(--ion-color-medium);
 }
 
 .today-highlight {
@@ -2984,8 +2943,7 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
 .status-action-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-top: 12px;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -2996,7 +2954,7 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
   font-size: 0.72rem;
   letter-spacing: 0.02em;
   height: 26px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   box-shadow: none;
   margin: 0;
 }
@@ -3073,12 +3031,12 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
   line-height: 1.35;
 }
 
-.hashtag-row.in-description { padding: 0; margin-top: 10px; }
+.description-card .hashtag-row { margin-top: 10px; }
 .hashtag-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 0;
 }
 
 .location-hashtag {
@@ -3246,10 +3204,6 @@ ion-item ion-label p:not(.text-gray-500) {
   border-radius: 8px;
   font-size: 0.85rem;
 }
-.facilities-container {
-  border-top: 1px solid rgba(var(--ion-text-color-rgb), 0.08);
-  padding-top: 12px;
-}
 .section-subtitle {
   font-size: 0.9rem;
   font-weight: 600;
@@ -3267,7 +3221,6 @@ ion-item ion-label p:not(.text-gray-500) {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 16px;
 }
 .consensus-square {
   display: flex;
@@ -3323,21 +3276,15 @@ ion-item ion-label p:not(.text-gray-500) {
 }
 .rate-btn {
   margin: 0;
-  --border-radius: 8px;
+  --border-radius: var(--radius-pill);
 }
 .action-btn-row {
   display: flex;
-  justify-content: center;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-top: 10px;
 }
 .action-btn-row .rate-btn {
   flex: 1 1 0;
-  max-width: 180px;
-}
-.reviews-section {
-  border-top: 1px solid rgba(var(--ion-text-color-rgb), 0.08);
-  padding-top: 16px;
 }
 .review-list {
   display: flex;
@@ -3447,12 +3394,6 @@ ion-item ion-label p:not(.text-gray-500) {
   font-size: 0.85rem;
   line-height: 1.35;
   color: var(--ion-text-color);
-}
-.no-reviews {
-  text-align: center;
-  color: var(--ion-color-medium);
-  font-style: italic;
-  padding: 12px;
 }
 .two-step-gate-modal {
   --border-radius: 16px 16px 0 0;
@@ -3610,7 +3551,7 @@ ion-item ion-label p:not(.text-gray-500) {
   align-items: center;
   gap: 4px;
   background: var(--ion-color-carrot);
-  color: white;
+  color: var(--ion-color-carrot-contrast, #000);
   padding: 3px 8px;
   border-radius: 6px;
   font-size: 0.65rem;
@@ -3713,7 +3654,7 @@ ion-item ion-label p:not(.text-gray-500) {
 }
 .action-sheet-btn {
   flex: 1;
-  --border-radius: 10px;
+  --border-radius: var(--radius-pill);
   font-weight: 700;
   height: 44px;
 }
@@ -3727,9 +3668,7 @@ ion-item ion-label p:not(.text-gray-500) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 0;
-  margin-top: 16px;
-  margin-bottom: 8px;
+  padding: 4px 0;
   cursor: pointer;
 }
 .collapsible-chevron {
@@ -3737,6 +3676,7 @@ ion-item ion-label p:not(.text-gray-500) {
   color: var(--ion-color-carrot);
 }
 .collapsible-content {
+  margin-top: 8px;
   animation: slideDown 0.25s ease-out;
 }
 

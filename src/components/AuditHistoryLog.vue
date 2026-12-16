@@ -2,7 +2,7 @@
   <div class="audit-history-container ion-margin-top ion-margin-bottom">
     <div class="collapsible-header" @click="showHistory = !showHistory">
       <div class="header-text-group">
-        <h3 class="font-bold text-lg ion-no-margin">{{ $t('common.history', 'History') }}</h3>
+        <h3 class="section-heading">{{ $t('common.history', 'History') }}</h3>
         <p class="history-subtitle ion-no-margin">
           {{ $t('common.added', 'Added') }} {{ fromNowToTaipei(createdAt) }}
           <span v-if="filteredLogs.length > 0"> &bull; {{ $t('common.lastEdited', 'Last edited') }} {{ fromNowToTaipei(filteredLogs[0].created_at) }}</span>
@@ -266,6 +266,7 @@ function getActionDescription(log: any) {
   flex-direction: column;
   gap: 2px;
 }
+.header-text-group .section-heading { margin: 0; }
 .history-subtitle {
   font-size: 0.82rem;
   color: var(--ion-color-medium, #888888);

@@ -254,8 +254,8 @@ function addToCalendar() {
 .hero { position: relative; overflow: hidden; padding: calc(var(--ion-safe-area-top, env(safe-area-inset-top, 0px)) + 56px) 0 20px; }
 .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(28px) brightness(0.65); transform: scale(1.2); }
 .sheet {
-  position: relative; margin-top: -20px; padding: 18px 16px 32px; border-radius: 24px 24px 0 0;
-  background: var(--ion-background-color, #fff); display: flex; flex-direction: column; gap: 8px;
+  position: relative; margin-top: -20px; padding: 18px 16px 32px; border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--ion-background-color, #fff); display: flex; flex-direction: column; gap: 14px;
 }
 .cover {
   height: 140px; margin: 0 16px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #000;
@@ -263,10 +263,10 @@ function addToCalendar() {
 }
 /* the whole poster, never cropped: they carry text. Portrait ones are capped so the title stays reachable */
 .poster { position: relative; display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
-h1 { margin: 6px 0 0; font-size: 1.35rem; font-weight: 800; overflow-wrap: anywhere; }
-.when { margin: 0; font-weight: 700; }
+h1 { margin: 0; font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere; }
+.when { margin: -6px 0 0; font-weight: 700; }
 .about { margin: 0; line-height: 1.5; white-space: pre-line; }
-.venue { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.55); color: inherit; text-decoration: none; }
+.venue { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--radius-md); border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.55); color: inherit; text-decoration: none; }
 .pin { flex: none; font-size: 1.4rem; color: var(--ion-color-carrot); }
 .address { flex: 1; min-width: 0; font-size: 0.85rem; line-height: 1.45; }
 .address b { display: block; margin-top: 2px; color: var(--ion-color-carrot); }
@@ -276,11 +276,11 @@ h1 { margin: 6px 0 0; font-size: 1.35rem; font-weight: 800; overflow-wrap: anywh
 .prayer { margin: 0; font-size: 0.88rem; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { padding: 3px 10px; border-radius: 999px; background: rgba(var(--ion-color-carrot-rgb), 0.12); font-size: 0.74rem; font-weight: 600; }
-.host { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; border: 1px solid rgba(127, 127, 127, 0.18); color: inherit; text-decoration: none; }
+.host { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--card-border); background: var(--card-bg); color: inherit; text-decoration: none; }
 .host small { display: block; font-size: 0.7rem; color: var(--ion-color-medium); }
 .logo { width: 38px; height: 38px; border-radius: 12px; background: var(--ion-color-carrot); color: #000; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; object-fit: cover; flex: none; }
-.count { margin: 8px 0 0; font-weight: 700; font-size: 0.85rem; }
-.funnel { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.35); }
+.count { margin: 0; font-weight: 700; font-size: 0.85rem; }
+.funnel { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.35); }
 .funnel small { font-size: 0.7rem; color: var(--ion-color-medium); }
 .funnel div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; font-size: 0.68rem; }
 .funnel span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }

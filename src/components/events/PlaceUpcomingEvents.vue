@@ -1,6 +1,6 @@
 <template>
   <div v-if="events.length" class="upcoming" data-testid="place-upcoming-events">
-    <p class="section">{{ $t('events.member.upcomingHere') }}</p>
+    <h3 class="section-heading">{{ $t('events.member.upcomingHere') }}</h3>
     <EventCard v-for="e in events" :key="e.id" :event="e" />
   </div>
 </template>
@@ -27,6 +27,6 @@ watch(() => props.locationId, async (id) => {
 </script>
 
 <style scoped>
-.upcoming { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
-.section { margin: 0; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ion-color-carrot); }
+.upcoming { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+.section-heading { margin: 0 0 2px; }
 </style>

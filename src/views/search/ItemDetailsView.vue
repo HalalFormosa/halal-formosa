@@ -240,9 +240,7 @@
                 v-if="item?.partner?.partner_type === 'campus' && item?.partner?.partner_tier === 'gold'"
                 class="info-card"
             >
-              <p class="section-title">
-                <strong><small>{{ $t('search.details.producedBy') }}</small></strong>
-              </p>
+              <h3 class="section-heading">{{ $t('search.details.producedBy') }}</h3>
 
               <div
                   class="gold-cert-card"
@@ -281,9 +279,7 @@
                 v-if="!loadingCertifications && certifications.length"
                 class="info-card"
             >
-              <p class="section-title">
-                <strong><small>{{ $t(certifications.every(c => c.partner.partner_type === 'halal_body') ? 'search.details.certifiedBy' : 'explore.details.affiliatedWith') }}</small></strong>
-              </p>
+              <h3 class="section-heading">{{ $t(certifications.every(c => c.partner.partner_type === 'halal_body') ? 'search.details.certifiedBy' : 'explore.details.affiliatedWith') }}</h3>
 
               <div
                   v-for="c in certifications"
@@ -321,9 +317,7 @@
 
               <!-- Stores where this product is available -->
               <div v-if="item.stores?.length" class="info-card">
-                <p class="section-title">
-                  <strong><small>{{ $t('search.details.availableAt') }}</small></strong>
-                </p>
+                <h3 class="section-heading">{{ $t('search.details.availableAt') }}</h3>
                 <StoreLogoBar
                     :stores="item.stores"
                     mode="readonly"
@@ -349,9 +343,7 @@
 
               <!-- Description -->
               <div class="info-card">
-                <p class="section-title">
-                  <strong><small>{{ $t('search.details.description') }}</small></strong>
-                </p>
+                <h3 class="section-heading">{{ $t('search.details.description') }}</h3>
                 <h5
                     class="description-text ion-no-margin"
                     v-html="highlightedDescription"
@@ -360,9 +352,7 @@
 
               <!-- Tags -->
               <div v-if="item.tags && item.tags.length > 0" class="info-card">
-                <p class="section-title">
-                  <strong><small>{{ $t('addPlace.tagsAndCategories', 'Tags') }}</small></strong>
-                </p>
+                <h3 class="section-heading">{{ $t('addPlace.tagsAndCategories', 'Tags') }}</h3>
                 <div class="tag-chips" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
                   <ion-chip v-for="tag in item.tags" :key="tag" style="margin: 0; font-size: 12px; height: 24px; padding: 0 10px;">
                     <ion-label>{{ tag }}</ion-label>
@@ -372,9 +362,7 @@
 
               <!-- Ingredients -->
               <div class="info-card ingredients-card">
-                <p class="section-title">
-                  <strong><small>{{ $t('search.details.ingredients') }}</small></strong>
-                </p>
+                <h3 class="section-heading">{{ $t('search.details.ingredients') }}</h3>
 
                 <ul class="ingredients-list">
                   <li v-for="(ing, idx) in visibleIngredients"
@@ -388,6 +376,7 @@
                   <ion-button
                       fill="clear"
                       size="small"
+                      color="carrot"
                       @click="showAllIngredients = !showAllIngredients"
                   >
                     {{ !showAllIngredients ? $t('search.details.viewMore') : $t('search.details.viewLess') }}
@@ -396,7 +385,7 @@
 
                 <!-- Color Legend -->
                 <div v-if="usedColors.length" class="ion-margin-top ingredient-legend">
-                  <p class="section-title"><strong><small>{{ $t('search.details.colorLegend') }}</small></strong></p>
+                  <h3 class="section-heading">{{ $t('search.details.colorLegend') }}</h3>
                   <div class="legend-chips">
                     <ion-chip
                         v-for="color in usedColors"
@@ -429,9 +418,7 @@
             <!-- Related Products (queried when scrolled near) -->
             <LazySection v-if="item" placeholder-height="1px" @load="onRelatedSectionVisible">
             <div v-if="relatedProducts.length" class="related-section">
-              <p class="section-title">
-                <strong><small>{{ $t('search.details.relatedProducts') }}</small></strong>
-              </p>
+              <h3 class="section-heading">{{ $t('search.details.relatedProducts') }}</h3>
               <div class="discover-grid">
                 <ion-card
                     v-for="p in relatedProducts"
@@ -1526,10 +1513,6 @@ const share = async () => {
   padding: 14px 16px 16px;
 }
 
-.info-card .section-title {
-  margin-bottom: 6px;
-}
-
 /* Flowing details sheet: one card surface from title through ingredients.
    Sections are told apart by spacing alone (no hairlines/nested boxes),
    matching a reference design that uses generous whitespace instead of
@@ -1539,7 +1522,10 @@ const share = async () => {
    from the page; a second nested card here was redundant. */
 .details-flow {
   background: transparent;
-  padding: 18px 0 20px;
+  padding: 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .details-flow .info-card {
@@ -1547,11 +1533,7 @@ const share = async () => {
   border: none;
   box-shadow: none;
   border-radius: 0;
-  padding: 0 16px;
-}
-
-.details-flow .info-card + .info-card {
-  margin-top: 22px;
+  padding: 0;
 }
 
 .ingredients-card .ingredient-legend {
@@ -1711,13 +1693,6 @@ const share = async () => {
   color: #c96718;
 }
 
-.section-title {
-  margin-bottom: 4px;
-  color: var(--ion-color-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  font-size: 10px;
-}
 
 /* PREMIUM BADGES */
 .premium-badge-wrapper {
@@ -1831,12 +1806,6 @@ const share = async () => {
 .item-sponsored-card.item-sponsored-card {
   margin-top: 24px;
   margin-bottom: 28px;
-}
-
-.related-section {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(var(--ion-color-dark-rgb), 0.08);
 }
 
 .product-swiper {

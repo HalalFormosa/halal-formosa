@@ -56,8 +56,8 @@ function open() {
 
 <style scoped>
 .event-card {
-  display: flex; gap: 12px; width: 100%; text-align: start; padding: 12px; border-radius: 16px; cursor: pointer;
-  border: 1px solid rgba(127, 127, 127, 0.18); background: var(--ion-card-background, #fff); color: inherit; font: inherit;
+  display: flex; gap: 12px; width: 100%; text-align: start; padding: 12px; border-radius: var(--radius-md); cursor: pointer;
+  border: 1px solid var(--card-border); background: var(--card-bg); color: inherit; font: inherit;
 }
 .day {
   flex: 0 0 48px; height: 52px; border-radius: 12px; background: var(--ion-color-carrot); color: #000;
@@ -74,7 +74,7 @@ function open() {
 .chip { padding: 2px 9px; border-radius: 999px; background: rgba(var(--ion-color-carrot-rgb), 0.12); font-size: 0.7rem; font-weight: 600; }
 .chip.sponsor { border: 1px dashed rgba(var(--ion-color-carrot-rgb), 0.6); background: transparent; }
 .chip.count { background: transparent; border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.5); }
-.event-card.today, .event-card.live { border: 1.5px solid var(--ion-color-carrot); background: linear-gradient(rgba(var(--ion-color-carrot-rgb), 0.1), rgba(var(--ion-color-carrot-rgb), 0.1)), var(--ion-card-background, #fff); }
+.event-card.today, .event-card.live { border: 1.5px solid var(--ion-color-carrot); background: linear-gradient(rgba(var(--ion-color-carrot-rgb), 0.1), rgba(var(--ion-color-carrot-rgb), 0.1)), var(--card-bg); }
 .event-card.live { box-shadow: 0 0 0 3px rgba(var(--ion-color-carrot-rgb), 0.25); }
 .badge { display: inline-flex; align-self: flex-start; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: var(--ion-color-carrot); color: #000; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
 .live .badge { background: #000; color: #fff; box-shadow: inset 0 0 0 1.5px var(--ion-color-carrot); }
