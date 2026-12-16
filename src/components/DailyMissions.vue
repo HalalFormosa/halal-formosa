@@ -40,7 +40,7 @@
       <div v-else class="discover-grid compact-grid">
         <!-- Bonus Card (Dashboard version) -->
         <ion-card 
-          v-if="allCompleted"
+          v-if="bonusReady"
           :class="[
             'discover-item',
             'discover-item--compact',
@@ -128,28 +128,28 @@
             class="v-mission-item bonus-item" 
             :class="{ 
               'completed': claimedBonus, 
-              'can-claim': allCompleted && !claimedBonus 
+              'can-claim': bonusReady && !claimedBonus 
             }"
             @click="handleClaimBonus"
             style="cursor: pointer;"
           >
             <div class="v-mission-info">
-              <div class="v-icon-wrap" :class="{ 'pulse-bg': allCompleted && !claimedBonus }">
-                <ion-icon :icon="giftOutline" :color="claimedBonus ? 'success' : (allCompleted ? 'carrot' : 'medium')"></ion-icon>
+              <div class="v-icon-wrap" :class="{ 'pulse-bg': bonusReady && !claimedBonus }">
+                <ion-icon :icon="giftOutline" :color="claimedBonus ? 'success' : (bonusReady ? 'carrot' : 'medium')"></ion-icon>
               </div>
               <div class="v-text-wrap">
                 <div class="v-label">{{ $t('dailyMissions.dailyBonus') }}</div>
                 <div class="v-progress-text">
                   <span v-if="claimedBonus">{{ $t('dailyMissions.alreadyClaimed') }}</span>
-                  <span v-else-if="allCompleted">{{ $t('dailyMissions.claimXpBonus') }}</span>
+                  <span v-else-if="bonusReady">{{ $t('dailyMissions.claimXpBonus') }}</span>
                   <span v-else>{{ $t('dailyMissions.dailyBonusDesc') }}</span>
                 </div>
               </div>
               <div class="v-points">+50 {{ $t('dailyMissions.xp') }}</div>
             </div>
             <ion-progress-bar 
-              :value="claimedBonus ? 1 : (allCompleted ? 1 : missions.filter(m => m.completed).length / missions.length)" 
-              :color="claimedBonus ? 'success' : (allCompleted ? 'success' : 'carrot')"
+              :value="claimedBonus ? 1 : (bonusReady ? 1 : missions.filter(m => m.completed).length / missions.length)" 
+              :color="claimedBonus ? 'success' : (bonusReady ? 'success' : 'carrot')"
             ></ion-progress-bar>
           </div>
 
@@ -180,7 +180,7 @@ import {
 import { useDailyMissions } from '@/composables/useDailyMissions'
 
 const showModal = ref(false)
-const { missions, loading, claimedBonus, allCompleted, openModalRequested, fetchProgress, checkAndAwardBonus } = useDailyMissions()
+const { missions, loading, claimedBonus, allCompleted, bonusReady, openModalRequested, fetchProgress, checkAndAwardBonus } = useDailyMissions()
 const router = useRouter()
 
 // Lets external entry points (e.g. the notifications feed's "Daily Mission
@@ -198,7 +198,7 @@ watch(openModalRequested, (requested) => {
 // done but the bonus hasn't been claimed yet.
 const remainingCount = computed(() => {
   const incomplete = missions.value.filter(m => !m.completed).length
-  return incomplete + (allCompleted.value && !claimedBonus.value ? 1 : 0)
+  return incomplete + (bonusReady.value && !claimedBonus.value ? 1 : 0)
 })
 
 const navigateToMission = (id: string) => {

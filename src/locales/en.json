@@ -213,7 +213,7 @@
     "claimBonus": "Claim Bonus!",
     "completed": "completed",
     "dailyBonus": "Daily Bonus",
-    "dailyBonusDesc": "Complete all missions for 50 extra points!",
+    "dailyBonusDesc": "Complete any mission to claim 50 extra points!",
     "bonusPoints": "+50 {label}",
     "xp": "XP",
     "alreadyClaimed": "Already Claimed",

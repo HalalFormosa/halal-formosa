@@ -109,6 +109,8 @@ export function useDailyMissions() {
     const allCompleted = computed(() => {
         return missions.value.every(m => m.completed)
     })
+    // The daily bonus can be claimed after finishing any one mission.
+    const bonusReady = computed(() => missions.value.some(m => m.completed))
 
     async function fetchProgress() {
         loading.value = true
@@ -267,7 +269,7 @@ export function useDailyMissions() {
     }
 
     async function checkAndAwardBonus() {
-        if (allCompleted.value && !claimedBonus.value && !awardingMissions.has('daily_bonus')) {
+        if (bonusReady.value && !claimedBonus.value && !awardingMissions.has('daily_bonus')) {
             const { data: { user } } = await supabase.auth.getUser()
             if (!user || isGuestUser(user)) return
 
@@ -290,6 +292,7 @@ export function useDailyMissions() {
         loading,
         claimedBonus,
         allCompleted,
+        bonusReady,
         openModalRequested,
         requestOpenMissionsModal,
         fetchProgress,
