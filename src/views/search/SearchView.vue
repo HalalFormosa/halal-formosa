@@ -1070,11 +1070,12 @@ const { searchMode, setSearchMode } = useSearchMode(hasSearchQuery, searchQuery)
 // Discover is a full-attention feed: while it is on screen the bottom bar docks flat to the screen edge (MainView styles body.discover-immersive).
 const viewActive = ref(false)
 function syncImmersive() {
-  const on = viewActive.value && searchMode.value === 'discover'
+  // The path too: opening a page outside the tabs (store, profile) sends no leave event to this view
+  const on = viewActive.value && route.path === '/search' && searchMode.value === 'discover'
   document.body.classList.toggle('discover-immersive', on)
   void setDiscoverStatusBar(on, isDonor.value, themeIsDark.value)
 }
-watch([viewActive, searchMode, isDonor], syncImmersive)
+watch([viewActive, searchMode, isDonor, () => route.path], syncImmersive)
 onIonViewWillEnter(() => { viewActive.value = true })
 onIonViewWillLeave(() => { viewActive.value = false })
 onUnmounted(() => { document.body.classList.remove('discover-immersive'); void setDiscoverStatusBar(false, false, themeIsDark.value) })
