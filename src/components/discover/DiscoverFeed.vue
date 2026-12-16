@@ -1,7 +1,7 @@
 <template>
   <div ref="feedEl" class="discover-feed" @scroll.passive="onFeedScroll">
     <div ref="topSentinel" class="top-sentinel"></div>
-    <div class="quest-wrap" :class="{ compact }">
+    <div v-if="!guest" class="quest-wrap" :class="{ compact }">
       <discovery-quest-chip :compact="compact" @open-sheet="questOpen = true" />
       <div v-if="!compact && overall" class="overall" data-testid="discover-progress">
         <span class="overall-bar" aria-hidden="true"><i :style="{ width: overallPct + '%' }"></i></span>
