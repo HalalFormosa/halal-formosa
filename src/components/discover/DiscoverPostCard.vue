@@ -272,7 +272,7 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .head-store { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .head-meta { font-size: 11.5px; color: rgba(255, 255, 255, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.post-bottom { position: absolute; left: 14px; right: 6px; bottom: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; z-index: 2; pointer-events: none; }
+.post-bottom { position: absolute; left: 14px; right: 6px; bottom: 26px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; z-index: 2; pointer-events: none; }
 .post-info { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 
 .post-head { position: absolute; top: 12px; left: 12px; right: 96px; z-index: 2; pointer-events: none; }
