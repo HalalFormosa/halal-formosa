@@ -3261,7 +3261,7 @@ ion-segment-button {
   border-radius: var(--radius-xl);
   border: 1px solid rgba(255, 255, 255, 0.14);
   text-align: left;
-  height: 156px;
+  min-height: 156px; /* grows when a longer title or larger text wraps */
   width: 100%;
   margin: 0;
   box-sizing: border-box;
@@ -3295,6 +3295,7 @@ ion-segment-button {
 }
 
 .feature-icon-wrapper {
+  flex: none;
   background: rgba(255, 255, 255, 0.18);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
