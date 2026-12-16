@@ -3157,6 +3157,7 @@
       "upcomingHere": "Upcoming here",
       "listTitle": "Events",
       "eventTitle": "Event",
+      "posterAlt": "Poster for {title}",
       "all": "All",
       "audienceFilter": "Who it is for",
       "empty": "No events coming up yet. Check back soon.",

@@ -3489,6 +3489,7 @@
       "upcomingHere": "此處即將舉辦",
       "listTitle": "活動",
       "eventTitle": "活動",
+      "posterAlt": "{title} 活動海報",
       "all": "全部",
       "audienceFilter": "適合對象",
       "empty": "目前還沒有即將舉辦的活動，請稍後再來看看。",

@@ -3384,6 +3384,7 @@
       "upcomingHere": "Akan datang di sini",
       "listTitle": "Acara",
       "eventTitle": "Acara",
+      "posterAlt": "Poster {title}",
       "all": "Semua",
       "audienceFilter": "Untuk siapa",
       "empty": "Belum ada acara yang akan datang. Cek lagi nanti.",

@@ -134,6 +134,8 @@ export interface EventFormInput {
   teacherName: string
   roomDetails: string
   repeatWeeks: number
+  /** Set by admins; an edit must send it back unchanged. */
+  coverPath?: string | null
 }
 
 export interface AdminCommunityRow {

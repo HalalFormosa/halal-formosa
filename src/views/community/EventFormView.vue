@@ -207,6 +207,7 @@ async function load() {
         endsAt: ev.ends_at, locationId: ev.location_id, venueText: ev.venue_text ?? '', lat: ev.lat, lng: ev.lng,
         audience: ev.audience, languages: ev.languages ?? [], food: ev.food, feeText: ev.fee_text ?? '',
         prayerOverlap: ev.prayer_overlap, prayerBreak: ev.prayer_break ?? '', teacherName: ev.teacher_name ?? '',
+        coverPath: ev.cover_path,
       }
     } else {
       community.value = await EventsService.getCommunity(slug.value)

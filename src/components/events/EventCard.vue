@@ -16,6 +16,8 @@
         <span v-if="event.going" class="chip count">{{ $t('events.member.goingCount', { n: event.going }) }}</span>
       </span>
     </span>
+    <!-- decorative here: the card already says the title, date and place -->
+    <EventCover :path="event.cover_path" alt="" class="thumb" />
   </button>
 </template>
 
@@ -23,6 +25,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import EventCover from '@/components/events/EventCover.vue'
 import type { EventListItem } from '@/types/Events'
 
 const props = defineProps<{ event: EventListItem }>()
@@ -54,7 +57,8 @@ function open() {
 }
 .day b { font-size: 1.15rem; font-weight: 800; }
 .day small { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; }
-.body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.body { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.thumb { flex: 0 0 56px; width: 56px; height: 70px; object-fit: contain; border-radius: 8px; background: rgba(127, 127, 127, 0.12); }
 .title { font-size: 0.95rem; font-weight: 800; overflow-wrap: anywhere; }
 .when { font-size: 0.8rem; font-weight: 600; }
 .where, .host { font-size: 0.78rem; color: var(--ion-color-medium); overflow-wrap: anywhere; }

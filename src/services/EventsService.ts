@@ -79,13 +79,15 @@ export const EventsService = {
   },
 
   // ---- events (organizer) ----
+  /** Public URL of an uploaded event cover (events.cover_path). */
+  coverUrl: (path: string) => supabase.storage.from('event-covers').getPublicUrl(path).data.publicUrl,
   saveEvent: (e: EventFormInput) =>
     rpc<string>('save_event', {
       p_id: e.id, p_community_id: e.communityId, p_title: clean(e.title), p_description: clean(e.description),
       p_starts_at: e.startsAt, p_ends_at: e.endsAt, p_location_id: e.locationId, p_venue_text: clean(e.venueText),
       p_lat: e.lat, p_lng: e.lng, p_audience: e.audience, p_languages: e.languages, p_food: e.food,
       p_fee_text: clean(e.feeText), p_prayer_overlap: e.prayerOverlap, p_prayer_break: clean(e.prayerBreak),
-      p_teacher_name: clean(e.teacherName), p_cover_path: null, p_room_details: clean(e.roomDetails),
+      p_teacher_name: clean(e.teacherName), p_cover_path: e.coverPath ?? null, p_room_details: clean(e.roomDetails),
       p_repeat_weeks: e.repeatWeeks,
     }),
   /** Returns 'approved' or 'pending'. */
@@ -96,7 +98,7 @@ export const EventsService = {
   /** The event as the organizer saved it (named columns only; flags and reject reason come from myCommunityEvents). */
   async getEventForEdit(eventId: string) {
     const { data, error } = await supabase.from('events')
-      .select('id, community_id, title, description, starts_at, ends_at, location_id, venue_text, lat, lng, audience, languages, food, fee_text, prayer_overlap, prayer_break, teacher_name, status, is_weekly')
+      .select('id, community_id, title, description, starts_at, ends_at, location_id, venue_text, lat, lng, audience, languages, food, fee_text, prayer_overlap, prayer_break, teacher_name, cover_path, status, is_weekly')
       .eq('id', eventId).maybeSingle()
     if (error) throw error
     return data

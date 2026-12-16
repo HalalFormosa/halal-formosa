@@ -11,7 +11,9 @@
       </div>
 
       <div v-else class="wrap">
-        <div class="cover" aria-hidden="true"><span>✦</span></div>
+        <EventCover :path="event.cover_path" :alt="$t('events.member.posterAlt', { title: event.title })" class="poster" data-testid="event-cover">
+          <div class="cover" aria-hidden="true"><span>✦</span></div>
+        </EventCover>
 
         <p v-if="event.status === 'cancelled'" class="banner" data-testid="event-cancelled">
           {{ $t('events.member.cancelled') }}<template v-if="event.cancel_reason">: {{ event.cancel_reason }}</template>
@@ -95,6 +97,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { alertController, IonPage, IonHeader, IonContent, IonButton, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
+import EventCover from '@/components/events/EventCover.vue'
 import { EventsService } from '@/services/EventsService'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
 import { googleCalendarUrl } from '@/utils/eventCalendar'
@@ -208,6 +211,8 @@ function addToCalendar() {
   height: 120px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #000;
   background: repeating-linear-gradient(45deg, var(--ion-color-carrot) 0 14px, rgba(var(--ion-color-carrot-rgb), 0.8) 14px 28px);
 }
+/* the whole poster, never cropped: they carry text. Portrait ones are capped so the title stays reachable */
+.poster { display: block; flex: none; width: 100%; height: auto; max-height: 70vh; object-fit: contain; border-radius: 18px; background: rgba(127, 127, 127, 0.12); }
 h1 { margin: 6px 0 0; font-size: 1.35rem; font-weight: 800; overflow-wrap: anywhere; }
 .when { margin: 0; font-weight: 700; }
 .where, .about { margin: 0; line-height: 1.5; white-space: pre-line; }
