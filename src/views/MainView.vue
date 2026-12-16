@@ -158,8 +158,8 @@ ion-tabs > ion-router-outlet {
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 10;
   margin: 0;
-  padding: 6px;
-  height: 64px;
+  padding: 4px;
+  height: 48px;
   border-radius: 999px;
   overflow: hidden;
   border: 1px solid var(--card-border);

@@ -155,7 +155,7 @@ html, body {
        Use this for small pills/footers that should sit immediately above
        the bar rather than scroll-stop padding, which wants the more
        generous clearance. */
-    --floating-tab-bar-offset: calc(78px + 12px + var(--safe-area-inset-bottom));
+    --floating-tab-bar-offset: calc(58px + 12px + var(--safe-area-inset-bottom));
 }
 
 ion-tabs > ion-router-outlet .ion-page > ion-content {
