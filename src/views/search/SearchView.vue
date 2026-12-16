@@ -2858,3 +2858,10 @@ ion-header {
 .browse-page ion-header .premium-header { display: none; }
 .browse-page ion-header:not(:has(.house-ad-card, #ad-space-search)) { padding-top: var(--ion-safe-area-top, 0px); }
 </style>
+
+<!-- The rectangle you saw is the browser's focus ring on the tab you last tapped. Hide it for touch and mouse; keyboard users still get one. -->
+<style>
+.search-mode-switch button:focus:not(:focus-visible),
+.header-main-actions ion-button:focus:not(:focus-visible) { outline: none; }
+.search-mode-switch button:focus-visible { outline-offset: 2px; border-radius: 6px; }
+</style>
