@@ -15,8 +15,8 @@
 
       <ion-toolbar class="header-search-toolbar">
         <!-- Search & Add Row -->
-        <!-- One row: search, Places | Events, filter, map/list. Search, filter and list belong to Places. -->
-        <div class="search-row-container" :class="{ 'events-on': eventsMode }" ref="searchRowRef">
+        <!-- One row: search, Places | Events, filter, map/list. Each acts on the view that is showing. -->
+        <div class="search-row-container" ref="searchRowRef">
           <div class="search-bar-wrapper" data-tour="explore-search" :class="{ 'nav-collapsed': navSearchCollapsed, 'with-switch': !navActive }">
             <!-- Navigation mode: the search bar becomes a round search button, like the two beside it -->
             <button
@@ -29,6 +29,15 @@
               <ion-icon :icon="searchOutline" />
             </button>
             <ion-searchbar
+                v-if="eventsMode"
+                class="compact-searchbar"
+                v-model="eventQuery"
+                :debounce="200"
+                :placeholder="$t('events.member.searchPlaceholder')"
+                @ionBlur="onSearchBlur"
+            />
+            <ion-searchbar
+                v-else
                 class="compact-searchbar"
                 v-model="searchQuery"
                 @ionInput="onSearchInput"
@@ -42,12 +51,12 @@
                 :style="isSearchBusy ? { '--icon-color': 'transparent' } : undefined"
             />
             <ion-spinner
-                v-if="isSearchBusy"
+                v-if="!eventsMode && isSearchBusy"
                 name="crescent"
                 color="carrot"
                 class="search-spinner"
             />
-            <div v-if="!isSearchBusy" class="search-right-actions">
+            <div v-if="!eventsMode && !isSearchBusy" class="search-right-actions">
               <button
                   v-if="showGoButton"
                   type="button"
@@ -75,10 +84,11 @@
           </div>
 
           <div class="header-actions">
-            <!-- Filter Button (Mobile only) -->
-            <div v-if="isSmallScreen" class="filter-btn-wrapper">
+            <!-- Filter button: phones for places (desktop has them inline), every size for events -->
+            <div v-if="isSmallScreen || eventsMode" class="filter-btn-wrapper">
               <ion-button
-                  @click="isFilterModalOpen = true"
+                  data-testid="explore-filter"
+                  @click="eventsMode ? (eventFiltersOpen = true) : (isFilterModalOpen = true)"
                   class="header-btn filter-toggle-btn"
                   color="carrot"
               >
@@ -87,7 +97,7 @@
               <!-- Sibling of ion-button, not a child — ion-button clips its
                    own content to its rounded shape, which was cutting the
                    badge off instead of letting it float above the corner. -->
-              <div v-if="activeFiltersCount > 0" class="badge-count">{{ activeFiltersCount }}</div>
+              <div v-if="filterBadge > 0" class="badge-count">{{ filterBadge }}</div>
             </div>
 
             <ion-button
@@ -115,7 +125,7 @@
                reliable fix (verified live in the browser). -->
           <Teleport to="body">
             <div
-                v-if="showSuggestions"
+                v-if="showSuggestions && !eventsMode"
                 class="search-suggestions"
                 :style="{ top: suggestionsPos.top + 'px', left: suggestionsPos.left + 'px', width: suggestionsPos.width + 'px' }"
             >
@@ -350,7 +360,7 @@
 
     <!-- 4. List View Overlay -->
     <transition name="fade-slide">
-      <div v-if="viewMode === 'list'" class="list-view-overlay" :style="{ paddingTop: listPaddingTop }">
+      <div v-if="viewMode === 'list' && !eventsMode" class="list-view-overlay" :style="{ paddingTop: listPaddingTop }">
         <div class="list-container">
           <div v-if="mapLoadFailed" class="map-load-error inline" role="alert">
             <p>{{ $t('explore.mapLoadFailed') }}</p>
@@ -671,7 +681,7 @@
 
     <!-- 5. Floating UI (Locate Me & Add) -->
     <div class="map-floating-actions" :class="{ 'list-mode': viewMode === 'list' }">
-      <ion-button v-if="isLoggedIn" class="floating-action-btn add-place-btn" color="carrot" @click="goToAddPlace">
+      <ion-button v-if="isLoggedIn && !eventsMode" class="floating-action-btn add-place-btn" color="carrot" @click="goToAddPlace">
         <ion-icon :icon="addOutline" />
       </ion-button>
       
@@ -734,8 +744,14 @@
       :events="exploreEvents"
       :loading="eventsLoading"
       :failed="eventsFailed"
-      :filtered="eventRange !== 'all'"
-      @all="eventRange = 'all'"
+      :filtered="eventRange !== 'all' || !!eventQuery || eventFilterCount > 0"
+      :full="viewMode === 'list'"
+      :style="viewMode === 'list' ? { paddingTop: listPaddingTop } : undefined"
+      @all="resetEvents"
+    />
+    <EventFiltersModal
+      :is-open="eventFiltersOpen" :filters="eventFilters" :count="exploreEvents.length"
+      @change="eventFilters = $event" @reset="eventFilters = noEventFilters()" @dismiss="eventFiltersOpen = false"
     />
 
     <!-- 6. Bottom Results Slider (Map Only) -->
@@ -1040,7 +1056,7 @@
       @saved="checkSavedState(selectedLocationForSave?.id || 0)"
     />
 
-    <div v-if="viewMode === 'list'" class="list-mode-footer-count">
+    <div v-if="viewMode === 'list' && !eventsMode" class="list-mode-footer-count">
       <small>
         {{ $t('explore.showingResults', {count: listLocations.length, total: boundsFilteredLocations.length}) }}
       </small>
@@ -1133,7 +1149,8 @@ import {
 } from '@ionic/vue'
 import type { InfiniteScrollCustomEvent } from '@ionic/vue'
 import { useI18n } from 'vue-i18n'
-import { useExploreEvents, type EventRange } from '@/composables/useExploreEvents'
+import { useExploreEvents, noEventFilters, type EventRange } from '@/composables/useExploreEvents'
+import EventFiltersModal from '@/components/events/EventFiltersModal.vue'
 import ExploreEventsSheet from '@/components/events/ExploreEventsSheet.vue'
 import {
   navigateCircleOutline,
@@ -1566,8 +1583,10 @@ const MAP_LOAD_TIMEOUT_MS = 10000
 let advancedMarkerLib: typeof google.maps.marker | null = null
 const { locale: uiLocale } = useI18n()
 const {
-  eventsMode, range: eventRange, events: exploreEvents, loading: eventsLoading, failed: eventsFailed, redraw: redrawEventPins,
+  eventsMode, range: eventRange, query: eventQuery, filters: eventFilters, reset: resetEvents, events: exploreEvents, loading: eventsLoading, failed: eventsFailed, redraw: redrawEventPins,
 } = useExploreEvents(() => mapInstance, () => advancedMarkerLib, () => uiLocale.value)
+const eventFiltersOpen = ref(false)
+const eventFilterCount = computed(() => Object.values(eventFilters.value).reduce((n, v) => n + v.length, 0))
 const eventRanges: { id: EventRange; label: string }[] = [
   { id: 'all', label: 'events.member.all' },
   { id: 'week', label: 'events.member.rangeWeek' },
@@ -1583,7 +1602,10 @@ function setEventsMode(on: boolean) {
   eventsMode.value = on
 }
 // Events view shows event pins only: take the place pins off, and put them back afterwards.
-watch(eventsMode, () => initMarkers())
+watch(eventsMode, () => {
+  navSearchOpen.value = false // each view has its own search text
+  initMarkers()
+})
 let infoWindow: google.maps.InfoWindow | null = null
 let geocoder: google.maps.Geocoder | null = null
 const markerMap = new Map<number, google.maps.marker.AdvancedMarkerElement>()
@@ -1648,7 +1670,8 @@ const navSearchOpen = ref(false)
 // On phones search is a round button until it is used, so the Places | Events switch fits beside it
 const navSearchCollapsed = computed(() => navActive.value
   ? !navSearchOpen.value
-  : isSmallScreen.value && !navSearchOpen.value && !searchQuery.value)
+  : isSmallScreen.value && !navSearchOpen.value && !(eventsMode.value ? eventQuery.value : searchQuery.value))
+const filterBadge = computed(() => (eventsMode.value ? eventFilterCount.value : activeFiltersCount.value))
 watch(navActive, () => { navSearchOpen.value = false })
 const openNavSearch = () => {
   navSearchOpen.value = true
@@ -2133,7 +2156,7 @@ onUnmounted(() => {
 const onSearchBlur = () => {
   isSearchFocused.value = false
   // Back to the round button once the field is left empty, while navigating
-  if (navSearchOpen.value && !searchQuery.value) setTimeout(() => { navSearchOpen.value = false }, 250)
+  if (navSearchOpen.value && !(eventsMode.value ? eventQuery.value : searchQuery.value)) setTimeout(() => { navSearchOpen.value = false }, 250)
 }
 
 // Guards against out-of-order responses: if the user types fast enough that
@@ -4760,9 +4783,6 @@ button.gm-ui-hover-effect > span {
   pointer-events: none;
 }
 .search-bar-wrapper.nav-collapsed.with-switch { margin-left: 0; }
-/* Events view: hidden, not removed, so the switch stays where it was */
-.search-row-container.events-on .search-bar-wrapper,
-.search-row-container.events-on .header-actions { visibility: hidden; }
 
 .nav-search-btn {
   position: absolute;

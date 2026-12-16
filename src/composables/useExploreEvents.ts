@@ -25,6 +25,19 @@ export function eventsInRange<T extends { starts_at: string }>(list: T[], range:
   return list.filter(e => new Date(e.starts_at).getTime() <= end.getTime())
 }
 
+export interface EventFilters { audience: string[]; food: string[]; language: string[] }
+export const noEventFilters = (): EventFilters => ({ audience: [], food: [], language: [] })
+
+/** Search by title, venue or host; within a filter group any choice matches, and every group must match. */
+export function filterEvents(list: EventListItem[], query: string, f: EventFilters): EventListItem[] {
+  const q = query.trim().toLowerCase()
+  return list.filter(e =>
+    (!q || [e.title, e.venue_text, e.community.name].some(t => t?.toLowerCase().includes(q))) &&
+    (!f.audience.length || f.audience.includes(e.audience)) &&
+    (!f.food.length || f.food.includes(e.food)) &&
+    (!f.language.length || e.languages.some(l => f.language.includes(l))))
+}
+
 /**
  * Explore's "Events" view: the Places | Events switch turns it on, the next 14 days of approved events load, and each event with
  * a position gets a day-tagged pin on top of the map. The page hides the place pins and
@@ -41,7 +54,15 @@ export function useExploreEvents(
   const loading = ref(false)
   const failed = ref(false)
   const range = ref<EventRange>('all')
-  const shown = computed(() => eventsInRange(events.value, range.value))
+  const query = ref('')
+  const filters = ref<EventFilters>(noEventFilters())
+  const shown = computed(() => filterEvents(eventsInRange(events.value, range.value), query.value, filters.value))
+  /** Back to every event: date, search and filters. */
+  function reset() {
+    range.value = 'all'
+    query.value = ''
+    filters.value = noEventFilters()
+  }
   let markers: google.maps.marker.AdvancedMarkerElement[] = []
 
   function clearMarkers() {
@@ -122,14 +143,14 @@ export function useExploreEvents(
     else clearMarkers()
   })
 
-  watch(range, () => {
+  watch([range, query, filters], () => {
     drawMarkers()
     frame()
   })
 
   onBeforeUnmount(clearMarkers)
 
-  return { eventsMode, range, events: shown, loading, failed, redraw: drawMarkers }
+  return { eventsMode, range, query, filters, reset, events: shown, loading, failed, redraw: drawMarkers }
 }
 
 let pulseInjected = false

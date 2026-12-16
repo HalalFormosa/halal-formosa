@@ -1,5 +1,5 @@
 <template>
-  <div class="events-sheet" data-testid="explore-events-sheet" role="region" :aria-label="$t('events.member.homeTitle')">
+  <div class="events-sheet" :class="{ full }" data-testid="explore-events-sheet" role="region" :aria-label="$t('events.member.homeTitle')">
     <div class="scroll">
       <div v-if="loading" class="msg"><ion-spinner name="crescent" color="carrot" /></div>
       <p v-else-if="failed" class="msg" data-testid="events-sheet-failed">{{ $t('common.error') }}</p>
@@ -22,7 +22,7 @@ import { IonSpinner, IonButton } from '@ionic/vue'
 import EventCard from '@/components/events/EventCard.vue'
 import type { EventListItem } from '@/types/Events'
 
-const props = defineProps<{ events: EventListItem[]; loading: boolean; failed: boolean; filtered: boolean }>()
+const props = defineProps<{ events: EventListItem[]; loading: boolean; failed: boolean; filtered: boolean; full?: boolean }>()
 defineEmits<{ all: [] }>()
 const { locale } = useI18n()
 
@@ -44,6 +44,9 @@ const groups = computed(() => {
   display: flex; flex-direction: column; border-radius: 18px; background: var(--ion-background-color, #fff); color: var(--ion-text-color, #000);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
 }
+/* List view: the whole page under the header (the page passes the header's height as padding) */
+.events-sheet.full { top: 0; bottom: 0; left: 0; right: 0; max-height: none; border-radius: 0; box-shadow: none; z-index: 9; }
+.full .scroll { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 .scroll { overflow-y: auto; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
 .msg { margin: 10px 0; text-align: center; color: var(--ion-color-medium); }
 .day { margin: 6px 0 6px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ion-color-carrot); }
