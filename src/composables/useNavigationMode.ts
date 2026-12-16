@@ -68,8 +68,8 @@ export interface NavigationModeOptions {
   onStopped?: (lastPos: LatLng | null) => void
 }
 
-/** Icons that have a 3D model (the dot keeps its flat beam). */
-const HAS_3D = new Set<NavAvatarId>(['arrow', 'car', 'scooter', 'bike', 'walk'])
+/** Icons with a 3D model. The arrow and the dot stay flat markers: those draw above the map's labels, which would otherwise cover them. */
+const HAS_3D = new Set<NavAvatarId>(['car', 'scooter', 'bike', 'walk'])
 
 export function useNavigationMode(opts: NavigationModeOptions) {
   const avatarId = ref<NavAvatarId>(loadNavAvatar())
