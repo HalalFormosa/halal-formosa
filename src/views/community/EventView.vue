@@ -71,6 +71,17 @@
           <span>{{ $t('events.sponsor.by', { name: sponsor.name }) }}</span>
         </a>
 
+        <div v-if="funnel" class="funnel" data-testid="event-funnel">
+          <small>{{ $t('events.member.funnelTitle') }}</small>
+          <div>
+            <span><b>{{ funnel.viewers }}</b>{{ $t('events.member.funnelViewed') }}</span>
+            <span><b>{{ funnel.interested }}</b>{{ $t('events.member.interested') }}</span>
+            <span><b>{{ funnel.going }}</b>{{ $t('events.member.going') }}</span>
+            <span><b>{{ funnel.checked_in }}</b>{{ $t('events.member.funnelCheckedIn') }}</span>
+          </div>
+          <small>{{ $t('events.member.funnelViews', { n: funnel.views }) }}</small>
+        </div>
+
         <template v-if="canRsvp">
           <p class="count" data-testid="event-counts">
             {{ $t('events.member.goingCount', { n: counts?.going ?? 0 }) }} ·
@@ -127,7 +138,7 @@ import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
 import { googleCalendarUrl } from '@/utils/eventCalendar'
 import { checkInOpen } from '@/utils/eventQr'
 import { supabase } from '@/plugins/supabaseClient'
-import { EVENT_REPORT_REASONS, type EventCounts, type EventDetail, type EventReportReason } from '@/types/Events'
+import { EVENT_REPORT_REASONS, type EventCounts, type EventDetail, type EventFunnel, type EventReportReason } from '@/types/Events'
 
 const route = useRoute()
 const router = useRouter()
@@ -138,6 +149,7 @@ const { t } = useI18n()
 const event = ref<EventDetail | null>(null)
 const counts = ref<EventCounts | null>(null)
 const sponsor = ref<{ name: string; logo_url: string | null; link_url: string | null } | null>(null)
+const funnel = ref<EventFunnel | null>(null)
 const loading = ref(true)
 const busy = ref(false)
 const mapsUrl = computed(() => event.value?.lat != null && event.value.lng != null
@@ -154,6 +166,8 @@ const canRsvp = computed(() => !!event.value && event.value.status === 'approved
 async function load() {
   try {
     event.value = await EventsService.getEvent(String(route.params.id))
+    funnel.value = null
+    if (event.value) void EventsService.recordView(event.value.id).then((f) => { funnel.value = f })
     counts.value = event.value ? await EventsService.getCounts(event.value.id) : null
     sponsor.value = event.value ? await EventsService.eventSponsor(event.value.id).catch(() => null) : null
   } catch (e) {
@@ -266,6 +280,11 @@ h1 { margin: 6px 0 0; font-size: 1.35rem; font-weight: 800; overflow-wrap: anywh
 .host small { display: block; font-size: 0.7rem; color: var(--ion-color-medium); }
 .logo { width: 38px; height: 38px; border-radius: 12px; background: var(--ion-color-carrot); color: #000; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; object-fit: cover; flex: none; }
 .count { margin: 8px 0 0; font-weight: 700; font-size: 0.85rem; }
+.funnel { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.35); }
+.funnel small { font-size: 0.7rem; color: var(--ion-color-medium); }
+.funnel div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; font-size: 0.68rem; }
+.funnel span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.funnel b { font-size: 1.15rem; font-weight: 800; color: var(--ion-color-carrot); }
 .actions { display: flex; gap: 8px; }
 .actions ion-button { flex: 1; }
 .sponsor { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; border: 1px dashed rgba(var(--ion-color-carrot-rgb), 0.6); color: inherit; text-decoration: none; font-size: 0.82rem; font-weight: 600; }

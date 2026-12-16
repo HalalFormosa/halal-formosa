@@ -1,10 +1,13 @@
 <template>
-  <button type="button" class="event-card" :class="{ compact }" :data-testid="`event-card-${event.id}`" @click="open">
+  <button type="button" class="event-card" :class="[timing, { compact }]" :data-testid="`event-card-${event.id}`" @click="open">
     <span class="day">
       <b>{{ dayNum }}</b>
       <small>{{ monthName }}</small>
     </span>
     <span class="body">
+      <span v-if="timing !== 'later'" class="badge" data-testid="card-timing">
+        <i v-if="timing === 'live'" aria-hidden="true" />{{ $t(timing === 'live' ? 'events.member.liveBadge' : 'events.member.rangeToday') }}
+      </span>
       <strong class="title">{{ event.title }}</strong>
       <span class="when">{{ time }}</span>
       <!-- compact (Home): the venue's name only; the full address, host and tags are on the event page -->
@@ -27,12 +30,14 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import EventCover from '@/components/events/EventCover.vue'
+import { eventTiming } from '@/composables/useExploreEvents'
 import type { EventListItem } from '@/types/Events'
 
 const props = defineProps<{ event: EventListItem; compact?: boolean }>()
 const router = useRouter()
 const { locale } = useI18n()
 
+const timing = computed(() => eventTiming(props.event))
 const start = computed(() => new Date(props.event.starts_at))
 const dayNum = computed(() => start.value.getDate())
 const monthName = computed(() => start.value.toLocaleDateString(locale.value, { month: 'short' }))
@@ -69,6 +74,13 @@ function open() {
 .chip { padding: 2px 9px; border-radius: 999px; background: rgba(var(--ion-color-carrot-rgb), 0.12); font-size: 0.7rem; font-weight: 600; }
 .chip.sponsor { border: 1px dashed rgba(var(--ion-color-carrot-rgb), 0.6); background: transparent; }
 .chip.count { background: transparent; border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.5); }
+.event-card.today, .event-card.live { border: 1.5px solid var(--ion-color-carrot); background: linear-gradient(rgba(var(--ion-color-carrot-rgb), 0.1), rgba(var(--ion-color-carrot-rgb), 0.1)), var(--ion-card-background, #fff); }
+.event-card.live { box-shadow: 0 0 0 3px rgba(var(--ion-color-carrot-rgb), 0.25); }
+.badge { display: inline-flex; align-self: flex-start; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: var(--ion-color-carrot); color: #000; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+.live .badge { background: #000; color: #fff; box-shadow: inset 0 0 0 1.5px var(--ion-color-carrot); }
+.badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--ion-color-carrot); animation: badge-blink 1.4s ease-in-out infinite; }
+@keyframes badge-blink { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .badge i { animation: none; } }
 .compact { align-items: center; padding: 10px; }
 .compact .thumb { flex-basis: 44px; width: 44px; height: 55px; }
 .compact .title, .compact .where { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

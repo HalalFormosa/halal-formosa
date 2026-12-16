@@ -1584,7 +1584,8 @@ let advancedMarkerLib: typeof google.maps.marker | null = null
 const { locale: uiLocale } = useI18n()
 const {
   eventsMode, range: eventRange, query: eventQuery, filters: eventFilters, reset: resetEvents, events: exploreEvents, loading: eventsLoading, failed: eventsFailed, redraw: redrawEventPins,
-} = useExploreEvents(() => mapInstance, () => advancedMarkerLib, () => uiLocale.value)
+} = useExploreEvents(() => mapInstance, () => advancedMarkerLib, () => uiLocale.value,
+  () => ({ live: t('events.member.liveBadge'), today: t('events.member.rangeToday') }))
 const eventFiltersOpen = ref(false)
 const eventFilterCount = computed(() => Object.values(eventFilters.value).reduce((n, v) => n + v.length, 0))
 const eventRanges: { id: EventRange; label: string }[] = [
@@ -4431,6 +4432,14 @@ const processUrlParams = () => {
     const p = locations.value.find(l => l.id === focusId)
     if (p) selectPlace(p)
     consumed.push('focus')
+  }
+
+  // Home's "View more" for events, and the old /events address
+  if (router.currentRoute.value.query.events) {
+    viewMode.value = 'map'
+    resetEvents()
+    setEventsMode(true)
+    consumed.push('events')
   }
 
   const tagParam = router.currentRoute.value.query.tag as string

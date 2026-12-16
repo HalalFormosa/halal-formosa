@@ -263,6 +263,15 @@ export interface EventInsights {
   deep: boolean
 }
 
+/** Organizer and admin only: how far people got with one event. */
+export interface EventFunnel {
+  viewers: number
+  views: number
+  interested: number
+  going: number
+  checked_in: number
+}
+
 export type EventReportReason = 'not_islamic' | 'unsafe' | 'scam' | 'wrong_details'
 export const EVENT_REPORT_REASONS: EventReportReason[] = ['not_islamic', 'unsafe', 'scam', 'wrong_details']
 

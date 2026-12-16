@@ -14,6 +14,15 @@ export function isHappeningNow(e: { starts_at: string; ends_at: string }, now = 
   return new Date(e.starts_at).getTime() <= now && new Date(e.ends_at).getTime() >= now
 }
 
+export type EventTiming = 'live' | 'today' | 'later'
+
+/** Running now, later today, or neither: drives the pin style and the badge on event cards. */
+export function eventTiming(e: { starts_at: string; ends_at: string }, now = Date.now()): EventTiming {
+  if (isHappeningNow(e, now)) return 'live'
+  const start = new Date(e.starts_at)
+  return start.getTime() > now && start.toDateString() === new Date(now).toDateString() ? 'today' : 'later'
+}
+
 export type EventRange = 'all' | 'week' | 'today'
 
 /** Events that start before the range ends. The list only holds running and upcoming ones. */
@@ -39,7 +48,7 @@ export function filterEvents(list: EventListItem[], query: string, f: EventFilte
 }
 
 /**
- * Explore's "Events" view: the Places | Events switch turns it on, the next 14 days of approved events load, and each event with
+ * Explore's "Events" view: the Places | Events switch turns it on, the next 60 days of approved events load, and each event with
  * a position gets a day-tagged pin on top of the map. The page hides the place pins and
  * the card strip while this view is on.
  */
@@ -47,6 +56,7 @@ export function useExploreEvents(
   getMap: () => google.maps.Map | null,
   getMarkerLib: () => typeof google.maps.marker | null,
   locale: () => string,
+  labels: () => { live: string; today: string },
 ) {
   const router = useRouter()
   const eventsMode = ref(false)
@@ -74,12 +84,27 @@ export function useExploreEvents(
     const el = document.createElement('button')
     el.type = 'button'
     el.setAttribute('data-testid', `event-pin-${e.id}`)
-    el.textContent = eventDayTag(e.starts_at, locale())
+    const timing = eventTiming(e)
+    el.dataset.timing = timing
     el.setAttribute('aria-label', e.title)
-    el.style.cssText =
-      'border:2px solid #fff;border-radius:999px;padding:4px 10px;background:#E67E22;color:#000;font:800 12px Inter,system-ui,sans-serif;' +
-      'box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap;'
-    if (isHappeningNow(e)) el.style.animation = 'event-now-pulse 1.6s ease-out infinite'
+    const base = 'display:flex;align-items:center;gap:6px;border-radius:999px;cursor:pointer;white-space:nowrap;font-family:Inter,system-ui,sans-serif;'
+    if (timing === 'live') {
+      el.style.cssText = base + 'padding:8px 15px;border:3px solid #E67E22;background:#000;color:#fff;font-size:15px;font-weight:800;letter-spacing:.08em;' +
+        'animation:event-now-pulse 1.4s ease-out infinite;'
+      const dot = document.createElement('span')
+      dot.className = 'event-live-dot'
+      dot.style.cssText = 'width:10px;height:10px;border-radius:50%;background:#E67E22;animation:event-live-blink 1.4s ease-in-out infinite;'
+      el.append(dot, labels().live)
+    } else if (timing === 'today') {
+      const time = new Date(e.starts_at).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })
+      el.style.cssText = base + 'padding:7px 14px;border:3px solid #fff;background:#E67E22;color:#000;font-size:14px;font-weight:800;' +
+        'box-shadow:0 0 0 6px rgba(230,126,34,.3),0 3px 10px rgba(0,0,0,.4);'
+      el.textContent = `${labels().today} · ${time}`
+    } else {
+      // later days stay quiet, so today's and the running ones are what the eye finds
+      el.style.cssText = base + 'padding:4px 10px;border:2px solid #E67E22;background:#fff;color:#000;font-size:12px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.25);'
+      el.textContent = eventDayTag(e.starts_at, locale())
+    }
     return el
   }
 
@@ -95,7 +120,8 @@ export function useExploreEvents(
       if (e.lat == null || e.lng == null || taken.has(`${e.lat},${e.lng}`)) continue
       taken.add(`${e.lat},${e.lng}`)
       const m = new lib.AdvancedMarkerElement({
-        position: { lat: e.lat, lng: e.lng }, map, content: pinElement(e), title: e.title, zIndex: 900,
+        position: { lat: e.lat, lng: e.lng }, map, content: pinElement(e), title: e.title,
+        zIndex: { live: 920, today: 910, later: 900 }[eventTiming(e)],
       })
       m.addListener('click', () => router.push(`/event/${e.id}`))
       markers.push(m)
@@ -125,7 +151,7 @@ export function useExploreEvents(
     loading.value = true
     failed.value = false
     try {
-      events.value = await EventsService.listEvents({ to: new Date(Date.now() + 14 * 86400000).toISOString() })
+      events.value = await EventsService.listEvents({ to: new Date(Date.now() + 60 * 86400000).toISOString() })
     } catch (err) {
       console.warn('[events] explore', err)
       failed.value = true
@@ -150,7 +176,7 @@ export function useExploreEvents(
 
   onBeforeUnmount(clearMarkers)
 
-  return { eventsMode, range, query, filters, reset, events: shown, loading, failed, redraw: drawMarkers }
+  return { eventsMode, range, query, filters, reset, events: shown, loading, failed, redraw: () => { drawMarkers(); frame() } }
 }
 
 let pulseInjected = false
@@ -159,6 +185,7 @@ function injectPulseStyle() {
   pulseInjected = true
   const s = document.createElement('style')
   s.textContent = '@keyframes event-now-pulse{0%{box-shadow:0 0 0 0 rgba(230,126,34,.7)}100%{box-shadow:0 0 0 14px rgba(230,126,34,0)}}' +
-    '@media (prefers-reduced-motion:reduce){[data-testid^="event-pin-"]{animation:none!important}}'
+    '@keyframes event-live-blink{50%{opacity:.3}}' +
+    '@media (prefers-reduced-motion:reduce){[data-testid^="event-pin-"],.event-live-dot{animation:none!important}}'
   document.head.appendChild(s)
 }

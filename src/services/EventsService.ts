@@ -1,7 +1,7 @@
 import { supabase } from '@/plugins/supabaseClient'
 import type {
   AdminCommunityRow, AdminQueueEvent, ApplyCommunityInput, CommunityLimits, CommunityPage, CommunityStatus,
-  AdminSponsorRow, CheckInResult, DoorCode, EventReportReason, EventReportRow, HomeSponsor, MySponsor, SponsorInput, EventAttendance, EventCounts, EventDetail, EventInsights, EventFormInput, EventListItem, FollowedCommunity, ManagedEvent, MyCommunity,
+  AdminSponsorRow, CheckInResult, DoorCode, EventReportReason, EventReportRow, HomeSponsor, MySponsor, SponsorInput, EventAttendance, EventCounts, EventDetail, EventInsights, EventFormInput, EventListItem, FollowedCommunity, ManagedEvent, MyCommunity, EventFunnel,
 } from '@/types/Events'
 
 /**
@@ -28,6 +28,16 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args)
   if (error) throw error
   return data as T
+}
+
+/** A random id for this install, so a guest who opens an event twice is one viewer. */
+function viewerDeviceId(): string {
+  let id = localStorage.getItem('event_viewer_id')
+  if (!id) {
+    id = crypto.randomUUID()
+    localStorage.setItem('event_viewer_id', id)
+  }
+  return id
 }
 
 const clean = (v: string | null | undefined) => (v ?? '').trim()
@@ -122,6 +132,16 @@ export const EventsService = {
       .eq('id', id).maybeSingle()
     if (error) throw error
     return data as unknown as EventDetail | null
+  },
+
+  /** Counts a view of the event page. Returns the funnel for its organizers and admins, null for everyone else. Never throws. */
+  async recordView(eventId: string): Promise<EventFunnel | null> {
+    try {
+      return (await rpc<EventFunnel | null>('record_event_view', { p_event_id: eventId, p_device: viewerDeviceId() })) ?? null
+    } catch (e) {
+      console.warn('[events] view', e)
+      return null
+    }
   },
 
   getCounts: (eventId: string) => rpc<EventCounts | null>('get_event_counts', { p_event_id: eventId }),

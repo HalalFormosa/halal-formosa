@@ -48,6 +48,10 @@ const groups = computed(() => {
 .events-sheet.full { top: 0; bottom: 0; left: 0; right: 0; max-height: none; border-radius: 0; box-shadow: none; z-index: 9; }
 .full .scroll { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 .scroll { overflow-y: auto; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 767px) {
+  .scroll { scrollbar-width: none; }
+  .scroll::-webkit-scrollbar { display: none; }
+}
 .msg { margin: 10px 0; text-align: center; color: var(--ion-color-medium); }
 .day { margin: 6px 0 6px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ion-color-carrot); }
 </style>
