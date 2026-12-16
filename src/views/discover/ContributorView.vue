@@ -53,22 +53,19 @@
           <button type="button" role="tab" :aria-selected="tab === 'places'" class="tab" :class="{ on: tab === 'places' }" :aria-label="t('discover.contributor.places')" @click="openPlaces"><ion-icon :icon="locationOutline" /></button>
         </div>
 
-        <div v-if="tab === 'places'" class="places">
+        <template v-if="tab === 'places'">
           <div v-if="placesLoading" class="center"><ion-spinner /></div>
           <p v-else-if="!places.length" class="empty">{{ t('discover.contributor.noPlaces') }}</p>
-          <button v-for="pl in places" :key="pl.id" type="button" class="place" @click="router.push(`/place/${pl.id}`)">
-            <img v-if="pl.image" :src="pl.image" :alt="pl.name" loading="lazy" decoding="async" />
-            <span v-else class="place-ph" aria-hidden="true"><ion-icon :icon="locationOutline" /></span>
-            <span class="place-body">
-              <span class="place-name">{{ pl.name }}</span>
-              <span v-if="pl.address" class="place-addr">{{ pl.address }}</span>
-              <span class="place-meta">
-                <span v-if="pl.avgRating"><ion-icon :icon="star" aria-hidden="true" /> {{ pl.avgRating.toFixed(1) }} ({{ pl.reviewCount }})</span>
-                <span><ion-icon :icon="eyeOutline" aria-hidden="true" /> {{ n(pl.viewCount) }}</span>
-              </span>
-            </span>
-          </button>
-        </div>
+          <div v-else class="grid">
+            <button v-for="pl in places" :key="pl.id" type="button" class="tile" :aria-label="pl.name" @click="router.push(`/place/${pl.id}`)">
+              <img v-if="pl.image" class="cover" :src="pl.image" :alt="pl.name" loading="lazy" decoding="async" />
+              <span v-else class="tile-ph" aria-hidden="true"><ion-icon :icon="locationOutline" /></span>
+              <span v-if="pl.avgRating" class="pill rating"><ion-icon :icon="star" aria-hidden="true" /> {{ pl.avgRating.toFixed(1) }}</span>
+              <span class="views" :aria-label="t('discover.contributor.views')"><ion-icon :icon="eyeOutline" aria-hidden="true" />{{ n(pl.viewCount) }}</span>
+              <span class="name"><span class="name-text">{{ pl.name }}</span></span>
+            </button>
+          </div>
+        </template>
 
         <div v-else class="grid">
           <button v-for="p in posts" :key="p.id" type="button" class="tile" :aria-label="p.name" @click="router.push(`/item/${p.barcode}`)">
@@ -194,18 +191,14 @@ h1 { margin: 12px 0 0; font-size: 15px; font-weight: 800; }
 .tabs { display: flex; border-top: 1px solid var(--ion-border-color, rgba(128, 128, 128, 0.25)); }
 .tab { flex: 1; height: 44px; border: 0; background: none; color: var(--ion-color-medium); font-size: 22px; display: flex; align-items: center; justify-content: center; border-bottom: 2px solid transparent; }
 .tab.on { color: var(--ion-text-color, #000); border-bottom-color: var(--ion-text-color, #000); }
-.places { display: flex; flex-direction: column; padding: 4px 0 24px; }
 .empty { text-align: center; padding: 40px 16px; color: var(--ion-color-medium); }
-.place { display: flex; gap: 12px; padding: 10px 14px; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; align-items: center; }
-.place img, .place-ph { width: 64px; height: 64px; flex-shrink: 0; border-radius: 12px; object-fit: cover; background: rgba(128, 128, 128, 0.2); display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ion-color-medium); }
-.place-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.place-name { font-size: 15px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.place-addr { font-size: 12.5px; color: var(--ion-color-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.place-meta { display: flex; gap: 12px; font-size: 12.5px; color: var(--ion-color-medium); }
-.place-meta span { display: inline-flex; align-items: center; gap: 3px; }
+.tile-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 36px; color: var(--ion-color-medium); }
+.pill.rating { display: inline-flex; align-items: center; gap: 3px; background: rgba(0, 0, 0, 0.6); }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 0 2px 24px; }
 .tile { position: relative; aspect-ratio: 1; padding: 0; border: 0; background: #111; overflow: hidden; cursor: pointer; }
+
 .tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.tile img.cover { object-fit: cover; }
 .name { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 8px 8px; text-align: left; background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 35%, transparent); }
 .name-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-size: 12px; font-weight: 700; line-height: 1.3; color: #fff; }
 .views { position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.1; color: #fff; background: rgba(0, 0, 0, 0.55); }
