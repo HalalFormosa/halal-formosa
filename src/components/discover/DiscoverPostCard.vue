@@ -223,7 +223,7 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .bg-blur { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(32px) brightness(0.62) saturate(1.2); pointer-events: none; }
 .slides { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .slides::-webkit-scrollbar { display: none; }
-.slide { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.slide { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; }
 .slide img { width: 100%; height: 100%; object-fit: contain; padding: 0; display: block; }
 /* A slow push-in while the card is on screen, so a still photo feels like a clip. Whole photo stays visible. */
 .post-card.playing .slide img { animation: drift 9s ease-in-out infinite alternate; transform-origin: 50% 55%; will-change: transform; }
