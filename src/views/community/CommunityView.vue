@@ -56,6 +56,7 @@
           <span class="when">{{ formatEventWhen(e.starts_at, e.ends_at, locale) }}</span>
           <span class="where">{{ e.venue_text }}</span>
           <span class="tags">
+            <span v-if="e.category !== 'other'" class="chip">{{ $t(`events.category.${e.category}`) }}</span>
             <span class="chip">{{ $t(`events.audience.${e.audience}`) }}</span>
             <span class="chip">{{ $t(`events.food.${e.food}`) }}</span>
             <span v-if="e.fee_text" class="chip">{{ e.fee_text }}</span>

@@ -15,6 +15,16 @@
           <ion-input v-model="form.title" class="inp" :maxlength="140" :disabled="locked" data-testid="form-title" />
         </label>
 
+        <div class="field">
+          <span>{{ $t('events.form.category') }}</span>
+          <div class="cats" role="radiogroup" :aria-label="$t('events.form.category')">
+            <button
+              v-for="c in EVENT_CATEGORIES" :key="c" type="button" role="radio" class="seg-btn"
+              :class="{ on: form.category === c }" :aria-checked="form.category === c" :data-testid="`category-${c}`" @click="form.category = c"
+            ><ion-icon v-if="EVENT_CATEGORY_ICONS[c]" :icon="EVENT_CATEGORY_ICONS[c]" aria-hidden="true" />{{ $t(`events.category.${c}`) }}</button>
+          </div>
+        </div>
+
         <label class="field">
           <span>{{ $t('events.form.description') }}</span>
           <ion-textarea v-model="form.description" class="inp" :rows="4" :maxlength="4000" />
@@ -126,13 +136,14 @@
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { IonPage, IonHeader, IonContent, IonInput, IonTextarea, IonSelect, IonSelectOption, IonButton, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
+import { IonPage, IonHeader, IonContent, IonInput, IonTextarea, IonSelect, IonSelectOption, IonButton, IonIcon, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
 import { EventsService } from '@/services/EventsService'
 import { useEventsUi } from '@/composables/useEventsUi'
 import { prayersDuringEvent } from '@/utils/eventPrayer'
 import { usePrayerSettings } from '@/composables/usePrayerSettings'
-import { EVENT_AUDIENCES, EVENT_FOODS, EVENT_LANGUAGES, type CommunityPage, type EventFormInput } from '@/types/Events'
+import { EVENT_CATEGORY_ICONS } from '@/utils/eventCategories'
+import { EVENT_AUDIENCES, EVENT_CATEGORIES, EVENT_FOODS, EVENT_LANGUAGES, type CommunityPage, type EventFormInput } from '@/types/Events'
 
 const route = useRoute()
 const router = useRouter()
@@ -151,7 +162,7 @@ const confirmNoDraw = ref(false)
 
 const blank = (communityId: string): EventFormInput => ({
   id: null, communityId, title: '', description: '', startsAt: '', endsAt: '', locationId: null, venueText: '',
-  lat: null, lng: null, audience: 'mixed', languages: [], food: 'none', feeText: '', prayerOverlap: false,
+  lat: null, lng: null, category: null, audience: 'mixed', languages: [], food: 'none', feeText: '', prayerOverlap: false,
   prayerBreak: '', teacherName: '', roomDetails: '', repeatWeeks: 0,
 })
 const form = ref<EventFormInput>(blank(''))
@@ -186,7 +197,7 @@ watch(prayers, (list) => {
 
 const canSave = computed(() => {
   const f = form.value
-  if (f.title.trim().length < 3 || !f.startsAt || !f.endsAt || !f.venueText.trim()) return false
+  if (!f.category || f.title.trim().length < 3 || !f.startsAt || !f.endsAt || !f.venueText.trim()) return false
   if (new Date(f.endsAt) <= new Date(f.startsAt)) return false
   if (f.prayerOverlap && !f.prayerBreak.trim()) return false
   return true
@@ -205,7 +216,7 @@ async function load() {
       form.value = {
         ...blank(ev.community_id), id: ev.id, title: ev.title, description: ev.description ?? '', startsAt: ev.starts_at,
         endsAt: ev.ends_at, locationId: ev.location_id, venueText: ev.venue_text ?? '', lat: ev.lat, lng: ev.lng,
-        audience: ev.audience, languages: ev.languages ?? [], food: ev.food, feeText: ev.fee_text ?? '',
+        category: ev.category, audience: ev.audience, languages: ev.languages ?? [], food: ev.food, feeText: ev.fee_text ?? '',
         prayerOverlap: ev.prayer_overlap, prayerBreak: ev.prayer_break ?? '', teacherName: ev.teacher_name ?? '',
         coverPath: ev.cover_path,
       }
@@ -260,6 +271,9 @@ const onSubmit = () => save(true)
 .prayer p { margin: 0; font-size: 0.85rem; }
 .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 @media (max-width: 420px) { .seg { grid-template-columns: repeat(2, 1fr); } }
+.cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.cats .seg-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; }
+.cats ion-icon { font-size: 1rem; }
 .seg-btn { padding: 10px 4px; border-radius: 12px; border: 1px solid rgba(127, 127, 127, 0.3); background: transparent; color: inherit; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 .seg-btn.on { background: var(--ion-color-carrot); border-color: var(--ion-color-carrot); color: #000; }
 .seg-btn:disabled { opacity: 0.55; cursor: default; }

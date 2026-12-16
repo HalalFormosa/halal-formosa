@@ -3154,6 +3154,7 @@
       "filtersTitle": "Event filters",
       "filtersReset": "Reset",
       "filtersShow": "Show {n} events",
+      "filterCategory": "Kind of event",
       "filterAudience": "Who can join",
       "filterFood": "Food",
       "filterLanguage": "Language",
@@ -3227,6 +3228,17 @@
       "hidden": "Hidden"
     },
     "plan": { "free": "Free plan", "plus": "Plus plan", "campus": "Campus plan" },
+    "category": {
+      "prayer": "Prayer and dhikr",
+      "study": "Study circle",
+      "talk": "Talk or seminar",
+      "bazaar": "Bazaar",
+      "food": "Food and iftar",
+      "social": "Social",
+      "workshop": "Class or workshop",
+      "charity": "Charity",
+      "other": "Other"
+    },
     "audience": { "mixed": "Mixed", "brothers": "Brothers", "sisters": "Sisters", "family": "Family" },
     "audienceHelp": {
       "mixed": "Open to everyone, with separate seating.",
@@ -3296,6 +3308,7 @@
       "cancelled": "Event cancelled"
     },
     "form": {
+      "category": "What kind of event is it?",
       "newTitle": "New event",
       "editTitle": "Edit event",
       "lockedNote": "This event is live. The title, time, audience and venue are locked because people have already said they are going. To change them, cancel it and create a new event.",
@@ -3407,6 +3420,7 @@
       "locked_after_approval": "A live event's title, time, audience and venue can't be changed. Cancel it and create a new one.",
       "invalid_title": "The title must be between 3 and 140 characters.",
       "audience_required": "Please choose who the event is for.",
+      "invalid_category": "Please choose what kind of event it is.",
       "invalid_food": "Please choose a food option.",
       "invalid_times": "Please check the start and end time. The event must be in the future and last less than 24 hours.",
       "venue_required": "Please add a venue.",

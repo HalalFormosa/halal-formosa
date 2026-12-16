@@ -20,18 +20,21 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { IonModal, IonContent, IonButton } from '@ionic/vue'
 import type { EventFilters } from '@/composables/useExploreEvents'
-import { EVENT_AUDIENCES, EVENT_FOODS, EVENT_LANGUAGES } from '@/types/Events'
+import { EVENT_AUDIENCES, EVENT_FOODS, EVENT_LANGUAGES, type EventCategory } from '@/types/Events'
 
-const props = defineProps<{ isOpen: boolean; filters: EventFilters; count: number }>()
+const props = defineProps<{ isOpen: boolean; filters: EventFilters; count: number; categories: EventCategory[] }>()
 const emit = defineEmits<{ dismiss: []; reset: []; change: [EventFilters] }>()
 
-const groups = [
+const groups = computed(() => [
+  // only kinds that are coming up, so no choice leads to an empty list
+  ...(props.categories.length > 1 ? [{ key: 'category', label: 'events.member.filterCategory', values: props.categories }] as const : []),
   { key: 'audience', label: 'events.member.filterAudience', values: EVENT_AUDIENCES },
   { key: 'food', label: 'events.member.filterFood', values: EVENT_FOODS },
   { key: 'language', label: 'events.member.filterLanguage', values: EVENT_LANGUAGES },
-] as const
+] as const)
 
 const has = (key: keyof EventFilters, v: string) => (props.filters[key] as string[]).includes(v)
 function toggle(key: keyof EventFilters, v: string) {

@@ -5,11 +5,13 @@ export type CommunityStatus = 'pending' | 'verified' | 'rejected' | 'suspended'
 export type CommunityPlan = 'free' | 'plus' | 'campus'
 export type EventAudience = 'mixed' | 'brothers' | 'sisters' | 'family'
 export type EventFood = 'halal_certified' | 'muslim_owned' | 'byo' | 'none'
+export type EventCategory = 'prayer' | 'study' | 'talk' | 'bazaar' | 'food' | 'social' | 'workshop' | 'charity' | 'other'
 export type EventStatus = 'draft' | 'pending' | 'approved' | 'rejected' | 'cancelled' | 'hidden'
 
 export const COMMUNITY_TYPES: CommunityType[] = ['mosque', 'student_association', 'study_circle', 'islamic_org', 'community']
 export const EVENT_AUDIENCES: EventAudience[] = ['mixed', 'brothers', 'sisters', 'family']
 export const EVENT_FOODS: EventFood[] = ['halal_certified', 'muslim_owned', 'byo', 'none']
+export const EVENT_CATEGORIES: EventCategory[] = ['prayer', 'study', 'talk', 'bazaar', 'food', 'social', 'workshop', 'charity', 'other']
 export const EVENT_LANGUAGES = ['en', 'zh', 'id', 'ms', 'ar', 'ur', 'bn', 'th', 'vi', 'tr'] as const
 
 /** What get_community() returns: public fields plus what the caller may do. */
@@ -81,6 +83,7 @@ export interface EventListItem {
   venue_text: string | null
   lat: number | null
   lng: number | null
+  category: EventCategory
   audience: EventAudience
   languages: string[]
   food: EventFood
@@ -125,6 +128,7 @@ export interface EventFormInput {
   venueText: string
   lat: number | null
   lng: number | null
+  category: EventCategory | null // null until the organizer picks one
   audience: EventAudience
   languages: string[]
   food: EventFood
@@ -167,6 +171,7 @@ export interface AdminQueueEvent {
   status: EventStatus
   starts_at: string
   ends_at: string
+  category: EventCategory
   audience: EventAudience
   food: EventFood
   fee_text: string | null
@@ -202,6 +207,7 @@ export interface EventDetail {
   venue_text: string | null
   lat: number | null
   lng: number | null
+  category: EventCategory
   audience: EventAudience
   languages: string[]
   food: EventFood

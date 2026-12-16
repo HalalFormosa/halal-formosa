@@ -750,7 +750,7 @@
       @all="resetEvents"
     />
     <EventFiltersModal
-      :is-open="eventFiltersOpen" :filters="eventFilters" :count="exploreEvents.length"
+      :is-open="eventFiltersOpen" :filters="eventFilters" :count="exploreEvents.length" :categories="eventCategories"
       @change="eventFilters = $event" @reset="eventFilters = noEventFilters()" @dismiss="eventFiltersOpen = false"
     />
 
@@ -1583,9 +1583,9 @@ const MAP_LOAD_TIMEOUT_MS = 10000
 let advancedMarkerLib: typeof google.maps.marker | null = null
 const { locale: uiLocale } = useI18n()
 const {
-  eventsMode, range: eventRange, query: eventQuery, filters: eventFilters, reset: resetEvents, events: exploreEvents, loading: eventsLoading, failed: eventsFailed, redraw: redrawEventPins,
+  eventsMode, range: eventRange, query: eventQuery, filters: eventFilters, categories: eventCategories, reset: resetEvents, events: exploreEvents, loading: eventsLoading, failed: eventsFailed, redraw: redrawEventPins,
 } = useExploreEvents(() => mapInstance, () => advancedMarkerLib, () => uiLocale.value,
-  () => ({ live: t('events.member.liveBadge'), today: t('events.member.rangeToday'), weekly: t('events.manage.weekly') }))
+  () => ({ live: t('events.member.liveBadge'), today: t('events.member.rangeToday'), weekly: t('events.manage.weekly'), category: c => t(`events.category.${c}`) }))
 const eventFiltersOpen = ref(false)
 const eventFilterCount = computed(() => Object.values(eventFilters.value).reduce((n, v) => n + v.length, 0))
 const eventRanges: { id: EventRange; label: string }[] = [

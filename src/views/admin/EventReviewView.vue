@@ -25,6 +25,7 @@
         <p v-if="e.description" class="desc">{{ e.description }}</p>
 
         <div class="ap-wrap">
+          <span class="ap-pill">{{ $t(`events.category.${e.category}`) }}</span>
           <span class="ap-pill info">{{ $t(`events.audience.${e.audience}`) }}</span>
           <span class="ap-pill">{{ $t(`events.food.${e.food}`) }}</span>
           <span v-if="e.fee_text" class="ap-pill">{{ e.fee_text }}</span>

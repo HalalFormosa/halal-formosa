@@ -3486,6 +3486,7 @@
       "filtersTitle": "活動篩選",
       "filtersReset": "重設",
       "filtersShow": "顯示 {n} 個活動",
+      "filterCategory": "活動類型",
       "filterAudience": "參加對象",
       "filterFood": "餐飲",
       "filterLanguage": "語言",
@@ -3562,6 +3563,17 @@
       "free": "免費方案",
       "plus": "Plus 方案",
       "campus": "校園方案"
+    },
+    "category": {
+      "prayer": "禮拜與讚念",
+      "study": "讀經班",
+      "talk": "講座或研討會",
+      "bazaar": "市集",
+      "food": "聚餐與開齋",
+      "social": "交流聚會",
+      "workshop": "課程或工作坊",
+      "charity": "慈善",
+      "other": "其他"
     },
     "audience": {
       "mixed": "不分性別",
@@ -3659,6 +3671,7 @@
       "cancelled": "活動已取消"
     },
     "form": {
+      "category": "這是什麼類型的活動？",
       "newTitle": "新增活動",
       "editTitle": "編輯活動",
       "lockedNote": "此活動已上線。因為已有人表示要參加，標題、時間、對象與場地已鎖定。若要變更，請取消後重新建立活動。",
@@ -3770,6 +3783,7 @@
       "locked_after_approval": "已上線活動的標題、時間、對象與場地無法變更。請取消後重新建立。",
       "invalid_title": "標題必須為 3 到 140 個字元。",
       "audience_required": "請選擇活動的適合對象。",
+      "invalid_category": "請選擇活動類型。",
       "invalid_food": "請選擇餐點選項。",
       "invalid_times": "請檢查開始與結束時間。活動必須在未來，且長度少於 24 小時。",
       "venue_required": "請填寫場地。",

@@ -3381,6 +3381,7 @@
       "filtersTitle": "Filter acara",
       "filtersReset": "Atur ulang",
       "filtersShow": "Tampilkan {n} acara",
+      "filterCategory": "Jenis acara",
       "filterAudience": "Siapa yang bisa ikut",
       "filterFood": "Makanan",
       "filterLanguage": "Bahasa",
@@ -3457,6 +3458,17 @@
       "free": "Paket Gratis",
       "plus": "Paket Plus",
       "campus": "Paket Kampus"
+    },
+    "category": {
+      "prayer": "Sholat & zikir",
+      "study": "Pengajian",
+      "talk": "Ceramah atau seminar",
+      "bazaar": "Bazar",
+      "food": "Makan & buka puasa",
+      "social": "Silaturahmi",
+      "workshop": "Kelas atau lokakarya",
+      "charity": "Amal",
+      "other": "Lainnya"
     },
     "audience": {
       "mixed": "Campuran",
@@ -3554,6 +3566,7 @@
       "cancelled": "Acara dibatalkan"
     },
     "form": {
+      "category": "Jenis acaranya apa?",
       "newTitle": "Acara baru",
       "editTitle": "Ubah acara",
       "lockedNote": "Acara ini sudah tayang. Judul, waktu, peserta, dan tempat dikunci karena sudah ada yang bilang akan hadir. Untuk mengubahnya, batalkan acara ini dan buat acara baru.",
@@ -3665,6 +3678,7 @@
       "locked_after_approval": "Judul, waktu, peserta, dan tempat acara yang sudah tayang tidak bisa diubah. Batalkan dan buat acara baru.",
       "invalid_title": "Judul harus 3 sampai 140 karakter.",
       "audience_required": "Silakan pilih untuk siapa acara ini.",
+      "invalid_category": "Silakan pilih jenis acaranya.",
       "invalid_food": "Silakan pilih opsi makanan.",
       "invalid_times": "Periksa waktu mulai dan selesai. Acara harus di masa depan dan berlangsung kurang dari 24 jam.",
       "venue_required": "Mohon isi tempat.",

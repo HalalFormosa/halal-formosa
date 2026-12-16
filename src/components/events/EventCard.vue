@@ -12,10 +12,12 @@
           <i v-if="timing === 'live'" aria-hidden="true" />{{ $t(timing === 'live' ? 'events.member.liveBadge' : 'events.member.rangeToday') }}
         </span>
       </span>
-      <!-- compact (Home): the venue's name only; the full address, host and tags are on the event page -->
-      <span v-if="event.venue_text" class="where">{{ compact ? venueName : event.venue_text }}</span>
+      <!-- compact: the kind of event and the venue's name only; the full address, host and tags are on the event page -->
+      <span v-if="compact" class="where"><template v-if="category">{{ $t(`events.category.${category}`) }}<template v-if="venueName"> · </template></template>{{ venueName }}</span>
+      <span v-else-if="event.venue_text" class="where">{{ event.venue_text }}</span>
       <span v-if="!compact" class="host">{{ event.community.name }}</span>
       <span v-if="!compact || event.sponsor" class="tags">
+        <span v-if="!compact && category" class="chip">{{ $t(`events.category.${category}`) }}</span>
         <span v-if="!compact" class="chip">{{ $t(`events.audience.${event.audience}`) }}</span>
         <span v-if="!compact" class="chip">{{ $t(`events.food.${event.food}`) }}</span>
         <span v-if="event.sponsor" class="chip sponsor" data-testid="card-sponsor">{{ $t('events.sponsor.by', { name: event.sponsor.name }) }}</span>
@@ -49,6 +51,8 @@ const time = computed(() => {
   return `${day} · ${s.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })}`
 })
 
+// 'other' tells nobody anything
+const category = computed(() => (props.event.category === 'other' ? null : props.event.category))
 const venueName = computed(() => props.event.venue_text?.split(',')[0])
 
 function open() {

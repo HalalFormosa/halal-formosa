@@ -47,6 +47,7 @@
         </component>
 
         <div class="tags">
+          <span v-if="event.category !== 'other'" class="chip" data-testid="event-category"><ion-icon :icon="EVENT_CATEGORY_ICONS[event.category]" aria-hidden="true" /> {{ $t(`events.category.${event.category}`) }}</span>
           <span class="chip">{{ $t(`events.audience.${event.audience}`) }}</span>
           <span class="chip">{{ $t(`events.food.${event.food}`) }}</span>
           <span v-if="event.fee_text" class="chip">{{ event.fee_text }}</span>
@@ -138,6 +139,7 @@ import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
 import { googleCalendarUrl } from '@/utils/eventCalendar'
 import { checkInOpen } from '@/utils/eventQr'
 import { supabase } from '@/plugins/supabaseClient'
+import { EVENT_CATEGORY_ICONS } from '@/utils/eventCategories'
 import { EVENT_REPORT_REASONS, type EventCounts, type EventDetail, type EventFunnel, type EventReportReason } from '@/types/Events'
 
 const route = useRoute()

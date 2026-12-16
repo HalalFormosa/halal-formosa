@@ -12,7 +12,7 @@ export const EVENT_ERROR_CODES = [
   'not_authenticated', 'not_allowed', 'community_not_found', 'community_not_verified', 'invalid_name', 'invalid_type',
   'too_many_applications', 'parent_required', 'teacher_required', 'invalid_proof_path', 'reason_required',
   'invalid_status', 'invalid_plan', 'manager_limit_reached', 'user_not_found', 'last_owner', 'event_not_found',
-  'event_limit_reached', 'event_locked', 'locked_after_approval', 'invalid_title', 'audience_required', 'invalid_food',
+  'event_limit_reached', 'event_locked', 'locked_after_approval', 'invalid_title', 'audience_required', 'invalid_food', 'invalid_category',
   'invalid_times', 'venue_required', 'venue_not_found', 'invalid_cover_path', 'confirmation_required',
   'prayer_break_required', 'female_contact_required', 'not_a_draft', 'invalid_decision',
   'event_over', 'audience_mismatch', 'door_closed', 'device_limit_reached', 'invalid_device', 'invalid_reason', 'rate_limited', 'sponsor_not_found', 'week_must_start_monday',
@@ -98,7 +98,7 @@ export const EventsService = {
       p_lat: e.lat, p_lng: e.lng, p_audience: e.audience, p_languages: e.languages, p_food: e.food,
       p_fee_text: clean(e.feeText), p_prayer_overlap: e.prayerOverlap, p_prayer_break: clean(e.prayerBreak),
       p_teacher_name: clean(e.teacherName), p_cover_path: e.coverPath ?? null, p_room_details: clean(e.roomDetails),
-      p_repeat_weeks: e.repeatWeeks,
+      p_repeat_weeks: e.repeatWeeks, p_category: e.category,
     }),
   /** Returns 'approved' or 'pending'. */
   submitEvent: (eventId: string, confirmed: boolean) => rpc<'approved' | 'pending'>('submit_event', { p_event_id: eventId, p_confirmed: confirmed }),
@@ -108,7 +108,7 @@ export const EventsService = {
   /** The event as the organizer saved it (named columns only; flags and reject reason come from myCommunityEvents). */
   async getEventForEdit(eventId: string) {
     const { data, error } = await supabase.from('events')
-      .select('id, community_id, title, description, starts_at, ends_at, location_id, venue_text, lat, lng, audience, languages, food, fee_text, prayer_overlap, prayer_break, teacher_name, cover_path, status, is_weekly')
+      .select('id, community_id, title, description, starts_at, ends_at, location_id, venue_text, lat, lng, category, audience, languages, food, fee_text, prayer_overlap, prayer_break, teacher_name, cover_path, status, is_weekly')
       .eq('id', eventId).maybeSingle()
     if (error) throw error
     return data
@@ -128,7 +128,7 @@ export const EventsService = {
   /** One approved event (named columns; RLS hides anything that is not public or not yours). */
   async getEvent(id: string): Promise<EventDetail | null> {
     const { data, error } = await supabase.from('events')
-      .select('id, community_id, title, description, starts_at, ends_at, location_id, venue_text, lat, lng, audience, languages, food, fee_text, prayer_break, teacher_name, cover_path, status, is_weekly, cancel_reason, community:communities(id, slug, name, type, logo_url)')
+      .select('id, community_id, title, description, starts_at, ends_at, location_id, venue_text, lat, lng, category, audience, languages, food, fee_text, prayer_break, teacher_name, cover_path, status, is_weekly, cancel_reason, community:communities(id, slug, name, type, logo_url)')
       .eq('id', id).maybeSingle()
     if (error) throw error
     return data as unknown as EventDetail | null

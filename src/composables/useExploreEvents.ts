@@ -1,7 +1,8 @@
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { EventsService } from '@/services/EventsService'
-import type { EventListItem } from '@/types/Events'
+import { EVENT_CATEGORY_ICONS } from '@/utils/eventCategories'
+import { EVENT_CATEGORIES, type EventCategory, type EventListItem } from '@/types/Events'
 
 /** Short tag for a pin: the weekday and day number, in the user's language ("Sat 7"). */
 export function eventDayTag(startsAt: string, locale: string): string {
@@ -58,14 +59,15 @@ export function framePadding(height: number): { top: number; bottom: number } {
   return { top: Math.round(top * fit), bottom: Math.round(bottom * fit) }
 }
 
-export interface EventFilters { audience: string[]; food: string[]; language: string[] }
-export const noEventFilters = (): EventFilters => ({ audience: [], food: [], language: [] })
+export interface EventFilters { category: string[]; audience: string[]; food: string[]; language: string[] }
+export const noEventFilters = (): EventFilters => ({ category: [], audience: [], food: [], language: [] })
 
 /** Search by title, venue or host; within a filter group any choice matches, and every group must match. */
 export function filterEvents(list: EventListItem[], query: string, f: EventFilters): EventListItem[] {
   const q = query.trim().toLowerCase()
   return list.filter(e =>
     (!q || [e.title, e.venue_text, e.community.name].some(t => t?.toLowerCase().includes(q))) &&
+    (!f.category.length || f.category.includes(e.category)) &&
     (!f.audience.length || f.audience.includes(e.audience)) &&
     (!f.food.length || f.food.includes(e.food)) &&
     (!f.language.length || e.languages.some(l => f.language.includes(l))))
@@ -80,7 +82,7 @@ export function useExploreEvents(
   getMap: () => google.maps.Map | null,
   getMarkerLib: () => typeof google.maps.marker | null,
   locale: () => string,
-  labels: () => { live: string; today: string; weekly: string },
+  labels: () => { live: string; today: string; weekly: string; category: (c: EventCategory) => string },
 ) {
   const router = useRouter()
   const eventsMode = ref(false)
@@ -91,6 +93,8 @@ export function useExploreEvents(
   const query = ref('')
   const filters = ref<EventFilters>(noEventFilters())
   const shown = computed(() => nextOfEachSeries(filterEvents(eventsInRange(events.value, range.value), query.value, filters.value)))
+  /** The kinds of event coming up, for the filter. */
+  const categories = computed(() => EVENT_CATEGORIES.filter(c => events.value.some(e => e.category === c)))
   /** Back to every event: date, search and filters. */
   function reset() {
     range.value = 'all'
@@ -173,6 +177,7 @@ export function useExploreEvents(
     }
     const start = new Date(e.starts_at)
     const when = `${start.toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric' })} · ${start.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })}`
+    if (e.category !== 'other') line(labels().category(e.category), 'width:fit-content;margin-bottom:3px;padding:1px 8px;border-radius:999px;background:#FDF1E6;font-size:11px;font-weight:600;')
     line(e.title, 'font-size:14px;font-weight:700;overflow-wrap:anywhere;')
     line(e.is_weekly ? `${when} · ${labels().weekly}` : when, 'margin-top:2px;font-size:11.5px;font-weight:600;')
     if (e.venue_text) line(e.venue_text.split(',')[0], 'font-size:12px;color:#6b7280;overflow-wrap:anywhere;')
@@ -211,6 +216,14 @@ export function useExploreEvents(
       // later days stay quiet, so today's and the running ones are what the eye finds
       el.style.cssText = base + 'padding:4px 10px;border:2px solid #E67E22;background:#fff;color:#000;font-size:12px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.25);'
       el.textContent = eventDayTag(e.starts_at, locale())
+    }
+    const icon = EVENT_CATEGORY_ICONS[e.category]
+    if (icon && timing !== 'live') { // a live pin already has its blinking dot
+      const i = document.createElement('ion-icon')
+      i.icon = icon
+      i.setAttribute('aria-hidden', 'true')
+      i.style.cssText = 'flex:none;font-size:1.15em;'
+      el.prepend(i)
     }
     return el
   }
@@ -295,7 +308,7 @@ export function useExploreEvents(
     clearMarkers()
   })
 
-  return { eventsMode, range, query, filters, reset, events: shown, loading, failed, redraw: () => { drawMarkers(); frame() } }
+  return { eventsMode, range, query, filters, categories, reset, events: shown, loading, failed, redraw: () => { drawMarkers(); frame() } }
 }
 
 let pulseInjected = false
