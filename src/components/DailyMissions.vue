@@ -218,10 +218,13 @@ const navigateToMission = (id: string) => {
       router.push('/explore')
       break
     case 'scan_barcode':
-      router.push({ path: '/search', query: { scan: 'true' } })
+      router.push('/scan/barcode') // the barcode scanner itself; it logs the scan the mission counts
       break
     case 'add_product':
       router.push('/add')
+      break
+    case 'review_place':
+      router.push('/explore')
       break
   }
 }
