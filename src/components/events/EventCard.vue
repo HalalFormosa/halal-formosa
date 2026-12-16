@@ -1,5 +1,5 @@
 <template>
-  <button type="button" class="event-card" :data-testid="`event-card-${event.id}`" @click="open">
+  <button type="button" class="event-card" :class="{ compact }" :data-testid="`event-card-${event.id}`" @click="open">
     <span class="day">
       <b>{{ dayNum }}</b>
       <small>{{ monthName }}</small>
@@ -7,13 +7,14 @@
     <span class="body">
       <strong class="title">{{ event.title }}</strong>
       <span class="when">{{ time }}</span>
-      <span v-if="event.venue_text" class="where">{{ event.venue_text }}</span>
-      <span class="host">{{ event.community.name }}</span>
-      <span class="tags">
-        <span class="chip">{{ $t(`events.audience.${event.audience}`) }}</span>
-        <span class="chip">{{ $t(`events.food.${event.food}`) }}</span>
+      <!-- compact (Home): the venue's name only; the full address, host and tags are on the event page -->
+      <span v-if="event.venue_text" class="where">{{ compact ? venueName : event.venue_text }}</span>
+      <span v-if="!compact" class="host">{{ event.community.name }}</span>
+      <span v-if="!compact || event.sponsor" class="tags">
+        <span v-if="!compact" class="chip">{{ $t(`events.audience.${event.audience}`) }}</span>
+        <span v-if="!compact" class="chip">{{ $t(`events.food.${event.food}`) }}</span>
         <span v-if="event.sponsor" class="chip sponsor" data-testid="card-sponsor">{{ $t('events.sponsor.by', { name: event.sponsor.name }) }}</span>
-        <span v-if="event.going" class="chip count">{{ $t('events.member.goingCount', { n: event.going }) }}</span>
+        <span v-if="!compact && event.going" class="chip count">{{ $t('events.member.goingCount', { n: event.going }) }}</span>
       </span>
     </span>
     <!-- decorative here: the card already says the title, date and place -->
@@ -28,7 +29,7 @@ import { useI18n } from 'vue-i18n'
 import EventCover from '@/components/events/EventCover.vue'
 import type { EventListItem } from '@/types/Events'
 
-const props = defineProps<{ event: EventListItem }>()
+const props = defineProps<{ event: EventListItem; compact?: boolean }>()
 const router = useRouter()
 const { locale } = useI18n()
 
@@ -40,6 +41,8 @@ const time = computed(() => {
   const day = s.toLocaleDateString(locale.value, { weekday: 'short' })
   return `${day} · ${s.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })}`
 })
+
+const venueName = computed(() => props.event.venue_text?.split(',')[0])
 
 function open() {
   router.push(`/event/${props.event.id}`)
@@ -66,4 +69,7 @@ function open() {
 .chip { padding: 2px 9px; border-radius: 999px; background: rgba(var(--ion-color-carrot-rgb), 0.12); font-size: 0.7rem; font-weight: 600; }
 .chip.sponsor { border: 1px dashed rgba(var(--ion-color-carrot-rgb), 0.6); background: transparent; }
 .chip.count { background: transparent; border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.5); }
+.compact { align-items: center; padding: 10px; }
+.compact .thumb { flex-basis: 44px; width: 44px; height: 55px; }
+.compact .title, .compact .where { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 </style>

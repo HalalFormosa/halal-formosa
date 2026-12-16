@@ -1,7 +1,7 @@
 <template>
   <ion-card v-if="events.length" class="events-row" data-testid="home-events-row">
     <ion-card-header>
-      <div class="head">
+      <div class="card-header-row">
         <ion-card-title>{{ $t('events.member.homeTitle') }}</ion-card-title>
         <ion-button fill="clear" size="small" color="carrot" @click="router.push('/events')">
           {{ $t('home.viewMore') }}
@@ -10,7 +10,7 @@
     </ion-card-header>
     <ion-card-content>
       <div class="scroller">
-        <EventCard v-for="e in events" :key="e.id" :event="e" class="item" />
+        <EventCard v-for="e in events" :key="e.id" :event="e" compact class="item" />
         <button v-if="sponsor" type="button" class="item sponsor-card" data-testid="home-sponsor" @click="openSponsor">
           <span class="label">{{ $t('events.sponsor.label') }}</span>
           <img v-if="sponsor.logo_url" :src="sponsor.logo_url" alt="" />
@@ -53,10 +53,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .scroller { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
 .sponsor-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 12px; border-radius: 16px; border: 1px dashed rgba(var(--ion-color-carrot-rgb), 0.6); background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .sponsor-card .label { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ion-color-carrot); }
 .sponsor-card img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
 .item { flex: 0 0 min(300px, 82%); scroll-snap-align: start; }
+.item:only-child { flex-basis: 100%; }
 </style>
