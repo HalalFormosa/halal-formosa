@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { eventDayTag, isHappeningNow, eventsInRange, filterEvents, noEventFilters } from '@/composables/useExploreEvents'
+import { eventDayTag, eventTiming, isHappeningNow, eventsInRange, filterEvents, nextOfEachSeries, noEventFilters } from '@/composables/useExploreEvents'
 
 describe('eventDayTag', () => {
   it('shows weekday and day number', () => {
@@ -24,6 +24,25 @@ describe('eventsInRange', () => {
   it('keeps today only', () => expect(eventsInRange(list, 'today', now)).toEqual([at(18)]))
   it('keeps the next seven days', () => expect(eventsInRange(list, 'week', now)).toEqual([at(18), at(24)]))
   it('keeps everything for all', () => expect(eventsInRange(list, 'all', now)).toHaveLength(3))
+})
+
+describe('eventTiming', () => {
+  const e = { starts_at: new Date(2027, 1, 18, 19, 0).toISOString(), ends_at: new Date(2027, 1, 18, 21, 0).toISOString() }
+  const at = (d: number, h: number) => new Date(2027, 1, d, h).getTime()
+  it('is today before the start, live during, and later on other days', () => {
+    expect(eventTiming(e, at(18, 9))).toBe('today')
+    expect(eventTiming(e, at(18, 20))).toBe('live')
+    expect(eventTiming(e, at(17, 20))).toBe('later')
+  })
+})
+
+describe('nextOfEachSeries', () => {
+  const ev = (id: string, day: number, over = {}) => ({ id, title: 'Bazaar', is_weekly: true, community: { id: 'c1' }, starts_at: new Date(2027, 1, day, 10, 0).toISOString(), ...over })
+  const ids = (l: unknown[]) => nextOfEachSeries(l as any[]).map(e => e.id)
+  it('keeps only the next date of a weekly event', () => expect(ids([ev('a', 6), ev('b', 13), ev('c', 20)])).toEqual(['a']))
+  it('keeps one-off events, other hosts and other weekdays', () => {
+    expect(ids([ev('a', 6), ev('b', 7), ev('c', 13, { is_weekly: false }), ev('d', 13, { community: { id: 'c2' } }), ev('e', 13)])).toEqual(['a', 'b', 'c', 'd'])
+  })
 })
 
 describe('filterEvents', () => {

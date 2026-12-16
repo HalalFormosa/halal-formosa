@@ -1,7 +1,7 @@
 <template>
   <div v-if="events.length" class="upcoming" data-testid="place-upcoming-events">
     <h3 class="section-heading">{{ $t('events.member.upcomingHere') }}</h3>
-    <EventCard v-for="e in events" :key="e.id" :event="e" />
+    <EventCard v-for="e in events" :key="e.id" :event="e" compact />
   </div>
 </template>
 

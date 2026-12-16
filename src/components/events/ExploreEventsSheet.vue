@@ -8,8 +8,9 @@
         <ion-button v-if="filtered" fill="clear" size="small" color="carrot" data-testid="events-sheet-all" @click="$emit('all')">{{ $t('events.member.seeAll') }}</ion-button>
       </div>
       <section v-for="g in groups" :key="g.key">
-        <p class="day">{{ g.label }}</p>
-        <EventCard v-for="e in g.items" :key="e.id" :event="e" />
+        <!-- over the map: slim cards, whose date tile already says the day. List view has room for everything -->
+        <p v-if="full" class="day">{{ g.label }}</p>
+        <EventCard v-for="e in g.items" :key="e.id" :event="e" :compact="!full" />
       </section>
     </div>
   </div>
@@ -40,14 +41,15 @@ const groups = computed(() => {
 
 <style scoped>
 .events-sheet {
-  position: absolute; left: 8px; right: 8px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 950; max-height: 40%;
+  position: absolute; left: 8px; right: 8px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 950; max-height: 32%;
   display: flex; flex-direction: column; border-radius: 18px; background: var(--ion-background-color, #fff); color: var(--ion-text-color, #000);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
 }
 /* List view: the whole page under the header (the page passes the header's height as padding) */
 .events-sheet.full { top: 0; bottom: 0; left: 0; right: 0; max-height: none; border-radius: 0; box-shadow: none; z-index: 9; }
-.full .scroll { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-.scroll { overflow-y: auto; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.full .scroll { padding: 8px 12px; gap: 8px; padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+.scroll { overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.scroll section { display: flex; flex-direction: column; gap: 6px; flex: none; }
 @media (max-width: 767px) {
   .scroll { scrollbar-width: none; }
   .scroll::-webkit-scrollbar { display: none; }

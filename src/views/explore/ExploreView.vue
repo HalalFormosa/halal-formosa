@@ -1988,9 +1988,12 @@ watch([userLocation, mapReady], ([newLoc, isReady]) => {
   // 1. 🔥 CENTER MAP ON FIRST FIX — this is the initial focus: the user's
   // own location, at a wider zoom so their surroundings are visible before
   // anything else (a sponsored partner, a search result) pulls it anywhere.
+  // Not in the events view: the map is framed on the events there.
   if (!hasAutoCentered.value) {
-    mapInstance.panTo(userLoc)
-    mapInstance.setZoom(14)
+    if (!eventsMode.value) {
+      mapInstance.panTo(userLoc)
+      mapInstance.setZoom(14)
+    }
     hasAutoCentered.value = true
   }
 

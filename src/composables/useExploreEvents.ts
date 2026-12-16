@@ -34,6 +34,22 @@ export function eventsInRange<T extends { starts_at: string }>(list: T[], range:
   return list.filter(e => new Date(e.starts_at).getTime() <= end.getTime())
 }
 
+/**
+ * A weekly event once, with its next date (the list is in date order). The later dates are on the place page.
+ * A date moved to another day or time, or renamed, is worth its own card and keeps it.
+ */
+export function nextOfEachSeries(list: EventListItem[]): EventListItem[] {
+  const seen = new Set<string>()
+  return list.filter(e => {
+    if (!e.is_weekly) return true
+    const d = new Date(e.starts_at)
+    const key = [e.community.id, e.title, d.getDay(), d.getHours(), d.getMinutes()].join('|')
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 export interface EventFilters { audience: string[]; food: string[]; language: string[] }
 export const noEventFilters = (): EventFilters => ({ audience: [], food: [], language: [] })
 
@@ -66,7 +82,7 @@ export function useExploreEvents(
   const range = ref<EventRange>('all')
   const query = ref('')
   const filters = ref<EventFilters>(noEventFilters())
-  const shown = computed(() => filterEvents(eventsInRange(events.value, range.value), query.value, filters.value))
+  const shown = computed(() => nextOfEachSeries(filterEvents(eventsInRange(events.value, range.value), query.value, filters.value)))
   /** Back to every event: date, search and filters. */
   function reset() {
     range.value = 'all'
@@ -134,8 +150,8 @@ export function useExploreEvents(
     const at = shown.value.flatMap(e => e.lat == null || e.lng == null ? [] : [{ lat: e.lat, lng: e.lng }])
     if (!eventsMode.value || !map || !at.length) return
     const height = map.getDiv().clientHeight
-    const top = 240                      // ad, switch and date filters
-    const bottom = height * 0.4 + 76     // the list and the tab bar
+    const top = 280                      // ad, switch and date filters, plus a pin (it stands above its point)
+    const bottom = height * 0.32 + 100   // the list and the tab bar, plus room for the pin's glow
     if (at.every(p => p.lat === at[0].lat && p.lng === at[0].lng)) {
       map.setZoom(15)
       map.panTo(at[0])
