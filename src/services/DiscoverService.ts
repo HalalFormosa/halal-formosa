@@ -58,7 +58,7 @@ async function attachDescriptions(posts: DiscoverPost[]): Promise<void> {
   } catch { /* leave descriptions empty */ }
 }
 
-export interface ContributorSummary { name: string; isAlias: boolean; productCount: number; loveTotal: number; avatarUrl: string | null; placeCount: number; reviewCount: number; viewTotal: number; bio: string | null; isSelf: boolean }
+export interface ContributorSummary { name: string; isAlias: boolean; productCount: number; loveTotal: number; avatarUrl: string | null; placeCount: number; reviewCount: number; viewTotal: number; bio: string | null; isSelf: boolean; rank: number | null; showcase: { category: string; tier: number; icon: string } | null }
 
 /** The profile header for whoever added this product (or, with 'me', the signed-in person): public name, or the themed alias when private. */
 export async function fetchContributorSummary(productId: string): Promise<ContributorSummary | null> {
@@ -66,7 +66,7 @@ export async function fetchContributorSummary(productId: string): Promise<Contri
   if (error) throw new Error(error.message)
   const r = Array.isArray(data) ? data[0] : data
   if (!r) return null
-  return { name: r.contributor_name, isAlias: r.is_alias === true, productCount: r.product_count ?? 0, loveTotal: r.love_total ?? 0, avatarUrl: r.avatar_url || null, placeCount: r.place_count ?? 0, reviewCount: r.review_count ?? 0, viewTotal: Number(r.view_total ?? 0), bio: r.bio || null, isSelf: r.is_self === true }
+  return { name: r.contributor_name, isAlias: r.is_alias === true, productCount: r.product_count ?? 0, loveTotal: r.love_total ?? 0, avatarUrl: r.avatar_url || null, placeCount: r.place_count ?? 0, reviewCount: r.review_count ?? 0, viewTotal: Number(r.view_total ?? 0), bio: r.bio || null, isSelf: r.is_self === true, rank: r.leaderboard_rank ?? null, showcase: r.showcase_category ? { category: r.showcase_category, tier: r.showcase_tier, icon: r.showcase_icon } : null }
 }
 
 /** Everything the person who added this product has posted, newest first. */
@@ -77,6 +77,21 @@ export async function fetchContributorPosts(productId: string, page: number): Pr
   })
   if (error) throw new Error(error.message)
   return (data ?? []).map(toPost)
+}
+
+export interface ContributorPlace { id: number; name: string; image: string | null; address: string | null; halalStatus: string | null; avgRating: number | null; reviewCount: number; viewCount: number }
+export const PLACES_PAGE_SIZE = 24
+
+/** Places the person added (approved only), newest first. 'me' means the signed-in person. */
+export async function fetchContributorPlaces(productId: string, page: number): Promise<ContributorPlace[]> {
+  const { data, error } = await supabase.rpc('discover_contributor_places', {
+    p_by_product: productId === 'me' ? null : productId, p_limit: PLACES_PAGE_SIZE, p_offset: page * PLACES_PAGE_SIZE,
+  })
+  if (error) throw new Error(error.message)
+  return (data ?? []).map((r: any) => ({
+    id: r.id, name: r.name, image: r.image || null, address: r.address || null, halalStatus: r.halal_status || null,
+    avgRating: r.avg_rating ?? null, reviewCount: r.review_count ?? 0, viewCount: r.view_count ?? 0,
+  }))
 }
 
 /** Counts one share (once per person per product per day). Resolves to the product's new share count, or null for a guest. */

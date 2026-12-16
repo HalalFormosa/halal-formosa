@@ -42,7 +42,7 @@
       <div class="byline-text">
         <button v-if="post.storeNames[0]" type="button" class="by-store" @click.stop="emit('store', post.storeNames[0])">@{{ post.storeNames[0] }}</button>
         <span v-else class="by-store plain">{{ categoryLabel }}</span>
-        <button v-if="post.contributorName" type="button" class="by-user" @click.stop="emit('contributor', post)">{{ post.contributorName }}</button>
+        <button v-if="post.contributorName" type="button" class="by-user" @click.stop="emit('contributor', post)">{{ t('discover.post.addedBy', { name: post.contributorName }) }}</button>
         <span class="by-meta"><template v-if="post.storeNames[0] && categoryLabel">{{ categoryLabel }} · </template>{{ ago }}</span>
       </div>
     </div>

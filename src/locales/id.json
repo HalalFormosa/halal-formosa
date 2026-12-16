@@ -3712,6 +3712,8 @@
       "editProfile": "Edit profil",
       "previewPublic": "Beginilah semua orang melihat halamanmu. Ketuk Edit profil untuk mengubahnya.",
       "previewPrivate": "Profilmu privat, jadi orang lain hanya melihat aliasmu, tanpa foto dan bio. Jadikan publik di Edit profil untuk menampilkan nama, foto, dan bio.",
+      "rank": "Peringkat {n} di papan peringkat",
+      "noPlaces": "Belum ada tempat yang ditambahkan.",
       "products": "Produk",
       "places": "Tempat",
       "reviews": "Ulasan",

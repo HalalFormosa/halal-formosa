@@ -50,7 +50,7 @@ describe('DiscoverPostCard', () => {
   it('shows the store and contributor under each other; the contributor is absent when there is none', () => {
     const w = mountIt(post({ contributorName: 'Mochi', contributorIsAlias: true }))
     expect(w.find('.by-store').text()).toBe('@7-Eleven')
-    expect(w.find('.by-user').text()).toBe('Mochi')
+    expect(w.find('.by-user').text()).toBe('discover.post.addedBy|Mochi')
     expect(mountIt(post({ contributorName: null })).find('.by-user').exists()).toBe(false)
   })
 
