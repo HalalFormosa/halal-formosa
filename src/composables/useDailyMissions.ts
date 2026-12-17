@@ -99,7 +99,7 @@ const missions = ref<Mission[]>([
 
 const loading = ref(false)
 const claimedBonus = ref(false)
-const OPTIONAL_MISSIONS = ['add_product', 'review_place', 'discover_products']
+const OPTIONAL_MISSIONS = ['add_product', 'review_place']
 // Paid when the task itself is done, not when the mission list sees it
 const PAID_ELSEWHERE = ['add_product', 'discover_products']
 
@@ -135,7 +135,7 @@ export function useDailyMissions() {
     const allCompleted = computed(() => {
         return missions.value.every(m => m.completed)
     })
-    // The daily bonus needs the five everyday missions; adding a product, reviewing a place and discovering 10 products are extras.
+    // The daily bonus needs the six everyday missions (including discovering 10 products); adding a product and reviewing a place are extras.
     const bonusMissions = computed(() => missions.value.filter(m => !OPTIONAL_MISSIONS.includes(m.id)))
     const bonusReady = computed(() => bonusMissions.value.every(m => m.completed))
     const bonusProgress = computed(() => bonusMissions.value.filter(m => m.completed).length / Math.max(bonusMissions.value.length, 1))

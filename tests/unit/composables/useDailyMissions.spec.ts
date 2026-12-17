@@ -35,16 +35,20 @@ describe('discover mission', () => {
         expect(award).not.toHaveBeenCalledWith('mission_discover_products')
     })
 
-    it('is not needed for the daily bonus', async () => {
-        answer([
+    it('is one of the missions the daily bonus needs', async () => {
+        const logs = [
             { activity_type: 'home_page_open', activity_detail: {} },
             { activity_type: 'scan_ingredients_success', activity_detail: { auto_status: 'Muslim-friendly' } },
             { activity_type: 'barcode_scan_success', activity_detail: {} },
             { activity_type: 'explore_place_detail_open', activity_detail: {} },
-        ], 0)
-        const { fetchProgress, bonusReady } = useDailyMissions()
-        await fetchProgress()
-        expect(bonusReady.value).toBe(true)
+        ]
+        answer(logs, 4)
+        const first = useDailyMissions()
+        await first.fetchProgress()
+        expect(first.bonusReady.value).toBe(false)
+        answer(logs, 10)
+        await first.fetchProgress()
+        expect(first.bonusReady.value).toBe(true)
     })
 })
 
