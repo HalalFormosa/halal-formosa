@@ -313,7 +313,7 @@
               <div class="xp-total">
                 <div style="display: flex; align-items: center; justify-content: flex-end; gap: 4px;">
                   <span class="xp-val">{{ formatXp(currentPoints || 0) }} XP</span>
-                  <ion-icon :icon="icons.helpCircleOutline" style="font-size: 1.1rem; color: var(--ion-color-carrot); cursor: pointer;" @click="showXpInfo" />
+                  <ion-icon :icon="icons.helpCircleOutline" style="font-size: 1.1rem; color: var(--hf-carrot-text); cursor: pointer;" @click="showXpInfo" />
                 </div>
                 <span class="xp-next">{{ formatXp(nextLevelXp) }} {{ $t('profile.xp.toNextLevel') }}</span>
               </div>
@@ -326,7 +326,7 @@
             <div class="xp-details-row">
               <div class="xp-details-item">
                 <span>{{ $t('profile.xp.spendable') }}: </span>
-                <span class="xp-details-value" style="color: var(--ion-color-carrot);">{{ formatXp(spendablePoints || 0) }} XP</span>
+                <span class="xp-details-value" style="color: var(--hf-carrot-text);">{{ formatXp(spendablePoints || 0) }} XP</span>
               </div>
               <div class="xp-details-item">
                 <span>{{ $t('profile.xp.spent') }}: </span>
@@ -348,7 +348,7 @@
                 <h3>{{ $t('profile.editProfile.title') }}</h3>
                 <p>{{ userBio || $t('profile.noBio') }}</p>
               </ion-label>
-              <ion-icon :icon="icons.settingsOutline" slot="end" size="small" style="opacity: 0.3" />
+              <ion-icon :icon="icons.settingsOutline" slot="end" size="small" style="color: var(--hf-muted-text)" />
             </ion-item>
 
             <ion-item v-if="userEmail" button data-testid="profile-preview-public" @click="$router.push('/contributor/me')">
@@ -622,7 +622,7 @@
                 <ion-icon :icon="icons.constructOutline" color="primary" />
               </div>
               <div class="status-text">
-                <h3 style="color: var(--ion-color-primary)">{{ $t('common.underConstruction') }}</h3>
+                <h3 style="color: var(--hf-primary-text)">{{ $t('common.underConstruction') }}</h3>
                 <p>{{ $t('store.underConstructionDesc') }}</p>
               </div>
             </div>
@@ -926,7 +926,7 @@
             </a>
             
             <a class="social-item-premium" @click.prevent="logAndOpen('tiktok', 'https://www.tiktok.com/@halalformosa')">
-              <ion-icon :icon="icons.logoTiktok" class="social-icon-btn" style="color: #000000" />
+              <ion-icon :icon="icons.logoTiktok" class="social-icon-btn" style="color: var(--ion-text-color, #000000)" />
               <span class="social-label-premium">{{ te('profile.social.tiktok') ? $t('profile.social.tiktok') : 'TikTok' }}</span>
             </a>
 
@@ -936,7 +936,7 @@
             </a>
 
             <a class="social-item-premium" style="grid-column: span 2;" @click.prevent="logAndOpen('web', 'https://halalformosa.com')">
-              <ion-icon :icon="icons.globeOutline" class="social-icon-btn" style="color: var(--ion-color-carrot)" />
+              <ion-icon :icon="icons.globeOutline" class="social-icon-btn" style="color: var(--hf-carrot-text)" />
               <span class="social-label-premium">{{ $t('profile.social.website') }}</span>
             </a>
           </div>
@@ -2237,7 +2237,7 @@ async function fetchUnreadChatsCount() {
 .level-label {
   font-size: 0.7rem;
   text-transform: uppercase;
-  opacity: 0.8;
+  color: var(--hf-carrot-text);
   display: block;
 }
 
@@ -2248,7 +2248,7 @@ async function fetchUnreadChatsCount() {
 .xp-val {
   font-size: 1.1rem;
   font-weight: 800;
-  color: var(--ion-color-carrot);
+  color: var(--hf-carrot-text);
   white-space: nowrap;
 }
 
@@ -2336,7 +2336,7 @@ ion-item {
 }
 
 .menu-section-label.admin-label {
-  color: var(--ion-color-carrot);
+  color: var(--hf-carrot-text);
 }
 
 /* Admin's 4 label+card pairs sit right after each other — tighten the
@@ -2378,7 +2378,7 @@ ion-card.menu-card ion-item:last-of-type {
 
 .icon-box ion-icon {
   font-size: 20px;
-  color: var(--ion-color-carrot);
+  color: var(--hf-carrot-text);
 }
 
 /* Social Media */
@@ -2415,6 +2415,21 @@ ion-card.menu-card ion-item:last-of-type {
 
 .social-icon-btn {
   font-size: 24px;
+}
+
+/* Filled red badges: white text needs 4.5:1 */
+ion-badge.ion-color-danger {
+  --ion-color-base: var(--hf-danger-fill) !important;
+  --background: var(--hf-danger-fill);
+}
+
+/* Disabled rows (store under construction): dim the icon and title only, so the reason stays readable */
+ion-item[disabled] {
+  opacity: 1;
+}
+ion-item[disabled] .icon-box,
+ion-item[disabled] h3 {
+  opacity: 0.55;
 }
 
 /* Boba Button Styling */
@@ -2666,6 +2681,38 @@ ion-card.menu-card ion-item:last-of-type {
 }
 
 
+/* Pro card, light theme: warm cream-gold with dark brown text (the dark gold card above stays for dark theme) */
+html:not(.ion-palette-dark) .pro-active-banner {
+  background: linear-gradient(155deg, #fffaf0 0%, #fdf1cf 55%, #fbe7ab 100%);
+  border: 1px solid rgba(180, 120, 10, 0.35);
+  box-shadow: 0 4px 16px rgba(180, 120, 10, 0.12);
+}
+html:not(.ion-palette-dark) .pro-active-sheen {
+  background:
+      radial-gradient(circle at 100% 0%, rgba(250, 204, 21, 0.28), transparent 55%),
+      radial-gradient(circle at 0% 100%, rgba(217, 119, 6, 0.1), transparent 50%);
+}
+html:not(.ion-palette-dark) .pro-active-title { color: #4a2f05; }
+html:not(.ion-palette-dark) .pro-status-chip {
+  background: rgba(22, 163, 74, 0.12);
+  color: #14532d;
+  border-color: rgba(22, 163, 74, 0.35);
+}
+html:not(.ion-palette-dark) .pro-active-divider {
+  background: linear-gradient(90deg, rgba(180, 120, 10, 0.4), rgba(180, 120, 10, 0.04));
+}
+html:not(.ion-palette-dark) .pro-detail-item { color: #5b4210; }
+html:not(.ion-palette-dark) .pro-detail-icon { background: rgba(146, 98, 10, 0.1); }
+html:not(.ion-palette-dark) .pro-detail-icon ion-icon { color: #8a5a07; }
+html:not(.ion-palette-dark) .pro-detail-item.is-warning .pro-detail-icon { background: rgba(217, 119, 6, 0.16); }
+html:not(.ion-palette-dark) .pro-detail-item.is-warning .pro-detail-icon ion-icon { color: #b45309; }
+html:not(.ion-palette-dark) .pro-manage-btn {
+  --color: #6b4004;
+  --background: rgba(202, 138, 4, 0.12);
+  --background-activated: rgba(202, 138, 4, 0.22);
+  border-color: rgba(146, 98, 10, 0.45);
+}
+
 .pro-big-buy-button {
   --background: linear-gradient(135deg, #f59e0b, #d97706);
   --background-activated: linear-gradient(135deg, #d97706, #b45309);
@@ -2747,9 +2794,8 @@ ion-card.menu-card ion-item:last-of-type {
 
 .app-info-text {
   font-size: 0.75rem;
-  color: var(--ion-color-medium);
+  color: var(--hf-muted-text);
   margin: 0;
-  opacity: 0.7;
 }
 
 .logout-button {
@@ -2757,7 +2803,7 @@ ion-card.menu-card ion-item:last-of-type {
   align-items: center;
   gap: 8px;
   background: rgba(var(--ion-color-danger-rgb), 0.08);
-  color: var(--ion-color-danger);
+  color: var(--hf-danger-text);
   border: 1px solid rgba(var(--ion-color-danger-rgb), 0.15);
   padding: 12px 24px;
   border-radius: var(--radius-md);
@@ -2926,7 +2972,7 @@ ion-header {
 }
 
 .construction-text-small {
-  color: var(--ion-color-warning-shade);
+  color: var(--hf-carrot-text);
   font-size: 0.75rem;
   font-weight: 600;
   margin-top: 4px;
@@ -2943,7 +2989,13 @@ ion-header {
   background: rgba(255, 152, 0, 0.1) !important;
 }
 .icon-box-shop ion-icon {
+  color: var(--hf-carrot-text) !important;
+}
+.ion-palette-dark .icon-box-shop ion-icon {
   color: #FF9800 !important;
+}
+.ion-palette-dark .icon-box-cosmetic ion-icon {
+  color: #CE93D8 !important;
 }
 
 .default-avatar-border :deep(.cosmetic-avatar-wrapper) {

@@ -231,7 +231,7 @@ ion-tab-button ion-label {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--ion-color-danger);
+  background-color: var(--hf-danger-fill, var(--ion-color-danger));
   color: #fff;
   font-size: 12px;
   font-weight: 800;

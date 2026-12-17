@@ -177,7 +177,7 @@ onMounted(async () => {
 
 .header-title-icon {
   font-size: 22px;
-  color: var(--ion-color-carrot);
+  color: var(--hf-carrot-text, var(--ion-color-carrot));
   display: flex;
   align-items: center;
 }

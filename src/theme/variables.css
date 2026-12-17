@@ -351,6 +351,13 @@ ion-chip.status-chip.chip-medium {
 
     /* UI Utilities */
     --soft-warning-bg: linear-gradient(135deg, #fef9e7 0%, #fdf2d0 100%);
+
+    /* Text-safe variants (WCAG AA): brand orange as text on light is only 2.6-2.9:1, white on the status red 3.8:1 */
+    --hf-carrot-text: #A8540A;
+    --hf-primary-text: #1F6FA8;
+    --hf-muted-text: #5A5C61;
+    --hf-danger-text: #B02A1F;
+    --hf-danger-fill: #C0392B;
     --soft-warning-text: #7d6608;
     --soft-warning-border: #f9e79f;
 }
@@ -371,6 +378,13 @@ ion-chip.status-chip.chip-medium {
     --soft-warning-bg: linear-gradient(135deg, #1c1c1e 0%, #422006 100%);
     --soft-warning-text: #fef3c7;
     --soft-warning-border: rgba(230, 126, 34, 0.3);
+
+    /* On dark the plain orange is already 6.2:1 */
+    --hf-carrot-text: var(--ion-color-carrot);
+    --hf-primary-text: var(--ion-color-primary);
+    --hf-muted-text: #A0A2A8;
+    --hf-danger-text: #FF7366;
+    --hf-danger-fill: #C0392B;
 }
 
 ion-card {
