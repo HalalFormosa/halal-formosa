@@ -99,7 +99,6 @@ const missions = ref<Mission[]>([
 
 const loading = ref(false)
 const claimedBonus = ref(false)
-const OPTIONAL_MISSIONS = ['add_product', 'review_place']
 // Paid when the task itself is done, not when the mission list sees it
 const BONUS_NEEDED = 5
 const PAID_ELSEWHERE = ['add_product', 'discover_products']
@@ -136,10 +135,8 @@ export function useDailyMissions() {
     const allCompleted = computed(() => {
         return missions.value.every(m => m.completed)
     })
-    // The daily bonus needs any 5 of the 6 everyday missions (discovering 10 products is one of them);
-    // adding a product and reviewing a place are extras that do not count.
-    const bonusMissions = computed(() => missions.value.filter(m => !OPTIONAL_MISSIONS.includes(m.id)))
-    const bonusDone = computed(() => bonusMissions.value.filter(m => m.completed).length)
+    // The daily bonus needs any 5 missions, whichever they are.
+    const bonusDone = computed(() => missions.value.filter(m => m.completed).length)
     const bonusReady = computed(() => bonusDone.value >= BONUS_NEEDED)
     const bonusProgress = computed(() => Math.min(bonusDone.value / BONUS_NEEDED, 1))
 
@@ -291,9 +288,9 @@ export function useDailyMissions() {
 
             claimedBonus.value = logActions.includes('daily_mission_bonus')
 
-            // Auto-award the completion bonus as soon as every mission is
-            // done, instead of waiting for the user to tap the bonus card.
-            if (allCompleted.value && !claimedBonus.value) {
+            // Auto-award the bonus as soon as 5 missions are done,
+            // instead of waiting for the user to tap the bonus card.
+            if (bonusReady.value && !claimedBonus.value) {
                 await checkAndAwardBonus()
             }
 

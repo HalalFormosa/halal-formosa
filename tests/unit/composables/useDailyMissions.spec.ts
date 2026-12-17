@@ -46,7 +46,7 @@ describe('discover mission', () => {
         const first = useDailyMissions()
         await first.fetchProgress()
         expect(first.bonusReady.value).toBe(false)
-        // four everyday missions (not Find Muslim-friendly) plus Discover = five of the six: enough
+        // four missions plus Discover = five, whichever they are
         answer(logs, 10)
         await first.fetchProgress()
         expect(first.bonusReady.value).toBe(true)

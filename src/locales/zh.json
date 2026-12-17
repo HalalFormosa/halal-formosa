@@ -213,7 +213,7 @@
     "claimBonus": "領取獎勵！",
     "completed": "已完成",
     "dailyBonus": "每日獎勵",
-    "dailyBonusDesc": "完成 6 個日常任務中的任意 5 個即可領取 50 額外積分！",
+    "dailyBonusDesc": "完成任意 5 個任務即可領取 50 額外積分！",
     "bonusPoints": "+50 {label}",
     "xp": "經驗值",
     "alreadyClaimed": "已領取",
