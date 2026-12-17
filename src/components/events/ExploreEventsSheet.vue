@@ -58,12 +58,12 @@ const groups = computed(() => {
   .scroll::-webkit-scrollbar { display: none; }
 }
 /* Over the map: horizontal snap strip, same feel as the places cards */
-.strip { background: transparent; box-shadow: none; color: inherit; left: 0; right: 0; max-height: none; bottom: var(--floating-tab-bar-offset, calc(76px + env(safe-area-inset-bottom))); pointer-events: none; }
+.strip { background: transparent; box-shadow: none; left: 0; right: 0; max-height: none; bottom: var(--floating-tab-bar-offset, calc(76px + env(safe-area-inset-bottom))); pointer-events: none; }
 .strip .scroll { flex-direction: row; align-items: stretch; gap: 12px; padding: 6px 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; pointer-events: auto; scrollbar-width: none; }
 .strip .scroll::-webkit-scrollbar { display: none; }
 .strip .scroll section.flat { display: contents; }
 .strip .slide { flex: 0 0 85vw; max-width: 380px; display: flex; scroll-snap-align: center; scroll-snap-stop: always; }
-.strip .slide :deep(.event-card) { box-shadow: var(--card-shadow-hover); background-color: var(--card-bg); }
+.strip .slide :deep(.event-card) { box-shadow: var(--card-shadow-hover); background-color: var(--card-bg); color: var(--ion-text-color, #000); }
 .strip .msg { flex: 0 0 auto; margin: 0 auto; padding: 10px 16px; border-radius: 16px; background: var(--card-bg); border: 1px solid var(--card-border); }
 @media (min-width: 768px) { .strip .slide { flex-basis: 350px; } }
 .msg { margin: 10px 0; text-align: center; color: var(--ion-color-medium); }
