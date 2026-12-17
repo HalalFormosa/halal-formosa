@@ -56,6 +56,19 @@
             <span>{{ $t('store.testPhaseDisclaimer') }}</span>
           </div>
 
+          <!-- Reels | Marketplace -->
+          <div class="store-mode-switch" role="tablist" :aria-label="$t('marketplace.reels.switchLabel')">
+            <button role="tab" type="button" :aria-selected="storeMode === 'reels'" :class="{ active: storeMode === 'reels' }" @click="setStoreMode('reels')">
+              {{ $t('marketplace.reels.tab') }}
+            </button>
+            <button role="tab" type="button" :aria-selected="storeMode === 'marketplace'" :class="{ active: storeMode === 'marketplace' }" @click="setStoreMode('marketplace')">
+              {{ $t('marketplace.reels.marketplaceTab') }}
+            </button>
+          </div>
+
+          <MarketplaceReels v-if="storeMode === 'reels'" ref="reelsRef" @browse="setStoreMode('marketplace')" />
+
+          <template v-if="storeMode === 'marketplace'">
           <!-- Promo Banners -->
           <div v-if="promoBanners.length > 0" class="promo-section">
             <div ref="promoScroll" class="promo-scroll">
@@ -187,6 +200,7 @@
           <ion-infinite-scroll @ionInfinite="loadMore($event)" :disabled="noMore">
             <ion-infinite-scroll-content :loading-text="$t('store.loadingMore')" />
           </ion-infinite-scroll>
+          </template>
         </div>
       </div>
 
@@ -204,7 +218,7 @@
       <!-- Results-count pill: lives inside ion-content (slot="fixed") so it
            floats over the product grid instead of reserving its own footer
            row, matching SearchView's frosted-glass results pill. -->
-      <div v-if="totalCount > 0" class="footer-count" slot="fixed">
+      <div v-if="totalCount > 0 && storeMode === 'marketplace'" class="footer-count" slot="fixed">
         <small>
           {{ $t('store.showingResults', { count: products.length, total: totalCount }) }}
         </small>
@@ -353,6 +367,7 @@ import {
   warningOutline, chevronDownCircleOutline
 } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
+import MarketplaceReels from '@/components/store/MarketplaceReels.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { notifyFetchError } from '@/utils/offlineFeedback'
 import { isAdmin } from '@/composables/userProfile'
@@ -377,6 +392,17 @@ onIonViewDidEnter(() => {
 })
 
 const isUnderConstruction = computed(() => import.meta.env.VITE_STORE_UNDER_CONSTRUCTION === 'true')
+
+// Reels | Marketplace switch. Marketplace stays the default until Reels has posts; the choice is remembered.
+const STORE_MODE_KEY = 'hf_store_mode'
+const storeMode = ref<'reels' | 'marketplace'>(localStorage.getItem(STORE_MODE_KEY) === 'reels' ? 'reels' : 'marketplace')
+const reelsRef = ref<InstanceType<typeof MarketplaceReels> | null>(null)
+function setStoreMode(mode: 'reels' | 'marketplace') {
+  if (storeMode.value === mode) return
+  storeMode.value = mode
+  localStorage.setItem(STORE_MODE_KEY, mode)
+  ActivityLogService.log('store_mode_switch', { mode })
+}
 const promoScroll = ref<HTMLElement | null>(null)
 let autoScrollInterval: any = null
 const loading = ref(true)
@@ -654,6 +680,11 @@ async function loadMore(event: any) {
 }
 
 async function doRefresh(event: any) {
+  if (storeMode.value === 'reels') {
+    await reelsRef.value?.refresh()
+    event.target.complete()
+    return
+  }
   stopAutoScroll()
   await Promise.all([fetchProducts(true, false), fetchCategories(), fetchBanners()])
   startAutoScroll()
@@ -1495,4 +1526,12 @@ onBeforeUnmount(() => {
 .has-ads {
   background: var(--ion-background-color);
 }
+</style>
+
+<style scoped>
+/* Reels | Marketplace switch: same pill as Search's Discover | Browse. */
+.store-mode-switch { display: flex; height: 44px; padding: 4px; margin: 4px 0 12px; box-sizing: border-box; border-radius: 22px; background: var(--ion-card-background, #fff); border: 1px solid rgba(0, 0, 0, 0.07); }
+.store-mode-switch button { flex: 1; min-width: 0; border: 0; border-radius: 18px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.store-mode-switch button.active { background: var(--ion-color-carrot); color: #000; font-weight: 700; }
+.ion-palette-dark .store-mode-switch { border-color: rgba(255, 255, 255, 0.08); }
 </style>

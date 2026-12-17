@@ -603,6 +603,36 @@ const routes: Array<RouteRecordRaw> = [
         meta: { requiresAuth: true, noAds: true }
     },
     {
+        path: '/store/drop/:id',
+        name: 'StoreDrop',
+        component: () => import('@/views/store/StoreDropView.vue'),
+        meta: { noAds: true }
+    },
+    {
+        path: '/merchant/store/drops',
+        name: 'MerchantDrops',
+        component: () => import('@/views/store/MerchantDropsView.vue'),
+        meta: { requiresAuth: true, noAds: true }
+    },
+    {
+        path: '/merchant/store/drops/:id',
+        name: 'MerchantDropEdit',
+        component: () => import('@/views/store/MerchantDropEditView.vue'),
+        meta: { requiresAuth: true, noAds: true }
+    },
+    {
+        path: '/merchant/store/posts',
+        name: 'MerchantPosts',
+        component: () => import('@/views/store/MerchantPostsView.vue'),
+        meta: { requiresAuth: true, noAds: true }
+    },
+    {
+        path: '/merchant/store/posts/new',
+        name: 'MerchantPostNew',
+        component: () => import('@/views/store/MerchantPostsView.vue'),
+        meta: { requiresAuth: true, noAds: true }
+    },
+    {
         path: '/merchant/register',
         name: 'MerchantRegistration',
         component: () => import('@/views/store/MerchantRegistrationView.vue'),

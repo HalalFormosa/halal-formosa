@@ -654,6 +654,20 @@
               <ion-badge v-if="pendingOrdersCount > 0" color="warning" slot="end" style="border-radius: 8px;">{{ pendingOrdersCount }}</ion-badge>
             </ion-item>
 
+            <ion-item button @click="$router.push('/merchant/store/drops')">
+              <div class="icon-box" slot="start" style="background: rgba(var(--ion-color-primary-rgb), 0.1);">
+                <ion-icon :icon="icons.calendarOutline" color="primary" />
+              </div>
+              <ion-label>{{ $t('marketplace.sellerDrops.title') }}</ion-label>
+            </ion-item>
+
+            <ion-item button @click="$router.push('/merchant/store/posts')">
+              <div class="icon-box" slot="start" style="background: rgba(var(--ion-color-primary-rgb), 0.1);">
+                <ion-icon :icon="icons.imagesOutline" color="primary" />
+              </div>
+              <ion-label>{{ $t('marketplace.sellerPosts.title') }}</ion-label>
+            </ion-item>
+
             <ion-item button @click="$router.push('/merchant/store/chat-inbox')">
               <div class="icon-box" slot="start" style="background: rgba(var(--ion-color-secondary-rgb), 0.1);">
                 <ion-icon :icon="icons.chatbubblesOutline" color="secondary" />
@@ -1092,6 +1106,8 @@ import {
   libraryOutline,
   giftOutline,
   eyeOutline,
+  calendarOutline,
+  imagesOutline,
 } from "ionicons/icons";
 
 // ✅ Composables
@@ -1136,6 +1152,8 @@ const { notifyEvent } = useNotifier();
 
 // Icons for use in template
 const icons = {
+  calendarOutline,
+  imagesOutline,
   eyeOutline,
   clipboardOutline,
   closeCircleOutline, 
@@ -1965,7 +1983,8 @@ async function fetchPendingOrdersCount() {
   let query = supabase
     .from('store_orders')
     .select('*', { count: 'exact', head: true })
-    .eq('status', 'pending')
+    // 2.2 direct pay: new orders wait for the seller, transfers wait for a check.
+    .in('status', ['pending', 'awaiting_seller', 'payment_sent'])
   
   if (!isGlobalAdmin && merchantStore.value) {
     query = query.eq('store_id', merchantStore.value.id)

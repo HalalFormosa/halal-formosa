@@ -93,6 +93,35 @@
             </div>
           </div>
         </section>
+        <!-- Payments (2.2 direct pay) -->
+        <section class="settings-group">
+          <div class="group-header">
+            <h3 class="group-title">💳 {{ $t('marketplace.settings.paymentsTitle') }}</h3>
+            <p class="group-subtitle">{{ $t('marketplace.settings.paymentsHint') }}</p>
+          </div>
+          <div class="card-item delivery-list">
+            <div v-for="m in paymentMethodRows" :key="m.key" class="delivery-row">
+              <div class="deliv-info">
+                <div class="deliv-icon"><ion-icon :icon="m.icon" /></div>
+                <div class="deliv-text">
+                  <h4>{{ $t('marketplace.payment.' + m.key) }}</h4>
+                  <p>{{ m.ecpay ? $t('marketplace.payment.comingSoon') : $t('marketplace.settings.' + m.key + '_seller') }}</p>
+                </div>
+              </div>
+              <ion-toggle
+                :checked="isPaymentEnabled(m.key)"
+                :disabled="m.ecpay"
+                @ionChange="togglePayment(m.key, $event)"
+                color="carrot"
+                :aria-label="$t('marketplace.payment.' + m.key)"
+              />
+            </div>
+          </div>
+          <p class="field-hint ion-padding-horizontal">{{ $t('marketplace.settings.bankFirst') }}</p>
+        </section>
+
+        <SellerDirectPaySettings v-if="store?.id" :store-id="store.id" @bank-removed="onBankRemoved" />
+
         <!-- Delivery Section -->
         <section class="settings-group">
           <div class="group-header">
@@ -107,8 +136,9 @@
                   <ion-icon :icon="method.icon" />
                 </div>
                 <div class="deliv-text">
-                  <h4>{{ $t('store.settings.deliveryMethods.' + method.key) }}</h4>
-                  <p>{{ $t('store.settings.deliveryMethods.' + (method.key === '7eleven' || method.key === 'family_mart' || method.key === 'hi_life' || method.key === 'ok_mart' ? 'cvs_pickup' : (method.key === 'cod_meetup' ? 'in_person' : method.key + '_desc'))) }}</p>
+                  <h4>{{ method.direct ? $t('marketplace.delivery.' + method.key) : $t('store.settings.deliveryMethods.' + method.key) }}</h4>
+                  <p v-if="method.direct">{{ $t('marketplace.delivery.' + method.key + '_desc') }}</p>
+                  <p v-else>{{ $t('marketplace.settings.needsEcpay') }}</p>
                 </div>
               </div>
               <ion-toggle 
@@ -116,6 +146,22 @@
                 @ionChange="toggleDelivery(method.key, $event)"
                 color="carrot" 
               />
+            </div>
+          </div>
+
+          <!-- Direct-pay delivery fees and pickup place -->
+          <div v-if="isDeliveryEnabled('seller_delivery') || isDeliveryEnabled('seller_ships') || isDeliveryEnabled('pickup') || isDeliveryEnabled('cod_meetup')" class="settings-item card-item">
+            <div v-if="isDeliveryEnabled('seller_delivery')" class="field-group">
+              <label>{{ $t('marketplace.settings.localFee') }} (NT$)</label>
+              <ion-input v-model.number="store.local_delivery_fee" type="number" inputmode="numeric" min="0" max="5000" class="premium-input" />
+            </div>
+            <div v-if="isDeliveryEnabled('seller_ships')" class="field-group" style="border-top: 1px solid rgba(0,0,0,0.05);">
+              <label>{{ $t('marketplace.settings.shippingFee') }} (NT$)</label>
+              <ion-input v-model.number="store.shipping_fee" type="number" inputmode="numeric" min="0" max="5000" class="premium-input" />
+            </div>
+            <div v-if="isDeliveryEnabled('pickup') || isDeliveryEnabled('cod_meetup')" class="field-group" style="border-top: 1px solid rgba(0,0,0,0.05);">
+              <label>{{ $t('marketplace.settings.pickupNote') }}</label>
+              <ion-textarea v-model="store.pickup_note" :rows="2" :maxlength="300" :placeholder="$t('marketplace.settings.pickupNoteHint')" class="premium-textarea" />
             </div>
           </div>
 
@@ -272,21 +318,52 @@ import {
 import {
   alertCircleOutline, imageOutline, cameraOutline,
   homeOutline, storefrontOutline, cartOutline, businessOutline, bagHandleOutline, peopleOutline,
-  chevronDownOutline, checkmarkOutline
+  chevronDownOutline, checkmarkOutline, walkOutline, bicycleOutline, cubeOutline, cashOutline, cardOutline
 } from 'ionicons/icons'
+import SellerDirectPaySettings from '@/components/store/SellerDirectPaySettings.vue'
+import { marketplaceErrorMessage } from '@/services/MarketplaceService'
 import { supabase } from '@/plugins/supabaseClient'
 import { MERCHANT_STORE_PUBLIC_COLUMNS, getMyMerchantSender } from '@/utils/merchantStore'
 import { getMyPrivateProfile } from '@/services/PrivateProfileService'
 import { useI18n } from 'vue-i18n'
 import { useEcpayLogistics } from '@/composables/useEcpayLogistics'
 
+// Direct-pay methods (2.2) first; the ECPay ones only work once ECPay is approved.
 const deliveryMethods = [
-  { key: 'home_delivery', icon: homeOutline },
-  { key: '7eleven', icon: storefrontOutline },
-  { key: 'family_mart', icon: cartOutline },
-  { key: 'hi_life', icon: businessOutline },
-  { key: 'cod_meetup', icon: peopleOutline },
+  { key: 'pickup', icon: walkOutline, direct: true },
+  { key: 'cod_meetup', icon: peopleOutline, direct: true },
+  { key: 'seller_delivery', icon: bicycleOutline, direct: true },
+  { key: 'seller_ships', icon: cubeOutline, direct: true },
+  { key: 'home_delivery', icon: homeOutline, direct: false },
+  { key: '7eleven', icon: storefrontOutline, direct: false },
+  { key: 'family_mart', icon: cartOutline, direct: false },
+  { key: 'hi_life', icon: businessOutline, direct: false },
 ]
+
+const paymentMethodRows = [
+  { key: 'cash', icon: cashOutline, ecpay: false },
+  { key: 'bank_transfer', icon: businessOutline, ecpay: false },
+  { key: 'ecpay_cvs', icon: storefrontOutline, ecpay: true },
+  { key: 'ecpay_online', icon: cardOutline, ecpay: true },
+]
+
+function isPaymentEnabled(key: string): boolean {
+  return Array.isArray(store.value?.payment_methods) && store.value.payment_methods.includes(key)
+}
+
+function togglePayment(key: string, event: any) {
+  if (!store.value) return
+  const set = new Set<string>(Array.isArray(store.value.payment_methods) ? store.value.payment_methods : ['cash'])
+  if (event.detail.checked) set.add(key)
+  else set.delete(key)
+  store.value.payment_methods = [...set]
+}
+
+function onBankRemoved() {
+  // The server turns bank transfer off when the account is removed; mirror it here.
+  if (store.value) store.value.payment_methods = (store.value.payment_methods || []).filter((m: string) => m !== 'bank_transfer')
+  if (store.value && store.value.payment_methods.length === 0) store.value.payment_methods = ['cash']
+}
 
 const { t, locale } = useI18n()
 const user = ref<any>(null)
@@ -479,6 +556,10 @@ async function saveSettings() {
       banner_url: store.value.banner_url,
       is_active: store.value.is_active,
       delivery_options: store.value.delivery_options,
+      payment_methods: store.value.payment_methods?.length ? store.value.payment_methods : ['cash'],
+      local_delivery_fee: Math.max(0, Math.min(5000, Math.round(Number(store.value.local_delivery_fee) || 0))),
+      shipping_fee: Math.max(0, Math.min(5000, Math.round(Number(store.value.shipping_fee) || 0))),
+      pickup_note: (store.value.pickup_note || '').trim() || null,
       sender_name: store.value.sender_name || null,
       sender_phone: store.value.sender_phone || null,
       sender_zipcode: store.value.sender_zipcode || null,
@@ -501,7 +582,8 @@ async function saveSettings() {
     .eq('id', store.value.id)
 
   if (error) {
-    showToast(error.message, 'danger')
+    // Server rules (e.g. bank transfer without a bank account) raise short codes; show them as sentences.
+    showToast(/^[a-z_]+$/.test(error.message) ? marketplaceErrorMessage(error) : error.message, 'danger')
   } else {
     showToast(t('common.success'), 'success')
   }
