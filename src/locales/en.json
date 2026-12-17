@@ -1696,6 +1696,7 @@
     "goldPartner": "GOLD PARTNER",
     "producedProducts": "Produced Products",
     "productsBy": "Products by {name}",
+    "community": { "title": "Community" },
     "ourStores": "Our Stores",
     "availableAt": "Available At"
   },

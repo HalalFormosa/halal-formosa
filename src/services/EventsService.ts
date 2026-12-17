@@ -145,6 +145,13 @@ export const EventsService = {
     return (data ?? []) as PublicCommunity[]
   },
 
+  /** Verified communities linked to a partner (public fields only). */
+  async listPartnerCommunities(partnerId: string): Promise<{ id: string; slug: string; name: string; type: string; logo_url: string | null }[]> {
+    const { data, error } = await supabase.rpc('list_partner_communities', { p_partner_id: partnerId })
+    if (error) throw error
+    return (data ?? []) as { id: string; slug: string; name: string; type: string; logo_url: string | null }[]
+  },
+
   /** Verified communities that can be the parent of a study circle. */
   async parentOptions(): Promise<{ slug: string; name: string }[]> {
     const { data, error } = await supabase.from('communities')

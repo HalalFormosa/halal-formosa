@@ -110,6 +110,8 @@
         </ion-card>
 
 
+        <partner-communities v-if="!loading && body.id" :partner-id="body.id" />
+
         <!-- Programs -->
         <ion-card v-if="loading || body.programs.length">
           <ion-card-header>
@@ -727,6 +729,7 @@ import {
     useIonRouter
 } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
+import PartnerCommunities from '@/components/events/PartnerCommunities.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Zoom } from 'swiper/modules'

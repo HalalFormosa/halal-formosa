@@ -1786,6 +1786,7 @@
     }
   },
   "partner": {
+    "community": { "title": "Komunitas" },
     "title": "Mitra Kami",
     "searchPlaceholder": "Cari mitra",
     "categories": "Kategori",

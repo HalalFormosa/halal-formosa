@@ -1630,6 +1630,7 @@
     }
   },
   "partner": {
+    "community": { "title": "社群" },
     "title": "我們的合作夥伴",
     "searchPlaceholder": "搜尋合作夥伴",
     "activeFilters": "目前篩選",
