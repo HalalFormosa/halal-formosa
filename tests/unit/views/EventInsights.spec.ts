@@ -55,6 +55,12 @@ describe('event insights page', () => {
     expect(v.find('[data-testid="insights-nationality"]').exists()).toBe(false)
   })
 
+  it('shows 0 walk-ins when none were ever added', async () => {
+    answers({ ...ok, get_event_insights: { ...base, checked_in: 0, walkins: null } })
+    const v = await open(EventInsightsView)
+    expect(v.findAll('[data-testid="insights-attendance"] b').map(b => b.text())).toEqual(['0', '0', '0'])
+  })
+
   it('lists nationalities and ages for Plus, but never names a group under 5', async () => {
     answers({ ...ok, get_event_insights: { ...base, deep: true, nationality: { MY: 8, ID: 20, BN: '<5' }, age_bands: { '25_34': 9, '18_24': 21 } } })
     const v = await open(EventInsightsView)
@@ -89,10 +95,23 @@ describe('community manage page', () => {
     expect(v.find('[data-testid="insights-soon"]').exists()).toBe(false)
     expect(v.find('[data-testid="cancel-soon"]').exists()).toBe(true)
     expect(v.find('[data-testid="cancel-old"]').exists()).toBe(false)
-    expect(v.get('[data-testid="managed-soon"]').text()).toContain('Live')
-    expect(v.get('[data-testid="managed-old"]').text()).not.toContain('Live')
+    expect(v.get('[data-testid="managed-soon"]').text()).toContain('Published')
+    expect(v.get('[data-testid="managed-old"]').text()).not.toContain('Published')
     await v.get('[data-testid="insights-old"]').trigger('click')
     expect(push).toHaveBeenCalledWith('/event/old/insights')
+  })
+
+  it('shows a weekly event as one card, with its other dates behind a button', async () => {
+    const week = (id: string, start: number, status = 'approved') => ({ ...ev(id, start), series_id: 's1', status })
+    answers({ ...page(null), get_my_community_events: [week('w4', 600, 'cancelled'), week('w3', 400), week('w2', 200), ev('single', 100), week('w1', 30)] })
+    const v = await open(CommunityManageView)
+    const cards = () => v.findAll('[data-testid^="managed-"]').map(e => e.attributes('data-testid')!.slice(8))
+    expect(cards()).toEqual(['w1', 'single', 'w4']) // the cancelled week stays visible
+    expect(v.get('[data-testid="dates-w1"]').text()).toBe('Show more dates (2)')
+    await v.get('[data-testid="dates-w1"]').trigger('click')
+    expect(cards()).toEqual(['w1', 'w2', 'w3', 'single', 'w4'])
+    await v.get('[data-testid="dates-w3"]').trigger('click')
+    expect(cards()).toEqual(['w1', 'single', 'w4'])
   })
 
   it('still opens for an admin, who may not see the totals', async () => {

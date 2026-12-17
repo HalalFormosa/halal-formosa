@@ -3679,6 +3679,8 @@
       "noEvents": "尚未安排活動。"
     },
     "manage": {
+      "moreDates": "再顯示 {n} 個日期",
+      "fewerDates": "收合日期",
       "upcoming": "即將舉辦",
       "past": "過去的活動",
       "title": "管理社群",

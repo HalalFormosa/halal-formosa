@@ -263,7 +263,7 @@ export interface EventInsights {
   going: number
   interested: number
   checked_in: number
-  walkins: number
+  walkins: number | null // null until the first walk-in is added
   show_up_rate: number | null
   new_attendees: number | '<5'
   returning_attendees: number | '<5'

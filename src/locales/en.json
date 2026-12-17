@@ -3246,7 +3246,7 @@
       "rejected": "Not approved",
       "suspended": "Suspended",
       "draft": "Draft",
-      "approved": "Live",
+      "approved": "Published",
       "cancelled": "Cancelled",
       "hidden": "Hidden"
     },
@@ -3316,6 +3316,8 @@
       "noEvents": "No events scheduled yet."
     },
     "manage": {
+      "moreDates": "Show more dates ({n})",
+      "fewerDates": "Show fewer dates",
       "upcoming": "Upcoming",
       "past": "Past events",
       "title": "Manage community",

@@ -51,7 +51,7 @@
 
         <template v-for="g in eventGroups" :key="g.key">
           <p class="section">{{ $t(`events.manage.${g.key}`) }}</p>
-          <div v-for="e in g.events" :key="e.id" class="event" :data-testid="`managed-${e.id}`">
+          <div v-for="{ e, series } in g.rows" :key="e.id" class="event" :data-testid="`managed-${e.id}`">
             <div class="top">
               <strong>{{ e.title }}</strong>
               <span v-if="g.key === 'upcoming' || e.status !== 'approved'" class="pill" :class="e.status">{{ $t(`events.status.${e.status}`) }}</span>
@@ -82,6 +82,9 @@
                 {{ $t('events.manage.cancel') }}
               </ion-button>
             </div>
+            <button v-if="series" type="button" class="more" :aria-expanded="series.open" :data-testid="`dates-${e.id}`" @click="toggleSeries(series.key)">
+              {{ series.open ? $t('events.manage.fewerDates') : $t('events.manage.moreDates', { n: series.more }) }}
+            </button>
           </div>
         </template>
       </div>
@@ -116,10 +119,29 @@ const totals = ref<CommunityInsights | null>(null)
 const eventGroups = computed(() => {
   const over = (e: ManagedEvent) => new Date(e.ends_at) <= new Date()
   return [
-    { key: 'upcoming', events: events.value.filter(e => !over(e)).reverse() },
-    { key: 'past', events: events.value.filter(over) },
-  ].filter(g => g.events.length)
+    { key: 'upcoming', rows: bySeries('upcoming', events.value.filter(e => !over(e)).reverse()) },
+    { key: 'past', rows: bySeries('past', events.value.filter(over)) },
+  ].filter(g => g.rows.length)
 })
+
+const openSeries = ref<string[]>([])
+const toggleSeries = (key: string) => {
+  openSeries.value = openSeries.value.includes(key) ? openSeries.value.filter(k => k !== key) : [...openSeries.value, key]
+}
+/** A weekly event is one card with its nearest date; the last card shown carries the button for the rest.
+ *  Dates with another status (a cancelled week, one still in review) stay apart, so none is hidden. */
+function bySeries(section: string, list: ManagedEvent[]) {
+  const all = new Map<string, ManagedEvent[]>()
+  for (const e of list) {
+    const key = e.series_id ? `${section}:${e.series_id}:${e.status}` : e.id
+    all.set(key, [...(all.get(key) ?? []), e])
+  }
+  return [...all].flatMap(([key, dates]) => {
+    const open = openSeries.value.includes(key)
+    const shown = open ? dates : dates.slice(0, 1)
+    return shown.map((e, i) => ({ e, series: dates.length > 1 && i === shown.length - 1 ? { key, open, more: dates.length - 1 } : null }))
+  })
+}
 
 async function loadSponsors() {
   if (!community.value) return
@@ -194,5 +216,6 @@ async function cancel(e: ManagedEvent) {
 .pill { font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(127, 127, 127, 0.16); white-space: nowrap; }
 .pill.pending { background: rgba(var(--ion-color-carrot-rgb), 0.18); }
 .pill.approved { background: var(--ion-color-carrot); color: #000; }
+.more { margin-top: 6px; padding: 10px 0 2px; border: 0; border-top: 1px solid rgba(127, 127, 127, 0.18); background: none; color: inherit; font: inherit; font-size: 0.82rem; font-weight: 700; text-align: start; cursor: pointer; }
 .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
 </style>

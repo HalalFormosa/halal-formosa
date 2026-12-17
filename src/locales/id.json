@@ -3574,6 +3574,8 @@
       "noEvents": "Belum ada acara terjadwal."
     },
     "manage": {
+      "moreDates": "Tampilkan {n} tanggal lagi",
+      "fewerDates": "Tampilkan lebih sedikit tanggal",
       "upcoming": "Mendatang",
       "past": "Acara yang lalu",
       "title": "Kelola komunitas",

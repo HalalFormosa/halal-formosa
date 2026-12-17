@@ -31,8 +31,8 @@
           <p class="section">{{ $t('events.insights.attendance') }}</p>
           <div class="stats" data-testid="insights-attendance">
             <div><b>{{ insights.checked_in }}</b><small>{{ $t('events.door.checkedIn') }}</small></div>
-            <div><b>{{ insights.walkins }}</b><small>{{ $t('events.door.walkins') }}</small></div>
-            <div><b>{{ insights.checked_in + insights.walkins }}</b><small>{{ $t('events.door.total') }}</small></div>
+            <div><b>{{ insights.walkins ?? 0 }}</b><small>{{ $t('events.door.walkins') }}</small></div>
+            <div><b>{{ insights.checked_in + (insights.walkins ?? 0) }}</b><small>{{ $t('events.door.total') }}</small></div>
           </div>
           <ul class="lines">
             <li v-if="insights.show_up_rate != null">{{ $t('events.door.showUp', { n: insights.show_up_rate }) }}</li>
