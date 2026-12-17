@@ -25,8 +25,8 @@
           <div><b>{{ (att?.checked_in ?? 0) + (att?.walkins ?? 0) }}</b><small>{{ $t('events.door.total') }}</small></div>
         </div>
         <div class="row">
-          <ion-button fill="outline" color="carrot" mode="md" :disabled="busy" data-testid="walkin-minus" @click="walkin(-1)">− {{ $t('events.door.walkin') }}</ion-button>
-          <ion-button color="carrot" mode="md" :disabled="busy" data-testid="walkin-plus" @click="walkin(1)">+ {{ $t('events.door.walkin') }}</ion-button>
+          <ion-button fill="outline" color="carrot" mode="md" :disabled="busy || !walkinsOpen" data-testid="walkin-minus" @click="walkin(-1)">− {{ $t('events.door.walkin') }}</ion-button>
+          <ion-button color="carrot" mode="md" :disabled="busy || !walkinsOpen" data-testid="walkin-plus" @click="walkin(1)">+ {{ $t('events.door.walkin') }}</ion-button>
         </div>
         <p class="muted">{{ $t('events.door.walkinHint') }}</p>
 
@@ -35,7 +35,7 @@
         </p>
 
         <p class="section">{{ $t('events.door.scanPass') }}</p>
-        <ion-button expand="block" fill="outline" color="carrot" mode="md" data-testid="scan-pass" @click="toggleScan">
+        <ion-button expand="block" fill="outline" color="carrot" mode="md" :disabled="!doorOpen && !scanning" data-testid="scan-pass" @click="toggleScan">
           {{ scanning ? $t('events.checkin.stopScan') : $t('events.door.scanPassBtn') }}
         </ion-button>
         <div v-show="scanning" id="event-pass-reader" class="reader"></div>
@@ -66,7 +66,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { IonPage, IonHeader, IonContent, IonButton, onIonViewWillEnter, onIonViewWillLeave } from '@ionic/vue'
@@ -79,7 +79,7 @@ import { doorPayload, eventDoorDeviceId, parsePassPayload } from '@/utils/eventQ
 import type { CheckInResult, EventAttendance, EventDetail, EventInsights } from '@/types/Events'
 
 const route = useRoute()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { showError } = useEventsUi()
 const { scanning, denied, start, stop } = useQrScanner('event-pass-reader')
 
@@ -96,6 +96,20 @@ const now = ref(Date.now())
 
 const payload = computed(() => (code.value ? doorPayload(eventId, code.value) : ''))
 const secondsLeft = computed(() => Math.max(0, Math.ceil((expiresAt.value - now.value) / 1000)))
+
+// The same times the server checks: the door opens 30 minutes before the start and closes an hour after the end;
+// walk-ins can still be corrected for 6 hours. A code from the server always counts as open, even if this phone's clock is wrong.
+const MIN = 60000
+const opensAt = computed(() => (event.value ? new Date(event.value.starts_at).getTime() - 30 * MIN : 0))
+const beforeOpen = computed(() => now.value < opensAt.value)
+const openUntil = (minutes: number) => !!code.value || (!beforeOpen.value && !(event.value && now.value > new Date(event.value.ends_at).getTime() + minutes * MIN))
+const doorOpen = computed(() => openUntil(60))
+const walkinsOpen = computed(() => openUntil(360))
+const closedText = () => {
+  if (!beforeOpen.value) return t('events.door.closed')
+  const when = new Date(opensAt.value).toLocaleString(locale.value, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+  return t('events.door.opensAt', { when })
+}
 
 let codeTimer: ReturnType<typeof setTimeout> | undefined
 let tick: ReturnType<typeof setInterval> | undefined
@@ -115,13 +129,18 @@ async function refreshCode() {
     const c = eventErrorCode(e)
     code.value = ''
     if (c === 'door_closed' || c === 'device_limit_reached' || c === 'not_allowed' || c === 'event_not_found') {
-      problem.value = t(`events.door.${c === 'door_closed' ? 'closed' : c === 'device_limit_reached' ? 'deviceLimit' : 'notAllowed'}`)
+      problem.value = c === 'door_closed' ? closedText() : t(`events.door.${c === 'device_limit_reached' ? 'deviceLimit' : 'notAllowed'}`)
+      // open by this phone's clock but not yet by the server's: ask again shortly
+      if (c === 'door_closed' && event.value && doorOpen.value) codeTimer = setTimeout(refreshCode, 5000)
     } else {
       problem.value = t('common.error')
       codeTimer = setTimeout(refreshCode, 5000) // network blip: try again
     }
   }
 }
+
+// someone waiting on this page sees the QR as soon as the door opens
+watch(beforeOpen, (before, was) => { if (was && !before && !code.value) { clearTimeout(codeTimer); void refreshCode() } })
 
 async function loadCounts() {
   try {

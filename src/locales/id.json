@@ -3371,6 +3371,7 @@
       "refreshing": "Kode baru dalam {n} dtk",
       "qrAlt": "Kode QR check-in untuk acara ini",
       "closed": "Pintu tertutup. Dibuka 30 menit sebelum acara mulai dan ditutup satu jam setelah selesai.",
+      "opensAt": "Pintu tertutup. Dibuka {when}.",
       "deviceLimit": "Terlalu banyak ponsel menampilkan kode ini. Paketmu mengizinkan lebih sedikit perangkat sekaligus.",
       "notAllowed": "Hanya penyelenggara komunitas ini yang bisa membuka pintu.",
       "counts": "Di pintu",

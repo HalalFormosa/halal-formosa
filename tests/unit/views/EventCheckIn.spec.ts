@@ -165,6 +165,44 @@ describe('EventDoorView (organizer)', () => {
     v.unmount()
   })
 
+  const at = (start: number, end: number) => ({
+    ...(event as object), starts_at: new Date(Date.now() + start * 60000).toISOString(), ends_at: new Date(Date.now() + end * 60000).toISOString(),
+  }) as never
+  const off = (v: ReturnType<typeof mountView>) => ['walkin-minus', 'walkin-plus', 'scan-pass'].map((id) => v.get(`[data-testid="${id}"]`).attributes('disabled') !== undefined)
+
+  it('says when the door opens, then opens by itself', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'], now: new Date(2026, 11, 19, 9, 0) })
+    try {
+      vi.spyOn(EventsService, 'getEvent').mockResolvedValue(at(60, 540)) // 10:00 to 18:00
+      const code = vi.spyOn(EventsService, 'doorCode').mockRejectedValue(new Error('door_closed'))
+      const v = mountView(EventDoorView)
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(v.get('[data-testid="door-problem"]').text()).toMatch(/opens Sat, Dec 19.*9:30/)
+      expect(off(v)).toEqual([true, true, true])
+      expect(code).toHaveBeenCalledTimes(1)
+      code.mockResolvedValue({ code: CODE, window: 1, expires_in: 20 })
+      await vi.advanceTimersByTimeAsync(30 * 60000)
+      expect(v.find('[data-testid="door-problem"]').exists()).toBe(false)
+      expect(off(v)).toEqual([false, false, false])
+      v.unmount()
+    } finally { vi.useRealTimers() }
+  })
+
+  it('keeps walk-ins for 6 hours after the end, but not pass scanning', async () => {
+    vi.spyOn(EventsService, 'doorCode').mockRejectedValue(new Error('door_closed'))
+    const get = vi.spyOn(EventsService, 'getEvent').mockResolvedValue(at(-300, -120))
+    let v = mountView(EventDoorView)
+    await flushPromises()
+    expect(v.get('[data-testid="door-problem"]').text()).toContain('closes an hour after the end')
+    expect(off(v)).toEqual([false, false, true])
+    v.unmount()
+    get.mockResolvedValue(at(-600, -400))
+    v = mountView(EventDoorView)
+    await flushPromises()
+    expect(off(v)).toEqual([true, true, true])
+    v.unmount()
+  })
+
   it('counts a walk-in', async () => {
     vi.spyOn(EventsService, 'doorCode').mockResolvedValue({ code: CODE, window: 1, expires_in: 20 })
     const walkin = vi.spyOn(EventsService, 'walkin').mockResolvedValue(3)

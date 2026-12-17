@@ -3144,6 +3144,7 @@
       "refreshing": "New code in {n} s",
       "qrAlt": "The check-in QR code for this event",
       "closed": "The door is closed. It opens 30 minutes before the start and closes an hour after the end.",
+      "opensAt": "The door is closed. It opens {when}.",
       "deviceLimit": "Too many phones are showing this code. Your plan allows fewer devices at once.",
       "notAllowed": "Only organizers of this community can open the door.",
       "counts": "At the door",
