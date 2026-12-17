@@ -3367,6 +3367,18 @@
       "eventDates": "Tanggal acara",
       "checkIns": "Check-in"
     },
+    "terms": {
+      "title": "Sebelum kamu menyelenggarakan acara",
+      "intro": "Orang mempercayakan kepadamu bahwa mereka hadir. Sebagai penyelenggara, saya akan:",
+      "realEvents": "Memasang acara yang benar-benar ada, dengan waktu, tempat, dan peserta yang tepat",
+      "halalSafe": "Menjaga setiap acara tetap halal dan aman bagi pesertanya",
+      "namesUse": "Memakai nama peserta hanya untuk menjalankan acara itu",
+      "namesKeep": "Tidak pernah menyalin, mengambil tangkapan layar, atau meneruskan nama peserta",
+      "sisters": "Menjaga privasi muslimah di acara khusus muslimah",
+      "agree": "Saya setuju dengan ketentuan penyelenggara",
+      "read": "Baca ketentuan penyelenggara selengkapnya",
+      "continue": "Lanjutkan"
+    },
     "door": {
       "title": "Pintu acara",
       "hint": "Peserta memindai kode ini dengan aplikasi. Kode berganti setiap 30 detik, jadi foto kode ini tidak akan berfungsi nanti.",

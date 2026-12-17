@@ -231,6 +231,10 @@ export const EventsService = {
   /** Attendee fallback: within 300 m of the venue. The location is not stored. */
   checkInGps: (eventId: string, lat: number, lng: number) =>
     rpc<CheckInResult>('check_in_event_gps', { p_event_id: eventId, p_lat: lat, p_lng: lng }),
+  // null when it cannot be read (offline, or the server does not have it yet): the screen then stays out of the way
+  organizerTermsToAccept: () => rpc<{ version: number; required: boolean }>('organizer_terms_status', {})
+    .then((s) => (s?.required ? s.version : null)).catch(() => null),
+  acceptOrganizerTerms: (version: number) => rpc<void>('accept_organizer_terms', { p_version: version }),
   getAttendance: (eventId: string) => rpc<EventAttendance>('get_event_attendance', { p_event_id: eventId }),
   communityInsights: (communityId: string) => rpc<CommunityInsights>('get_community_insights', { p_community_id: communityId }),
   getInsights: (eventId: string) => rpc<EventInsights>('get_event_insights', { p_event_id: eventId }),

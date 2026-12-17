@@ -3140,6 +3140,18 @@
       "eventDates": "Event dates",
       "checkIns": "Check-ins"
     },
+    "terms": {
+      "title": "Before you organize events",
+      "intro": "People trust you with the fact that they came. As an organizer, I will:",
+      "realEvents": "Post real events, with the correct time, place and audience",
+      "halalSafe": "Keep every event halal and safe for the people it is for",
+      "namesUse": "Use attendees' names only to run that event",
+      "namesKeep": "Never copy, screenshot or pass on attendees' names",
+      "sisters": "Protect the privacy of sisters at sisters-only events",
+      "agree": "I agree to the organizer terms",
+      "read": "Read the full organizer terms",
+      "continue": "Continue"
+    },
     "door": {
       "title": "Event door",
       "hint": "Attendees scan this with the app. The code changes every 30 seconds, so a photo of it will not work later.",

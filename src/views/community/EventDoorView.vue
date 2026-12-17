@@ -42,6 +42,11 @@
         <p v-if="denied" class="muted">{{ $t('events.checkin.cameraDenied') }}</p>
         <p v-if="lastScan" class="last" role="status" data-testid="last-scan">{{ lastScan }}</p>
 
+        <template v-if="termsVersion">
+          <p class="section">{{ $t('events.door.names') }}</p>
+          <organizer-terms-card :version="termsVersion" @accepted="onTermsAccepted" />
+        </template>
+
         <template v-if="att && att.names.length">
           <p class="section">{{ $t('events.door.names') }}</p>
           <ul class="names" data-testid="door-names">
@@ -72,6 +77,7 @@ import { useI18n } from 'vue-i18n'
 import { IonPage, IonHeader, IonContent, IonButton, onIonViewWillEnter, onIonViewWillLeave } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
 import QrCanvas from '@/components/events/QrCanvas.vue'
+import OrganizerTermsCard from '@/components/events/OrganizerTermsCard.vue'
 import { EventsService, eventErrorCode } from '@/services/EventsService'
 import { useEventsUi } from '@/composables/useEventsUi'
 import { useQrScanner } from '@/composables/useQrScanner'
@@ -89,6 +95,7 @@ const code = ref('')
 const problem = ref('')
 const att = ref<EventAttendance | null>(null)
 const insights = ref<EventInsights | null>(null)
+const termsVersion = ref<number | null>(null)
 const busy = ref(false)
 const lastScan = ref('')
 const expiresAt = ref(0)
@@ -150,6 +157,11 @@ async function loadCounts() {
   }
 }
 
+function onTermsAccepted() {
+  termsVersion.value = null
+  void loadCounts()
+}
+
 function stopAll() {
   alive = false
   clearTimeout(codeTimer); clearInterval(tick); clearInterval(poll)
@@ -159,6 +171,7 @@ function stopAll() {
 onIonViewWillEnter(async () => {
   alive = true
   lastScan.value = ''
+  void EventsService.organizerTermsToAccept().then((v) => { termsVersion.value = v })
   try { event.value = await EventsService.getEvent(eventId) } catch (e) { await showError(e) }
   await refreshCode()
   await loadCounts()

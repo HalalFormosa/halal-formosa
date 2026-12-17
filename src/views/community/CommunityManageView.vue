@@ -14,6 +14,10 @@
         <h3>{{ $t('events.errors.not_allowed') }}</h3>
       </div>
 
+      <div v-else-if="termsVersion" class="wrap">
+        <organizer-terms-card :version="termsVersion" @accepted="termsVersion = null" />
+      </div>
+
       <div v-else class="wrap">
         <div class="plan" data-testid="manage-plan">
           <strong>{{ $t(`events.plan.${limits?.plan ?? 'free'}`) }}</strong>
@@ -99,6 +103,7 @@ import { useI18n } from 'vue-i18n'
 import { IonPage, IonHeader, IonContent, IonButton, IonIcon, IonSpinner, IonRefresher, IonRefresherContent, onIonViewWillEnter } from '@ionic/vue'
 import { addOutline } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
+import OrganizerTermsCard from '@/components/events/OrganizerTermsCard.vue'
 import { EventsService } from '@/services/EventsService'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
 import type { CommunityInsights, CommunityLimits, CommunityPage, ManagedEvent, MySponsor } from '@/types/Events'
@@ -114,6 +119,7 @@ const limits = ref<CommunityLimits | null>(null)
 const events = ref<ManagedEvent[]>([])
 const sponsors = ref<MySponsor[]>([])
 const totals = ref<CommunityInsights | null>(null)
+const termsVersion = ref<number | null>(null)
 
 // next event first; the server sends newest first, which is what past events need
 const eventGroups = computed(() => {
@@ -166,6 +172,7 @@ async function load() {
   try {
     community.value = await EventsService.getCommunity(slug.value)
     if (community.value?.can_manage) {
+      termsVersion.value = await EventsService.organizerTermsToAccept()
       const [lim, evs] = await Promise.all([EventsService.getLimits(community.value.id), EventsService.myCommunityEvents(community.value.id)])
       limits.value = lim
       events.value = evs
