@@ -26,3 +26,13 @@ export function placeMapsUrl(p: { name: string; address?: string | null; lat: nu
     const query = encodeURIComponent(text)
     return `https://www.google.com/maps/search/${query}/@${p.lat},${p.lng},18z`
 }
+
+/**
+ * Maps link for an event venue. Saved coordinates win; events made without the map picker (the admin tool, for example)
+ * only have the venue text, so that is searched instead. No coordinates and no text: no link.
+ */
+export function venueMapsUrl(v: { lat?: number | null; lng?: number | null; venue_text?: string | null }): string {
+    if (v.lat != null && v.lng != null) return `https://www.google.com/maps/search/?api=1&query=${v.lat},${v.lng}`
+    const text = v.venue_text?.trim()
+    return text ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(text)}` : ''
+}

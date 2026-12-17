@@ -153,6 +153,7 @@ import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
 import { useClock } from '@/composables/useClock'
 import { googleCalendarUrl } from '@/utils/eventCalendar'
 import { checkInOpen } from '@/utils/eventQr'
+import { venueMapsUrl } from '@/utils/mapsLink'
 import { supabase } from '@/plugins/supabaseClient'
 import { EVENT_CATEGORY_ICONS } from '@/utils/eventCategories'
 import { EVENT_REPORT_REASONS, type EventCounts, type EventDetail, type EventFunnel, type EventReportReason } from '@/types/Events'
@@ -169,8 +170,7 @@ const sponsor = ref<{ name: string; logo_url: string | null; link_url: string | 
 const funnel = ref<EventFunnel | null>(null)
 const loading = ref(true)
 const busy = ref(false)
-const mapsUrl = computed(() => event.value?.lat != null && event.value.lng != null
-  ? `https://www.google.com/maps/search/?api=1&query=${event.value.lat},${event.value.lng}` : '')
+const mapsUrl = computed(() => event.value ? venueMapsUrl(event.value) : '')
 const scrolled = ref(false)
 // loading and "not found" have no cover to sit on, so the header stays solid there
 const solidHeader = computed(() => scrolled.value || !event.value)
