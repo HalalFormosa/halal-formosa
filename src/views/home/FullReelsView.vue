@@ -207,6 +207,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, reactive } from 'vue'
+import { setDiscoverStatusBar } from '@/plugins/systemBars'
+import { isDark as themeIsDark } from '@/composables/useTheme'
 import { useRouter } from 'vue-router'
 import {
   IonPage, IonContent, IonHeader, IonToolbar, IonTitle,
@@ -418,10 +420,13 @@ const fromNow = (ts: string) => dayjs(ts).fromNow()
 onMounted(() => {
   fetchData()
   ActivityLogService.log('reels_page_open')
+  // A dark full-screen player: white status bar icons, whatever the app theme is
+  void setDiscoverStatusBar(true, false, themeIsDark.value)
 })
 
 onUnmounted(() => {
   if (observer) observer.disconnect()
+  void setDiscoverStatusBar(false, false, themeIsDark.value)
 })
 </script>
 
