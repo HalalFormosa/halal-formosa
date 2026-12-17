@@ -3332,6 +3332,8 @@
       "points": "+{n} poin",
       "already": "Kamu sudah check-in sebelumnya",
       "closed": "Check-in belum dibuka. Dibuka 30 menit sebelum acara mulai.",
+      "opensAt": "Check-in dibuka {when}.",
+      "over": "Check-in untuk acara ini sudah ditutup.",
       "tooFar": "Sepertinya kamu terlalu jauh dari tempat acara.",
       "noVenueLocation": "Acara ini tidak punya posisi di peta, jadi check-in dengan lokasi tidak tersedia.",
       "invalidCode": "Kode itu tidak berhasil. Pindai layar sekali lagi.",

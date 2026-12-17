@@ -19,9 +19,16 @@ export function parsePassPayload(text: string): { pass: string } | null {
 }
 
 /** The server accepts check-ins from 30 minutes before the start until 60 minutes after the end. */
+export const checkInOpensAt = (startsAt: string) => new Date(startsAt).getTime() - 30 * 60000
+export const checkInClosesAt = (endsAt: string) => new Date(endsAt).getTime() + 60 * 60000
+
 export function checkInOpen(startsAt: string, endsAt: string, now = Date.now()): boolean {
-  return now >= new Date(startsAt).getTime() - 30 * 60000 && now <= new Date(endsAt).getTime() + 60 * 60000
+  return now >= checkInOpensAt(startsAt) && now <= checkInClosesAt(endsAt)
 }
+
+/** "Sat, Dec 19, 9:30 AM", in the user's language. */
+export const formatOpensAt = (startsAt: string, locale: string) =>
+  new Date(checkInOpensAt(startsAt)).toLocaleString(locale, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 
 /** A stable id for this browser/phone so the door-device limit counts devices, not page loads. */
 export async function eventDoorDeviceId(): Promise<string> {

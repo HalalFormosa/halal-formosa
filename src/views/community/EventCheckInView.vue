@@ -15,8 +15,9 @@
         </div>
 
         <template v-if="!result?.ok">
+          <div v-if="closedText" class="result bad" role="status" data-testid="checkin-closed"><strong>{{ closedText }}</strong></div>
           <p class="muted">{{ $t('events.checkin.scanHint') }}</p>
-          <ion-button expand="block" color="carrot" mode="md" data-testid="scan-door" @click="toggleScan">
+          <ion-button expand="block" color="carrot" mode="md" :disabled="!!closedText && !scanning" data-testid="scan-door" @click="toggleScan">
             {{ scanning ? $t('events.checkin.stopScan') : $t('events.checkin.scanDoor') }}
           </ion-button>
           <div v-show="scanning" id="event-door-reader" class="reader"></div>
@@ -30,7 +31,7 @@
             <QrCanvas :value="pass" :size="220" :alt="$t('events.checkin.passAlt')" />
             <p class="muted">{{ $t('events.checkin.passHint') }}</p>
           </div>
-          <ion-button expand="block" fill="outline" color="medium" mode="md" data-testid="use-location" :disabled="busy" @click="useLocation">
+          <ion-button expand="block" fill="outline" color="medium" mode="md" data-testid="use-location" :disabled="busy || !!closedText" @click="useLocation">
             {{ $t('events.checkin.useLocation') }}
           </ion-button>
           <p class="muted">{{ $t('events.checkin.locationHint') }}</p>
@@ -41,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { alertController, IonPage, IonHeader, IonContent, IonButton, onIonViewWillEnter, onIonViewWillLeave } from '@ionic/vue'
@@ -51,12 +52,13 @@ import QrCanvas from '@/components/events/QrCanvas.vue'
 import { EventsService } from '@/services/EventsService'
 import { useEventsUi } from '@/composables/useEventsUi'
 import { useQrScanner } from '@/composables/useQrScanner'
-import { parseDoorPayload, passPayload } from '@/utils/eventQr'
+import { useClock } from '@/composables/useClock'
+import { checkInClosesAt, checkInOpensAt, formatOpensAt, parseDoorPayload, passPayload } from '@/utils/eventQr'
 import type { CheckInResult, EventDetail } from '@/types/Events'
 
 const route = useRoute()
 const router = useRouter()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { showError } = useEventsUi()
 const { scanning, denied, start, stop } = useQrScanner('event-door-reader')
 
@@ -65,6 +67,14 @@ const event = ref<EventDetail | null>(null)
 const busy = ref(false)
 const pass = ref('')
 const result = ref<{ ok: boolean; title: string; detail?: string } | null>(null)
+
+// Outside the check-in hours only the pass is useful (guests can get it ready), so the rest is off
+const now = useClock()
+const closedText = computed(() => {
+  if (!event.value) return ''
+  if (now.value < checkInOpensAt(event.value.starts_at)) return t('events.checkin.opensAt', { when: formatOpensAt(event.value.starts_at, locale.value) })
+  return now.value > checkInClosesAt(event.value.ends_at) ? t('events.checkin.over') : ''
+})
 
 onIonViewWillEnter(async () => {
   result.value = null

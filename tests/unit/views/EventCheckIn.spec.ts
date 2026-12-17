@@ -127,6 +127,42 @@ describe('EventCheckInView (attendee)', () => {
   })
 })
 
+describe('EventCheckInView outside the check-in hours', () => {
+  const at = (start: number, end: number) => ({
+    ...(event as object), starts_at: new Date(Date.now() + start * 60000).toISOString(), ends_at: new Date(Date.now() + end * 60000).toISOString(),
+  }) as never
+  const off = (v: ReturnType<typeof mountView>) => ['scan-door', 'use-location', 'show-pass'].map((id) => v.get(`[data-testid="${id}"]`).attributes('disabled') !== undefined)
+
+  it('says when check-in opens, keeps the pass usable, and opens by itself', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'], now: new Date(2026, 11, 19, 9, 0) })
+    try {
+      vi.spyOn(EventsService, 'getEvent').mockResolvedValue(at(60, 540)) // 10:00 to 18:00
+      const v = mountView(EventCheckInView)
+      await flushPromises()
+      expect(v.get('[data-testid="checkin-closed"]').text()).toMatch(/opens Sat, Dec 19.*9:30/)
+      expect(off(v)).toEqual([true, true, false])
+      await vi.advanceTimersByTimeAsync(30 * 60000)
+      expect(v.find('[data-testid="checkin-closed"]').exists()).toBe(false)
+      expect(off(v)).toEqual([false, false, false])
+      v.unmount()
+    } finally { vi.useRealTimers() }
+  })
+
+  it('stays open for an hour after the end, then says it is closed', async () => {
+    const get = vi.spyOn(EventsService, 'getEvent').mockResolvedValue(at(-300, -30))
+    let v = mountView(EventCheckInView)
+    await flushPromises()
+    expect(v.find('[data-testid="checkin-closed"]').exists()).toBe(false)
+    v.unmount()
+    get.mockResolvedValue(at(-300, -90))
+    v = mountView(EventCheckInView)
+    await flushPromises()
+    expect(v.get('[data-testid="checkin-closed"]').text()).toContain('is closed')
+    expect(off(v)).toEqual([true, true, false])
+    v.unmount()
+  })
+})
+
 describe('EventDoorView (organizer)', () => {
   beforeEach(() => {
     vi.restoreAllMocks()

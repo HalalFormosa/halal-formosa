@@ -45,6 +45,33 @@ async function mountView(cover_path: string | null) {
   return v
 }
 
+describe('check-in button on the event page', () => {
+  it('appears when the door opens and stays for an hour after the end', async () => {
+    vi.restoreAllMocks()
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'], now: new Date(2026, 11, 19, 9, 0) })
+    try {
+      vi.spyOn(EventsService, 'getCounts').mockResolvedValue({ going: 0, interested: 0, my_status: null, my_show_name: null })
+      vi.spyOn(EventsService, 'eventSponsor').mockResolvedValue(null)
+      vi.spyOn(EventsService, 'getEvent').mockResolvedValue({
+        ...event, starts_at: new Date(2026, 11, 19, 10, 0).toISOString(), ends_at: new Date(2026, 11, 19, 18, 0).toISOString(),
+      } as never)
+      const v = mount(EventView, { global: { plugins: [i18n()], stubs: { 'router-link': { template: '<a><slot /></a>' } } } })
+      await flushPromises()
+      const button = () => v.find('[data-testid="check-in"]').exists()
+      const until = async (h: number, m: number) => { await vi.advanceTimersByTimeAsync(new Date(2026, 11, 19, h, m).getTime() - Date.now()) }
+      expect(button()).toBe(false)
+      await until(9, 31)
+      expect(button()).toBe(true)
+      await until(18, 30)
+      expect(button()).toBe(true)
+      expect(v.find('[data-testid="rsvp-going"]').exists()).toBe(false)
+      await until(19, 1)
+      expect(button()).toBe(false)
+      v.unmount()
+    } finally { vi.useRealTimers() }
+  })
+})
+
 describe('event cover poster', () => {
   beforeEach(() => {
     vi.restoreAllMocks()

@@ -115,7 +115,13 @@
             {{ $t('events.member.addToCalendar') }}
           </ion-button>
         </template>
-        <p v-else-if="isPast" class="muted">{{ $t('events.member.over') }}</p>
+        <template v-else-if="isPast">
+          <p class="muted">{{ $t('events.member.over') }}</p>
+          <!-- the server still accepts check-ins for an hour after the end -->
+          <ion-button v-if="checkInIsOpen" color="carrot" mode="md" data-testid="check-in" @click="router.push(`/event/${event.id}/check-in`)">
+            {{ $t('events.checkin.button') }}
+          </ion-button>
+        </template>
 
         <ion-button v-if="event.status === 'approved' && !isPast" fill="clear" color="medium" size="small" mode="md" data-testid="report-event" @click="report">
           {{ $t('events.report.button') }}
@@ -136,6 +142,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import EventCover from '@/components/events/EventCover.vue'
 import { EventsService } from '@/services/EventsService'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
+import { useClock } from '@/composables/useClock'
 import { googleCalendarUrl } from '@/utils/eventCalendar'
 import { checkInOpen } from '@/utils/eventQr'
 import { supabase } from '@/plugins/supabaseClient'
@@ -161,8 +168,9 @@ const scrolled = ref(false)
 const solidHeader = computed(() => scrolled.value || !event.value)
 const onScroll = (e: CustomEvent<{ scrollTop: number }>) => { scrolled.value = e.detail.scrollTop > 80 }
 
-const isPast = computed(() => !!event.value && new Date(event.value.ends_at).getTime() < Date.now())
-const checkInIsOpen = computed(() => !!event.value && event.value.status === 'approved' && checkInOpen(event.value.starts_at, event.value.ends_at))
+const now = useClock()
+const isPast = computed(() => !!event.value && new Date(event.value.ends_at).getTime() < now.value)
+const checkInIsOpen = computed(() => !!event.value && event.value.status === 'approved' && checkInOpen(event.value.starts_at, event.value.ends_at, now.value))
 const canRsvp = computed(() => !!event.value && event.value.status === 'approved' && !isPast.value)
 
 async function load() {

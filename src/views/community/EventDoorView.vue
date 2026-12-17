@@ -75,7 +75,7 @@ import QrCanvas from '@/components/events/QrCanvas.vue'
 import { EventsService, eventErrorCode } from '@/services/EventsService'
 import { useEventsUi } from '@/composables/useEventsUi'
 import { useQrScanner } from '@/composables/useQrScanner'
-import { doorPayload, eventDoorDeviceId, parsePassPayload } from '@/utils/eventQr'
+import { checkInOpensAt, doorPayload, eventDoorDeviceId, formatOpensAt, parsePassPayload } from '@/utils/eventQr'
 import type { CheckInResult, EventAttendance, EventDetail, EventInsights } from '@/types/Events'
 
 const route = useRoute()
@@ -100,15 +100,14 @@ const secondsLeft = computed(() => Math.max(0, Math.ceil((expiresAt.value - now.
 // The same times the server checks: the door opens 30 minutes before the start and closes an hour after the end;
 // walk-ins can still be corrected for 6 hours. A code from the server always counts as open, even if this phone's clock is wrong.
 const MIN = 60000
-const opensAt = computed(() => (event.value ? new Date(event.value.starts_at).getTime() - 30 * MIN : 0))
+const opensAt = computed(() => (event.value ? checkInOpensAt(event.value.starts_at) : 0))
 const beforeOpen = computed(() => now.value < opensAt.value)
 const openUntil = (minutes: number) => !!code.value || (!beforeOpen.value && !(event.value && now.value > new Date(event.value.ends_at).getTime() + minutes * MIN))
 const doorOpen = computed(() => openUntil(60))
 const walkinsOpen = computed(() => openUntil(360))
 const closedText = () => {
-  if (!beforeOpen.value) return t('events.door.closed')
-  const when = new Date(opensAt.value).toLocaleString(locale.value, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-  return t('events.door.opensAt', { when })
+  if (!event.value || !beforeOpen.value) return t('events.door.closed')
+  return t('events.door.opensAt', { when: formatOpensAt(event.value.starts_at, locale.value) })
 }
 
 let codeTimer: ReturnType<typeof setTimeout> | undefined

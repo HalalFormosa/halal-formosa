@@ -3105,6 +3105,8 @@
       "points": "+{n} points",
       "already": "You were already checked in",
       "closed": "Check-in is not open right now. It opens 30 minutes before the start.",
+      "opensAt": "Check-in opens {when}.",
+      "over": "Check-in for this event is closed.",
       "tooFar": "You seem to be too far from the venue.",
       "noVenueLocation": "This event has no map position, so location check-in is not available.",
       "invalidCode": "That code did not work. Scan the screen again.",
