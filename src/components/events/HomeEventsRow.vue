@@ -54,10 +54,8 @@ onMounted(async () => {
 
 <style scoped>
 .scroller { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
-@media (max-width: 767px) {
-  .scroller { scrollbar-width: none; }
-  .scroller::-webkit-scrollbar { display: none; }
-}
+.scroller { scrollbar-width: none; }
+.scroller::-webkit-scrollbar { display: none; }
 .sponsor-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 12px; border-radius: 16px; border: 1px dashed rgba(var(--ion-color-carrot-rgb), 0.6); background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .sponsor-card .label { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ion-color-carrot); }
 .sponsor-card img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }

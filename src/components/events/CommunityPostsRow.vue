@@ -47,10 +47,8 @@ watch(() => props.communityId, async (id) => {
 .posts { margin-top: 6px; }
 .section { margin: 12px 0 8px; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ion-color-carrot); }
 .scroller { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
-@media (max-width: 767px) {
-  .scroller { scrollbar-width: none; }
-  .scroller::-webkit-scrollbar { display: none; }
-}
+.scroller { scrollbar-width: none; }
+.scroller::-webkit-scrollbar { display: none; }
 .post {
   flex: 0 0 220px; width: 220px; scroll-snap-align: start; display: flex; flex-direction: column; overflow: hidden; text-decoration: none; color: inherit;
   border-radius: 16px; border: 1px solid var(--card-border, rgba(127, 127, 127, 0.2)); background: var(--card-inner-bg, transparent);

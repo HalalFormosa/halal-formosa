@@ -42,8 +42,6 @@ onMounted(async () => {
 <style scoped>
 .intro { margin: 0 0 10px; font-size: 0.82rem; color: var(--ion-color-medium); }
 .scroller { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
-@media (max-width: 767px) {
-  .scroller { scrollbar-width: none; }
-  .scroller::-webkit-scrollbar { display: none; }
-}
+.scroller { scrollbar-width: none; }
+.scroller::-webkit-scrollbar { display: none; }
 </style>
