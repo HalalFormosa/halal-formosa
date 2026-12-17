@@ -537,6 +537,10 @@ onIonViewWillEnter(() => {
   padding: 12px;
   border-radius: 12px;
   margin-top: 16px;
+  /* inset to line up with the section title and "View all" instead of touching the card's clipped edges */
+  margin-left: 14px;
+  margin-right: 14px;
+  margin-bottom: 6px;
   border: 2px solid var(--ion-color-carrot);
 }
 
