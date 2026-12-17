@@ -19,6 +19,7 @@ vi.mock('@ionic/vue', () => {
 })
 vi.mock('vue-router', () => ({ useRoute: () => ({ params: { id: 'e1', slug: 'ntu' } }), useRouter: () => ({ push, replace: vi.fn() }) }))
 vi.mock('@/components/AppHeader.vue', () => ({ default: { template: '<header />' } }))
+vi.mock('@/components/events/CommunityPostsManage.vue', () => ({ default: { template: '<div />' } }))
 vi.mock('@/plugins/supabaseClient', () => {
   const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: row.value, error: null }) }
   return { supabase: { rpc: (name: string, args: unknown) => rpc(name, args), from: () => q } }

@@ -25,6 +25,17 @@ export interface PublicCommunity {
   logo_url: string | null
 }
 
+/** A post link an organizer pinned on the community page (community_posts). */
+export interface CommunityPost {
+  id: string
+  community_id: string
+  platform: 'instagram' | 'facebook' | 'tiktok'
+  url: string
+  caption: string | null
+  thumb_path: string | null
+  created_at: string
+}
+
 export interface CommunityPage {
   id: string
   slug: string

@@ -1,6 +1,7 @@
 import { supabase } from '@/plugins/supabaseClient'
+import { useImageResizer } from '@/composables/useImageResizer'
 import type {
-  AdminCommunityRow, AdminQueueEvent, ApplyCommunityInput, CommunityInsights, CommunityLimits, CommunityPage, CommunityStatus,
+  AdminCommunityRow, AdminQueueEvent, CommunityPost, ApplyCommunityInput, CommunityInsights, CommunityLimits, CommunityPage, CommunityStatus,
   AdminSponsorRow, CheckInResult, DoorCode, EventReportReason, EventReportRow, HomeSponsor, MySponsor, PublicCommunity, SponsorInput, EventAttendance, EventCounts, EventDetail, EventInsights, EventFormInput, EventListItem, FollowedCommunity, ManagedEvent, MyCommunity, EventFunnel,
 } from '@/types/Events'
 
@@ -15,7 +16,7 @@ export const EVENT_ERROR_CODES = [
   'event_limit_reached', 'event_locked', 'locked_after_approval', 'invalid_title', 'audience_required', 'invalid_food', 'invalid_category',
   'invalid_times', 'venue_required', 'venue_not_found', 'invalid_cover_path', 'confirmation_required',
   'prayer_break_required', 'female_contact_required', 'not_a_draft', 'invalid_decision',
-  'event_over', 'audience_mismatch', 'door_closed', 'device_limit_reached', 'invalid_device', 'invalid_reason', 'rate_limited', 'sponsor_not_found', 'week_must_start_monday', 'beyond_history_limit',
+  'event_over', 'audience_mismatch', 'door_closed', 'device_limit_reached', 'invalid_device', 'invalid_reason', 'rate_limited', 'sponsor_not_found', 'week_must_start_monday', 'beyond_history_limit', 'invalid_post_url', 'post_limit_reached', 'post_not_found', 'invalid_thumb_path',
 ] as const
 
 /** The error code of a failed RPC, or null when it is not one of ours. */
@@ -51,6 +52,37 @@ export const EventsService = {
       p_location_id: null, p_parent_slug: clean(i.parentSlug) || null, p_teacher_name: clean(i.teacherName),
       p_proof_paths: i.proofPaths,
     }),
+
+  // ---- community posts (links an organizer pastes; shown as cards) ----
+  async listPosts(communityId: string): Promise<CommunityPost[]> {
+    const { data, error } = await supabase.from('community_posts')
+      .select('id, community_id, platform, url, caption, thumb_path, created_at')
+      .eq('community_id', communityId).order('created_at', { ascending: false }).limit(4)
+    if (error) throw error
+    return (data ?? []) as CommunityPost[]
+  },
+
+  /** Adds a post link. The optional thumbnail is shrunk to a small JPG and stored in the community's own folder. */
+  async addPost(communityId: string, url: string, caption: string, thumb: File | null): Promise<string> {
+    let thumbPath: string | null = null
+    if (thumb) {
+      const small = await useImageResizer().resizeImage(thumb, 640, 0.7)
+      thumbPath = `${communityId}/post-${crypto.randomUUID()}.jpg`
+      const { error } = await supabase.storage.from('event-covers').upload(thumbPath, small, { contentType: 'image/jpeg', upsert: false })
+      if (error) throw error
+    }
+    try {
+      return await rpc<string>('add_community_post', { p_community_id: communityId, p_url: clean(url), p_caption: clean(caption), p_thumb_path: thumbPath })
+    } catch (e) {
+      if (thumbPath) await supabase.storage.from('event-covers').remove([thumbPath]).catch(() => undefined)
+      throw e
+    }
+  },
+
+  async deletePost(post: CommunityPost): Promise<void> {
+    await rpc<null>('delete_community_post', { p_id: post.id })
+    if (post.thumb_path) await supabase.storage.from('event-covers').remove([post.thumb_path]).catch(() => undefined)
+  },
 
   getCommunity: (slug: string) => rpc<CommunityPage | null>('get_community', { p_slug: slug }),
 

@@ -48,6 +48,7 @@
           <a v-if="community.line_url" :href="community.line_url" target="_blank" rel="noopener">LINE</a>
           <a v-if="community.website" :href="community.website" target="_blank" rel="noopener">{{ $t('events.apply.website') }}</a>
         </div>
+        <community-posts-row :community-id="community.id" />
         <p class="note">{{ $t('events.community.noChat') }}</p>
 
         <p class="section">{{ $t('events.community.upcoming') }}</p>
@@ -75,6 +76,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { IonPage, IonHeader, IonContent, IonButton, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
+import CommunityPostsRow from '@/components/events/CommunityPostsRow.vue'
 import { EventsService } from '@/services/EventsService'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
 import { supabase } from '@/plugins/supabaseClient'

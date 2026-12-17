@@ -35,6 +35,8 @@
           {{ $t('events.manage.newEvent') }}
         </ion-button>
 
+        <community-posts-manage :community-id="community.id" />
+
         <template v-if="sponsors.length">
           <p class="section" data-testid="manage-sponsors">{{ $t('events.sponsor.manageTitle') }}</p>
           <div v-for="s in sponsors" :key="s.id" class="event" :data-testid="`sponsor-${s.id}`">
@@ -104,6 +106,7 @@ import { IonPage, IonHeader, IonContent, IonButton, IonIcon, IonSpinner, IonRefr
 import { addOutline } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import OrganizerTermsCard from '@/components/events/OrganizerTermsCard.vue'
+import CommunityPostsManage from '@/components/events/CommunityPostsManage.vue'
 import { EventsService } from '@/services/EventsService'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
 import type { CommunityInsights, CommunityLimits, CommunityPage, ManagedEvent, MySponsor } from '@/types/Events'

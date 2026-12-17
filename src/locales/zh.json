@@ -3696,6 +3696,20 @@
       "upcoming": "即將舉辦的活動",
       "noEvents": "尚未安排活動。"
     },
+    "posts": {
+      "title": "最新動態",
+      "help": "貼上公開的 Instagram、Facebook 或 TikTok 貼文連結，最多 4 則。成員點一下即可開啟貼文。",
+      "url": "貼文連結",
+      "caption": "說明文字（選填）",
+      "thumb": "新增縮圖",
+      "thumbSet": "已新增縮圖",
+      "add": "新增貼文",
+      "remove": "移除",
+      "open": "開啟貼文",
+      "added": "已新增貼文",
+      "removed": "已移除貼文",
+      "empty": "還沒有貼文。"
+    },
     "manage": {
       "moreDates": "再顯示 {n} 個日期",
       "fewerDates": "收合日期",
@@ -3847,6 +3861,10 @@
       "prayer_break_required": "活動期間有禮拜時間，請說明休息時間。",
       "female_contact_required": "僅限姊妹的活動需要一位女性聯絡人，請請管理員為你的社群新增。",
       "not_a_draft": "此活動已送出。",
+      "invalid_post_url": "請使用公開的 Instagram、Facebook 或 TikTok 貼文連結。",
+      "post_limit_reached": "最多顯示 4 則貼文，請先移除一則。",
+      "post_not_found": "此貼文已不存在。",
+      "invalid_thumb_path": "無法使用此縮圖。",
       "invalid_decision": "此決定無效。"
     }
   },

@@ -3333,6 +3333,20 @@
       "upcoming": "Upcoming events",
       "noEvents": "No events scheduled yet."
     },
+    "posts": {
+      "title": "Latest from us",
+      "help": "Paste a link to a public Instagram, Facebook or TikTok post. Up to 4 posts. Members tap it to open the post.",
+      "url": "Post link",
+      "caption": "Caption (optional)",
+      "thumb": "Add thumbnail",
+      "thumbSet": "Thumbnail added",
+      "add": "Add post",
+      "remove": "Remove",
+      "open": "Open post",
+      "added": "Post added",
+      "removed": "Post removed",
+      "empty": "No posts yet."
+    },
     "manage": {
       "moreDates": "Show more dates ({n})",
       "fewerDates": "Show fewer dates",
@@ -3484,6 +3498,10 @@
       "prayer_break_required": "A prayer falls during the event. Please say when the break is.",
       "female_contact_required": "Sisters-only events need a female contact. Ask an admin to add one for your community.",
       "not_a_draft": "This event was already submitted.",
+      "invalid_post_url": "Use a link to a public Instagram, Facebook or TikTok post.",
+      "post_limit_reached": "You can show up to 4 posts. Remove one first.",
+      "post_not_found": "That post no longer exists.",
+      "invalid_thumb_path": "That thumbnail could not be used.",
       "invalid_decision": "That decision is not valid."
     }
   },

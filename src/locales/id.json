@@ -3591,6 +3591,20 @@
       "upcoming": "Acara yang akan datang",
       "noEvents": "Belum ada acara terjadwal."
     },
+    "posts": {
+      "title": "Terbaru dari kami",
+      "help": "Tempel tautan ke postingan publik Instagram, Facebook, atau TikTok. Maksimal 4 postingan. Anggota mengetuknya untuk membuka postingan.",
+      "url": "Tautan postingan",
+      "caption": "Keterangan (opsional)",
+      "thumb": "Tambah gambar mini",
+      "thumbSet": "Gambar mini ditambahkan",
+      "add": "Tambah postingan",
+      "remove": "Hapus",
+      "open": "Buka postingan",
+      "added": "Postingan ditambahkan",
+      "removed": "Postingan dihapus",
+      "empty": "Belum ada postingan."
+    },
     "manage": {
       "moreDates": "Tampilkan {n} tanggal lagi",
       "fewerDates": "Tampilkan lebih sedikit tanggal",
@@ -3742,6 +3756,10 @@
       "prayer_break_required": "Ada waktu salat selama acara. Mohon tulis kapan jedanya.",
       "female_contact_required": "Acara khusus perempuan butuh kontak perempuan. Minta admin menambahkannya untuk komunitasmu.",
       "not_a_draft": "Acara ini sudah dikirim.",
+      "invalid_post_url": "Gunakan tautan ke postingan publik Instagram, Facebook, atau TikTok.",
+      "post_limit_reached": "Maksimal 4 postingan. Hapus satu dulu.",
+      "post_not_found": "Postingan itu sudah tidak ada.",
+      "invalid_thumb_path": "Gambar mini itu tidak bisa dipakai.",
       "invalid_decision": "Keputusan itu tidak valid."
     }
   },
