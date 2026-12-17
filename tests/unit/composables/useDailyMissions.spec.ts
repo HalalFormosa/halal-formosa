@@ -1,10 +1,52 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { useDailyMissions } from '@/composables/useDailyMissions'
 import { supabase } from '@/plugins/supabaseClient'
 
+const award = vi.hoisted(() => vi.fn())
 vi.mock('@/composables/usePoints', () => ({
-    usePoints: () => ({ awardAndCelebrate: vi.fn().mockResolvedValue(true) })
+    usePoints: () => ({ awardAndCelebrate: award })
 }))
+
+function answer(logs: unknown[], discovered: number) {
+    const gte = vi.fn().mockReturnValue({ lt: vi.fn().mockResolvedValue({ data: logs, error: null }) })
+    vi.mocked(supabase.from).mockReturnValue({
+        select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ in: vi.fn().mockReturnValue({ gte }), gte }) })
+    } as any)
+    ;(supabase as any).rpc = vi.fn().mockResolvedValue({ data: { count_today: discovered, milestones_hit: [] }, error: null })
+}
+
+describe('discover mission', () => {
+    beforeEach(() => { award.mockReset(); award.mockResolvedValue(true) })
+
+    it('shows the quest count out of 10 and keeps going back to Discover', async () => {
+        answer([], 4)
+        const { fetchProgress, missions } = useDailyMissions()
+        await fetchProgress()
+        const m = missions.value.find(x => x.id === 'discover_products')!
+        expect([m.current, m.required, m.completed]).toEqual([4, 10, false])
+    })
+
+    it('is complete at 10, never above, and pays nothing itself (the quest already paid 20 XP)', async () => {
+        answer([], 14)
+        const { fetchProgress, missions } = useDailyMissions()
+        await fetchProgress()
+        const m = missions.value.find(x => x.id === 'discover_products')!
+        expect([m.current, m.completed]).toEqual([10, true])
+        expect(award).not.toHaveBeenCalledWith('mission_discover_products')
+    })
+
+    it('is not needed for the daily bonus', async () => {
+        answer([
+            { activity_type: 'home_page_open', activity_detail: {} },
+            { activity_type: 'scan_ingredients_success', activity_detail: { auto_status: 'Muslim-friendly' } },
+            { activity_type: 'barcode_scan_success', activity_detail: {} },
+            { activity_type: 'explore_place_detail_open', activity_detail: {} },
+        ], 0)
+        const { fetchProgress, bonusReady } = useDailyMissions()
+        await fetchProgress()
+        expect(bonusReady.value).toBe(true)
+    })
+})
 
 describe('useDailyMissions', () => {
     it('should fetch activity logs and calculate progress', async () => {

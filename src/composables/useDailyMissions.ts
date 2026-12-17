@@ -6,6 +6,7 @@ import timezone from 'dayjs/plugin/timezone'
 import { usePoints } from '@/composables/usePoints'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { isGuestUser } from '@/services/GuestScanService'
+import { getDiscoveryProgress } from '@/services/DiscoverService'
 
 dayjs.extend(utc)
 dayjs.extend(timezone)
@@ -67,6 +68,16 @@ const missions = ref<Mission[]>([
         icon: 'location-outline'
     },
     {
+        // Counts the products opened today (the Discovery Quest). Its XP is paid by the quest itself at 3, 6 and 10: 5 + 5 + 10.
+        id: 'discover_products',
+        label: 'Discover products',
+        required: 10,
+        current: 0,
+        points: 20,
+        completed: false,
+        icon: 'compass-outline'
+    },
+    {
         id: 'add_product',
         label: 'Add A New Product',
         required: 1,
@@ -88,7 +99,9 @@ const missions = ref<Mission[]>([
 
 const loading = ref(false)
 const claimedBonus = ref(false)
-const OPTIONAL_MISSIONS = ['add_product', 'review_place']
+const OPTIONAL_MISSIONS = ['add_product', 'review_place', 'discover_products']
+// Paid when the task itself is done, not when the mission list sees it
+const PAID_ELSEWHERE = ['add_product', 'discover_products']
 
 // Lets a caller elsewhere in the app (e.g. the notifications feed's "Daily
 // Mission still available" nudge) ask DailyMissions.vue to open its details
@@ -122,7 +135,7 @@ export function useDailyMissions() {
     const allCompleted = computed(() => {
         return missions.value.every(m => m.completed)
     })
-    // The daily bonus needs the five everyday missions; adding a product and reviewing a place are extras.
+    // The daily bonus needs the five everyday missions; adding a product, reviewing a place and discovering 10 products are extras.
     const bonusMissions = computed(() => missions.value.filter(m => !OPTIONAL_MISSIONS.includes(m.id)))
     const bonusReady = computed(() => bonusMissions.value.every(m => m.completed))
     const bonusProgress = computed(() => bonusMissions.value.filter(m => m.completed).length / Math.max(bonusMissions.value.length, 1))
@@ -224,6 +237,10 @@ export function useDailyMissions() {
                 }
             })
 
+            // Discovered products come from the quest's own count, not the activity log
+            const discovery = missions.value.find(m => m.id === 'discover_products')
+            if (discovery) discovery.current = Math.min((await getDiscoveryProgress()).countToday, discovery.required)
+
             // Fetch point logs to determine claimed status
             const { data: pointLogs } = await supabase
                 .from('point_logs')
@@ -247,11 +264,11 @@ export function useDailyMissions() {
 
                 if (m.current >= m.required) {
                     m.completed = true
-                    // except for add_product which are awarded during submission
+                    // except the ones that are paid by the task itself (see PAID_ELSEWHERE)
                     if (
                         !claimedMissions.value[m.id] &&
                         !awardingMissions.has(m.id) &&
-                        m.id !== 'add_product'
+                        !PAID_ELSEWHERE.includes(m.id)
                     ) {
                         console.log(`[Missions] Awarding points for: ${missionClaimAction}`)
                         awardingMissions.add(m.id)

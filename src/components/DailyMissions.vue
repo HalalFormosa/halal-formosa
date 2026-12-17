@@ -175,7 +175,7 @@ import {
 import {
   rocketOutline, scanOutline, heartOutline, locationOutline,
   barcodeOutline, addCircleOutline, checkmarkCircle, homeOutline,
-  giftOutline
+  giftOutline, compassOutline
 } from 'ionicons/icons'
 import { useDailyMissions } from '@/composables/useDailyMissions'
 
@@ -226,6 +226,9 @@ const navigateToMission = (id: string) => {
     case 'review_place':
       router.push('/explore')
       break
+    case 'discover_products':
+      router.push('/search') // Discover is the default view there
+      break
   }
 }
 
@@ -237,6 +240,7 @@ const getIcon = (name: string) => {
     case 'barcode-outline': return barcodeOutline
     case 'add-circle-outline': return addCircleOutline
     case 'home-outline': return homeOutline
+    case 'compass-outline': return compassOutline
     default: return rocketOutline
   }
 }
