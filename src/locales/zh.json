@@ -3471,7 +3471,13 @@
       "followers": "追蹤者",
       "newFollowers": "近 30 天新增",
       "eventDates": "活動場次",
-      "checkIns": "報到次數"
+      "checkIns": "報到次數",
+      "reachTitle": "頁面觸及",
+      "pageViewers30": "近 30 天人數",
+      "pageViews": "頁面瀏覽次數",
+      "linkClicks30": "近 30 天連結點擊",
+      "anonymous": "僅顯示數字，我們不會顯示是誰瀏覽或點擊。",
+      "link": { "instagram": "Instagram", "facebook": "Facebook", "line": "LINE", "website": "網站", "post": "貼文" }
     },
     "terms": {
       "title": "主辦活動之前",

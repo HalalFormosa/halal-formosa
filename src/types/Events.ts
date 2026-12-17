@@ -303,7 +303,13 @@ export interface EventInsights {
 }
 
 /** get_community_insights: totals for the community's own managers. */
-export interface CommunityInsights { followers: number; new_followers_30d: number; events_approved: number; checked_in_total: number }
+export type CommunityLinkKind = 'instagram' | 'facebook' | 'line' | 'website' | 'post'
+export interface CommunityInsights {
+  followers: number; new_followers_30d: number; events_approved: number; checked_in_total: number
+  /** reach: anonymous counts, never who */
+  page_viewers?: number; page_views?: number; page_viewers_30d?: number
+  link_clicks_30d?: Partial<Record<CommunityLinkKind, number>>
+}
 
 /** Organizer and admin only: how far people got with one event. */
 export interface EventFunnel {

@@ -3366,7 +3366,13 @@
       "followers": "Pengikut",
       "newFollowers": "Baru dalam 30 hari",
       "eventDates": "Tanggal acara",
-      "checkIns": "Check-in"
+      "checkIns": "Check-in",
+      "reachTitle": "Jangkauan halaman",
+      "pageViewers30": "Orang, 30 hari terakhir",
+      "pageViews": "Tampilan halaman",
+      "linkClicks30": "Ketukan tautan, 30 hari",
+      "anonymous": "Hanya jumlah. Kami tidak pernah menampilkan siapa yang melihat atau mengetuk.",
+      "link": { "instagram": "Instagram", "facebook": "Facebook", "line": "LINE", "website": "Situs web", "post": "Postingan" }
     },
     "terms": {
       "title": "Sebelum kamu menyelenggarakan acara",

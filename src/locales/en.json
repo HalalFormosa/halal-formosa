@@ -3139,7 +3139,13 @@
       "followers": "Followers",
       "newFollowers": "New in 30 days",
       "eventDates": "Event dates",
-      "checkIns": "Check-ins"
+      "checkIns": "Check-ins",
+      "reachTitle": "Page reach",
+      "pageViewers30": "People, last 30 days",
+      "pageViews": "Page views",
+      "linkClicks30": "Link taps, last 30 days",
+      "anonymous": "Counts only. We never show who viewed or tapped.",
+      "link": { "instagram": "Instagram", "facebook": "Facebook", "line": "LINE", "website": "Website", "post": "Posts" }
     },
     "terms": {
       "title": "Before you organize events",

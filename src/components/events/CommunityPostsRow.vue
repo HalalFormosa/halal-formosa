@@ -4,7 +4,7 @@
     <div class="scroller">
       <a
         v-for="p in posts" :key="p.id" class="post" :href="p.url" target="_blank" rel="noopener"
-        :data-testid="`post-${p.id}`"
+        :data-testid="`post-${p.id}`" @click="EventsService.recordCommunityClick(communityId, 'post')"
       >
         <span class="thumb" :class="p.platform">
           <img v-if="p.thumb_path" :src="EventsService.coverUrl(p.thumb_path)" alt="" loading="lazy" />

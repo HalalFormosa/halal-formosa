@@ -1,7 +1,7 @@
 import { supabase } from '@/plugins/supabaseClient'
 import { useImageResizer } from '@/composables/useImageResizer'
 import type {
-  AdminCommunityRow, AdminQueueEvent, CommunityPost, ApplyCommunityInput, CommunityInsights, CommunityLimits, CommunityPage, CommunityStatus,
+  AdminCommunityRow, AdminQueueEvent, CommunityLinkKind, CommunityPost, ApplyCommunityInput, CommunityInsights, CommunityLimits, CommunityPage, CommunityStatus,
   AdminSponsorRow, CheckInResult, DoorCode, EventReportReason, EventReportRow, HomeSponsor, MySponsor, PublicCommunity, SponsorInput, EventAttendance, EventCounts, EventDetail, EventInsights, EventFormInput, EventListItem, FollowedCommunity, ManagedEvent, MyCommunity, EventFunnel,
 } from '@/types/Events'
 
@@ -100,6 +100,14 @@ export const EventsService = {
   /** Asks to manage a listed community. Returns the code the claimant posts on the community's official page. */
   submitClaim: (communityId: string, role: string, contact: string, message: string, proofPaths: string[]) =>
     rpc<string>('submit_community_claim', { p_community_id: communityId, p_role: clean(role), p_contact: clean(contact), p_message: clean(message), p_proof_paths: proofPaths }),
+
+  /** Counts one page view / one link tap for the organizers' reach numbers. Never blocks or breaks the page. */
+  recordCommunityView(communityId: string): void {
+    rpc<void>('record_community_view', { p_community_id: communityId, p_device: viewerDeviceId() }).catch(e => console.warn('[communities] view', e))
+  },
+  recordCommunityClick(communityId: string, kind: CommunityLinkKind): void {
+    rpc<void>('record_community_click', { p_community_id: communityId, p_kind: kind }).catch(e => console.warn('[communities] click', e))
+  },
 
   getCommunity: (slug: string) => rpc<CommunityPage | null>('get_community', { p_slug: slug }),
 

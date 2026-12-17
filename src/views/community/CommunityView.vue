@@ -43,10 +43,10 @@
         </div>
 
         <div class="links">
-          <a v-if="community.instagram_url" :href="community.instagram_url" target="_blank" rel="noopener">Instagram</a>
-          <a v-if="community.facebook_url" :href="community.facebook_url" target="_blank" rel="noopener">Facebook</a>
-          <a v-if="community.line_url" :href="community.line_url" target="_blank" rel="noopener">LINE</a>
-          <a v-if="community.website" :href="community.website" target="_blank" rel="noopener">{{ $t('events.apply.website') }}</a>
+          <a v-if="community.instagram_url" :href="community.instagram_url" target="_blank" rel="noopener" @click="track('instagram')">Instagram</a>
+          <a v-if="community.facebook_url" :href="community.facebook_url" target="_blank" rel="noopener" @click="track('facebook')">Facebook</a>
+          <a v-if="community.line_url" :href="community.line_url" target="_blank" rel="noopener" @click="track('line')">LINE</a>
+          <a v-if="community.website" :href="community.website" target="_blank" rel="noopener" @click="track('website')">{{ $t('events.apply.website') }}</a>
         </div>
         <community-posts-row :community-id="community.id" />
 
@@ -92,7 +92,7 @@ import CommunityPostsRow from '@/components/events/CommunityPostsRow.vue'
 import { EventsService } from '@/services/EventsService'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
 import { supabase } from '@/plugins/supabaseClient'
-import type { CommunityPage, EventListItem } from '@/types/Events'
+import type { CommunityLinkKind, CommunityPage, EventListItem } from '@/types/Events'
 
 const route = useRoute()
 const router = useRouter()
@@ -108,6 +108,8 @@ async function load() {
   try {
     community.value = await EventsService.getCommunity(String(route.params.slug))
     if (community.value) {
+      // anonymous reach numbers for the organizers; managers and admins are not counted on the server
+      if (!community.value.can_manage) EventsService.recordCommunityView(community.value.id)
       events.value = await EventsService.listEvents({ communityId: community.value.id, to: new Date(Date.now() + 60 * 86400000).toISOString() })
     }
   } catch (e) {
@@ -117,6 +119,11 @@ async function load() {
   }
 }
 onIonViewWillEnter(load)
+
+/** One tap on a link of this page, counted for the organizers (anonymous). */
+function track(kind: CommunityLinkKind) {
+  if (community.value && !community.value.can_manage) EventsService.recordCommunityClick(community.value.id, kind)
+}
 
 async function toggleFollow() {
   if (!community.value || busy.value) return

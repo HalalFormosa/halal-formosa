@@ -92,3 +92,33 @@ describe('claim form', () => {
     expect(w.find('[data-testid="claim-code"]').exists()).toBe(false)
   })
 })
+
+describe('community reach tracking', () => {
+  beforeEach(() => { vi.spyOn(EventsService, 'listEvents').mockResolvedValue([] as never) })
+
+  it('records one page view and counts link taps for visitors', async () => {
+    vi.spyOn(EventsService, 'getCommunity').mockResolvedValue(community({ instagram_url: 'https://instagram.com/x', website: 'https://x.org' }) as never)
+    const view = vi.spyOn(EventsService, 'recordCommunityView').mockImplementation(() => undefined)
+    const click = vi.spyOn(EventsService, 'recordCommunityClick').mockImplementation(() => undefined)
+    const w = mount(CommunityView, { global: { plugins: [i18n()] } })
+    await flushPromises()
+    expect(view).toHaveBeenCalledWith('c1')
+    const links = w.findAll('.links a')
+    await links[0].trigger('click')
+    await links[1].trigger('click')
+    expect(click).toHaveBeenCalledWith('c1', 'instagram')
+    expect(click).toHaveBeenCalledWith('c1', 'website')
+  })
+
+  it('does not count the organizers themselves', async () => {
+    vi.spyOn(EventsService, 'getCommunity').mockResolvedValue(community({ can_manage: true, is_managed: true, website: 'https://x.org' }) as never)
+    const view = vi.spyOn(EventsService, 'recordCommunityView').mockImplementation(() => undefined)
+    const click = vi.spyOn(EventsService, 'recordCommunityClick').mockImplementation(() => undefined)
+    view.mockClear(); click.mockClear()
+    const w = mount(CommunityView, { global: { plugins: [i18n()] } })
+    await flushPromises()
+    await w.find('.links a').trigger('click')
+    expect(view).not.toHaveBeenCalled()
+    expect(click).not.toHaveBeenCalled()
+  })
+})

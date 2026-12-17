@@ -30,6 +30,19 @@
           <div><b>{{ totals.checked_in_total }}</b><small>{{ $t('events.insights.checkIns') }}</small></div>
         </div>
 
+        <div v-if="totals && totals.page_viewers !== undefined" class="reach" data-testid="manage-reach">
+          <p class="section">{{ $t('events.insights.reachTitle') }}</p>
+          <div class="totals three">
+            <div><b>{{ totals.page_viewers_30d }}</b><small>{{ $t('events.insights.pageViewers30') }}</small></div>
+            <div><b>{{ totals.page_views }}</b><small>{{ $t('events.insights.pageViews') }}</small></div>
+            <div><b>{{ clicksTotal }}</b><small>{{ $t('events.insights.linkClicks30') }}</small></div>
+          </div>
+          <p v-if="clicksTotal" class="muted" data-testid="manage-clicks">
+            {{ clickRows.map(([k, n]) => `${$t('events.insights.link.' + k)} ${n}`).join(' · ') }}
+          </p>
+          <p class="muted">{{ $t('events.insights.anonymous') }}</p>
+        </div>
+
         <ion-button expand="block" color="carrot" mode="md" data-testid="new-event" @click="router.push(`/community/${slug}/events/new`)">
           <ion-icon slot="start" :icon="addOutline" />
           {{ $t('events.manage.newEvent') }}
@@ -123,6 +136,8 @@ const events = ref<ManagedEvent[]>([])
 const sponsors = ref<MySponsor[]>([])
 const totals = ref<CommunityInsights | null>(null)
 const termsVersion = ref<number | null>(null)
+const clickRows = computed(() => Object.entries(totals.value?.link_clicks_30d ?? {}).filter(([, n]) => (n ?? 0) > 0) as [string, number][])
+const clicksTotal = computed(() => clickRows.value.reduce((s, [, n]) => s + n, 0))
 
 // next event first; the server sends newest first, which is what past events need
 const eventGroups = computed(() => {
@@ -213,6 +228,7 @@ async function cancel(e: ManagedEvent) {
 .section { margin: 12px 0 0; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ion-color-carrot); }
 .totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .totals div { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border-radius: 14px; border: 1px solid rgba(127, 127, 127, 0.18); }
+.totals.three { grid-template-columns: repeat(3, 1fr); }
 .totals b { font-size: 1.2rem; font-weight: 800; }
 .totals small { font-size: 0.68rem; color: var(--ion-color-medium); text-align: center; }
 .muted { margin: 0; color: var(--ion-color-medium); font-size: 0.85rem; text-align: center; }
