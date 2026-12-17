@@ -16,7 +16,7 @@
           <span v-else class="logo letter">{{ community.name.slice(0, 1).toUpperCase() }}</span>
           <h1>{{ community.name }}</h1>
           <p class="meta">
-            <span class="badge" data-testid="verified-badge">{{ $t('events.community.verified') }}</span>
+            <span v-if="community.is_managed" class="badge" data-testid="verified-badge">{{ $t('events.community.verified') }}</span>
             {{ $t(`events.type.${community.type}`) }}<template v-if="community.city"> · {{ community.city }}</template>
             <template v-if="community.campus"> · {{ community.campus }}</template>
           </p>
@@ -49,6 +49,18 @@
           <a v-if="community.website" :href="community.website" target="_blank" rel="noopener">{{ $t('events.apply.website') }}</a>
         </div>
         <community-posts-row :community-id="community.id" />
+
+        <div v-if="!community.can_manage && !community.is_managed" class="claim" data-testid="claim-card">
+          <template v-if="community.my_claim_status === 'pending'">
+            <strong>{{ $t('events.claim.pendingTitle') }}</strong>
+            <span>{{ $t('events.claim.pendingBody') }}</span>
+          </template>
+          <template v-else>
+            <strong>{{ $t('events.claim.cardTitle') }}</strong>
+            <span>{{ $t('events.claim.cardBody') }}</span>
+            <ion-button size="small" color="carrot" fill="outline" mode="md" data-testid="claim-btn" @click="router.push(`/community/${community.slug}/claim`)">{{ $t('events.claim.cta') }}</ion-button>
+          </template>
+        </div>
         <p class="note">{{ $t('events.community.noChat') }}</p>
 
         <p class="section">{{ $t('events.community.upcoming') }}</p>
@@ -137,8 +149,10 @@ async function toggleFollow() {
 .logo { width: 76px; height: 76px; border-radius: 22px; object-fit: cover; }
 .logo.letter { background: var(--ion-color-carrot); color: #000; font-size: 2rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
 .hero h1 { margin: 8px 0 0; font-size: 1.35rem; font-weight: 800; }
-.meta { margin: 0; color: var(--ion-color-medium); font-size: 0.85rem; }
-.badge { display: inline-block; margin-right: 6px; padding: 2px 9px; border-radius: 999px; background: var(--ion-color-carrot); color: #000; font-size: 0.7rem; font-weight: 800; }
+.meta { display: block; margin: 0; width: 100%; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; color: var(--ion-color-medium); font-size: 0.85rem; }
+.badge { display: block; width: fit-content; margin: 0 auto 4px; white-space: nowrap; overflow-wrap: normal; padding: 2px 9px; border-radius: 999px; background: var(--ion-color-carrot); color: #000; font-size: 0.7rem; font-weight: 800; }
+.claim { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 10px 0; padding: 12px 14px; border-radius: 16px; border: 1px dashed rgba(var(--ion-color-carrot-rgb), 0.6); font-size: 0.85rem; }
+.claim span { color: var(--ion-color-medium); }
 .count { margin: 2px 0 6px; font-size: 0.82rem; font-weight: 600; }
 .actions { display: flex; gap: 8px; }
 .about { margin: 6px 0 0; line-height: 1.5; white-space: pre-line; }

@@ -58,6 +58,10 @@ export interface CommunityPage {
   follower_count: number
   is_following: boolean
   can_manage: boolean
+  /** true when a real (non-admin) account manages the page; the Verified badge needs it */
+  is_managed?: boolean
+  /** the signed-in user's latest ownership claim for this community */
+  my_claim_status?: 'pending' | 'approved' | 'rejected' | null
 }
 
 /** A row of "communities I manage" (read straight from the table, named columns only). */

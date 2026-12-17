@@ -16,7 +16,7 @@ export const EVENT_ERROR_CODES = [
   'event_limit_reached', 'event_locked', 'locked_after_approval', 'invalid_title', 'audience_required', 'invalid_food', 'invalid_category',
   'invalid_times', 'venue_required', 'venue_not_found', 'invalid_cover_path', 'confirmation_required',
   'prayer_break_required', 'female_contact_required', 'not_a_draft', 'invalid_decision',
-  'event_over', 'audience_mismatch', 'door_closed', 'device_limit_reached', 'invalid_device', 'invalid_reason', 'rate_limited', 'sponsor_not_found', 'week_must_start_monday', 'beyond_history_limit', 'invalid_post_url', 'post_limit_reached', 'post_not_found', 'invalid_thumb_path',
+  'event_over', 'audience_mismatch', 'door_closed', 'device_limit_reached', 'invalid_device', 'invalid_reason', 'rate_limited', 'sponsor_not_found', 'week_must_start_monday', 'beyond_history_limit', 'already_managing', 'already_managed', 'claim_pending', 'too_many_claims', 'invalid_claim', 'claim_not_found', 'invalid_post_url', 'post_limit_reached', 'post_not_found', 'invalid_thumb_path',
 ] as const
 
 /** The error code of a failed RPC, or null when it is not one of ours. */
@@ -96,6 +96,10 @@ export const EventsService = {
     await rpc<null>('delete_community_post', { p_id: post.id })
     if (post.thumb_path) await supabase.storage.from('event-covers').remove([post.thumb_path]).catch(() => undefined)
   },
+
+  /** Asks to manage a listed community. Returns the code the claimant posts on the community's official page. */
+  submitClaim: (communityId: string, role: string, contact: string, message: string, proofPaths: string[]) =>
+    rpc<string>('submit_community_claim', { p_community_id: communityId, p_role: clean(role), p_contact: clean(contact), p_message: clean(message), p_proof_paths: proofPaths }),
 
   getCommunity: (slug: string) => rpc<CommunityPage | null>('get_community', { p_slug: slug }),
 

@@ -213,6 +213,7 @@ const routes: Array<RouteRecordRaw> = [
     { path: '/communities/all', name: 'CommunitiesAll', component: () => import('@/views/community/CommunitiesAllView.vue'), meta: { noAds: true } },
     { path: '/communities/apply', name: 'ApplyCommunity', component: () => import('@/views/community/ApplyCommunityView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
     { path: '/community/:slug', name: 'Community', component: () => import('@/views/community/CommunityView.vue'), meta: { noAds: true } },
+    { path: '/community/:slug/claim', name: 'CommunityClaim', component: () => import('@/views/community/CommunityClaimView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
     { path: '/community/:slug/manage', name: 'CommunityManage', component: () => import('@/views/community/CommunityManageView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
     { path: '/community/:slug/events/new', name: 'EventNew', component: () => import('@/views/community/EventFormView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
     { path: '/events', name: 'Events', redirect: '/explore?events=1' },
