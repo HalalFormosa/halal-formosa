@@ -132,8 +132,10 @@ const awardingMissions = new Set<string>() // 🛡️ Prevent double-awarding du
 export function useDailyMissions() {
     const { awardAndCelebrate } = usePoints()
 
+    // Once the daily bonus is claimed the day's missions are done: the rest no longer nag
+    // (red count, notification, tab badge).
     const allCompleted = computed(() => {
-        return missions.value.every(m => m.completed)
+        return claimedBonus.value || missions.value.every(m => m.completed)
     })
     // The daily bonus needs any 5 missions, whichever they are.
     const bonusDone = computed(() => missions.value.filter(m => m.completed).length)

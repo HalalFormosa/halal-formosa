@@ -53,6 +53,19 @@ describe('discover mission', () => {
     })
 })
 
+describe('daily bonus claimed', () => {
+    it('counts the day as completed even with missions left', async () => {
+        answer([
+            { activity_type: 'home_page_open', activity_detail: {} },
+            { action: 'daily_mission_bonus' }, // the points log row of the claimed bonus
+        ], 0)
+        const { fetchProgress, allCompleted, claimedBonus } = useDailyMissions()
+        await fetchProgress()
+        expect(claimedBonus.value).toBe(true)
+        expect(allCompleted.value).toBe(true)
+    })
+})
+
 describe('useDailyMissions', () => {
     it('should fetch activity logs and calculate progress', async () => {
         const gte = vi.fn().mockReturnValue({

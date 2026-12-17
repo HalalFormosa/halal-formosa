@@ -195,9 +195,10 @@ watch(openModalRequested, (requested) => {
   openModalRequested.value = false
 }, { immediate: true })
 
-// Missions still to complete, plus the bonus itself once every mission is
-// done but the bonus hasn't been claimed yet.
+// Missions still to complete, plus the bonus itself once it is ready but not
+// claimed yet. Nothing once the bonus is claimed: the day's missions are done.
 const remainingCount = computed(() => {
+  if (claimedBonus.value) return 0
   const incomplete = missions.value.filter(m => !m.completed).length
   return incomplete + (bonusReady.value && !claimedBonus.value ? 1 : 0)
 })
