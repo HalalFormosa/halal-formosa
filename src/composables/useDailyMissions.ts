@@ -101,6 +101,7 @@ const loading = ref(false)
 const claimedBonus = ref(false)
 const OPTIONAL_MISSIONS = ['add_product', 'review_place']
 // Paid when the task itself is done, not when the mission list sees it
+const BONUS_NEEDED = 5
 const PAID_ELSEWHERE = ['add_product', 'discover_products']
 
 // Lets a caller elsewhere in the app (e.g. the notifications feed's "Daily
@@ -135,10 +136,12 @@ export function useDailyMissions() {
     const allCompleted = computed(() => {
         return missions.value.every(m => m.completed)
     })
-    // The daily bonus needs the six everyday missions (including discovering 10 products); adding a product and reviewing a place are extras.
+    // The daily bonus needs any 5 of the 6 everyday missions (discovering 10 products is one of them);
+    // adding a product and reviewing a place are extras that do not count.
     const bonusMissions = computed(() => missions.value.filter(m => !OPTIONAL_MISSIONS.includes(m.id)))
-    const bonusReady = computed(() => bonusMissions.value.every(m => m.completed))
-    const bonusProgress = computed(() => bonusMissions.value.filter(m => m.completed).length / Math.max(bonusMissions.value.length, 1))
+    const bonusDone = computed(() => bonusMissions.value.filter(m => m.completed).length)
+    const bonusReady = computed(() => bonusDone.value >= BONUS_NEEDED)
+    const bonusProgress = computed(() => Math.min(bonusDone.value / BONUS_NEEDED, 1))
 
     async function fetchProgress() {
         loading.value = true

@@ -35,10 +35,10 @@ describe('discover mission', () => {
         expect(award).not.toHaveBeenCalledWith('mission_discover_products')
     })
 
-    it('is one of the missions the daily bonus needs', async () => {
+    it('counts as one of the 5 missions the daily bonus needs', async () => {
         const logs = [
             { activity_type: 'home_page_open', activity_detail: {} },
-            { activity_type: 'scan_ingredients_success', activity_detail: { auto_status: 'Muslim-friendly' } },
+            { activity_type: 'scan_ingredients_success', activity_detail: { auto_status: 'Syubhah' } },
             { activity_type: 'barcode_scan_success', activity_detail: {} },
             { activity_type: 'explore_place_detail_open', activity_detail: {} },
         ]
@@ -46,6 +46,7 @@ describe('discover mission', () => {
         const first = useDailyMissions()
         await first.fetchProgress()
         expect(first.bonusReady.value).toBe(false)
+        // four everyday missions (not Find Muslim-friendly) plus Discover = five of the six: enough
         answer(logs, 10)
         await first.fetchProgress()
         expect(first.bonusReady.value).toBe(true)
