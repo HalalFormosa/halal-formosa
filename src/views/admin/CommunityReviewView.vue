@@ -34,6 +34,7 @@
 
         <div class="ap-wrap links">
           <a v-if="c.instagram_url" :href="c.instagram_url" target="_blank" rel="noopener">Instagram</a>
+          <a v-if="c.facebook_url" :href="c.facebook_url" target="_blank" rel="noopener">Facebook</a>
           <a v-if="c.line_url" :href="c.line_url" target="_blank" rel="noopener">LINE</a>
           <a v-if="c.website" :href="c.website" target="_blank" rel="noopener">{{ $t('events.apply.website') }}</a>
         </div>

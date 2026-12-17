@@ -44,6 +44,7 @@
 
         <div class="links">
           <a v-if="community.instagram_url" :href="community.instagram_url" target="_blank" rel="noopener">Instagram</a>
+          <a v-if="community.facebook_url" :href="community.facebook_url" target="_blank" rel="noopener">Facebook</a>
           <a v-if="community.line_url" :href="community.line_url" target="_blank" rel="noopener">LINE</a>
           <a v-if="community.website" :href="community.website" target="_blank" rel="noopener">{{ $t('events.apply.website') }}</a>
         </div>

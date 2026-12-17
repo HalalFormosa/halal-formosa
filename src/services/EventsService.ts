@@ -47,7 +47,7 @@ export const EventsService = {
   applyCommunity: (i: ApplyCommunityInput) =>
     rpc<string>('apply_community', {
       p_name: i.name, p_type: i.type, p_city: clean(i.city), p_campus: clean(i.campus), p_languages: i.languages,
-      p_about: clean(i.about), p_instagram: clean(i.instagram), p_line: clean(i.line), p_website: clean(i.website),
+      p_about: clean(i.about), p_instagram: clean(i.instagram), p_line: clean(i.line), p_website: clean(i.website), p_facebook: clean(i.facebook),
       p_location_id: null, p_parent_slug: clean(i.parentSlug) || null, p_teacher_name: clean(i.teacherName),
       p_proof_paths: i.proofPaths,
     }),

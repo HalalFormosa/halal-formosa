@@ -14,9 +14,11 @@
         >
           <img v-if="c.logo_url" :src="c.logo_url" class="logo" alt="" loading="lazy" />
           <span v-else class="logo initial" aria-hidden="true">{{ c.name.slice(0, 1).toUpperCase() }}</span>
-          <b class="name">{{ c.name }}</b>
-          <small class="meta">{{ $t(`events.type.${c.type}`) }}</small>
-          <small v-if="c.city || c.campus" class="meta">{{ c.campus || c.city }}</small>
+          <span class="text">
+            <b class="name">{{ c.name }}</b>
+            <small class="meta">{{ $t(`events.type.${c.type}`) }}</small>
+            <small v-if="c.city || c.campus" class="meta">{{ c.campus || c.city }}</small>
+          </span>
         </button>
       </div>
     </ion-card-content>
@@ -51,12 +53,13 @@ onMounted(async () => {
   .scroller::-webkit-scrollbar { display: none; }
 }
 .item {
-  flex: 0 0 150px; width: 150px; min-width: 0; max-width: 150px; overflow: hidden; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 14px 10px; border-radius: 16px; border: 1px solid var(--card-border, rgba(0, 0, 0, 0.08));
-  background: var(--card-inner-bg, transparent); color: inherit; font: inherit; text-align: center; cursor: pointer;
+  flex: 0 0 270px; width: 270px; min-width: 0; max-width: 270px; overflow: hidden; scroll-snap-align: start; display: flex; flex-direction: row; align-items: center; gap: 12px;
+  padding: 12px; border-radius: 16px; border: 1px solid var(--card-border, rgba(0, 0, 0, 0.08));
+  background: var(--card-inner-bg, transparent); color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
-.logo { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; background: #fff; }
-.logo.initial { display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; background: var(--ion-color-carrot); color: #000; }
-.name { font-size: 0.88rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.logo { flex: 0 0 60px; width: 60px; height: 60px; border-radius: 14px; object-fit: cover; background: #fff; }
+.logo.initial { display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; background: var(--ion-color-carrot); color: #000; }
+.text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.name { font-size: 0.88rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .meta { max-width: 100%; font-size: 0.7rem; color: var(--ion-color-medium); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 </style>

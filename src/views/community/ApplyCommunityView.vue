@@ -70,6 +70,7 @@
         <p class="section">{{ $t('events.apply.contactTitle') }}</p>
         <p class="hint">{{ $t('events.apply.contactHelp') }}</p>
         <label class="field"><span>Instagram</span><ion-input v-model="form.instagram" class="inp" type="url" placeholder="https://instagram.com/…" /></label>
+        <label class="field"><span>Facebook</span><ion-input v-model="form.facebook" class="inp" type="url" placeholder="https://facebook.com/…" /></label>
         <label class="field"><span>LINE</span><ion-input v-model="form.line" class="inp" type="url" placeholder="https://line.me/…" /></label>
         <label class="field"><span>{{ $t('events.apply.website') }}</span><ion-input v-model="form.website" class="inp" type="url" placeholder="https://…" /></label>
 
@@ -107,14 +108,14 @@ const { showError } = useEventsUi()
 
 const form = ref({
   name: '', type: 'student_association' as CommunityType, city: '', campus: '', languages: [] as string[],
-  about: '', instagram: '', line: '', website: '', parentSlug: '', teacherName: '',
+  about: '', instagram: '', line: '', website: '', facebook: '', parentSlug: '', teacherName: '',
 })
 const proofFiles = ref<File[]>([])
 const parents = ref<{ slug: string; name: string }[]>([])
 const busy = ref(false)
 const submitted = ref(false)
 
-const hasContact = computed(() => !!(form.value.instagram.trim() || form.value.line.trim() || form.value.website.trim()))
+const hasContact = computed(() => !!(form.value.instagram.trim() || form.value.line.trim() || form.value.website.trim() || form.value.facebook.trim()))
 const canSubmit = computed(() => {
   const f = form.value
   if (f.name.trim().length < 2) return false

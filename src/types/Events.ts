@@ -37,6 +37,7 @@ export interface CommunityPage {
   instagram_url: string | null
   line_url: string | null
   website: string | null
+  facebook_url: string | null
   logo_url: string | null
   location_id: number | null
   parent_community_id: string | null
@@ -77,6 +78,7 @@ export interface ApplyCommunityInput {
   instagram: string
   line: string
   website: string
+  facebook: string
   parentSlug: string
   teacherName: string
   proofPaths: string[]
@@ -163,6 +165,7 @@ export interface AdminCommunityRow {
   instagram_url: string | null
   line_url: string | null
   website: string | null
+  facebook_url: string | null
   status: CommunityStatus
   plan: CommunityPlan
   review_note: string | null
