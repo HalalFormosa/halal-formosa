@@ -3552,7 +3552,6 @@
     },
     "manage": {
       "title": "Kelola komunitas",
-      "upcomingOf": "{used} dari {limit} acara yang akan datang",
       "newEvent": "Acara baru",
       "door": "Pintu",
       "noEvents": "Kamu belum punya acara. Buat yang pertama.",
@@ -3673,7 +3672,7 @@
       "user_not_found": "Pengguna tidak ditemukan.",
       "last_owner": "Komunitas butuh setidaknya satu pemilik.",
       "event_not_found": "Acara tidak ditemukan.",
-      "event_limit_reached": "Kamu sudah mencapai batas acara yang akan datang untuk paketmu.",
+      "event_limit_reached": "Acara mendatangmu sudah sangat banyak. Hubungi kami dan kami bantu menambahkannya.",
       "event_locked": "Acara ini tidak bisa diubah lagi.",
       "locked_after_approval": "Judul, waktu, peserta, dan tempat acara yang sudah tayang tidak bisa diubah. Batalkan dan buat acara baru.",
       "invalid_title": "Judul harus 3 sampai 140 karakter.",

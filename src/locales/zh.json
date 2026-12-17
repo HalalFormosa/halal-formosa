@@ -3657,7 +3657,6 @@
     },
     "manage": {
       "title": "管理社群",
-      "upcomingOf": "即將舉辦的活動 {used} / {limit}",
       "newEvent": "新增活動",
       "door": "入口",
       "noEvents": "你還沒有任何活動，建立第一場吧。",
@@ -3778,7 +3777,7 @@
       "user_not_found": "找不到使用者。",
       "last_owner": "社群至少需要一位擁有者。",
       "event_not_found": "找不到活動。",
-      "event_limit_reached": "你已達到方案的即將舉辦活動上限。",
+      "event_limit_reached": "你即將舉辦的活動已經很多了。請聯絡我們，我們會協助你新增更多。",
       "event_locked": "此活動無法再變更。",
       "locked_after_approval": "已上線活動的標題、時間、對象與場地無法變更。請取消後重新建立。",
       "invalid_title": "標題必須為 3 到 140 個字元。",

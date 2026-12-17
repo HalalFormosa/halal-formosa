@@ -3294,7 +3294,6 @@
     },
     "manage": {
       "title": "Manage community",
-      "upcomingOf": "{used} of {limit} upcoming events",
       "newEvent": "New event",
       "door": "Door",
       "noEvents": "You have no events yet. Create the first one.",
@@ -3415,7 +3414,7 @@
       "user_not_found": "User not found.",
       "last_owner": "A community needs at least one owner.",
       "event_not_found": "Event not found.",
-      "event_limit_reached": "You have reached the limit of upcoming events for your plan.",
+      "event_limit_reached": "You have a lot of upcoming events already. Contact us and we will help you add more.",
       "event_locked": "This event can't be changed any more.",
       "locked_after_approval": "A live event's title, time, audience and venue can't be changed. Cancel it and create a new one.",
       "invalid_title": "The title must be between 3 and 140 characters.",

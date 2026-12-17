@@ -17,7 +17,6 @@
       <div v-else class="wrap">
         <div class="plan" data-testid="manage-plan">
           <strong>{{ $t(`events.plan.${limits?.plan ?? 'free'}`) }}</strong>
-          <span v-if="limits">{{ $t('events.manage.upcomingOf', { used: upcomingUsed, limit: limits.upcoming_events }) }}</span>
         </div>
 
         <ion-button expand="block" color="carrot" mode="md" data-testid="new-event" @click="router.push(`/community/${slug}/events/new`)">
@@ -114,10 +113,6 @@ async function answerSponsor(s: MySponsor, accept: boolean) {
   }
 }
 const loading = ref(true)
-
-// the same count the server uses for the "upcoming events" limit: not weekly, not over, still alive
-const upcomingUsed = computed(() => events.value.filter((e) =>
-  !e.is_weekly && new Date(e.ends_at) > new Date() && ['draft', 'pending', 'approved'].includes(e.status)).length)
 
 // an approved event only allows soft edits on the server; the form tells the organizer which fields are locked
 const canEdit = (e: ManagedEvent) => ['draft', 'rejected', 'approved'].includes(e.status) && new Date(e.ends_at) > new Date()
