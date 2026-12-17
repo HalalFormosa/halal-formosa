@@ -3698,6 +3698,8 @@
       "follow": "追蹤",
       "following": "已追蹤",
       "manage": "管理",
+      "viewers": "近 30 天有 {n} 人瀏覽此頁面",
+      "officialPartner": "官方合作夥伴",
       "noChat": "App 內沒有聊天功能，請使用上方社群的官方頁面。",
       "upcoming": "即將舉辦的活動",
       "noEvents": "尚未安排活動。"

@@ -3335,6 +3335,8 @@
       "follow": "Follow",
       "following": "Following",
       "manage": "Manage",
+      "viewers": "{n} people viewed this page in the last 30 days",
+      "officialPartner": "Official partner",
       "noChat": "No chat inside the app. Please use the community's official pages above.",
       "upcoming": "Upcoming events",
       "noEvents": "No events scheduled yet."

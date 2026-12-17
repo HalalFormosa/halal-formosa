@@ -122,3 +122,44 @@ describe('community reach tracking', () => {
     expect(click).not.toHaveBeenCalled()
   })
 })
+
+describe('public viewer count', () => {
+  beforeEach(() => { vi.spyOn(EventsService, 'listEvents').mockResolvedValue([] as never) })
+
+  it('shows the 30-day viewers when the server sends them (50 or more)', async () => {
+    vi.spyOn(EventsService, 'getCommunity').mockResolvedValue(community({ public_viewers_30d: 120 }) as never)
+    const w = mount(CommunityView, { global: { plugins: [i18n()] } })
+    await flushPromises()
+    expect(w.find('[data-testid="community-viewers"]').text()).toBe('120 people viewed this page in the last 30 days')
+  })
+
+  it('shows nothing while the count is still small (the server sends null)', async () => {
+    vi.spyOn(EventsService, 'getCommunity').mockResolvedValue(community({ public_viewers_30d: null }) as never)
+    const w = mount(CommunityView, { global: { plugins: [i18n()] } })
+    await flushPromises()
+    expect(w.find('[data-testid="community-viewers"]').exists()).toBe(false)
+  })
+})
+
+describe('official partner row', () => {
+  beforeEach(() => { push.mockReset(); vi.spyOn(EventsService, 'listEvents').mockResolvedValue([] as never) })
+
+  it('shows the partner and opens its page', async () => {
+    vi.spyOn(EventsService, 'getCommunity').mockResolvedValue(community({ partner: { id: 'p1', name: 'Taipei Grand Mosque', slug: 'taipei-grand-mosque', logo_url: 'https://cdn/logo.png', partner_type: 'halal_body' } }) as never)
+    const w = mount(CommunityView, { global: { plugins: [i18n()] } })
+    await flushPromises()
+    const row = w.find('[data-testid="community-partner"]')
+    expect(row.text()).toContain('Official partner')
+    expect(row.text()).toContain('Taipei Grand Mosque')
+    expect(row.find('img').attributes('src')).toBe('https://cdn/logo.png')
+    await row.trigger('click')
+    expect(push).toHaveBeenCalledWith('/partner/p1')
+  })
+
+  it('has no row without a partner', async () => {
+    vi.spyOn(EventsService, 'getCommunity').mockResolvedValue(community({ partner: null }) as never)
+    const w = mount(CommunityView, { global: { plugins: [i18n()] } })
+    await flushPromises()
+    expect(w.find('[data-testid="community-partner"]').exists()).toBe(false)
+  })
+})

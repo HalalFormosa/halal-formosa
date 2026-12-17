@@ -62,6 +62,10 @@ export interface CommunityPage {
   is_managed?: boolean
   /** the signed-in user's latest ownership claim for this community */
   my_claim_status?: 'pending' | 'approved' | 'rejected' | null
+  /** people who opened the page in the last 30 days; the server sends it only from 50 up */
+  public_viewers_30d?: number | null
+  /** the community's active partner (public fields only), or null */
+  partner?: { id: string; name: string; slug: string; logo_url: string | null; partner_type: string } | null
 }
 
 /** A row of "communities I manage" (read straight from the table, named columns only). */

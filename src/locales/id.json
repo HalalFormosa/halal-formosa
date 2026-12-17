@@ -3593,6 +3593,8 @@
       "follow": "Ikuti",
       "following": "Mengikuti",
       "manage": "Kelola",
+      "viewers": "{n} orang melihat halaman ini dalam 30 hari terakhir",
+      "officialPartner": "Mitra resmi",
       "noChat": "Tidak ada obrolan di dalam aplikasi. Silakan gunakan halaman resmi komunitas di atas.",
       "upcoming": "Acara yang akan datang",
       "noEvents": "Belum ada acara terjadwal."

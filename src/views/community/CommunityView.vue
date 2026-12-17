@@ -22,6 +22,7 @@
           </p>
           <p v-if="community.teacher_name" class="meta">{{ $t('events.community.teacher', { name: community.teacher_name }) }}</p>
           <p class="count">{{ $t('events.community.followers', { n: community.follower_count }) }}</p>
+          <p v-if="community.public_viewers_30d" class="viewers" data-testid="community-viewers">{{ $t('events.community.viewers', { n: community.public_viewers_30d }) }}</p>
 
           <div class="actions">
             <ion-button
@@ -41,6 +42,12 @@
         <div v-if="community.languages.length" class="chips">
           <span v-for="l in community.languages" :key="l" class="chip">{{ $t(`events.language.${l}`, l) }}</span>
         </div>
+
+        <button v-if="community.partner" type="button" class="partner" data-testid="community-partner" @click="router.push(`/partner/${community.partner.id}`)">
+          <img v-if="community.partner.logo_url" :src="community.partner.logo_url" class="partner-logo" alt="" />
+          <span class="partner-text"><small>{{ $t('events.community.officialPartner') }}</small><b>{{ community.partner.name }}</b></span>
+          <ion-icon :icon="chevronForward" class="partner-chev" aria-hidden="true" />
+        </button>
 
         <div class="links">
           <a v-if="community.instagram_url" :href="community.instagram_url" target="_blank" rel="noopener" @click="track('instagram')">Instagram</a>
@@ -86,7 +93,8 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { IonPage, IonHeader, IonContent, IonButton, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
+import { IonPage, IonHeader, IonContent, IonButton, IonIcon, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
+import { chevronForward } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import CommunityPostsRow from '@/components/events/CommunityPostsRow.vue'
 import { EventsService } from '@/services/EventsService'
@@ -160,6 +168,13 @@ async function toggleFollow() {
 .badge { display: block; width: fit-content; margin: 0 auto 4px; white-space: nowrap; overflow-wrap: normal; padding: 2px 9px; border-radius: 999px; background: var(--ion-color-carrot); color: #000; font-size: 0.7rem; font-weight: 800; }
 .claim { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 10px 0; padding: 12px 14px; border-radius: 16px; border: 1px dashed rgba(var(--ion-color-carrot-rgb), 0.6); font-size: 0.85rem; }
 .claim span { color: var(--ion-color-medium); }
+.partner { display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 2px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--card-border, rgba(127, 127, 127, 0.25)); background: var(--card-inner-bg, transparent); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.partner-logo { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 10px; object-fit: contain; background: #fff; }
+.partner-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.partner-text small { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ion-color-carrot); }
+.partner-text b { font-size: 0.9rem; overflow-wrap: anywhere; }
+.partner-chev { flex: 0 0 auto; color: var(--ion-color-medium); }
+.viewers { display: block; margin: -4px 0 6px; font-size: 0.75rem; color: var(--ion-color-medium); }
 .count { margin: 2px 0 6px; font-size: 0.82rem; font-weight: 600; }
 .actions { display: flex; gap: 8px; }
 .about { margin: 6px 0 0; line-height: 1.5; white-space: pre-line; }
