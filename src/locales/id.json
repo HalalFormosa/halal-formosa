@@ -3413,6 +3413,8 @@
     },
     "member": {
       "homeTitle": "Acara minggu ini",
+      "communitiesTitle": "Komunitas",
+      "communitiesIntro": "Masjid, kelompok mahasiswa, dan organisasi di Halal Formosa. Ketuk untuk melihat acaranya.",
       "chip": "Acara",
       "viewLabel": "Tampilan Jelajah",
       "placesTab": "Tempat",

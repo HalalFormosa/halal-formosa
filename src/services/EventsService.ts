@@ -1,7 +1,7 @@
 import { supabase } from '@/plugins/supabaseClient'
 import type {
   AdminCommunityRow, AdminQueueEvent, ApplyCommunityInput, CommunityInsights, CommunityLimits, CommunityPage, CommunityStatus,
-  AdminSponsorRow, CheckInResult, DoorCode, EventReportReason, EventReportRow, HomeSponsor, MySponsor, SponsorInput, EventAttendance, EventCounts, EventDetail, EventInsights, EventFormInput, EventListItem, FollowedCommunity, ManagedEvent, MyCommunity, EventFunnel,
+  AdminSponsorRow, CheckInResult, DoorCode, EventReportReason, EventReportRow, HomeSponsor, MySponsor, PublicCommunity, SponsorInput, EventAttendance, EventCounts, EventDetail, EventInsights, EventFormInput, EventListItem, FollowedCommunity, ManagedEvent, MyCommunity, EventFunnel,
 } from '@/types/Events'
 
 /**
@@ -79,6 +79,14 @@ export const EventsService = {
   },
 
   getLimits: (communityId: string) => rpc<CommunityLimits>('get_my_community_limits', { p_id: communityId }),
+
+  /** Every verified community, for the Home section (the table is public for verified rows; named columns only). */
+  async listVerifiedCommunities(): Promise<PublicCommunity[]> {
+    const { data, error } = await supabase.from('communities')
+      .select('id, slug, name, type, city, campus, logo_url').eq('status', 'verified').order('name').limit(30)
+    if (error) throw error
+    return (data ?? []) as PublicCommunity[]
+  },
 
   /** Verified communities that can be the parent of a study circle. */
   async parentOptions(): Promise<{ slug: string; name: string }[]> {

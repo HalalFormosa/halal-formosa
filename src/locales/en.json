@@ -3186,6 +3186,8 @@
     },
     "member": {
       "homeTitle": "Events this week",
+      "communitiesTitle": "Communities",
+      "communitiesIntro": "Mosques, student groups and organizations on Halal Formosa. Tap one to see its events.",
       "chip": "Events",
       "viewLabel": "Explore view",
       "placesTab": "Places",

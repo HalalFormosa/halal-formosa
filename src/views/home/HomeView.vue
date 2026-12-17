@@ -573,6 +573,11 @@
       </ion-card>
       </LazySection>
 
+      <!-- === Communities (every verified community on the platform) === -->
+      <LazySection placeholderHeight="120px">
+        <HomeCommunitiesRow />
+      </LazySection>
+
       <!-- === Store === -->
       <LazySection placeholderHeight="200px" @load="fetchMarketplaceProducts">
       <ion-card v-reveal style="position: relative;">
@@ -1225,6 +1230,7 @@ import { productThumbUrl, onProductImageError } from '@/utils/imageHelpers'
 import DailyMissions from "@/components/DailyMissions.vue"
 import YearlySurveyCard from "@/components/survey/YearlySurveyCard.vue"
 import HomeEventsRow from "@/components/events/HomeEventsRow.vue"
+import HomeCommunitiesRow from "@/components/events/HomeCommunitiesRow.vue"
 import ScanMilestoneSheet from "@/components/scan/ScanMilestoneSheet.vue"
 import { useScanMilestone } from "@/composables/useScanMilestone"
 import TourStep from "@/components/tour/TourStep.vue"

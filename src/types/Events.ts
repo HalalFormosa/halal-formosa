@@ -15,6 +15,16 @@ export const EVENT_CATEGORIES: EventCategory[] = ['prayer', 'study', 'talk', 'ba
 export const EVENT_LANGUAGES = ['en', 'zh', 'id', 'ms', 'ar', 'ur', 'bn', 'th', 'vi', 'tr'] as const
 
 /** What get_community() returns: public fields plus what the caller may do. */
+export interface PublicCommunity {
+  id: string
+  slug: string
+  name: string
+  type: CommunityType
+  city: string | null
+  campus: string | null
+  logo_url: string | null
+}
+
 export interface CommunityPage {
   id: string
   slug: string
