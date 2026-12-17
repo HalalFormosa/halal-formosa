@@ -210,6 +210,7 @@ const routes: Array<RouteRecordRaw> = [
 
     // Communities and Events (organizer side). The server (RLS + RPCs) is the real gate; these only need a login.
     { path: '/communities', name: 'MyCommunities', component: () => import('@/views/community/MyCommunitiesView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+    { path: '/communities/all', name: 'CommunitiesAll', component: () => import('@/views/community/CommunitiesAllView.vue'), meta: { noAds: true } },
     { path: '/communities/apply', name: 'ApplyCommunity', component: () => import('@/views/community/ApplyCommunityView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
     { path: '/community/:slug', name: 'Community', component: () => import('@/views/community/CommunityView.vue'), meta: { noAds: true } },
     { path: '/community/:slug/manage', name: 'CommunityManage', component: () => import('@/views/community/CommunityManageView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },

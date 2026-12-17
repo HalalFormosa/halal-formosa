@@ -3,12 +3,12 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import HomeCommunitiesRow from '@/components/events/HomeCommunitiesRow.vue'
-import { EventsService } from '@/services/EventsService'
+import { EventsService, orderCommunities } from '@/services/EventsService'
 
 const push = vi.hoisted(() => vi.fn())
 vi.mock('@ionic/vue', () => {
   const box = { template: '<div><slot /></div>' }
-  return { IonCard: box, IonCardHeader: box, IonCardTitle: box, IonCardContent: box }
+  return { IonCard: box, IonCardHeader: box, IonCardTitle: box, IonCardContent: box, IonButton: { template: '<button v-bind="$attrs"><slot /></button>' } }
 })
 vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }))
 vi.mock('@/plugins/supabaseClient', () => ({ supabase: {} }))
@@ -30,6 +30,15 @@ describe('Communities section on Home', () => {
     expect(push).toHaveBeenCalledWith('/community/ntu-msa')
   })
 
+  it('has a View more button that opens every community, and shows only the first 10', async () => {
+    vi.spyOn(EventsService, 'listVerifiedCommunities').mockResolvedValue(Array.from({ length: 14 }, (_, n) => row({ id: `c${n}`, slug: `s${n}`, name: `Community ${n}` })) as never)
+    const w = mount(HomeCommunitiesRow, { global: { plugins: [i18n()] } })
+    await flushPromises()
+    expect(w.findAll('button.item')).toHaveLength(10)
+    await w.find('[data-testid="home-communities-more"]').trigger('click')
+    expect(push).toHaveBeenCalledWith('/communities/all')
+  })
+
   it('stays hidden when there are none, or when loading fails', async () => {
     const spy = vi.spyOn(EventsService, 'listVerifiedCommunities').mockResolvedValue([])
     expect(mount(HomeCommunitiesRow, { global: { plugins: [i18n()] } }).find('[data-testid="home-communities-row"]').exists()).toBe(false)
@@ -37,5 +46,25 @@ describe('Communities section on Home', () => {
     const w = mount(HomeCommunitiesRow, { global: { plugins: [i18n()] } })
     await flushPromises()
     expect(w.find('[data-testid="home-communities-row"]').exists()).toBe(false)
+  })
+})
+
+describe('community order', () => {
+  const list = [
+    row({ id: 'a', plan: 'free' }), row({ id: 'b', plan: 'plus' }), row({ id: 'c', plan: 'free' }),
+    row({ id: 'd', plan: 'campus' }), row({ id: 'e', plan: 'free' }),
+  ] as never[]
+
+  it('puts Plus and Campus communities first', () => {
+    const ids = orderCommunities(list, () => 0.3).map((c: { id: string }) => c.id)
+    expect(ids.slice(0, 2).sort()).toEqual(['b', 'd'])
+    expect(ids.slice(2).sort()).toEqual(['a', 'c', 'e'])
+  })
+
+  it('gives a different order for different random draws, and loses nobody', () => {
+    const one = orderCommunities(list, () => 0).map((c: { id: string }) => c.id)
+    const two = orderCommunities(list, () => 0.99).map((c: { id: string }) => c.id)
+    expect(one).not.toEqual(two)
+    expect([...one].sort()).toEqual(['a', 'b', 'c', 'd', 'e'])
   })
 })

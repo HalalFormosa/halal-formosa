@@ -23,6 +23,7 @@ export interface PublicCommunity {
   city: string | null
   campus: string | null
   logo_url: string | null
+  plan?: CommunityPlan
 }
 
 /** A post link an organizer pinned on the community page (community_posts). */

@@ -41,6 +41,19 @@ function viewerDeviceId(): string {
   return id
 }
 
+/** Home order: Plus and Campus communities first, then the rest, each group in a fresh random order every time. */
+export function orderCommunities(list: PublicCommunity[], random: () => number = Math.random): PublicCommunity[] {
+  const shuffle = (a: PublicCommunity[]) => {
+    const r = [...a]
+    for (let i = r.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1))
+      ;[r[i], r[j]] = [r[j], r[i]]
+    }
+    return r
+  }
+  return [...shuffle(list.filter(c => c.plan && c.plan !== 'free')), ...shuffle(list.filter(c => !c.plan || c.plan === 'free'))]
+}
+
 const clean = (v: string | null | undefined) => (v ?? '').trim()
 
 export const EventsService = {
@@ -115,7 +128,7 @@ export const EventsService = {
   /** Every verified community, for the Home section (the table is public for verified rows; named columns only). */
   async listVerifiedCommunities(): Promise<PublicCommunity[]> {
     const { data, error } = await supabase.from('communities')
-      .select('id, slug, name, type, city, campus, logo_url').eq('status', 'verified').order('name').limit(30)
+      .select('id, slug, name, type, city, campus, logo_url, plan').eq('status', 'verified').order('name').limit(100)
     if (error) throw error
     return (data ?? []) as PublicCommunity[]
   },
