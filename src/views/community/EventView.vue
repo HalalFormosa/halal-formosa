@@ -72,6 +72,14 @@
           <span>{{ $t('events.sponsor.by', { name: sponsor.name }) }}</span>
         </a>
 
+        <!-- Organizers (the numbers box below only comes back for them): the same shortcuts as their manage page -->
+        <div v-if="funnel" class="manage" data-testid="event-manage">
+          <ion-button v-if="canEditEvent" size="small" fill="outline" color="carrot" mode="md" data-testid="manage-edit" @click="router.push(`/event/${event.id}/edit`)">{{ $t('common.edit') }}</ion-button>
+          <ion-button v-if="canOpenDoor" size="small" color="carrot" mode="md" data-testid="manage-door" @click="router.push(`/event/${event.id}/door`)">{{ $t('events.manage.door') }}</ion-button>
+          <ion-button v-if="hasStarted" size="small" fill="outline" color="carrot" mode="md" data-testid="manage-insights" @click="router.push(`/event/${event.id}/insights`)">{{ $t('events.insights.title') }}</ion-button>
+          <ion-button size="small" fill="clear" color="carrot" mode="md" data-testid="manage-community" @click="router.push(`/community/${event.community.slug}/manage`)">{{ $t('events.manage.title') }}</ion-button>
+        </div>
+
         <div v-if="funnel" class="funnel" data-testid="event-funnel">
           <small>{{ $t('events.member.funnelTitle') }}</small>
           <div>
@@ -171,6 +179,11 @@ const onScroll = (e: CustomEvent<{ scrollTop: number }>) => { scrolled.value = e
 const now = useClock()
 const isPast = computed(() => !!event.value && new Date(event.value.ends_at).getTime() < now.value)
 const checkInIsOpen = computed(() => !!event.value && event.value.status === 'approved' && checkInOpen(event.value.starts_at, event.value.ends_at, now.value))
+// the same rules as the manage page
+const approved = computed(() => event.value?.status === 'approved')
+const canEditEvent = computed(() => !!event.value && ['draft', 'rejected', 'approved'].includes(event.value.status) && new Date(event.value.ends_at).getTime() > now.value)
+const canOpenDoor = computed(() => approved.value && new Date(event.value!.ends_at).getTime() > now.value - 6 * 3600000)
+const hasStarted = computed(() => approved.value && new Date(event.value!.starts_at).getTime() <= now.value)
 const canRsvp = computed(() => !!event.value && event.value.status === 'approved' && !isPast.value)
 
 async function load() {
@@ -290,6 +303,8 @@ h1 { margin: 0; font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; l
 .host small { display: block; font-size: 0.7rem; color: var(--ion-color-medium); }
 .logo { width: 38px; height: 38px; border-radius: 12px; background: var(--ion-color-carrot); color: #000; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; object-fit: cover; flex: none; }
 .count { margin: 0; font-weight: 700; font-size: 0.85rem; }
+.manage { display: flex; flex-wrap: wrap; gap: 6px; }
+.manage ion-button { margin: 0; }
 .funnel { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.35); }
 .funnel small { font-size: 0.7rem; color: var(--ion-color-medium); }
 .funnel div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; font-size: 0.68rem; }

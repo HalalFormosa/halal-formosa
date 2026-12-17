@@ -45,6 +45,35 @@ async function mountView(cover_path: string | null) {
   return v
 }
 
+describe('organizer shortcuts on the event page', () => {
+  const open = async (funnel: unknown, status = 'approved') => {
+    vi.restoreAllMocks()
+    vi.spyOn(EventsService, 'getCounts').mockResolvedValue({ going: 0, interested: 0, my_status: null, my_show_name: null })
+    vi.spyOn(EventsService, 'eventSponsor').mockResolvedValue(null)
+    vi.spyOn(EventsService, 'recordView').mockResolvedValue(funnel as never)
+    vi.spyOn(EventsService, 'getEvent').mockResolvedValue({
+      ...event, status, starts_at: new Date(Date.now() + 86400000).toISOString(), ends_at: new Date(Date.now() + 90000000).toISOString(),
+    } as never)
+    const v = mount(EventView, { global: { plugins: [i18n()], stubs: { 'router-link': { template: '<a><slot /></a>' } } } })
+    await flushPromises()
+    return v
+  }
+  const stats = { viewers: 0, views: 0, interested: 0, going: 0, checked_in: 0 }
+  const ids = (v: Awaited<ReturnType<typeof open>>) => ['manage-edit', 'manage-door', 'manage-insights', 'manage-community'].filter((id) => v.find(`[data-testid="${id}"]`).exists())
+
+  it('gives the organizer Edit, Door and Manage, and Insights once it has started', async () => {
+    expect(ids(await open(stats))).toEqual(['manage-edit', 'manage-door', 'manage-community'])
+  })
+
+  it('shows nothing to everyone else', async () => {
+    expect((await open(null)).find('[data-testid="event-manage"]').exists()).toBe(false)
+  })
+
+  it('offers no Edit or Door for a cancelled event', async () => {
+    expect(ids(await open(stats, 'cancelled'))).toEqual(['manage-community'])
+  })
+})
+
 describe('check-in button on the event page', () => {
   it('appears when the door opens and stays for an hour after the end', async () => {
     vi.restoreAllMocks()
