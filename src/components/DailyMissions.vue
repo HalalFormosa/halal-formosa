@@ -33,7 +33,7 @@
 
       <!-- Completion Message (Dashboard) -->
       <div v-else-if="allCompleted && claimedBonus" class="completion-message fade-in" style="margin-top: 0;">
-        <ion-icon :icon="checkmarkCircle" color="success"></ion-icon>
+        <ion-icon :icon="checkmarkCircle" class="done-icon"></ion-icon>
         <p>{{ $t('dailyMissions.allCompletedMsg') }}</p>
       </div>
 
@@ -51,7 +51,7 @@
           @click="handleClaimBonus"
         >
           <div class="mission-icon-container">
-            <ion-icon :icon="rocketOutline" :color="claimedBonus ? 'success' : 'warning'"></ion-icon>
+            <ion-icon :icon="claimedBonus ? checkmarkCircle : rocketOutline" class="bonus-icon"></ion-icon>
             <div class="pulse-ring" v-if="!claimedBonus"></div>
           </div>
           <ion-label class="discover-label discover-label--compact">
@@ -69,14 +69,15 @@
           :class="[
             'discover-item',
             'discover-item--compact',
-            { 'mission-completed-border': mission.completed }
+            { 'is-done': mission.completed }
           ]"
           button
           @click="navigateToMission(mission.id)"
         >
           <div class="mission-icon-container">
-            <ion-icon :icon="getIcon(mission.icon)" :color="mission.completed ? 'success' : 'medium'"></ion-icon>
-            <div class="mission-progress-overlay" v-if="!mission.completed">
+            <ion-icon :icon="getIcon(mission.icon)" :color="mission.completed ? undefined : 'medium'"></ion-icon>
+            <div v-if="mission.completed" class="done-badge" data-testid="mission-done"><ion-icon :icon="checkmark" /></div>
+            <div class="mission-progress-overlay" v-else>
                <svg viewBox="0 0 36 36" class="mini-circular-chart">
                 <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                 <path class="circle" :style="{ strokeDasharray: Math.min(100, (mission.current / mission.required) * 100) + ', 100' }" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
@@ -113,7 +114,7 @@
           >
             <div class="v-mission-info">
               <div class="v-icon-wrap">
-                <ion-icon :icon="getIcon(mission.icon)" :color="mission.completed ? 'success' : 'medium'"></ion-icon>
+                <ion-icon :icon="mission.completed ? checkmark : getIcon(mission.icon)" :color="mission.completed ? undefined : 'medium'"></ion-icon>
               </div>
               <div class="v-text-wrap">
                 <div class="v-label">{{ $t('dailyMissions.missions.' + mission.id) }}</div>
@@ -121,7 +122,7 @@
               </div>
               <div class="v-points">+{{ mission.points }} {{ $t('dailyMissions.xp') }}</div>
             </div>
-            <ion-progress-bar :value="mission.current / mission.required" :color="mission.completed ? 'success' : 'carrot'"></ion-progress-bar>
+            <ion-progress-bar :value="mission.current / mission.required" color="carrot"></ion-progress-bar>
           </div>
 
           <div 
@@ -135,7 +136,7 @@
           >
             <div class="v-mission-info">
               <div class="v-icon-wrap" :class="{ 'pulse-bg': bonusReady && !claimedBonus }">
-                <ion-icon :icon="giftOutline" :color="claimedBonus ? 'success' : (bonusReady ? 'carrot' : 'medium')"></ion-icon>
+                <ion-icon :icon="claimedBonus ? checkmark : giftOutline" :color="claimedBonus ? undefined : (bonusReady ? 'carrot' : 'medium')"></ion-icon>
               </div>
               <div class="v-text-wrap">
                 <div class="v-label">{{ $t('dailyMissions.dailyBonus') }}</div>
@@ -149,7 +150,7 @@
             </div>
             <ion-progress-bar 
               :value="claimedBonus ? 1 : (bonusReady ? 1 : bonusProgress)" 
-              :color="claimedBonus ? 'success' : (bonusReady ? 'success' : 'carrot')"
+              color="carrot"
             ></ion-progress-bar>
           </div>
 
@@ -175,7 +176,7 @@ import {
 import {
   rocketOutline, scanOutline, heartOutline, locationOutline,
   barcodeOutline, addCircleOutline, checkmarkCircle, homeOutline,
-  giftOutline, compassOutline
+  giftOutline, compassOutline, checkmark
 } from 'ionicons/icons'
 import { useDailyMissions } from '@/composables/useDailyMissions'
 
@@ -284,9 +285,33 @@ onIonViewWillEnter(() => {
   background: linear-gradient(135deg, var(--ion-background-color) 0%, rgba(var(--ion-color-success-rgb), 0.15) 100%);
 }
 
-.mission-completed-border {
-  border: 1.5px solid rgba(var(--ion-color-success-rgb), 0.4) !important;
+/* Done = brand orange with full-contrast text (green is kept for scan verdicts only) */
+.discover-item.is-done {
+  border: 2px solid var(--ion-color-carrot) !important;
+  --background: rgba(var(--ion-color-carrot-rgb), 0.14);
+  --background: color-mix(in srgb, var(--ion-color-carrot) 14%, var(--card-inner-bg, #fff));
 }
+.is-done .discover-name,
+.is-done .discover-points,
+.is-done .mission-icon-container ion-icon:not(.done-badge ion-icon) {
+  color: var(--ion-text-color);
+}
+.is-done .discover-name { font-weight: 800; }
+.is-done .mission-icon-container { background: rgba(var(--ion-color-carrot-rgb), 0.16); }
+
+.done-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ion-color-carrot);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.done-badge ion-icon { font-size: 15px; color: #000; }
 
 .mini-badge {
   position: absolute;
@@ -387,9 +412,14 @@ onIonViewWillEnter(() => {
   animation: gentlePulse 2s infinite;
 }
 
-.bonus-item.completed {
-  opacity: 0.8;
+/* a finished row reads as finished: orange outline, tint and a check, not a faded one */
+.v-mission-item.completed {
+  border: 2px solid var(--ion-color-carrot);
+  background: rgba(var(--ion-color-carrot-rgb), 0.12);
 }
+.v-mission-item.completed .v-icon-wrap { background: var(--ion-color-carrot); }
+.v-mission-item.completed .v-icon-wrap ion-icon { color: #000; }
+.v-mission-item.completed .v-label { font-weight: 800; }
 
 .pulse-bg {
   animation: pulseBg 2s infinite;
@@ -443,20 +473,31 @@ onIonViewWillEnter(() => {
   z-index: 10;
 }
 
-/* Bonus Dashboard Card Styling (Clean Premium Look) */
+/* Bonus card. Ready to claim: solid orange with black text. Claimed: tinted orange with the normal text colour.
+   Both read the same in the light and the dark theme. */
 .bonus-dashboard-card {
-  background: linear-gradient(135deg, #4d2b0a 0%, #2d1a06 100%) !important;
-  border-color: rgba(var(--ion-color-carrot-rgb), 0.5) !important;
+  background: var(--ion-color-carrot) !important;
+  border-color: var(--ion-color-carrot) !important;
   border-style: solid !important;
-  border-width: 1.5px !important;
-  box-shadow: 0 4px 15px rgba(var(--ion-color-carrot-rgb), 0.15) !important;
+  border-width: 2px !important;
+  box-shadow: 0 4px 15px rgba(var(--ion-color-carrot-rgb), 0.3) !important;
   padding: 0 !important;
+}
+.bonus-dashboard-card .discover-name,
+.bonus-dashboard-card .discover-points,
+.bonus-dashboard-card .bonus-icon {
+  color: #000 !important;
 }
 
 .bonus-dashboard-card.is-claimed {
-  background: linear-gradient(135deg, #0e2a1a 0%, #05140d 100%) !important;
-  border-color: rgba(var(--ion-color-success-rgb), 0.4) !important;
+  background: rgba(var(--ion-color-carrot-rgb), 0.14) !important;
+  background: color-mix(in srgb, var(--ion-color-carrot) 14%, var(--card-inner-bg, #fff)) !important;
   box-shadow: none !important;
+}
+.bonus-dashboard-card.is-claimed .discover-name,
+.bonus-dashboard-card.is-claimed .discover-points,
+.bonus-dashboard-card.is-claimed .bonus-icon {
+  color: var(--ion-text-color) !important;
 }
 
 /* Remove 'inner box' background for bonus card icon */
@@ -491,19 +532,21 @@ onIonViewWillEnter(() => {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: rgba(var(--ion-color-success-rgb), 0.1);
+  background: rgba(var(--ion-color-carrot-rgb), 0.14);
   padding: 12px;
   border-radius: 12px;
   margin-top: 16px;
-  border: 1px dashed rgba(var(--ion-color-success-rgb), 0.3);
+  border: 2px solid var(--ion-color-carrot);
 }
 
 .completion-message p {
   margin: 0;
   font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--ion-color-success-shade);
+  font-weight: 700;
+  color: var(--ion-text-color);
 }
+
+.done-icon { color: var(--ion-color-carrot); }
 
 .completion-message ion-icon {
   font-size: 1.4rem;
@@ -518,7 +561,7 @@ onIonViewWillEnter(() => {
 .modal-completion-info p {
   font-weight: 800;
   font-size: 1.1rem;
-  color: var(--ion-color-success);
+  color: var(--ion-text-color);
   margin-bottom: 4px;
 }
 
