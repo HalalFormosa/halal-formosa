@@ -89,6 +89,7 @@ async function remove(p: CommunityPost) {
 </script>
 
 <style scoped>
+.manage-posts { display: flex; flex-direction: column; gap: 6px; }
 .section { margin: 12px 0 0; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ion-color-carrot); }
 .hint { margin: 2px 0 6px; font-size: 0.8rem; color: var(--ion-color-medium); }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(127, 127, 127, 0.18); margin-bottom: 6px; }

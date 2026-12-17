@@ -229,6 +229,8 @@ async function cancel(e: ManagedEvent) {
 .totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .totals div { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border-radius: 14px; border: 1px solid rgba(127, 127, 127, 0.18); }
 .totals.three { grid-template-columns: repeat(3, 1fr); }
+.reach { display: flex; flex-direction: column; gap: 8px; }
+.reach .section { margin-bottom: 0; }
 .totals b { font-size: 1.2rem; font-weight: 800; }
 .totals small { font-size: 0.68rem; color: var(--ion-color-medium); text-align: center; }
 .muted { margin: 0; color: var(--ion-color-medium); font-size: 0.85rem; text-align: center; }
