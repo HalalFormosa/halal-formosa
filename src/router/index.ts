@@ -219,6 +219,7 @@ const routes: Array<RouteRecordRaw> = [
     { path: '/event/:id', name: 'Event', component: () => import('@/views/community/EventView.vue'), meta: { noAds: true } },
     { path: '/event/:id/check-in', name: 'EventCheckIn', component: () => import('@/views/community/EventCheckInView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
     { path: '/event/:id/door', name: 'EventDoor', component: () => import('@/views/community/EventDoorView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
+    { path: '/event/:id/insights', name: 'EventInsights', component: () => import('@/views/community/EventInsightsView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
     { path: '/event/:id/edit', name: 'EventEdit', component: () => import('@/views/community/EventFormView.vue'), meta: { requiresAuth: true, noTabs: true, noAds: true } },
 
     { path: '/stores/:storeId', name: 'discover-store', component: () => import('@/views/discover/StorePageView.vue') },

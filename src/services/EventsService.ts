@@ -1,6 +1,6 @@
 import { supabase } from '@/plugins/supabaseClient'
 import type {
-  AdminCommunityRow, AdminQueueEvent, ApplyCommunityInput, CommunityLimits, CommunityPage, CommunityStatus,
+  AdminCommunityRow, AdminQueueEvent, ApplyCommunityInput, CommunityInsights, CommunityLimits, CommunityPage, CommunityStatus,
   AdminSponsorRow, CheckInResult, DoorCode, EventReportReason, EventReportRow, HomeSponsor, MySponsor, SponsorInput, EventAttendance, EventCounts, EventDetail, EventInsights, EventFormInput, EventListItem, FollowedCommunity, ManagedEvent, MyCommunity, EventFunnel,
 } from '@/types/Events'
 
@@ -15,7 +15,7 @@ export const EVENT_ERROR_CODES = [
   'event_limit_reached', 'event_locked', 'locked_after_approval', 'invalid_title', 'audience_required', 'invalid_food', 'invalid_category',
   'invalid_times', 'venue_required', 'venue_not_found', 'invalid_cover_path', 'confirmation_required',
   'prayer_break_required', 'female_contact_required', 'not_a_draft', 'invalid_decision',
-  'event_over', 'audience_mismatch', 'door_closed', 'device_limit_reached', 'invalid_device', 'invalid_reason', 'rate_limited', 'sponsor_not_found', 'week_must_start_monday',
+  'event_over', 'audience_mismatch', 'door_closed', 'device_limit_reached', 'invalid_device', 'invalid_reason', 'rate_limited', 'sponsor_not_found', 'week_must_start_monday', 'beyond_history_limit',
 ] as const
 
 /** The error code of a failed RPC, or null when it is not one of ours. */
@@ -232,6 +232,7 @@ export const EventsService = {
   checkInGps: (eventId: string, lat: number, lng: number) =>
     rpc<CheckInResult>('check_in_event_gps', { p_event_id: eventId, p_lat: lat, p_lng: lng }),
   getAttendance: (eventId: string) => rpc<EventAttendance>('get_event_attendance', { p_event_id: eventId }),
+  communityInsights: (communityId: string) => rpc<CommunityInsights>('get_community_insights', { p_community_id: communityId }),
   getInsights: (eventId: string) => rpc<EventInsights>('get_event_insights', { p_event_id: eventId }),
 
   // ---- admin ----

@@ -3447,6 +3447,29 @@
       "shareYes": "分享我的名字",
       "shareNo": "不用，保持私密"
     },
+    "insights": {
+      "title": "數據洞察",
+      "reach": "參與歷程",
+      "going": "會參加",
+      "attendance": "出席情況",
+      "nationality": "國籍",
+      "age": "年齡",
+      "ages": {
+        "under_18": "未滿 18 歲",
+        "18_24": "18–24 歲",
+        "25_34": "25–34 歲",
+        "35_44": "35–44 歲",
+        "45_plus": "45 歲以上"
+      },
+      "smallGroups": "其餘群組各少於 5 人，因此不列出。",
+      "noData": "已報到的人都沒有在個人檔案填寫這項資料。",
+      "plusNote": "Plus 方案提供國籍與年齡層分析。",
+      "organizersOnly": "只有這個社群的主辦人可以查看出席情況。",
+      "followers": "追蹤者",
+      "newFollowers": "近 30 天新增",
+      "eventDates": "活動場次",
+      "checkIns": "報到次數"
+    },
     "door": {
       "title": "活動入口",
       "hint": "參加者用 App 掃描此碼。代碼每 30 秒更新一次，所以事後拿照片來掃是無效的。",
@@ -3656,6 +3679,8 @@
       "noEvents": "尚未安排活動。"
     },
     "manage": {
+      "upcoming": "即將舉辦",
+      "past": "過去的活動",
       "title": "管理社群",
       "newEvent": "新增活動",
       "door": "入口",
@@ -3782,6 +3807,7 @@
       "locked_after_approval": "已上線活動的標題、時間、對象與場地無法變更。請取消後重新建立。",
       "invalid_title": "標題必須為 3 到 140 個字元。",
       "audience_required": "請選擇活動的適合對象。",
+      "beyond_history_limit": "你的方案已不再保留這個活動的數據洞察。",
       "invalid_category": "請選擇活動類型。",
       "invalid_food": "請選擇餐點選項。",
       "invalid_times": "請檢查開始與結束時間。活動必須在未來，且長度少於 24 小時。",

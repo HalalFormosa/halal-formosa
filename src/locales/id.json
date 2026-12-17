@@ -3342,6 +3342,29 @@
       "shareYes": "Bagikan namaku",
       "shareNo": "Tidak, tetap pribadi"
     },
+    "insights": {
+      "title": "Wawasan",
+      "reach": "Sejauh mana orang mengikuti",
+      "going": "Akan hadir",
+      "attendance": "Kehadiran",
+      "nationality": "Kewarganegaraan",
+      "age": "Usia",
+      "ages": {
+        "under_18": "Di bawah 18",
+        "18_24": "18–24",
+        "25_34": "25–34",
+        "35_44": "35–44",
+        "45_plus": "45 ke atas"
+      },
+      "smallGroups": "Kelompok yang lebih kecil berisi kurang dari 5 orang, jadi tidak ditampilkan.",
+      "noData": "Belum ada peserta check-in yang mengisi ini di profilnya.",
+      "plusNote": "Kewarganegaraan dan kelompok usia tersedia di paket Plus.",
+      "organizersOnly": "Hanya penyelenggara komunitas ini yang bisa melihat kehadiran.",
+      "followers": "Pengikut",
+      "newFollowers": "Baru dalam 30 hari",
+      "eventDates": "Tanggal acara",
+      "checkIns": "Check-in"
+    },
     "door": {
       "title": "Pintu acara",
       "hint": "Peserta memindai kode ini dengan aplikasi. Kode berganti setiap 30 detik, jadi foto kode ini tidak akan berfungsi nanti.",
@@ -3551,6 +3574,8 @@
       "noEvents": "Belum ada acara terjadwal."
     },
     "manage": {
+      "upcoming": "Mendatang",
+      "past": "Acara yang lalu",
       "title": "Kelola komunitas",
       "newEvent": "Acara baru",
       "door": "Pintu",
@@ -3677,6 +3702,7 @@
       "locked_after_approval": "Judul, waktu, peserta, dan tempat acara yang sudah tayang tidak bisa diubah. Batalkan dan buat acara baru.",
       "invalid_title": "Judul harus 3 sampai 140 karakter.",
       "audience_required": "Silakan pilih untuk siapa acara ini.",
+      "beyond_history_limit": "Paketmu sudah tidak menyimpan wawasan untuk acara ini.",
       "invalid_category": "Silakan pilih jenis acaranya.",
       "invalid_food": "Silakan pilih opsi makanan.",
       "invalid_times": "Periksa waktu mulai dan selesai. Acara harus di masa depan dan berlangsung kurang dari 24 jam.",

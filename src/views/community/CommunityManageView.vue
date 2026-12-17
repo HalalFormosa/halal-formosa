@@ -19,6 +19,13 @@
           <strong>{{ $t(`events.plan.${limits?.plan ?? 'free'}`) }}</strong>
         </div>
 
+        <div v-if="totals" class="totals" data-testid="manage-totals">
+          <div><b>{{ totals.followers }}</b><small>{{ $t('events.insights.followers') }}</small></div>
+          <div><b>{{ totals.new_followers_30d }}</b><small>{{ $t('events.insights.newFollowers') }}</small></div>
+          <div><b>{{ totals.events_approved }}</b><small>{{ $t('events.insights.eventDates') }}</small></div>
+          <div><b>{{ totals.checked_in_total }}</b><small>{{ $t('events.insights.checkIns') }}</small></div>
+        </div>
+
         <ion-button expand="block" color="carrot" mode="md" data-testid="new-event" @click="router.push(`/community/${slug}/events/new`)">
           <ion-icon slot="start" :icon="addOutline" />
           {{ $t('events.manage.newEvent') }}
@@ -42,35 +49,41 @@
 
         <p v-if="!events.length" class="muted" data-testid="manage-no-events">{{ $t('events.manage.noEvents') }}</p>
 
-        <div v-for="e in events" :key="e.id" class="event" :data-testid="`managed-${e.id}`">
-          <div class="top">
-            <strong>{{ e.title }}</strong>
-            <span class="pill" :class="e.status">{{ $t(`events.status.${e.status}`) }}</span>
-          </div>
-          <span class="when">{{ formatEventWhen(e.starts_at, e.ends_at, locale) }}</span>
-          <span class="tags">
-            <span class="chip">{{ $t(`events.audience.${e.audience}`) }}</span>
-            <span v-if="e.is_weekly" class="chip">{{ $t('events.manage.weekly') }}</span>
-            <span v-if="e.status === 'approved'" class="chip">{{ $t('events.manage.going', { n: e.going }) }}</span>
-          </span>
-          <p v-if="e.status === 'pending'" class="hint">{{ $t('events.manage.pendingHint') }}</p>
-          <p v-if="e.reject_reason && (e.status === 'rejected' || e.status === 'hidden')" class="reason">{{ e.reject_reason }}</p>
+        <template v-for="g in eventGroups" :key="g.key">
+          <p class="section">{{ $t(`events.manage.${g.key}`) }}</p>
+          <div v-for="e in g.events" :key="e.id" class="event" :data-testid="`managed-${e.id}`">
+            <div class="top">
+              <strong>{{ e.title }}</strong>
+              <span v-if="g.key === 'upcoming' || e.status !== 'approved'" class="pill" :class="e.status">{{ $t(`events.status.${e.status}`) }}</span>
+            </div>
+            <span class="when">{{ formatEventWhen(e.starts_at, e.ends_at, locale) }}</span>
+            <span class="tags">
+              <span class="chip">{{ $t(`events.audience.${e.audience}`) }}</span>
+              <span v-if="e.is_weekly" class="chip">{{ $t('events.manage.weekly') }}</span>
+              <span v-if="e.status === 'approved'" class="chip">{{ $t('events.manage.going', { n: e.going }) }}</span>
+            </span>
+            <p v-if="e.status === 'pending'" class="hint">{{ $t('events.manage.pendingHint') }}</p>
+            <p v-if="e.reject_reason && (e.status === 'rejected' || e.status === 'hidden')" class="reason">{{ e.reject_reason }}</p>
 
-          <div class="btns">
-            <ion-button v-if="canEdit(e)" size="small" fill="outline" color="carrot" mode="md" @click="router.push(`/event/${e.id}/edit`)">
-              {{ $t('common.edit') }}
-            </ion-button>
-            <ion-button v-if="e.status === 'approved' && new Date(e.ends_at).getTime() > Date.now() - 6 * 3600000" size="small" color="carrot" mode="md" :data-testid="`door-${e.id}`" @click="router.push(`/event/${e.id}/door`)">
-              {{ $t('events.manage.door') }}
-            </ion-button>
-            <ion-button v-if="e.status === 'draft'" size="small" color="carrot" mode="md" :data-testid="`submit-${e.id}`" @click="router.push(`/event/${e.id}/edit?submit=1`)">
-              {{ $t('events.manage.submit') }}
-            </ion-button>
-            <ion-button v-if="e.status === 'pending' || e.status === 'approved'" size="small" fill="clear" color="danger" mode="md" :data-testid="`cancel-${e.id}`" @click="cancel(e)">
-              {{ $t('events.manage.cancel') }}
-            </ion-button>
+            <div class="btns">
+              <ion-button v-if="canEdit(e)" size="small" fill="outline" color="carrot" mode="md" @click="router.push(`/event/${e.id}/edit`)">
+                {{ $t('common.edit') }}
+              </ion-button>
+              <ion-button v-if="e.status === 'approved' && new Date(e.ends_at).getTime() > Date.now() - 6 * 3600000" size="small" color="carrot" mode="md" :data-testid="`door-${e.id}`" @click="router.push(`/event/${e.id}/door`)">
+                {{ $t('events.manage.door') }}
+              </ion-button>
+              <ion-button v-if="e.status === 'approved' && new Date(e.starts_at) <= new Date()" size="small" fill="outline" color="carrot" mode="md" :data-testid="`insights-${e.id}`" @click="router.push(`/event/${e.id}/insights`)">
+                {{ $t('events.insights.title') }}
+              </ion-button>
+              <ion-button v-if="e.status === 'draft'" size="small" color="carrot" mode="md" :data-testid="`submit-${e.id}`" @click="router.push(`/event/${e.id}/edit?submit=1`)">
+                {{ $t('events.manage.submit') }}
+              </ion-button>
+              <ion-button v-if="g.key === 'upcoming' && (e.status === 'pending' || e.status === 'approved')" size="small" fill="clear" color="danger" mode="md" :data-testid="`cancel-${e.id}`" @click="cancel(e)">
+                {{ $t('events.manage.cancel') }}
+              </ion-button>
+            </div>
           </div>
-        </div>
+        </template>
       </div>
     </ion-content>
   </ion-page>
@@ -85,7 +98,7 @@ import { addOutline } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import { EventsService } from '@/services/EventsService'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
-import type { CommunityLimits, CommunityPage, ManagedEvent, MySponsor } from '@/types/Events'
+import type { CommunityInsights, CommunityLimits, CommunityPage, ManagedEvent, MySponsor } from '@/types/Events'
 
 const route = useRoute()
 const router = useRouter()
@@ -97,6 +110,16 @@ const community = ref<CommunityPage | null>(null)
 const limits = ref<CommunityLimits | null>(null)
 const events = ref<ManagedEvent[]>([])
 const sponsors = ref<MySponsor[]>([])
+const totals = ref<CommunityInsights | null>(null)
+
+// next event first; the server sends newest first, which is what past events need
+const eventGroups = computed(() => {
+  const over = (e: ManagedEvent) => new Date(e.ends_at) <= new Date()
+  return [
+    { key: 'upcoming', events: events.value.filter(e => !over(e)).reverse() },
+    { key: 'past', events: events.value.filter(over) },
+  ].filter(g => g.events.length)
+})
 
 async function loadSponsors() {
   if (!community.value) return
@@ -124,6 +147,8 @@ async function load() {
       const [lim, evs] = await Promise.all([EventsService.getLimits(community.value.id), EventsService.myCommunityEvents(community.value.id)])
       limits.value = lim
       events.value = evs
+      // only the community's own managers may see these, so an admin gets no box
+      totals.value = await EventsService.communityInsights(community.value.id).catch(() => null)
       await loadSponsors()
     }
   } catch (e) {
@@ -153,6 +178,11 @@ async function cancel(e: ManagedEvent) {
 .empty { text-align: center; padding: 40px 0; color: var(--ion-color-medium); }
 .wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 32px; }
 .plan { display: flex; justify-content: space-between; gap: 8px; padding: 10px 14px; border-radius: 14px; background: rgba(var(--ion-color-carrot-rgb), 0.1); font-size: 0.85rem; }
+.section { margin: 12px 0 0; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ion-color-carrot); }
+.totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.totals div { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border-radius: 14px; border: 1px solid rgba(127, 127, 127, 0.18); }
+.totals b { font-size: 1.2rem; font-weight: 800; }
+.totals small { font-size: 0.68rem; color: var(--ion-color-medium); text-align: center; }
 .muted { margin: 0; color: var(--ion-color-medium); font-size: 0.85rem; text-align: center; }
 .event { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 16px; border: 1px solid rgba(127, 127, 127, 0.18); background: var(--ion-card-background, #fff); }
 .top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }

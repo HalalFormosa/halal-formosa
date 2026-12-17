@@ -3115,6 +3115,29 @@
       "shareYes": "Share my name",
       "shareNo": "No, keep it private"
     },
+    "insights": {
+      "title": "Insights",
+      "reach": "How far people got",
+      "going": "Going",
+      "attendance": "Attendance",
+      "nationality": "Nationality",
+      "age": "Age",
+      "ages": {
+        "under_18": "Under 18",
+        "18_24": "18–24",
+        "25_34": "25–34",
+        "35_44": "35–44",
+        "45_plus": "45 and over"
+      },
+      "smallGroups": "Smaller groups have fewer than 5 people each, so they are not listed.",
+      "noData": "No one who checked in has this on their profile.",
+      "plusNote": "Nationality and age groups come with the Plus plan.",
+      "organizersOnly": "Only the organizers of this community can see attendance.",
+      "followers": "Followers",
+      "newFollowers": "New in 30 days",
+      "eventDates": "Event dates",
+      "checkIns": "Check-ins"
+    },
     "door": {
       "title": "Event door",
       "hint": "Attendees scan this with the app. The code changes every 30 seconds, so a photo of it will not work later.",
@@ -3293,6 +3316,8 @@
       "noEvents": "No events scheduled yet."
     },
     "manage": {
+      "upcoming": "Upcoming",
+      "past": "Past events",
       "title": "Manage community",
       "newEvent": "New event",
       "door": "Door",
@@ -3419,6 +3444,7 @@
       "locked_after_approval": "A live event's title, time, audience and venue can't be changed. Cancel it and create a new one.",
       "invalid_title": "The title must be between 3 and 140 characters.",
       "audience_required": "Please choose who the event is for.",
+      "beyond_history_limit": "Your plan no longer keeps the insights for this event.",
       "invalid_category": "Please choose what kind of event it is.",
       "invalid_food": "Please choose a food option.",
       "invalid_times": "Please check the start and end time. The event must be in the future and last less than 24 hours.",

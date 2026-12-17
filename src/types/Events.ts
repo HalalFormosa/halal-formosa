@@ -258,6 +258,7 @@ export interface EventAttendance {
 }
 
 /** get_event_insights: totals only; groups under 5 come back as '<5'. */
+export type InsightCounts = Record<string, number | '<5'>
 export interface EventInsights {
   going: number
   interested: number
@@ -267,7 +268,13 @@ export interface EventInsights {
   new_attendees: number | '<5'
   returning_attendees: number | '<5'
   deep: boolean
+  gender?: InsightCounts
+  nationality?: InsightCounts // Plus and Campus only
+  age_bands?: InsightCounts // Plus and Campus only
 }
+
+/** get_community_insights: totals for the community's own managers. */
+export interface CommunityInsights { followers: number; new_followers_30d: number; events_approved: number; checked_in_total: number }
 
 /** Organizer and admin only: how far people got with one event. */
 export interface EventFunnel {
