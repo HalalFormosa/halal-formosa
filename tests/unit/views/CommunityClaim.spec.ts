@@ -163,3 +163,31 @@ describe('official partner row', () => {
     expect(w.find('[data-testid="community-partner"]').exists()).toBe(false)
   })
 })
+
+describe('venue of an event on the community page', () => {
+  const VENUE = 'Guanghua Commercial District 光華商圈, Taipei'
+  const ev = (id: string, o: object) => ({
+    id, title: 'T', starts_at: '2026-12-19T05:00:00Z', ends_at: '2026-12-19T12:00:00Z', category: 'other', audience: 'mixed', food: 'none',
+    fee_text: null, prayer_break: null, venue_text: VENUE, location_id: null, lat: null, lng: null, ...o,
+  })
+  const open = async (events: object[]) => {
+    vi.spyOn(EventsService, 'getCommunity').mockResolvedValue(community({}) as never)
+    vi.spyOn(EventsService, 'listEvents').mockResolvedValue(events as never)
+    const w = mount(CommunityView, { global: { plugins: [i18n()], stubs: { 'router-link': { props: ['to'], template: '<a data-link="router" :data-to="to"><slot /></a>' } } } })
+    await flushPromises()
+    return w
+  }
+
+  it('text only: opens a Google Maps search in a new tab; coordinates win; a listed place opens its page; no text shows nothing', async () => {
+    const w = await open([ev('a', {}), ev('b', { lat: 25.04, lng: 121.5 }), ev('c', { location_id: 7 }), ev('d', { venue_text: null })])
+    const a = w.find('[data-testid="event-venue-a"]')
+    expect(a.attributes('href')).toBe(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(VENUE)}`)
+    expect(a.attributes('target')).toBe('_blank')
+    expect(a.text()).toContain('Open in Maps')
+    expect(w.find('[data-testid="event-venue-b"]').attributes('href')).toBe('https://www.google.com/maps/search/?api=1&query=25.04,121.5')
+    const c = w.find('[data-testid="event-venue-c"]')
+    expect(c.attributes('data-to')).toBe('/place/7')
+    expect(c.attributes('href')).toBeUndefined()
+    expect(w.find('[data-testid="event-venue-d"]').exists()).toBe(false)
+  })
+})

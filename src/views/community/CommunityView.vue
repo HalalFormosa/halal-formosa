@@ -75,7 +75,18 @@
         <div v-for="e in events" :key="e.id" class="event" :data-testid="`event-${e.id}`">
           <strong>{{ e.title }}</strong>
           <span class="when">{{ formatEventWhen(e.starts_at, e.ends_at, locale) }}</span>
-          <span class="where">{{ e.venue_text }}</span>
+          <!-- The venue opens its place page when it is a listed place, otherwise Google Maps (coordinates, or a search by the venue text) -->
+          <component
+            :is="e.location_id ? 'router-link' : venueMapsUrl(e) ? 'a' : 'span'" v-if="e.venue_text"
+            class="where" :data-testid="`event-venue-${e.id}`"
+            v-bind="e.location_id ? { to: `/place/${e.location_id}` } : venueMapsUrl(e) ? { href: venueMapsUrl(e), target: '_blank', rel: 'noopener' } : {}"
+          >
+            <ion-icon :icon="locationOutline" class="pin" aria-hidden="true" />
+            <span class="address">
+              {{ e.venue_text }}
+              <b v-if="e.location_id || venueMapsUrl(e)">{{ $t(e.location_id ? 'events.member.viewPlace' : 'events.member.openMaps') }}</b>
+            </span>
+          </component>
           <span class="tags">
             <span v-if="e.category !== 'other'" class="chip">{{ $t(`events.category.${e.category}`) }}</span>
             <span class="chip">{{ $t(`events.audience.${e.audience}`) }}</span>
@@ -94,12 +105,13 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { IonPage, IonHeader, IonContent, IonButton, IonIcon, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward } from 'ionicons/icons'
+import { chevronForward, locationOutline } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import CommunityPostsRow from '@/components/events/CommunityPostsRow.vue'
 import { EventsService } from '@/services/EventsService'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
 import { supabase } from '@/plugins/supabaseClient'
+import { venueMapsUrl } from '@/utils/mapsLink'
 import type { CommunityLinkKind, CommunityPage, EventListItem } from '@/types/Events'
 
 const route = useRoute()
@@ -186,6 +198,9 @@ async function toggleFollow() {
 .section { margin: 14px 0 0; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ion-color-carrot); }
 .event { display: flex; flex-direction: column; gap: 3px; padding: 12px; border-radius: 16px; border: 1px solid rgba(127, 127, 127, 0.18); background: var(--ion-card-background, #fff); }
 .when { font-size: 0.82rem; font-weight: 600; }
-.where { font-size: 0.8rem; color: var(--ion-color-medium); }
+.where { display: flex; align-items: flex-start; gap: 6px; font-size: 0.8rem; color: var(--ion-color-medium); text-decoration: none; }
+.where .pin { flex: none; width: 1.1rem; height: 1.1rem; margin-top: 1px; font-size: 1.1rem; color: var(--hf-carrot-text, var(--ion-color-carrot)); }
+.where .address { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
+.where b { display: block; color: var(--hf-carrot-text, var(--ion-color-carrot)); }
 .prayer { font-size: 0.78rem; }
 </style>
