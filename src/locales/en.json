@@ -4107,6 +4107,7 @@
       "rejectBody": "Tell the buyer why, for example sold out.",
       "reasonPlaceholder": "Reason",
       "tellBuyer": "The buyer will see this note.",
+      "cancelPaid": "This order is marked as paid, so it still counts toward your monthly limit. The buyer will see this note.",
       "needText": "Please write a short note for the buyer.",
       "confirm": "Confirm",
       "confirmPayment": "Money received",
@@ -4444,7 +4445,7 @@
       "sales": "Sales",
       "used": "{used} of {max}",
       "usedMoney": "NT${used} of NT${max}",
-      "hint": "Pre-orders open at the same time: {open}. Items and sales count every order placed this month, without delivery fees. Declined and cancelled orders don't count. It starts again on the 1st.",
+      "hint": "Pre-orders open at the same time: {open}. Items and sales count every order placed this month, without delivery fees. Declined orders don't count, and neither do orders cancelled before they were marked as paid. It starts again on the 1st.",
       "full": "You reached this month's free limit, so buyers can't send new orders in the app until the 1st. Orders you already have are not affected. Contact Halal Formosa if you need a higher limit.",
       "itemsLeft": "This store can take {n} more item in the app this month. | This store can take {n} more items in the app this month."
     },

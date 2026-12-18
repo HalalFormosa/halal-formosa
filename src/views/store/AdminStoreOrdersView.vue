@@ -570,7 +570,7 @@ async function moveOrder(order: any, next: string) {
     if (tracking === null) return
     opts.trackingNumber = tracking
   } else if (next === 'cancelled' || (order.status === 'payment_sent' && next === 'accepted')) {
-    const reason = await askText(actionLabel(order, next), t('marketplace.seller.tellBuyer'), t('marketplace.seller.reasonPlaceholder'), true)
+    const reason = await askText(actionLabel(order, next), t(next === 'cancelled' && order.paid_at ? 'marketplace.seller.cancelPaid' : 'marketplace.seller.tellBuyer'), t('marketplace.seller.reasonPlaceholder'), true)
     if (reason === null) return
     opts.note = reason
   }
