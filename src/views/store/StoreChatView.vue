@@ -230,8 +230,6 @@ async function init() {
   await fetchMessages(conversationId.value)
   await loadOrders()
   subscribeToMessages(conversationId.value)
-  // Opened from a pre-order's "Order by message": the order text is ready to send.
-  if (typeof route.query.text === 'string' && route.query.text.trim()) newMessage.value = route.query.text.slice(0, 2000)
   await markAsRead(conversationId.value)
   scrollToBottom()
 }

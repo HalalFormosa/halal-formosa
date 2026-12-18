@@ -76,11 +76,6 @@
         <div class="drop-card" v-if="otherModes.length">
           <h3 class="section-title">{{ canOrderInApp ? $t('marketplace.drop.otherWays') : $t('marketplace.drop.howToOrder') }}</h3>
 
-          <ion-button v-if="otherModes.includes('message')" expand="block" fill="outline" color="carrot" class="mode-btn" @click="messageSeller">
-            <ion-icon :icon="chatbubbleOutline" slot="start" />
-            {{ $t('marketplace.drop.modeMessage') }}
-          </ion-button>
-
           <ion-button v-if="otherModes.includes('form') && drop.form_url" expand="block" fill="outline" color="carrot" class="mode-btn" @click="openForm">
             <ion-icon :icon="documentTextOutline" slot="start" />
             {{ $t('marketplace.drop.modeForm') }}
@@ -114,14 +109,9 @@
 
     <ion-footer v-if="drop && canPick">
       <ion-toolbar class="checkout-footer">
-        <p v-if="canOrderInApp && !storeReady" class="setup-hint">{{ $t('marketplace.drop.sellerNotReady') }}</p>
-        <ion-button v-if="canOrderInApp && storeReady" expand="block" color="carrot" class="order-btn black-text" :disabled="selectedCount === 0" @click="goCheckout">
+        <p v-if="!storeReady" class="setup-hint">{{ $t('marketplace.drop.sellerNotReady') }}</p>
+        <ion-button expand="block" color="carrot" class="order-btn black-text" :disabled="!storeReady || selectedCount === 0" @click="goCheckout">
           {{ selectedCount === 0 ? $t('marketplace.drop.pickItems') : $t('marketplace.drop.orderNow', { n: selectedCount, total: $t('store.twd') + formatPrice(selectedTotal) }, selectedCount) }}
-        </ion-button>
-        <!-- Order by message: opens the chat with the seller's order message filled in (name, items, how many, total). -->
-        <ion-button expand="block" :fill="canOrderInApp && storeReady ? 'clear' : 'solid'" color="carrot" :class="['order-btn', { 'black-text': !(canOrderInApp && storeReady) }]" :disabled="selectedCount === 0 || busy" @click="orderByMessage">
-          <ion-icon :icon="chatbubbleOutline" slot="start" />
-          {{ selectedCount === 0 && !(canOrderInApp && storeReady) ? $t('marketplace.drop.pickItems') : $t('marketplace.drop.orderByMessage') }}
         </ion-button>
       </ion-toolbar>
     </ion-footer>
@@ -136,16 +126,15 @@ import {
 } from '@ionic/vue'
 import {
   alertCircleOutline, storefrontOutline, timeOutline, calendarOutline, cubeOutline, informationCircleOutline, locationOutline,
-  addOutline, removeOutline, chatbubbleOutline, documentTextOutline, peopleOutline, flagOutline
+  addOutline, removeOutline, documentTextOutline, peopleOutline, flagOutline
 } from 'ionicons/icons'
 import { useI18n } from 'vue-i18n'
 import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { useStoreCart } from '@/composables/useStoreCart'
-import { useStoreChat } from '@/composables/useStoreChat'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import {
-  DROP_SELECT, dropPhase, fillOrderTemplate, timeLeft, getDropItems, getStorePlanUsage, getStoreGroupInfo, requestStoreGroupJoin, marketplaceErrorMessage,
+  DROP_SELECT, dropPhase, storeTakesOrders, timeLeft, getDropItems, getStorePlanUsage, getStoreGroupInfo, requestStoreGroupJoin, marketplaceErrorMessage,
   type DropItem, type StorePlanUsage, type StoreGroupInfo
 } from '@/services/MarketplaceService'
 import { reportMarketplaceItem } from '@/services/MarketplaceReport'
@@ -154,7 +143,6 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { addItem, removeItem } = useStoreCart()
-const { getOrCreateConversation } = useStoreChat()
 
 const dropId = route.params.id as string
 const loading = ref(true)
@@ -175,18 +163,11 @@ const isFull = computed(() => phase.value === 'open' && modes.value.includes('in
 // Sellers can't order from themselves, so their own pre-order shows no order buttons.
 const isOwnStore = computed(() => !!myId.value && drop.value?.merchant_stores?.user_id === myId.value)
 const canOrderInApp = computed(() => phase.value === 'open' && modes.value.includes('in_app'))
-// Buyers can pick items whenever the pre-order is open and takes in-app or message orders.
-const canPick = computed(() => phase.value === 'open' && !isFull.value && !isOwnStore.value && (modes.value.includes('in_app') || modes.value.includes('message')))
+// Buyers pick items only when they can send a real order, so every order counts in the store's plan.
+const canPick = computed(() => phase.value === 'open' && !isFull.value && !isOwnStore.value && canOrderInApp.value)
 // In-app checkout needs a direct payment method and a direct delivery method on the store.
-const storeReady = computed(() => {
-  const st = drop.value?.merchant_stores
-  if (!st) return false
-  const pays: string[] = st.payment_methods || []
-  const opts = st.delivery_options
-  const has = (m: string) => Array.isArray(opts) ? opts.includes(m) : !!(opts && typeof opts === 'object' && m in opts)
-  return pays.some(p => p === 'cash' || p === 'bank_transfer') && ['pickup', 'cod_meetup', 'seller_delivery', 'seller_ships'].some(has)
-})
-const otherModes = computed(() => (isOwnStore.value || phase.value === 'closed' || phase.value === 'cancelled' ? [] : modes.value.filter(m => m !== 'in_app')))
+const storeReady = computed(() => storeTakesOrders(drop.value?.merchant_stores))
+const otherModes = computed(() => (isOwnStore.value || phase.value === 'closed' || phase.value === 'cancelled' ? [] : modes.value.filter(m => m === 'form' || m === 'group')))
 const dropTitle = computed(() => localized(drop.value?.title_zh, drop.value?.title))
 const dropDescription = computed(() => localized(drop.value?.description_zh, drop.value?.description))
 const formHost = computed(() => { try { return new URL(drop.value?.form_url).host } catch { return '' } })
@@ -227,35 +208,6 @@ async function needSignIn(): Promise<boolean> {
   if (session && !session.user.is_anonymous) return false
   router.push({ path: '/login', query: { redirect: route.fullPath } })
   return true
-}
-
-async function orderByMessage() {
-  if (await needSignIn()) return
-  busy.value = true
-  try {
-    const { data: { session } } = await supabase.auth.getSession()
-    const { data: me } = await supabase.from('user_profiles').select('display_name').eq('id', session!.user.id).maybeSingle()
-    const picked = items.value.filter(i => (qty[i.product_id] || 0) > 0)
-    const text = fillOrderTemplate(drop.value.order_template || drop.value.merchant_stores?.order_template, {
-      name: (me as any)?.display_name || '',
-      items: picked.map(i => `- ${localized(i.name_zh, i.name)} x${qty[i.product_id]}`).join('\n'),
-      total: formatPrice(selectedTotal.value),
-      preorder: dropTitle.value,
-      store: localized(drop.value.merchant_stores?.name_zh, drop.value.merchant_stores?.name),
-      phone: '', delivery: '', place: '',
-    })
-    const convId = await getOrCreateConversation(drop.value.merchant_stores.user_id)
-    ActivityLogService.log('store_drop_order_message', { drop_id: dropId, items: selectedCount.value })
-    if (convId) router.push({ path: `/store/chat/${convId}`, query: { text } })
-  } finally {
-    busy.value = false
-  }
-}
-
-async function messageSeller() {
-  if (await needSignIn()) return
-  const convId = await getOrCreateConversation(drop.value.merchant_stores.user_id)
-  if (convId) router.push(`/store/chat/${convId}`)
 }
 
 function openForm() {

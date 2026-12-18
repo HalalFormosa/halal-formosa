@@ -615,6 +615,7 @@
         </ion-card>
 
         <h3 class="menu-section-label" v-if="merchantStore && !isStoreUnderConstruction">{{ $t('store.sellerCenter.title') }}</h3>
+        <SellerPlanUsage v-if="merchantStore && !isStoreUnderConstruction" :usage="sellerPlan" class="seller-plan" />
         <ion-card class="menu-card" v-if="merchantStore">
           <div v-if="isStoreUnderConstruction" class="xp-section vendor-onboarding construction">
             <div class="pending-status-box">
@@ -1036,6 +1037,8 @@ import {useRouter} from "vue-router";
 import {supabase, signOutExplicitly} from "@/plugins/supabaseClient";
 import { isMemberUser } from "@/utils/guestAwareness";
 import {MERCHANT_STORE_PUBLIC_COLUMNS} from "@/utils/merchantStore";
+import SellerPlanUsage from "@/components/store/SellerPlanUsage.vue";
+import { getStorePlanUsage, type StorePlanUsage } from "@/services/MarketplaceService";
 
 // ✅ Ionic components
 import {
@@ -1223,6 +1226,7 @@ const businessTier = computed<'free' | 'bronze' | 'silver' | 'gold'>(() =>
 const showBusinessSubModal = ref(false);
 function openBusinessSubModal() { showBusinessSubModal.value = true; }
 const merchantStore = ref<any | null>(null);
+const sellerPlan = ref<StorePlanUsage | null>(null);
 const merchantApplication = ref<MerchantApplication | null>(null);
 const myProductsCount = ref<number | null>(null);
 const myLocationsCount = ref<number | null>(null);
@@ -1413,7 +1417,10 @@ async function fetchMerchantStore(ownerId: string) {
     .maybeSingle();
 
   if (!error && data) {
+    // A failed refresh keeps the last numbers; another store's numbers are never kept.
+    if (merchantStore.value?.id !== (data as any).id) sellerPlan.value = null;
     merchantStore.value = data;
+    getStorePlanUsage((data as any).id).then(u => { sellerPlan.value = u }).catch(() => {});
   } else {
     merchantStore.value = null;
   }
@@ -2369,6 +2376,10 @@ ion-item {
    gap between one card and the next section's label. */
 .menu-card + .admin-label {
   margin-top: 18px;
+}
+
+.seller-plan {
+  margin: 0 12px 10px;
 }
 
 ion-card.menu-card {

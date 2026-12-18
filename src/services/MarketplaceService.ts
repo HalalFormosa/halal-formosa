@@ -55,13 +55,6 @@ export function placeMapsUrl(place: CodPlace | null | undefined): string | null 
 /** Default order message; the seller can write their own (store settings or per pre-order). */
 export const DEFAULT_ORDER_TEMPLATE = "Hi, I'm {name}. I'd like to order:\n{items}\nTotal: NT${total}"
 
-/** Fills {name} {items} {total} … the same way the server does. */
-export function fillOrderTemplate(template: string | null | undefined, vars: Record<string, string>): string {
-  let out = (template && template.trim()) || DEFAULT_ORDER_TEMPLATE
-  for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(v)
-  return out
-}
-
 /** Delivery methods that need the buyer's address. */
 export function needsAddress(method: string | null | undefined) {
   return method === 'seller_delivery' || method === 'seller_ships'
@@ -277,8 +270,16 @@ export function decideStoreGroupJoin(requestId: string, decision: 'approved' | '
 
 // ---------- Pre-order drops ----------
 
-export type DropOrderMode = 'in_app' | 'message' | 'form' | 'group'
-export const DROP_ORDER_MODES: DropOrderMode[] = ['in_app', 'message', 'form', 'group']
+export type DropOrderMode = 'in_app' | 'form' | 'group'
+export const DROP_ORDER_MODES: DropOrderMode[] = ['in_app', 'form', 'group']
+
+/** In-app orders need a direct payment method and a direct delivery method on the store. */
+export function storeTakesOrders(store: any): boolean {
+  const pays: string[] = store?.payment_methods || []
+  const opts = store?.delivery_options
+  const has = (m: string) => Array.isArray(opts) ? opts.includes(m) : !!(opts && typeof opts === 'object' && m in opts)
+  return DIRECT_PAYMENT_METHODS.some(p => pays.includes(p)) && DIRECT_DELIVERY_METHODS.some(has)
+}
 
 /** Store columns shown with a drop or a promo post (all covered by the column grants). */
 export const DROP_STORE_COLUMNS = 'id, user_id, name, name_zh, logo_url, seller_type, pickup_note, is_active, payment_methods, delivery_options, order_template'

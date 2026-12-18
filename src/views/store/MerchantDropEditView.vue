@@ -79,7 +79,7 @@
           </template>
           <p v-if="form.order_modes.includes('group')" class="hint">{{ $t('marketplace.sellerDrops.groupNote') }}</p>
           <!-- What the buyer's order says in the chat. Empty = the store's own message. -->
-          <template v-if="form.order_modes.includes('in_app') || form.order_modes.includes('message')">
+          <template v-if="form.order_modes.includes('in_app')">
             <label class="lbl">{{ $t('marketplace.settings.orderTemplate') }}</label>
             <ion-textarea v-model="form.order_template" :rows="3" :maxlength="500" :auto-grow="true" :placeholder="DEFAULT_ORDER_TEMPLATE" />
             <p class="hint">{{ $t('marketplace.settings.orderTemplateHelp') }}</p>
@@ -136,7 +136,7 @@ import { useI18n } from 'vue-i18n'
 import AppHeader from '@/components/AppHeader.vue'
 import SellerPlanUsage from '@/components/store/SellerPlanUsage.vue'
 import { supabase } from '@/plugins/supabaseClient'
-import { DROP_ORDER_MODES, DEFAULT_ORDER_TEMPLATE, dropPhase, getManagedStores, getStorePlanUsage, marketplaceErrorMessage, uploadStoreImage, type StorePlanUsage } from '@/services/MarketplaceService'
+import { DROP_ORDER_MODES, DEFAULT_ORDER_TEMPLATE, dropPhase, getManagedStores, getStorePlanUsage, marketplaceErrorMessage, storeTakesOrders, uploadStoreImage, type StorePlanUsage } from '@/services/MarketplaceService'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -229,6 +229,7 @@ function validate(status: string): string | null {
   if (form.order_modes.length === 0) return t('marketplace.sellerDrops.needMode')
   if (form.order_modes.includes('form') && !/^https:\/\/\S+$/.test(form.form_url.trim())) return t('marketplace.group.badUrl')
   if (status === 'published' && form.order_modes.includes('in_app') && !Object.values(picked).some(Boolean)) return t('marketplace.sellerDrops.needItems')
+  if (status === 'published' && form.order_modes.includes('in_app') && !storeTakesOrders(stores.value.find(s => s.id === form.store_id))) return t('marketplace.sellerDrops.needSetup')
   return null
 }
 
@@ -316,7 +317,9 @@ onMounted(async () => {
         store_id: d.store_id, title: d.title || '', title_zh: d.title_zh || '', description: d.description || '', description_zh: d.description_zh || '',
         cover_images: d.cover_images || [], opens_at: toLocal(d.opens_at), closes_at: toLocal(d.closes_at),
         fulfil_starts_at: toLocal(d.fulfil_starts_at), fulfil_ends_at: toLocal(d.fulfil_ends_at),
-        fulfil_note: d.fulfil_note || '', area_note: d.area_note || '', order_modes: d.order_modes || ['in_app'],
+        fulfil_note: d.fulfil_note || '', area_note: d.area_note || '', 
+        // Ordering by message is gone: those pre-orders take in-app orders instead.
+        order_modes: DROP_ORDER_MODES.filter(m => (d.order_modes || ['in_app']).some((x: string) => (x === 'message' ? 'in_app' : x) === m)),
         form_url: d.form_url || '', order_template: d.order_template || '', status: d.status,
       })
       for (const i of items || []) picked[i.product_id] = { quota: i.quota }

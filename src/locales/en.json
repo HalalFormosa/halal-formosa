@@ -4245,8 +4245,7 @@
       "community": "Community"
     },
     "drop": {
-      "sellerNotReady": "This seller hasn't set up in-app ordering yet. You can send your order by message.",
-      "orderByMessage": "Send order by message",
+      "sellerNotReady": "This seller hasn't set up in-app ordering yet.",
       "title": "Pre-order",
       "notFound": "This pre-order isn't available.",
       "closesIn": "Closes in {time}",
@@ -4268,7 +4267,6 @@
       "left": "{n} left",
       "otherWays": "Other ways to order",
       "howToOrder": "How to order",
-      "modeMessage": "Message the seller",
       "modeForm": "Order with the seller's form",
       "formHint": "Opens {host}. Halal Formosa doesn't see what you fill in.",
       "openGroup": "Open the {platform} group",
@@ -4337,9 +4335,7 @@
       "howToOrder": "How buyers can order",
       "mode": {
         "in_app": "In the app",
-        "in_app_desc": "Buyers pick from the menu and send an order you accept.",
-        "message": "By message",
-        "message_desc": "Buyers message you in the app chat.",
+        "in_app_desc": "Buyers pick from the menu. Their order arrives in your chat for you to accept.",
         "form": "Google Form or other form",
         "form_desc": "Buyers fill in your own form.",
         "group": "Group chat",
@@ -4365,7 +4361,8 @@
       "needDates": "Please set when orders open and close.",
       "badDates": "The end time must be after the start time.",
       "needMode": "Choose at least one way to order.",
-      "needItems": "Tick at least one menu item for in-app orders."
+      "needItems": "Tick at least one menu item for in-app orders.",
+      "needSetup": "Choose how buyers pay and get their order in Store settings first."
     },
     "sellerPosts": {
       "title": "Reels posts",
@@ -4438,6 +4435,10 @@
     },
     "plan": {
       "title": "Free plan this month",
+      "percent": "{n}% used",
+      "reached": "Limit reached",
+      "near": "You are close to your limit: {items} items and NT${sales} left. When either runs out, buyers can't send new orders in the app until the 1st. Contact Halal Formosa if you need a higher limit.",
+      "dropsUsed": "You used all your pre-orders for this month.",
       "drops": "Pre-orders",
       "items": "Items sold",
       "sales": "Sales",
