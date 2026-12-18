@@ -88,6 +88,7 @@ import { useI18n } from 'vue-i18n'
 import {
   merchantDecideOrder, merchantUpdateOrder, buyerConfirmReceived, marketplaceErrorMessage, placeMapsUrl
 } from '@/services/MarketplaceService'
+import { visibleHeader } from '@/utils/toastAnchor'
 
 const props = defineProps<{
   msg: { kind?: string; message: string; payload?: any; order_id?: string | null }
@@ -114,16 +115,18 @@ function localized(zh?: string | null, en?: string | null) {
   return (locale.value === 'zh' ? zh || en : en || zh) || ''
 }
 function money(n: number) { return Number(n || 0).toLocaleString() }
-async function toast(message: string, color = 'success') {
-  const el = await toastController.create({ message, duration: 2500, color, position: 'top' })
+// In the chat: just below the header. When we move on to another page: at the bottom, as headers differ in height.
+async function toast(message: string, color = 'success', leaving = false) {
+  const place = leaving ? { position: 'bottom' as const } : { position: 'top' as const, positionAnchor: visibleHeader() }
+  const el = await toastController.create({ message, duration: 2500, color, ...place })
   el.present()
 }
 
-async function run(fn: () => Promise<unknown>, done: string) {
+async function run(fn: () => Promise<unknown>, done: string, leaving = false) {
   busy.value = true
   try {
     await fn()
-    toast(done)
+    toast(done, 'success', leaving)
     emit('changed')
     return true
   } catch (err) {
@@ -168,7 +171,7 @@ async function received() {
   const { role } = await alert.onDidDismiss()
   if (role !== 'confirm') return
   // Finished: go straight to the receipt.
-  if (await run(() => buyerConfirmReceived(orderId), t('marketplace.chatOrder.thanks'))) router.push('/store/receipt/' + orderId)
+  if (await run(() => buyerConfirmReceived(orderId), t('marketplace.chatOrder.thanks'), true)) router.push('/store/receipt/' + orderId)
 }
 
 function openMaps() {

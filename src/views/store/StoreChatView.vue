@@ -127,6 +127,7 @@ import {
 } from '@ionic/vue'
 import { sendOutline, chatbubblesOutline, constructOutline, ellipsisVertical } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
+import { visibleHeader } from '@/utils/toastAnchor'
 import { supabase } from '@/plugins/supabaseClient'
 import { MERCHANT_STORE_PUBLIC_COLUMNS } from '@/utils/merchantStore'
 import { useStoreChat } from '@/composables/useStoreChat'
@@ -307,7 +308,8 @@ async function handleSend() {
       message: result?.error || 'Failed to send message',
       duration: 3000,
       color: 'danger',
-      position: 'top'
+      position: 'top',
+      positionAnchor: visibleHeader()
     })
     await toast.present()
   }
