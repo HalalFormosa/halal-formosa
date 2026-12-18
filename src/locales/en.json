@@ -4107,7 +4107,7 @@
       "rejectBody": "Tell the buyer why, for example sold out.",
       "reasonPlaceholder": "Reason",
       "tellBuyer": "The buyer will see this note.",
-      "cancelPaid": "This order is marked as paid, so it still counts toward your monthly limit. The buyer will see this note.",
+      "cancelPaid": "This order is marked as paid, so it still counts toward your monthly limit. The buyer will see the reason you write.",
       "needText": "Please write a short note for the buyer.",
       "confirm": "Confirm",
       "confirmPayment": "Money received",
