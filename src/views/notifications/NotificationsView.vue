@@ -198,6 +198,7 @@ function iconForCategory(category: BroadcastCategory) {
 }
 
 function iconFor(type: string) {
+  if (type.startsWith('store_')) return bagHandleOutline;
   switch (type) {
     case 'product_approved':
     case 'location_approved':

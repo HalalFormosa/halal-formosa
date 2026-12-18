@@ -15,6 +15,12 @@
           </ion-button>
         </div>
 
+        <div v-if="capacity?.max && form.order_modes.includes('in_app')" class="card">
+          <div class="cap-row"><span>{{ $t('marketplace.sellerDrops.ordersUsed', { used: capacity.used, max: capacity.max }) }}</span></div>
+          <ion-progress-bar :value="Math.min(1, (capacity.used || 0) / capacity.max)" :color="capacity.full ? 'danger' : 'carrot'" />
+          <p class="hint">{{ capacity.full ? $t('marketplace.sellerDrops.fullHint') : $t('marketplace.sellerDrops.ordersUsedHint') }}</p>
+        </div>
+
         <div v-if="stores.length > 1" class="card">
           <label class="lbl">{{ $t('marketplace.sellerDrops.store') }}</label>
           <ion-select v-model="form.store_id" interface="popover" :disabled="!isNew" @ionChange="loadProducts">
@@ -76,6 +82,12 @@
             <ion-input v-model="form.form_url" type="url" :maxlength="500" placeholder="https://forms.gle/..." />
           </template>
           <p v-if="form.order_modes.includes('group')" class="hint">{{ $t('marketplace.sellerDrops.groupNote') }}</p>
+          <!-- What the buyer's order says in the chat. Empty = the store's own message. -->
+          <template v-if="form.order_modes.includes('in_app') || form.order_modes.includes('message')">
+            <label class="lbl">{{ $t('marketplace.settings.orderTemplate') }}</label>
+            <ion-textarea v-model="form.order_template" :rows="3" :maxlength="500" :auto-grow="true" :placeholder="DEFAULT_ORDER_TEMPLATE" />
+            <p class="hint">{{ $t('marketplace.settings.orderTemplateHelp') }}</p>
+          </template>
         </div>
 
         <div class="card">
@@ -120,14 +132,14 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  IonPage, IonHeader, IonContent, IonButton, IonIcon, IonSpinner, IonInput, IonTextarea, IonCheckbox, IonSelect, IonSelectOption,
+  IonPage, IonHeader, IonContent, IonButton, IonIcon, IonSpinner, IonInput, IonTextarea, IonCheckbox, IonSelect, IonSelectOption, IonProgressBar,
   toastController, alertController
 } from '@ionic/vue'
 import { addOutline, imagesOutline } from 'ionicons/icons'
 import { useI18n } from 'vue-i18n'
 import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
-import { DROP_ORDER_MODES, dropPhase, getManagedStores, marketplaceErrorMessage, uploadStoreImage } from '@/services/MarketplaceService'
+import { DROP_ORDER_MODES, DEFAULT_ORDER_TEMPLATE, dropPhase, getDropCapacity, getManagedStores, marketplaceErrorMessage, uploadStoreImage, type DropCapacity } from '@/services/MarketplaceService'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -140,6 +152,7 @@ const saving = ref(false)
 const uploading = ref(false)
 const stores = ref<any[]>([])
 const products = ref<any[]>([])
+const capacity = ref<DropCapacity | null>(null)
 const picked = reactive<Record<string, { quota: number | null } | undefined>>({})
 
 const form = reactive({
@@ -150,6 +163,7 @@ const form = reactive({
   fulfil_note: '', area_note: '',
   order_modes: ['in_app'] as string[],
   form_url: '',
+  order_template: '',
   status: 'draft',
 })
 
@@ -229,6 +243,7 @@ async function save(status: 'draft' | 'published') {
     fulfil_note: form.fulfil_note.trim() || null, area_note: form.area_note.trim() || null,
     order_modes: form.order_modes,
     form_url: form.order_modes.includes('form') ? form.form_url.trim() : null,
+    order_template: form.order_template.trim().slice(0, 500) || null,
     status,
   }
   try {
@@ -289,17 +304,19 @@ onMounted(async () => {
     form.opens_at = toLocal(start.toISOString())
     form.closes_at = toLocal(end.toISOString())
   } else {
-    const [{ data: d }, { data: items }] = await Promise.all([
+    const [{ data: d }, { data: items }, cap] = await Promise.all([
       supabase.from('store_drops').select('*').eq('id', dropId!).maybeSingle(),
       supabase.from('store_drop_items').select('product_id, quota, sort').eq('drop_id', dropId!),
+      getDropCapacity(dropId!).catch(() => null),
     ])
+    capacity.value = cap
     if (d) {
       Object.assign(form, {
         store_id: d.store_id, title: d.title || '', title_zh: d.title_zh || '', description: d.description || '', description_zh: d.description_zh || '',
         cover_images: d.cover_images || [], opens_at: toLocal(d.opens_at), closes_at: toLocal(d.closes_at),
         fulfil_starts_at: toLocal(d.fulfil_starts_at), fulfil_ends_at: toLocal(d.fulfil_ends_at),
         fulfil_note: d.fulfil_note || '', area_note: d.area_note || '', order_modes: d.order_modes || ['in_app'],
-        form_url: d.form_url || '', status: d.status,
+        form_url: d.form_url || '', order_template: d.order_template || '', status: d.status,
       })
       for (const i of items || []) picked[i.product_id] = { quota: i.quota }
     }
@@ -313,6 +330,7 @@ onMounted(async () => {
 .edit-wrapper { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .card { padding: 14px 16px; border-radius: 16px; background: var(--card-bg, var(--ion-card-background, #fff)); box-shadow: var(--card-shadow); border: 1px solid var(--card-border, transparent); display: flex; flex-direction: column; }
 .lbl { font-size: 0.72rem; font-weight: 700; color: var(--ion-color-carrot); text-transform: uppercase; margin-top: 10px; }
+.cap-row { font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; color: var(--ion-text-color); }
 .lbl:first-child { margin-top: 0; }
 .hint { font-size: 0.78rem; color: var(--ion-color-medium); margin: 4px 0; }
 .dt { margin-top: 4px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--card-border, rgba(0, 0, 0, 0.12)); background: transparent; color: var(--ion-text-color); font: inherit; font-size: 0.95rem; }

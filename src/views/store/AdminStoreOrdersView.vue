@@ -45,7 +45,7 @@
             <div class="order-status-col">
               <ion-badge :color="statusColor(order.status)" class="status-badge">
                 <ion-icon :icon="statusIcon(order.status)" class="badge-icon" />
-                {{ $t('marketplace.status.' + order.status) }}
+                {{ $t(order.status === 'delivered' ? 'marketplace.seller.filterWaitingBuyer' : 'marketplace.status.' + order.status) }}
               </ion-badge>
               <span class="order-total">{{ $t('store.twd') }}{{ formatPrice(order.total_amount) }}</span>
             </div>
@@ -296,6 +296,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import {
   IonPage, IonHeader, IonContent, IonChip, IonBadge, IonButton, IonIcon,
   IonRefresher, IonRefresherContent, IonSkeletonText, IonSpinner, toastController
@@ -328,6 +329,7 @@ const loading = ref(true)
 const updating = ref(false)
 const orders = ref<any[]>([])
 const expandedId = ref<string | null>(null)
+const ordersRoute = useRoute()
 const selectedStatus = ref('all')
 
 // Filter logic
@@ -356,7 +358,7 @@ async function resolvePermissions() {
   managedStoreIds.value = [...ids]
 }
 
-const ACTIVE = ['accepted', 'paid', 'ready', 'shipped', 'pending', 'pending_cod']
+const ACTIVE = ['accepted', 'paid', 'ready', 'shipped', 'delivered', 'pending', 'pending_cod']
 const CLOSED = ['cancelled', 'rejected']
 
 function matches(filter: string, status: string) {
@@ -372,6 +374,7 @@ const statusFilters = computed(() => {
     { value: 'all', label: t('store.allCategories'), icon: receiptOutline, count: 0, badgeColor: 'medium' },
     { value: 'awaiting_seller', label: t('marketplace.seller.filterNew'), icon: hourglassOutline, count: count('awaiting_seller'), badgeColor: 'warning' },
     { value: 'payment_sent', label: t('marketplace.seller.filterCheckPayment'), icon: cardOutline, count: count('payment_sent'), badgeColor: 'warning' },
+    { value: 'delivered', label: t('marketplace.seller.filterWaitingBuyer'), icon: hourglassOutline, count: count('delivered'), badgeColor: 'tertiary' },
     { value: 'active', label: t('marketplace.orders.filterActive'), icon: cubeOutline, count: count('active'), badgeColor: 'tertiary' },
     { value: 'completed', label: t('store.orderCompleted'), icon: checkmarkCircleOutline, count: 0, badgeColor: 'medium' },
     { value: 'closed', label: t('marketplace.orders.filterClosed'), icon: closeOutline, count: 0, badgeColor: 'danger' },
@@ -394,7 +397,7 @@ function formatDate(d: string) {
 function statusColor(status: string) {
   const map: Record<string, string> = {
     pending: 'warning', pending_cod: 'warning', awaiting_seller: 'warning', accepted: 'tertiary', payment_sent: 'warning',
-    paid: 'success', ready: 'success', shipped: 'tertiary', completed: 'medium', cancelled: 'danger', rejected: 'danger'
+    paid: 'success', ready: 'success', shipped: 'tertiary', delivered: 'tertiary', completed: 'medium', cancelled: 'danger', rejected: 'danger'
   }
   return map[status] || 'medium'
 }
@@ -536,6 +539,9 @@ function actionLabel(order: any, next: string) {
   if (order.status === 'payment_sent' && next === 'paid') return t('marketplace.seller.confirmPayment')
   if (order.status === 'payment_sent' && next === 'accepted') return t('marketplace.seller.paymentNotFound')
   if (next === 'paid') return t('marketplace.seller.markPaid')
+  // Handover: "We met" for meet-ups and pickups, "Delivered" otherwise. The buyer then taps Received.
+  if (next === 'delivered') return t(['cod_meetup', 'pickup'].includes(order.delivery_method) ? 'marketplace.chatOrder.haveMet' : 'marketplace.chatOrder.delivered')
+  if (order.status === 'delivered' && next === 'completed') return t('marketplace.seller.closeNoAnswer')
   return t('marketplace.seller.to_' + next)
 }
 
@@ -626,6 +632,9 @@ async function doRefresh(event: any) {
 onMounted(async () => {
   await resolvePermissions()
   await fetchOrders()
+  // Opened from an order card in the chat: show that order.
+  const want = ordersRoute.query.order
+  if (typeof want === 'string') expandedId.value = want
 })
 </script>
 

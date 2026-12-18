@@ -12,6 +12,8 @@
       <div class="list-wrapper">
         <p class="intro">{{ $t('marketplace.sellerDrops.intro') }}</p>
 
+        <p v-if="limits" class="limits">{{ $t('marketplace.sellerDrops.limits', { orders: limits.max_orders, open: limits.max_open_drops }) }}</p>
+
         <div class="top-actions">
           <ion-button color="carrot" class="black-text" :disabled="stores.length === 0" @click="router.push('/merchant/store/drops/new')">
             <ion-icon :icon="addOutline" slot="start" />
@@ -49,12 +51,13 @@ import { onIonViewWillEnter, IonPage, IonHeader, IonContent, IonButton, IonIcon,
 import { addOutline, calendarOutline, imagesOutline } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
-import { dropPhase, getManagedStores } from '@/services/MarketplaceService'
+import { dropPhase, getManagedStores, getStorePreorderLimits } from '@/services/MarketplaceService'
 
 const router = useRouter()
 const loading = ref(true)
 const stores = ref<any[]>([])
 const drops = ref<any[]>([])
+const limits = ref<{ max_orders: number; max_open_drops: number } | null>(null)
 
 function storeName(id: string) { return stores.value.find(s => s.id === id)?.name || '' }
 function formatDateTime(d: string) {
@@ -65,6 +68,8 @@ async function load() {
   loading.value = true
   stores.value = await getManagedStores()
   const ids = stores.value.map(s => s.id)
+  // With several stores the limits can differ, so the note is only shown for one.
+  limits.value = ids.length === 1 ? await getStorePreorderLimits(ids[0]).catch(() => null) : null
   if (ids.length) {
     const { data } = await supabase.from('store_drops').select('*').in('store_id', ids).neq('status', 'removed').order('closes_at', { ascending: false }).limit(100)
     drops.value = data || []
@@ -85,6 +90,7 @@ onIonViewWillEnter(load)
 <style scoped>
 .list-wrapper { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .intro { font-size: 0.85rem; color: var(--ion-color-medium); margin: 0; }
+.limits { font-size: 0.85rem; line-height: 1.45; margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(var(--ion-color-carrot-rgb), 0.12); color: var(--ion-text-color); }
 .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .black-text { --color: #000; font-weight: 700; }
 .empty { text-align: center; color: var(--ion-color-medium); padding: 32px 0; }

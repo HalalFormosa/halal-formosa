@@ -654,6 +654,13 @@
               <ion-badge v-if="pendingOrdersCount > 0" color="warning" slot="end" style="border-radius: 8px;">{{ pendingOrdersCount }}</ion-badge>
             </ion-item>
 
+            <ion-item button @click="$router.push('/merchant/store/sales')">
+              <div class="icon-box" slot="start" style="background: rgba(var(--ion-color-success-rgb), 0.1);">
+                <ion-icon :icon="icons.statsChartOutline" color="success" />
+              </div>
+              <ion-label>{{ $t('marketplace.sales.title') }}</ion-label>
+            </ion-item>
+
             <ion-item button @click="$router.push('/merchant/store/drops')">
               <div class="icon-box" slot="start" style="background: rgba(var(--ion-color-primary-rgb), 0.1);">
                 <ion-icon :icon="icons.calendarOutline" color="primary" />
@@ -1106,7 +1113,7 @@ import {
   libraryOutline,
   giftOutline,
   eyeOutline,
-  calendarOutline,
+  calendarOutline, statsChartOutline,
   imagesOutline,
 } from "ionicons/icons";
 
@@ -1152,7 +1159,7 @@ const { notifyEvent } = useNotifier();
 
 // Icons for use in template
 const icons = {
-  calendarOutline,
+  calendarOutline, statsChartOutline,
   imagesOutline,
   eyeOutline,
   clipboardOutline,

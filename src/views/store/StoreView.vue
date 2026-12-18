@@ -27,14 +27,29 @@
       <!-- Search bar + chats/cart float over the content instead of sitting
            in their own ion-toolbar — matches Product/Trip's pattern. -->
       <div class="header-main-actions" slot="fixed">
+        <!-- Same row as Search: search button, Reels | Marketplace switch, then chats and cart. Tapping search opens the bar over the switch. -->
+        <ion-button v-if="!storeSearchOpen" fill="clear" class="classic-action-btn" data-tour="store-search" :aria-label="$t('store.searchPlaceholder')" @click="openStoreSearch">
+          <ion-icon :icon="searchOutline" />
+        </ion-button>
         <ion-searchbar
+            v-else
             v-model="searchQuery"
             :placeholder="$t('store.searchPlaceholder')"
             :debounce="400"
             show-clear-button="focus"
             class="compact-searchbar inline-searchbar"
             data-tour="store-search"
+            @ionBlur="!searchQuery && (storeSearchOpen = false)"
         />
+
+        <div v-if="!storeSearchOpen" class="store-mode-switch" role="tablist" :aria-label="$t('marketplace.reels.switchLabel')">
+          <button role="tab" type="button" :aria-selected="storeMode === 'reels'" :class="{ active: storeMode === 'reels' }" @click="setStoreMode('reels')">
+            {{ $t('marketplace.reels.tab') }}
+          </button>
+          <button role="tab" type="button" :aria-selected="storeMode === 'marketplace'" :class="{ active: storeMode === 'marketplace' }" @click="setStoreMode('marketplace')">
+            {{ $t('marketplace.reels.marketplaceTab') }}
+          </button>
+        </div>
 
         <div class="right-actions-group" data-tour="store-actions">
           <ion-button @click="openChats" class="classic-action-btn">
@@ -54,16 +69,6 @@
           <div v-if="isUnderConstruction" class="test-phase-banner" style="margin-bottom: 0;" data-tour="store-testing">
             <ion-icon :icon="warningOutline" class="test-phase-icon" />
             <span>{{ $t('store.testPhaseDisclaimer') }}</span>
-          </div>
-
-          <!-- Reels | Marketplace -->
-          <div class="store-mode-switch" role="tablist" :aria-label="$t('marketplace.reels.switchLabel')">
-            <button role="tab" type="button" :aria-selected="storeMode === 'reels'" :class="{ active: storeMode === 'reels' }" @click="setStoreMode('reels')">
-              {{ $t('marketplace.reels.tab') }}
-            </button>
-            <button role="tab" type="button" :aria-selected="storeMode === 'marketplace'" :class="{ active: storeMode === 'marketplace' }" @click="setStoreMode('marketplace')">
-              {{ $t('marketplace.reels.marketplaceTab') }}
-            </button>
           </div>
 
           <MarketplaceReels v-if="storeMode === 'reels'" ref="reelsRef" @browse="setStoreMode('marketplace')" />
@@ -361,7 +366,7 @@ import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/us
 import { isDonor } from "@/composables/useSubscriptionStatus"
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import {
-  bagHandleOutline, chatbubblesOutline, cartOutline, constructOutline,
+  bagHandleOutline, chatbubblesOutline, searchOutline, cartOutline, constructOutline,
   chevronDownOutline, checkmarkOutline, filterOutline, imageOutline,
   closeOutline, storefrontOutline, addOutline, removeCircleOutline, addCircleOutline,
   warningOutline, chevronDownCircleOutline
@@ -397,6 +402,14 @@ const isUnderConstruction = computed(() => import.meta.env.VITE_STORE_UNDER_CONS
 const STORE_MODE_KEY = 'hf_store_mode'
 const storeMode = ref<'reels' | 'marketplace'>(localStorage.getItem(STORE_MODE_KEY) === 'reels' ? 'reels' : 'marketplace')
 const reelsRef = ref<InstanceType<typeof MarketplaceReels> | null>(null)
+// Search sits behind a button, like Search's Discover | Browse row; searching always shows the Marketplace.
+const storeSearchOpen = ref(false)
+const openStoreSearch = async () => {
+  storeSearchOpen.value = true
+  setStoreMode('marketplace')
+  await nextTick()
+  ;(document.querySelector('.header-main-actions ion-searchbar') as any)?.setFocus?.()
+}
 function setStoreMode(mode: 'reels' | 'marketplace') {
   if (storeMode.value === mode) return
   storeMode.value = mode
@@ -1530,7 +1543,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 /* Reels | Marketplace switch: same pill as Search's Discover | Browse. */
-.store-mode-switch { display: flex; height: 44px; padding: 4px; margin: 4px 0 12px; box-sizing: border-box; border-radius: 22px; background: var(--ion-card-background, #fff); border: 1px solid rgba(0, 0, 0, 0.07); }
+.store-mode-switch { flex: 1; min-width: 0; display: flex; height: 44px; padding: 4px; margin: 0; box-sizing: border-box; border-radius: 22px; background: var(--ion-card-background, #fff); border: 1px solid rgba(0, 0, 0, 0.07); }
 .store-mode-switch button { flex: 1; min-width: 0; border: 0; border-radius: 18px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .store-mode-switch button.active { background: var(--ion-color-carrot); color: #000; font-weight: 700; }
 .ion-palette-dark .store-mode-switch { border-color: rgba(255, 255, 255, 0.08); }

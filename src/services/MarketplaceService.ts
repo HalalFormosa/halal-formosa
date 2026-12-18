@@ -26,12 +26,41 @@ export const DIRECT_DELIVERY_METHODS: DirectDeliveryMethod[] = ['pickup', 'cod_m
 
 /** Order statuses of the direct-pay flow, in the order a buyer sees them. */
 export const ORDER_STATUSES = [
-  'awaiting_seller', 'accepted', 'payment_sent', 'paid', 'ready', 'shipped', 'completed', 'rejected', 'cancelled', 'pending',
+  'awaiting_seller', 'accepted', 'payment_sent', 'paid', 'ready', 'shipped', 'delivered', 'completed', 'rejected', 'cancelled', 'pending',
 ] as const
 
 /** Columns the order pages read. */
 export const ORDER_SELECT =
   '*, store_order_items(id, product_id, quantity, unit_price, store_products(id, name, name_zh, images)), merchant_stores(id, user_id, name, name_zh, logo_url, pickup_note)'
+
+/** A COD meeting place a store sets up (Store settings > Meet-up). */
+export interface CodPlace {
+  name: string
+  address?: string | null
+  note?: string | null
+  lat?: number | null
+  lng?: number | null
+}
+
+/** Google Maps link for a meeting place: its coordinates if set, else a search on its name and address. */
+export function placeMapsUrl(place: CodPlace | null | undefined): string | null {
+  if (!place) return null
+  if (typeof place.lat === 'number' && typeof place.lng === 'number') {
+    return `https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}`
+  }
+  const q = [place.name, place.address].filter(Boolean).join(' ').trim()
+  return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : null
+}
+
+/** Default order message; the seller can write their own (store settings or per pre-order). */
+export const DEFAULT_ORDER_TEMPLATE = "Hi, I'm {name}. I'd like to order:\n{items}\nTotal: NT${total}"
+
+/** Fills {name} {items} {total} … the same way the server does. */
+export function fillOrderTemplate(template: string | null | undefined, vars: Record<string, string>): string {
+  let out = (template && template.trim()) || DEFAULT_ORDER_TEMPLATE
+  for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(v)
+  return out
+}
 
 /** Delivery methods that need the buyer's address. */
 export function needsAddress(method: string | null | undefined) {
@@ -81,6 +110,8 @@ export interface PlaceOrderInput {
   note?: string | null
   dropId?: string | null
   pickupSlot?: string | null
+  /** Index into the store's cod_places when it uses fixed meeting places. */
+  meetPlace?: number | null
 }
 
 export function placeMarketplaceOrder(input: PlaceOrderInput): Promise<string> {
@@ -96,6 +127,8 @@ export function placeMarketplaceOrder(input: PlaceOrderInput): Promise<string> {
     p_note: input.note || null,
     p_drop_id: input.dropId || null,
     p_pickup_slot: input.pickupSlot || null,
+    // Only sent when used, so the call also works against a database without the parameter.
+    ...(typeof input.meetPlace === 'number' ? { p_meet_place: input.meetPlace } : {}),
   })
 }
 
@@ -158,13 +191,35 @@ export function merchantUpdateOrder(orderId: string, status: string, opts: { tra
 export function sellerNextStatuses(order: { status: string; payment_method?: string | null }): string[] {
   const cash = order.payment_method === 'cash'
   switch (order.status) {
-    case 'accepted': return cash ? ['ready', 'shipped', 'paid', 'cancelled'] : ['paid', 'cancelled']
+    case 'accepted': return cash ? ['delivered', 'ready', 'shipped', 'paid', 'cancelled'] : ['paid', 'cancelled']
     case 'payment_sent': return ['paid', 'accepted', 'cancelled']
-    case 'paid': return ['ready', 'shipped', 'completed', 'cancelled']
-    case 'ready': return ['shipped', 'completed', 'cancelled']
-    case 'shipped': return ['completed']
+    case 'paid': return ['delivered', 'ready', 'shipped', 'cancelled']
+    case 'ready': return ['delivered', 'shipped', 'cancelled']
+    case 'shipped': return ['delivered']
+    // The buyer taps Received; the seller may close it themselves 3 days after handover.
+    case 'delivered': return (order as any).handed_over_at && Date.now() - new Date((order as any).handed_over_at).getTime() > 3 * 86400000 ? ['completed'] : []
     default: return []
   }
+}
+
+export function buyerConfirmReceived(orderId: string) {
+  return rpc('buyer_confirm_received', { p_order_id: orderId })
+}
+
+export interface StoreSales {
+  orders: number
+  revenue: number
+  items: number
+  buyers: number
+  open_orders: number
+  waiting_received: number
+  products: { id: string; name: string; name_zh: string | null; stock: number | null; quantity: number; revenue: number }[]
+  days: { day: string; orders: number; revenue: number }[]
+  low_stock: { id: string; name: string; name_zh: string | null; stock: number | null }[]
+}
+
+export function getStoreSales(storeId: string, days = 30): Promise<StoreSales> {
+  return rpc<StoreSales>('get_store_sales', { p_store_id: storeId, p_days: days })
 }
 
 export interface StorePayout {
@@ -226,7 +281,7 @@ export type DropOrderMode = 'in_app' | 'message' | 'form' | 'group'
 export const DROP_ORDER_MODES: DropOrderMode[] = ['in_app', 'message', 'form', 'group']
 
 /** Store columns shown with a drop or a promo post (all covered by the column grants). */
-export const DROP_STORE_COLUMNS = 'id, user_id, name, name_zh, logo_url, seller_type, pickup_note, is_active'
+export const DROP_STORE_COLUMNS = 'id, user_id, name, name_zh, logo_url, seller_type, pickup_note, is_active, payment_methods, delivery_options, order_template'
 export const DROP_SELECT = `*, merchant_stores(${DROP_STORE_COLUMNS})`
 
 export interface DropItem {
@@ -243,6 +298,22 @@ export interface DropItem {
 
 export async function getDropItems(dropId: string): Promise<DropItem[]> {
   return (await rpc<DropItem[]>('get_drop_items', { p_drop_id: dropId })) || []
+}
+
+/** Order limit of a pre-order. Buyers only get `full`; the store's managers also get the numbers. */
+export interface DropCapacity {
+  full: boolean
+  can_manage: boolean
+  used?: number
+  max?: number
+}
+
+export function getDropCapacity(dropId: string) {
+  return rpc<DropCapacity | null>('get_drop_capacity', { p_drop_id: dropId })
+}
+
+export function getStorePreorderLimits(storeId: string) {
+  return rpc<{ max_orders: number; max_open_drops: number }>('get_store_preorder_limits', { p_store_id: storeId })
 }
 
 /** 'upcoming' | 'open' | 'closed' | 'draft' | 'cancelled' for a drop row. */

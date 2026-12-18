@@ -23,7 +23,7 @@ export const MERCHANT_STORE_PUBLIC_COLUMNS = [
     'cvs_hi_life_store_id', 'cvs_hi_life_store_name', 'cvs_hi_life_store_address',
     'cvs_ok_mart_store_id', 'cvs_ok_mart_store_name', 'cvs_ok_mart_store_address',
     // Marketplace 2.2 (granted in 20261218010000_marketplace_direct_pay.sql)
-    'seller_type', 'community_id', 'payment_methods', 'local_delivery_fee', 'shipping_fee', 'pickup_note',
+    'seller_type', 'community_id', 'payment_methods', 'local_delivery_fee', 'shipping_fee', 'pickup_note', 'cod_mode', 'cod_places', 'order_template',
 ].join(', ')
 
 export interface MerchantSenderInfo {

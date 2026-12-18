@@ -4011,6 +4011,7 @@
       "seller_ships_desc": "Sent by post or courier. You get a tracking number."
     },
     "status": {
+      "delivered": "Waiting for you to confirm",
       "pending": "Waiting for payment",
       "awaiting_seller": "Waiting for seller",
       "accepted": "Accepted",
@@ -4031,6 +4032,8 @@
       "done": "Done"
     },
     "checkout": {
+      "pickMeetPlace": "Where do you want to meet?",
+      "flexibleMeet": "You and the seller agree on where to meet in the chat.",
       "pickStoreTitle": "One store per order",
       "pickStoreHint": "Your cart has items from {n} stores. Choose which store to order from now; the other items stay in your cart.",
       "priceNote": "Prices are checked again when you send the order.",
@@ -4055,6 +4058,7 @@
       "preorder": "Pre-order"
     },
     "orders": {
+      "hintDelivered": "The seller says you have your order. Tap Received to finish it.",
       "filterActive": "In progress",
       "filterClosed": "Cancelled",
       "product": "Product",
@@ -4090,6 +4094,9 @@
       "hintRejected": "The seller declined this order."
     },
     "seller": {
+      "filterWaitingBuyer": "Waiting for buyer",
+      "closeNoAnswer": "Close order (no answer)",
+      "to_delivered": "Handed over",
       "filterNew": "New orders",
       "filterCheckPayment": "Check payment",
       "accept": "Accept order",
@@ -4168,6 +4175,19 @@
       }
     },
     "settings": {
+      "meetupMode": "Meet-up places",
+      "meetupFixed": "Fixed places",
+      "meetupFixedDesc": "Buyers pick one of your places.",
+      "meetupFlexible": "Flexible",
+      "meetupFlexibleDesc": "You agree on a place in the chat.",
+      "placeN": "Place {n}",
+      "placeName": "Name (e.g. Taipei Main Station, exit M3)",
+      "placeAddress": "Address (optional)",
+      "placeNote": "Note (optional, e.g. weekdays after 6 pm)",
+      "addPlace": "Add a place",
+      "needPlace": "Add at least one meeting place, or choose Flexible.",
+      "orderTemplate": "Order message",
+      "orderTemplateHelp": "What a buyer's order says in the chat. You can use {'{name}'}, {'{items}'}, {'{total}'}, {'{phone}'}, {'{place}'} and {'{preorder}'}.",
       "paymentsTitle": "Payments",
       "paymentsHint": "Choose how buyers can pay you. Money goes straight to you.",
       "cash_seller": "Buyers pay you in cash when they get the order.",
@@ -4180,6 +4200,7 @@
       "needsEcpay": "Needs ECPay, coming soon"
     },
     "errors": {
+      "meet_place_required": "Pick a meeting place.",
       "generic": "Something went wrong. Please try again.",
       "not_allowed": "You can't do that.",
       "sign_in_required": "Please sign in with an account first.",
@@ -4193,6 +4214,8 @@
       "drop_unavailable": "This pre-order is not available.",
       "drop_not_open": "This pre-order hasn't opened yet.",
       "drop_closed": "This pre-order has closed.",
+      "drop_full": "Sorry, this pre-order is full.",
+      "open_drop_limit": "You already have a pre-order open in that time. Pick dates after it closes, or close it first.",
       "invalid_items": "Something is wrong with your cart. Please check the items.",
       "product_unavailable": "An item in your cart is no longer for sale.",
       "product_not_in_drop": "An item in your cart isn't part of this pre-order.",
@@ -4220,6 +4243,8 @@
       "community": "Community"
     },
     "drop": {
+      "sellerNotReady": "This seller hasn't set up in-app ordering yet. You can send your order by message.",
+      "orderByMessage": "Send order by message",
       "title": "Pre-order",
       "notFound": "This pre-order isn't available.",
       "closesIn": "Closes in {time}",
@@ -4235,6 +4260,9 @@
       "fulfil": "Pickup or delivery",
       "menu": "Menu",
       "soldOut": "Sold out",
+      "full": "Full",
+      "fullNote": "This pre-order has all the orders the seller can take in the app.",
+      "ownStore": "This is your pre-order, as buyers see it.",
       "left": "{n} left",
       "otherWays": "Other ways to order",
       "howToOrder": "How to order",
@@ -4247,7 +4275,7 @@
       "groupHint": "The seller shares the group link after they approve your request.",
       "groupRequested": "Request sent. You'll see the link once the seller approves.",
       "pickItems": "Choose items above",
-      "orderNow": "Order {n} items · {total}",
+      "orderNow": "Order {n} item · {total} | Order {n} items · {total}",
       "storeSection": "Pre-orders"
     },
     "report": {
@@ -4287,6 +4315,10 @@
       "edit": "Edit pre-order",
       "noStore": "You need an approved store first.",
       "empty": "No pre-orders yet.",
+      "limits": "Each pre-order can take up to {orders} orders in the app. Open at the same time: {open}.",
+      "ordersUsed": "{used} of {max} orders used.",
+      "ordersUsedHint": "Declined and cancelled orders don't count.",
+      "fullHint": "This pre-order is full. Orders you already have are safe, but buyers can't send new ones in the app.",
       "viewAsBuyer": "View as buyer",
       "store": "Store",
       "titleEn": "Title",
@@ -4364,6 +4396,64 @@
       "deleteTitle": "Delete this post?",
       "badVideo": "Use a link to an Instagram reel or post, or a TikTok video.",
       "needMedia": "Add a photo or a video link."
+    },
+    "chatOrder": {
+      "title": "Order",
+      "preorder": "Pre-order: {title}",
+      "haveMet": "We met",
+      "delivered": "Delivered",
+      "received": "Received",
+      "manage": "Manage order",
+      "receipt": "Receipt",
+      "agreePlace": "Where to meet",
+      "meetHere": "Meeting place",
+      "openMaps": "Open in Maps",
+      "handedOver": "Marked as handed over. The buyer will confirm.",
+      "receivedTitle": "Did you get your order?",
+      "receivedBody": "Only tap Received once you have everything. This finishes the order.",
+      "thanks": "Thanks! Your order is complete."
+    },
+    "receipt": {
+      "title": "Receipt",
+      "notFound": "This order isn't available.",
+      "orderNo": "Order #{no}",
+      "item": "Item",
+      "qty": "Qty",
+      "amount": "Amount",
+      "each": "each",
+      "subtotal": "Subtotal",
+      "deliveryFee": "Delivery fee",
+      "total": "Total",
+      "itemsCount": "{n} item | {n} items",
+      "payment": "Payment",
+      "delivery": "Delivery",
+      "meetPlace": "Meeting place",
+      "buyer": "Name",
+      "accepted": "Accepted",
+      "handedOver": "Handed over",
+      "received": "Received",
+      "footnote": "A record of your order in Halal Formosa. It is not an official invoice.",
+      "ordersDone": "Orders done",
+      "itemsBought": "Items bought",
+      "totalSpent": "Total spent"
+    },
+    "sales": {
+      "title": "Sales",
+      "intro": "Money and items from orders your buyers have received.",
+      "store": "Store",
+      "lastDays": "Last {n} days",
+      "revenue": "Sales",
+      "orders": "Orders",
+      "itemsSold": "Items sold",
+      "buyers": "Buyers",
+      "openNotice": "{open} orders in progress, {waiting} waiting for the buyer to confirm",
+      "countedNote": "An order counts here, and its stock goes down, once the buyer taps Received.",
+      "perDay": "Sales per day",
+      "byProduct": "By product",
+      "none": "No completed orders in this period yet.",
+      "soldStock": "{sold} sold · {stock} in stock",
+      "lowStock": "Running low",
+      "leftN": "{n} left"
     }
   }
 }

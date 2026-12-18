@@ -163,6 +163,45 @@
               <label>{{ $t('marketplace.settings.pickupNote') }}</label>
               <ion-textarea v-model="store.pickup_note" :rows="2" :maxlength="300" :placeholder="$t('marketplace.settings.pickupNoteHint')" class="premium-textarea" />
             </div>
+
+            <!-- Meet-up (COD): fixed places the buyer picks from, or flexible (agreed in the chat). -->
+            <div v-if="isDeliveryEnabled('cod_meetup')" class="field-group" style="border-top: 1px solid rgba(0,0,0,0.05);">
+              <label>{{ $t('marketplace.settings.meetupMode') }}</label>
+              <div class="mode-choice" role="radiogroup">
+                <button type="button" role="radio" :aria-checked="store.cod_mode === 'fixed'" :class="{ active: store.cod_mode === 'fixed' }" @click="setCodMode('fixed')">
+                  <strong>{{ $t('marketplace.settings.meetupFixed') }}</strong>
+                  <span>{{ $t('marketplace.settings.meetupFixedDesc') }}</span>
+                </button>
+                <button type="button" role="radio" :aria-checked="store.cod_mode !== 'fixed'" :class="{ active: store.cod_mode !== 'fixed' }" @click="setCodMode('flexible')">
+                  <strong>{{ $t('marketplace.settings.meetupFlexible') }}</strong>
+                  <span>{{ $t('marketplace.settings.meetupFlexibleDesc') }}</span>
+                </button>
+              </div>
+
+              <template v-if="store.cod_mode === 'fixed'">
+                <div v-for="(place, i) in store.cod_places" :key="i" class="place-row">
+                  <div class="place-head">
+                    <span>{{ $t('marketplace.settings.placeN', { n: Number(i) + 1 }) }}</span>
+                    <ion-button fill="clear" size="small" color="danger" @click="store.cod_places.splice(i, 1)">{{ $t('common.remove') }}</ion-button>
+                  </div>
+                  <ion-input v-model="place.name" :maxlength="80" :placeholder="$t('marketplace.settings.placeName')" class="premium-input" />
+                  <ion-input v-model="place.address" :maxlength="200" :placeholder="$t('marketplace.settings.placeAddress')" class="premium-input" />
+                  <ion-input v-model="place.note" :maxlength="200" :placeholder="$t('marketplace.settings.placeNote')" class="premium-input" />
+                </div>
+                <ion-button v-if="(store.cod_places || []).length < 10" fill="outline" color="carrot" size="small" @click="addPlace">
+                  {{ $t('marketplace.settings.addPlace') }}
+                </ion-button>
+              </template>
+            </div>
+          </div>
+
+          <!-- Order message: what a buyer's order says in the chat. -->
+          <div class="settings-item card-item">
+            <div class="field-group">
+              <label>{{ $t('marketplace.settings.orderTemplate') }}</label>
+              <ion-textarea v-model="store.order_template" :rows="4" :maxlength="500" :placeholder="DEFAULT_ORDER_TEMPLATE" class="premium-textarea" />
+              <p class="field-help">{{ $t('marketplace.settings.orderTemplateHelp') }}</p>
+            </div>
           </div>
 
           <!-- Per-Provider ECPay Shipping Stores -->
@@ -321,7 +360,7 @@ import {
   chevronDownOutline, checkmarkOutline, walkOutline, bicycleOutline, cubeOutline, cashOutline, cardOutline
 } from 'ionicons/icons'
 import SellerDirectPaySettings from '@/components/store/SellerDirectPaySettings.vue'
-import { marketplaceErrorMessage } from '@/services/MarketplaceService'
+import { marketplaceErrorMessage, DEFAULT_ORDER_TEMPLATE, type CodPlace } from '@/services/MarketplaceService'
 import { supabase } from '@/plugins/supabaseClient'
 import { MERCHANT_STORE_PUBLIC_COLUMNS, getMyMerchantSender } from '@/utils/merchantStore'
 import { getMyPrivateProfile } from '@/services/PrivateProfileService'
@@ -542,8 +581,37 @@ async function uploadImage(file: File, folder: string) {
   }
 }
 
+function setCodMode(mode: 'fixed' | 'flexible') {
+  if (!store.value) return
+  store.value.cod_mode = mode
+  if (mode === 'fixed' && !(store.value.cod_places || []).length) addPlace()
+}
+
+function addPlace() {
+  if (!store.value) return
+  if (!Array.isArray(store.value.cod_places)) store.value.cod_places = []
+  if (store.value.cod_places.length < 10) store.value.cod_places.push({ name: '', address: '', note: '' })
+}
+
+/** Places without a name are dropped; text is trimmed and capped like on the server. */
+function cleanPlaces(list: any): CodPlace[] {
+  return (Array.isArray(list) ? list : [])
+    .map((p: any) => ({
+      name: String(p?.name || '').trim().slice(0, 80),
+      address: String(p?.address || '').trim().slice(0, 200) || null,
+      note: String(p?.note || '').trim().slice(0, 200) || null,
+    }))
+    .filter(p => p.name)
+    .slice(0, 10)
+}
+
 async function saveSettings() {
   if (!store.value) return
+  const places = cleanPlaces(store.value.cod_places)
+  if (isDeliveryEnabled('cod_meetup') && store.value.cod_mode === 'fixed' && !places.length) {
+    showToast(t('marketplace.settings.needPlace'), 'warning')
+    return
+  }
   saving.value = true
   const { error } = await supabase
     .from('merchant_stores')
@@ -560,6 +628,9 @@ async function saveSettings() {
       local_delivery_fee: Math.max(0, Math.min(5000, Math.round(Number(store.value.local_delivery_fee) || 0))),
       shipping_fee: Math.max(0, Math.min(5000, Math.round(Number(store.value.shipping_fee) || 0))),
       pickup_note: (store.value.pickup_note || '').trim() || null,
+      cod_mode: store.value.cod_mode === 'fixed' ? 'fixed' : 'flexible',
+      cod_places: places,
+      order_template: (store.value.order_template || '').trim().slice(0, 500) || null,
       sender_name: store.value.sender_name || null,
       sender_phone: store.value.sender_phone || null,
       sender_zipcode: store.value.sender_zipcode || null,
@@ -987,6 +1058,14 @@ onMounted(() => {
   background: var(--ion-color-step-100);
 }
 
+.mode-choice { display: flex; gap: 8px; margin: 6px 0 10px; }
+.mode-choice button { flex: 1; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(0, 0, 0, 0.12); background: transparent; color: var(--ion-text-color); font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.mode-choice button span { font-size: 0.75rem; color: var(--ion-color-medium); }
+.mode-choice button.active { border-color: var(--ion-color-carrot); background: rgba(230, 126, 34, 0.1); }
+.place-row { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: 1px dashed rgba(0, 0, 0, 0.1); }
+.place-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; font-weight: 700; }
+.field-help { margin: 6px 0 0; font-size: 0.75rem; color: var(--ion-color-medium); }
+.ion-palette-dark .mode-choice button { border-color: rgba(255, 255, 255, 0.15); }
 .ion-palette-dark .field-group {
   border-top-color: rgba(255, 255, 255, 0.05) !important;
 }

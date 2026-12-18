@@ -27,9 +27,10 @@
 
           <h1 class="drop-title">{{ dropTitle }}</h1>
 
-          <div :class="['phase-pill', phase]">
+          <div :class="['phase-pill', isFull ? 'closed' : phase]">
             <ion-icon :icon="timeOutline" />
-            <span v-if="phase === 'open'">{{ $t('marketplace.drop.closesIn', { time: timeLeft(drop.closes_at, now) }) }}</span>
+            <span v-if="isFull">{{ $t('marketplace.drop.full') }}</span>
+            <span v-else-if="phase === 'open'">{{ $t('marketplace.drop.closesIn', { time: timeLeft(drop.closes_at, now) }) }}</span>
             <span v-else-if="phase === 'upcoming'">{{ $t('marketplace.drop.opensIn', { time: timeLeft(drop.opens_at, now) }) }}</span>
             <span v-else>{{ $t('marketplace.drop.phase.' + phase) }}</span>
           </div>
@@ -40,6 +41,9 @@
             <div class="fact" v-if="drop.fulfil_note"><ion-icon :icon="informationCircleOutline" /><span>{{ drop.fulfil_note }}</span></div>
             <div class="fact" v-if="drop.area_note"><ion-icon :icon="locationOutline" /><span>{{ drop.area_note }}</span></div>
           </div>
+
+          <p v-if="isFull" class="full-note">{{ $t('marketplace.drop.fullNote') }}</p>
+          <p v-if="isOwnStore" class="full-note">{{ $t('marketplace.drop.ownStore') }}<template v-if="capacity?.max"> {{ $t('marketplace.sellerDrops.ordersUsed', { used: capacity.used, max: capacity.max }) }}</template></p>
 
           <p v-if="dropDescription" class="drop-desc">{{ dropDescription }}</p>
         </div>
@@ -56,7 +60,7 @@
                 {{ item.remaining === 0 ? $t('marketplace.drop.soldOut') : $t('marketplace.drop.left', { n: item.remaining }) }}
               </span>
             </div>
-            <div v-if="canOrderInApp && item.remaining !== 0" class="quantity-stepper">
+            <div v-if="canPick && item.remaining !== 0" class="quantity-stepper">
               <ion-button fill="clear" color="medium" class="stepper-btn" :aria-label="$t('marketplace.checkout.less')" @click="setQty(item, (qty[item.product_id] || 0) - 1)">
                 <ion-icon :icon="removeOutline" slot="icon-only" />
               </ion-button>
@@ -108,10 +112,16 @@
       </div>
     </ion-content>
 
-    <ion-footer v-if="drop && canOrderInApp">
+    <ion-footer v-if="drop && canPick">
       <ion-toolbar class="checkout-footer">
-        <ion-button expand="block" color="carrot" class="order-btn black-text" :disabled="selectedCount === 0" @click="goCheckout">
-          {{ selectedCount === 0 ? $t('marketplace.drop.pickItems') : $t('marketplace.drop.orderNow', { n: selectedCount, total: $t('store.twd') + formatPrice(selectedTotal) }) }}
+        <p v-if="canOrderInApp && !storeReady" class="setup-hint">{{ $t('marketplace.drop.sellerNotReady') }}</p>
+        <ion-button v-if="canOrderInApp && storeReady" expand="block" color="carrot" class="order-btn black-text" :disabled="selectedCount === 0" @click="goCheckout">
+          {{ selectedCount === 0 ? $t('marketplace.drop.pickItems') : $t('marketplace.drop.orderNow', { n: selectedCount, total: $t('store.twd') + formatPrice(selectedTotal) }, selectedCount) }}
+        </ion-button>
+        <!-- Order by message: opens the chat with the seller's order message filled in (name, items, how many, total). -->
+        <ion-button expand="block" :fill="canOrderInApp && storeReady ? 'clear' : 'solid'" color="carrot" :class="['order-btn', { 'black-text': !(canOrderInApp && storeReady) }]" :disabled="selectedCount === 0 || busy" @click="orderByMessage">
+          <ion-icon :icon="chatbubbleOutline" slot="start" />
+          {{ selectedCount === 0 && !(canOrderInApp && storeReady) ? $t('marketplace.drop.pickItems') : $t('marketplace.drop.orderByMessage') }}
         </ion-button>
       </ion-toolbar>
     </ion-footer>
@@ -135,15 +145,15 @@ import { useStoreCart } from '@/composables/useStoreCart'
 import { useStoreChat } from '@/composables/useStoreChat'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import {
-  DROP_SELECT, dropPhase, timeLeft, getDropItems, getStoreGroupInfo, requestStoreGroupJoin, marketplaceErrorMessage,
-  type DropItem, type StoreGroupInfo
+  DROP_SELECT, dropPhase, fillOrderTemplate, timeLeft, getDropItems, getDropCapacity, getStoreGroupInfo, requestStoreGroupJoin, marketplaceErrorMessage,
+  type DropCapacity, type DropItem, type StoreGroupInfo
 } from '@/services/MarketplaceService'
 import { reportMarketplaceItem } from '@/services/MarketplaceReport'
 
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const { addItem } = useStoreCart()
+const { addItem, removeItem } = useStoreCart()
 const { getOrCreateConversation } = useStoreChat()
 
 const dropId = route.params.id as string
@@ -158,8 +168,24 @@ let timer: ReturnType<typeof setInterval> | null = null
 
 const phase = computed(() => (drop.value ? dropPhase(drop.value, now.value) : 'closed'))
 const modes = computed<string[]>(() => drop.value?.order_modes || [])
+const capacity = ref<DropCapacity | null>(null)
+const myId = ref<string | null>(null)
+const isFull = computed(() => phase.value === 'open' && modes.value.includes('in_app') && !!capacity.value?.full)
+// Sellers can't order from themselves, so their own pre-order shows no order buttons.
+const isOwnStore = computed(() => !!myId.value && drop.value?.merchant_stores?.user_id === myId.value)
 const canOrderInApp = computed(() => phase.value === 'open' && modes.value.includes('in_app'))
-const otherModes = computed(() => (phase.value === 'closed' || phase.value === 'cancelled' ? [] : modes.value.filter(m => m !== 'in_app')))
+// Buyers can pick items whenever the pre-order is open and takes in-app or message orders.
+const canPick = computed(() => phase.value === 'open' && !isFull.value && !isOwnStore.value && (modes.value.includes('in_app') || modes.value.includes('message')))
+// In-app checkout needs a direct payment method and a direct delivery method on the store.
+const storeReady = computed(() => {
+  const st = drop.value?.merchant_stores
+  if (!st) return false
+  const pays: string[] = st.payment_methods || []
+  const opts = st.delivery_options
+  const has = (m: string) => Array.isArray(opts) ? opts.includes(m) : !!(opts && typeof opts === 'object' && m in opts)
+  return pays.some(p => p === 'cash' || p === 'bank_transfer') && ['pickup', 'cod_meetup', 'seller_delivery', 'seller_ships'].some(has)
+})
+const otherModes = computed(() => (isOwnStore.value || phase.value === 'closed' || phase.value === 'cancelled' ? [] : modes.value.filter(m => m !== 'in_app')))
 const dropTitle = computed(() => localized(drop.value?.title_zh, drop.value?.title))
 const dropDescription = computed(() => localized(drop.value?.description_zh, drop.value?.description))
 const formHost = computed(() => { try { return new URL(drop.value?.form_url).host } catch { return '' } })
@@ -187,6 +213,8 @@ function setQty(item: DropItem, n: number) {
 function goCheckout() {
   for (const item of items.value) {
     const n = qty[item.product_id] || 0
+    // Replace what the cart had, so going back and ordering again doesn't add it twice.
+    removeItem(item.product_id)
     if (n > 0) addItem({ id: item.product_id, name: localized(item.name_zh, item.name), price: Number(item.price), image: item.images?.[0] }, n)
   }
   ActivityLogService.log('store_drop_checkout', { drop_id: dropId, items: selectedCount.value })
@@ -198,6 +226,29 @@ async function needSignIn(): Promise<boolean> {
   if (session && !session.user.is_anonymous) return false
   router.push({ path: '/login', query: { redirect: route.fullPath } })
   return true
+}
+
+async function orderByMessage() {
+  if (await needSignIn()) return
+  busy.value = true
+  try {
+    const { data: { session } } = await supabase.auth.getSession()
+    const { data: me } = await supabase.from('user_profiles').select('display_name').eq('id', session!.user.id).maybeSingle()
+    const picked = items.value.filter(i => (qty[i.product_id] || 0) > 0)
+    const text = fillOrderTemplate(drop.value.order_template || drop.value.merchant_stores?.order_template, {
+      name: (me as any)?.display_name || '',
+      items: picked.map(i => `- ${localized(i.name_zh, i.name)} x${qty[i.product_id]}`).join('\n'),
+      total: formatPrice(selectedTotal.value),
+      preorder: dropTitle.value,
+      store: localized(drop.value.merchant_stores?.name_zh, drop.value.merchant_stores?.name),
+      phone: '', delivery: '', place: '',
+    })
+    const convId = await getOrCreateConversation(drop.value.merchant_stores.user_id)
+    ActivityLogService.log('store_drop_order_message', { drop_id: dropId, items: selectedCount.value })
+    if (convId) router.push({ path: `/store/chat/${convId}`, query: { text } })
+  } finally {
+    busy.value = false
+  }
 }
 
 async function messageSeller() {
@@ -239,11 +290,15 @@ async function load() {
   const { data } = await supabase.from('store_drops').select(DROP_SELECT).eq('id', dropId).maybeSingle()
   drop.value = data
   if (data) {
-    const [list, group] = await Promise.all([
+    const [list, cap, auth, group] = await Promise.all([
       getDropItems(dropId).catch(() => []),
+      getDropCapacity(dropId).catch(() => null),
+      supabase.auth.getSession(),
       data.order_modes?.includes('group') ? getStoreGroupInfo(data.store_id).catch(() => null) : Promise.resolve(null),
     ])
     items.value = list
+    capacity.value = cap
+    myId.value = auth.data.session?.user.id || null
     groupInfo.value = group
     ActivityLogService.log('store_drop_view', { drop_id: dropId })
   }
@@ -273,6 +328,7 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
 .phase-pill.open { background: var(--ion-color-carrot); color: #000; }
 .phase-pill.upcoming { background: rgba(var(--ion-color-carrot-rgb), 0.15); color: var(--ion-text-color); }
 .phase-pill.closed, .phase-pill.cancelled, .phase-pill.draft { background: rgba(var(--ion-color-medium-rgb), 0.15); color: var(--ion-color-medium); }
+.full-note { font-size: 0.85rem; line-height: 1.45; margin: 10px 0 0; color: var(--ion-text-color); }
 .facts { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .fact { display: flex; gap: 8px; font-size: 0.84rem; color: var(--ion-text-color); align-items: flex-start; }
 .fact ion-icon { font-size: 16px; flex-shrink: 0; margin-top: 2px; color: var(--ion-color-carrot); }
@@ -298,4 +354,5 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
 .report-row { padding: 4px 8px; background: transparent; box-shadow: none; border: 0; text-align: center; }
 .empty-state { display: flex; flex-direction: column; align-items: center; padding: 60px 20px; color: var(--ion-color-medium); }
 .empty-icon { font-size: 64px; margin-bottom: 16px; opacity: 0.5; }
+.setup-hint { margin: 4px 16px 6px; font-size: 0.8rem; color: var(--ion-color-medium); text-align: center; }
 </style>

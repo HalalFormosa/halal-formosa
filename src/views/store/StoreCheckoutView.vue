@@ -108,7 +108,25 @@
                 <ion-radio slot="end" :value="m.key" />
               </ion-item>
             </ion-radio-group>
-            <div v-if="currentStore.pickup_note && !needsAddress(selectedDelivery)" class="pickup-note">
+            <!-- Meet-up: fixed places to pick from, or a note that the place is agreed in the chat. -->
+            <template v-if="selectedDelivery === 'cod_meetup'">
+              <template v-if="meetPlaces.length">
+                <p class="field-hint">{{ $t('marketplace.checkout.pickMeetPlace') }}</p>
+                <ion-radio-group v-model="meetPlace">
+                  <ion-item v-for="(p, i) in meetPlaces" :key="i" class="choice-option" lines="none">
+                    <ion-icon :icon="locationOutline" slot="start" class="choice-icon" />
+                    <ion-label class="ion-text-wrap">
+                      <h3>{{ p.name }}</h3>
+                      <p v-if="p.address">{{ p.address }}</p>
+                      <p v-if="p.note">{{ p.note }}</p>
+                    </ion-label>
+                    <ion-radio slot="end" :value="i" />
+                  </ion-item>
+                </ion-radio-group>
+              </template>
+              <p v-else class="field-hint">{{ $t('marketplace.checkout.flexibleMeet') }}</p>
+            </template>
+            <div v-if="currentStore.pickup_note && !needsAddress(selectedDelivery) && selectedDelivery !== 'cod_meetup'" class="pickup-note">
               <ion-icon :icon="informationCircleOutline" />
               <span>{{ currentStore.pickup_note }}</span>
             </div>
@@ -201,7 +219,7 @@ import {
 } from '@ionic/vue'
 import {
   warningOutline, storefrontOutline, cartOutline, trashOutline, addOutline, removeOutline, cashOutline,
-  businessOutline, cardOutline, peopleOutline, walkOutline, bicycleOutline, cubeOutline, informationCircleOutline
+  businessOutline, cardOutline, peopleOutline, walkOutline, locationOutline, bicycleOutline, cubeOutline, informationCircleOutline
 } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
@@ -210,7 +228,7 @@ import { useStoreCart, type CartItem } from '@/composables/useStoreCart'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { MERCHANT_STORE_PUBLIC_COLUMNS } from '@/utils/merchantStore'
 import {
-  DIRECT_DELIVERY_METHODS, DIRECT_PAYMENT_METHODS, deliveryFee, needsAddress, placeMarketplaceOrder,
+  DIRECT_DELIVERY_METHODS, DIRECT_PAYMENT_METHODS, type CodPlace, deliveryFee, needsAddress, placeMarketplaceOrder,
   marketplaceErrorMessage, getDropItems, timeLeft, type DirectDeliveryMethod, type PaymentMethod
 } from '@/services/MarketplaceService'
 import { useI18n } from 'vue-i18n'
@@ -227,6 +245,7 @@ const buyerEmail = ref('')
 const buyerPhone = ref('')
 const shippingAddress = ref('')
 const pickupSlot = ref('')
+const meetPlace = ref<number | null>(null)
 const note = ref('')
 const submitting = ref(false)
 
@@ -254,6 +273,13 @@ const storeGroups = computed(() => {
 const currentGroup = computed(() =>
   storeGroups.value.find(g => g.store.id === selectedStoreId.value) || storeGroups.value[0] || null)
 const currentStore = computed(() => currentGroup.value?.store || null)
+// Fixed meeting places of the store (only when it uses fixed places).
+// Must stay below currentStore: watch() reads it straight away.
+const meetPlaces = computed<CodPlace[]>(() => {
+  const st: any = currentStore.value
+  return st?.cod_mode === 'fixed' && Array.isArray(st?.cod_places) ? st.cod_places : []
+})
+watch(meetPlaces, list => { meetPlace.value = list.length === 1 ? 0 : null })
 // With a drop, only the drop's items go into this order; anything else stays in the cart.
 const dropRow = ref<any>(null)
 const dropProductIds = ref<Set<string> | null>(null)
@@ -350,6 +376,7 @@ async function placeOrder() {
   if (!buyerName.value.trim() || buyerPhone.value.trim().length < 6) return toast(t('marketplace.checkout.needNamePhone'))
   if (needsAddress(selectedDelivery.value) && shippingAddress.value.trim().length < 5) return toast(t('marketplace.errors.address_required'))
   if (!selectedPayment.value || !selectedDelivery.value) return
+  if (selectedDelivery.value === 'cod_meetup' && meetPlaces.value.length && meetPlace.value === null) return toast(t('marketplace.errors.meet_place_required'))
 
   submitting.value = true
   const store = currentStore.value
@@ -367,12 +394,16 @@ async function placeOrder() {
       pickupSlot: needsAddress(selectedDelivery.value) ? null : pickupSlot.value.trim(),
       note: note.value.trim(),
       dropId: dropRow.value ? dropId.value : null,
+      meetPlace: selectedDelivery.value === 'cod_meetup' && meetPlaces.value.length ? meetPlace.value : null,
     })
     ActivityLogService.log('store_order_submit', { order_id: orderId, payment_method: selectedPayment.value, delivery_method: selectedDelivery.value })
     // Only this store's items leave the cart; items from other stores stay for their own checkout.
     for (const i of items) removeItem(i.productId)
     await toast(t('marketplace.checkout.sent'), 'success')
-    router.replace({ path: '/store/my-orders', query: { order: orderId } })
+    // The order was posted into the chat with the seller: open it there.
+    const { data: placed } = await supabase.from('store_orders').select('conversation_id').eq('id', orderId).maybeSingle()
+    if ((placed as any)?.conversation_id) router.replace(`/store/chat/${(placed as any).conversation_id}`)
+    else router.replace({ path: '/store/my-orders', query: { order: orderId } })
   } catch (err) {
     ActivityLogService.log('store_checkout_failed', { error_message: (err as any)?.message })
     toast(marketplaceErrorMessage(err), 'danger')

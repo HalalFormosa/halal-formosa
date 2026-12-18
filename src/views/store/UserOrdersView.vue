@@ -27,6 +27,13 @@
           </ion-chip>
         </div>
 
+        <!-- What I bought: completed orders, items and money spent (like a running receipt). -->
+        <div v-if="!loading && spent.orders > 0" class="spent-card">
+          <div><span class="spent-value">{{ spent.orders }}</span><span class="spent-label">{{ $t('marketplace.receipt.ordersDone') }}</span></div>
+          <div><span class="spent-value">{{ spent.items }}</span><span class="spent-label">{{ $t('marketplace.receipt.itemsBought') }}</span></div>
+          <div><span class="spent-value">{{ $t('store.twd') }}{{ formatPrice(spent.total) }}</span><span class="spent-label">{{ $t('marketplace.receipt.totalSpent') }}</span></div>
+        </div>
+
         <div class="orders-list" v-if="!loading && filteredOrders.length > 0">
           <div v-for="order in filteredOrders" :key="order.id" :id="'order-' + order.id" class="order-card" @click="toggleExpand(order.id)">
             <div class="order-header">
@@ -149,6 +156,14 @@
                 </div>
 
                 <div class="order-actions">
+                  <ion-button v-if="order.status === 'delivered'" size="small" color="carrot" class="black-text" :disabled="busyId === order.id" @click="confirmReceived(order)">
+                    <ion-icon :icon="checkmarkCircleOutline" slot="start" />
+                    {{ $t('marketplace.chatOrder.received') }}
+                  </ion-button>
+                  <ion-button size="small" fill="outline" color="medium" @click="router.push('/store/receipt/' + order.id)">
+                    <ion-icon :icon="receiptOutline" slot="start" />
+                    {{ $t('marketplace.chatOrder.receipt') }}
+                  </ion-button>
                   <ion-button v-if="order.merchant_stores?.user_id" size="small" fill="outline" color="carrot" @click="messageSeller(order)">
                     <ion-icon :icon="chatbubbleOutline" slot="start" />
                     {{ $t('marketplace.orders.messageSeller') }}
@@ -209,7 +224,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useEcpayPayment } from '@/composables/useEcpayPayment'
 import { useStoreChat } from '@/composables/useStoreChat'
 import {
-  ORDER_SELECT, ECPAY_ENABLED, buyerCancelOrder, buyerMarkPaymentSent, getOrderPaymentDetails, marketplaceErrorMessage,
+  ORDER_SELECT, ECPAY_ENABLED, buyerCancelOrder, buyerConfirmReceived, buyerMarkPaymentSent, getOrderPaymentDetails, marketplaceErrorMessage,
   uploadPaymentProof, type PaymentDetails
 } from '@/services/MarketplaceService'
 
@@ -233,7 +248,7 @@ const bankLoading = reactive<Record<string, boolean>>({})
 const paidReference = reactive<Record<string, string>>({})
 const proofFile = reactive<Record<string, File | null>>({})
 
-const ACTIVE = ['pending', 'awaiting_seller', 'accepted', 'payment_sent', 'paid', 'ready', 'shipped']
+const ACTIVE = ['pending', 'awaiting_seller', 'accepted', 'payment_sent', 'paid', 'ready', 'shipped', 'delivered']
 const CLOSED = ['cancelled', 'rejected']
 
 const statusFilters = computed(() => [
@@ -250,7 +265,16 @@ const filteredOrders = computed(() => orders.value.filter(o => {
   return true
 }))
 
-const RANK: Record<string, number> = { pending: 0, awaiting_seller: 0, accepted: 1, payment_sent: 2, paid: 3, ready: 4, shipped: 4, completed: 5 }
+const RANK: Record<string, number> = { pending: 0, awaiting_seller: 0, accepted: 1, payment_sent: 2, paid: 3, ready: 4, shipped: 4, delivered: 4.5, completed: 5 }
+
+const spent = computed(() => {
+  const done = orders.value.filter(o => o.status === 'completed')
+  return {
+    orders: done.length,
+    items: done.reduce((n, o) => n + (o.store_order_items || []).reduce((m: number, i: any) => m + Number(i.quantity || 0), 0), 0),
+    total: done.reduce((n, o) => n + Number(o.total_amount || 0), 0),
+  }
+})
 
 function timelineFor(order: any) {
   const rank = RANK[order.status] ?? 0
@@ -272,6 +296,7 @@ function nextHint(order: any): string {
     case 'paid': return t('marketplace.orders.hintPaid')
     case 'ready': return t('marketplace.orders.hintReady')
     case 'shipped': return t('marketplace.orders.hintShipped')
+    case 'delivered': return t('marketplace.orders.hintDelivered')
     case 'rejected': return t('marketplace.orders.hintRejected')
     default: return ''
   }
@@ -290,7 +315,7 @@ function formatDate(d: string) {
 function statusColor(status: string) {
   const map: Record<string, string> = {
     pending: 'warning', awaiting_seller: 'warning', accepted: 'tertiary', payment_sent: 'warning', paid: 'success',
-    ready: 'success', shipped: 'tertiary', completed: 'medium', cancelled: 'danger', rejected: 'danger'
+    ready: 'success', shipped: 'tertiary', delivered: 'warning', completed: 'medium', cancelled: 'danger', rejected: 'danger'
   }
   return map[status] || 'medium'
 }
@@ -396,6 +421,28 @@ async function cancelOrder(order: any) {
     await buyerCancelOrder(order.id, data?.values?.reason)
     ActivityLogService.log('store_order_buyer_cancel', { order_id: order.id })
     toast(t('marketplace.orders.cancelled'))
+    await fetchOrders()
+  } catch (err) {
+    toast(marketplaceErrorMessage(err), 'danger')
+  } finally {
+    busyId.value = null
+  }
+}
+
+async function confirmReceived(order: any) {
+  const alert = await alertController.create({
+    header: t('marketplace.chatOrder.receivedTitle'),
+    message: t('marketplace.chatOrder.receivedBody'),
+    buttons: [{ text: t('common.cancel'), role: 'cancel' }, { text: t('marketplace.chatOrder.received'), role: 'confirm' }],
+  })
+  await alert.present()
+  const { role } = await alert.onDidDismiss()
+  if (role !== 'confirm') return
+  busyId.value = order.id
+  try {
+    await buyerConfirmReceived(order.id)
+    ActivityLogService.log('store_order_received', { order_id: order.id })
+    toast(t('marketplace.chatOrder.thanks'))
     await fetchOrders()
   } catch (err) {
     toast(marketplaceErrorMessage(err), 'danger')
@@ -798,4 +845,9 @@ onMounted(async () => {
 .proof-picker input { display: none; }
 .black-text { --color: #000; font-weight: 700; }
 .order-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.spent-card { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 16px 12px; padding: 12px; border-radius: 14px; background: var(--card-bg, var(--ion-card-background, #fff)); box-shadow: var(--card-shadow); border: 1px solid var(--card-border, transparent); text-align: center; }
+.spent-card > div { display: flex; flex-direction: column; gap: 2px; }
+.spent-value { font-weight: 800; font-size: 1rem; color: var(--ion-text-color); font-variant-numeric: tabular-nums; }
+.spent-label { font-size: 0.7rem; color: var(--ion-color-medium); }
+.black-text { --color: #000; font-weight: 700; }
 </style>

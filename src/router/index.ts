@@ -633,6 +633,18 @@ const routes: Array<RouteRecordRaw> = [
         meta: { requiresAuth: true, noAds: true }
     },
     {
+        path: '/merchant/store/sales',
+        name: 'MerchantSales',
+        component: () => import('@/views/store/MerchantSalesView.vue'),
+        meta: { requiresAuth: true, noAds: true }
+    },
+    {
+        path: '/store/receipt/:id',
+        name: 'OrderReceipt',
+        component: () => import('@/views/store/OrderReceiptView.vue'),
+        meta: { requiresAuth: true, noAds: true }
+    },
+    {
         path: '/merchant/register',
         name: 'MerchantRegistration',
         component: () => import('@/views/store/MerchantRegistrationView.vue'),
