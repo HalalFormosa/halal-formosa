@@ -283,6 +283,16 @@
       "notConfirmed": "Your email isn't confirmed yet.",
       "enterCode": "Enter the code"
     },
+    "mfa": {
+      "title": "Enter your sign-in code",
+      "message": "Your account uses two-factor sign-in. Open your authenticator app and enter the 6-digit code.",
+      "codeLabel": "6-digit code",
+      "verify": "Verify and continue",
+      "invalidCode": "That code didn't work. Check your authenticator app and try again.",
+      "failed": "We couldn't check the code. Check your connection and try again.",
+      "cancel": "Cancel and sign out",
+      "signOutFailed": "We couldn't sign you out. Please try again."
+    },
     "passwordRules": {
       "length": "At least {min} characters",
       "notCommon": "Not a common password (like 12345678)",

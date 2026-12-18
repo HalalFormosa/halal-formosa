@@ -232,7 +232,7 @@ let lastRecoveryAt = 0;
 
 supabase.auth.onAuthStateChange((event, session) => {
     // No supabase calls in here (auth-js holds its lock while notifying subscribers).
-    if (session?.refresh_token && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION')) {
+    if (session?.refresh_token && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION' || event === 'MFA_CHALLENGE_VERIFIED')) {
         sessionStorageAdapter
             .setItem(BACKUP_KEY, JSON.stringify({ access_token: session.access_token, refresh_token: session.refresh_token }))
             .catch(() => { /* best effort */ });

@@ -132,6 +132,7 @@ export default defineComponent({
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { ensureMfa } from '@/composables/useMfaGate';
 import { useRouter } from 'vue-router';
 import { supabase } from '@/plugins/supabaseClient';
 import { useI18n } from 'vue-i18n'
@@ -190,6 +191,13 @@ async function handleUpdatePassword() {
 
     if (authError) {
       errorMsg.value = 'Incorrect current password.';
+      loading.value = false;
+      return;
+    }
+
+    // The check above started a new session, and Supabase only lets a 2FA account change its
+    // password once that session has its code too.
+    if (!(await ensureMfa())) {
       loading.value = false;
       return;
     }
