@@ -69,6 +69,12 @@
               <span>{{ nextHint(order) }}</span>
             </div>
 
+            <!-- Finished orders: the receipt is one tap away, no need to expand -->
+            <ion-button v-if="order.status === 'completed'" size="small" expand="block" fill="outline" color="carrot" class="receipt-btn" @click.stop="router.push('/store/receipt/' + order.id)">
+              <ion-icon :icon="receiptOutline" slot="start" />
+              {{ $t('marketplace.chatOrder.viewReceipt') }}
+            </ion-button>
+
             <transition name="slide-down">
               <div v-if="expandedId === order.id" class="order-details" @click.stop>
                 <div class="items-section">
@@ -160,7 +166,7 @@
                     <ion-icon :icon="checkmarkCircleOutline" slot="start" />
                     {{ $t('marketplace.chatOrder.received') }}
                   </ion-button>
-                  <ion-button size="small" fill="outline" color="medium" @click="router.push('/store/receipt/' + order.id)">
+                  <ion-button v-if="order.status !== 'completed'" size="small" fill="outline" color="medium" @click="router.push('/store/receipt/' + order.id)">
                     <ion-icon :icon="receiptOutline" slot="start" />
                     {{ $t('marketplace.chatOrder.receipt') }}
                   </ion-button>
@@ -443,6 +449,7 @@ async function confirmReceived(order: any) {
     await buyerConfirmReceived(order.id)
     ActivityLogService.log('store_order_received', { order_id: order.id })
     toast(t('marketplace.chatOrder.thanks'))
+    router.push('/store/receipt/' + order.id)
     await fetchOrders()
   } catch (err) {
     toast(marketplaceErrorMessage(err), 'danger')
@@ -828,6 +835,7 @@ onMounted(async () => {
   background: rgba(var(--ion-color-carrot-rgb), 0.08); font-size: 0.8rem; color: var(--ion-text-color);
 }
 .next-hint ion-icon { font-size: 16px; flex-shrink: 0; color: var(--ion-color-carrot); margin-top: 1px; }
+.receipt-btn { margin: 12px 0 0; }
 .bank-box { margin: 10px 0; padding: 12px; border-radius: 12px; border: 1px solid var(--card-border); background: var(--ion-background-color); }
 .bank-box h4 { margin: 0 0 8px; font-size: 0.9rem; font-weight: 700; color: var(--ion-text-color); }
 .bank-line { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; padding: 3px 0; color: var(--ion-color-medium); }

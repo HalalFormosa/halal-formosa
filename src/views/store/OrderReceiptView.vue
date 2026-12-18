@@ -69,9 +69,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { IonPage, IonHeader, IonContent, IonSpinner, IonButton, alertController, toastController } from '@ionic/vue'
+import { IonPage, IonHeader, IonContent, IonSpinner, IonButton, alertController, toastController, onIonViewWillEnter } from '@ionic/vue'
 import { useI18n } from 'vue-i18n'
 import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
@@ -96,7 +96,7 @@ function formatDateTime(d: string) {
 }
 
 async function load() {
-  loading.value = true
+  loading.value = !order.value
   const { data } = await supabase.from('store_orders').select(ORDER_SELECT).eq('id', route.params.id as string).maybeSingle()
   order.value = data
   loading.value = false
@@ -123,7 +123,8 @@ async function confirmReceived() {
   }
 }
 
-onMounted(load)
+// Every visit, not just the first: Ionic keeps the page, and the order may have moved on since.
+onIonViewWillEnter(load)
 </script>
 
 <style scoped>

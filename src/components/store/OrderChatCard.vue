@@ -39,7 +39,11 @@
     <div v-else-if="!isSeller && order?.status === 'delivered'" class="card-actions">
       <ion-button size="small" color="carrot" class="black-text" :disabled="busy" @click="received">{{ $t('marketplace.chatOrder.received') }}</ion-button>
     </div>
-    <ion-button v-if="order" size="small" fill="clear" color="medium" class="details-btn" @click="openDetails">
+    <ion-button v-if="!isSeller && order?.status === 'completed'" size="small" expand="block" fill="outline" color="carrot" @click="openDetails">
+      <ion-icon :icon="receiptOutline" slot="start" />
+      {{ $t('marketplace.chatOrder.viewReceipt') }}
+    </ion-button>
+    <ion-button v-else-if="order" size="small" fill="clear" color="medium" class="details-btn" @click="openDetails">
       {{ isSeller ? $t('marketplace.chatOrder.manage') : $t('marketplace.chatOrder.receipt') }}
     </ion-button>
   </div>
@@ -67,6 +71,10 @@
     <span>{{ msg.message }}</span>
     <ion-button v-if="!isSeller && p.status === 'delivered' && order?.status === 'delivered'" size="small" color="carrot" class="black-text" :disabled="busy" @click="received">
       {{ $t('marketplace.chatOrder.received') }}
+    </ion-button>
+    <ion-button v-if="!isSeller && p.status === 'completed' && order" size="small" fill="outline" color="carrot" @click="openDetails">
+      <ion-icon :icon="receiptOutline" slot="start" />
+      {{ $t('marketplace.chatOrder.viewReceipt') }}
     </ion-button>
   </div>
 </template>
@@ -117,8 +125,10 @@ async function run(fn: () => Promise<unknown>, done: string) {
     await fn()
     toast(done)
     emit('changed')
+    return true
   } catch (err) {
     toast(marketplaceErrorMessage(err), 'danger')
+    return false
   } finally {
     busy.value = false
   }
@@ -145,15 +155,20 @@ function handOver() {
 
 async function received() {
   if (!props.order) return
+  const orderId = props.order.id
   const alert = await alertController.create({
     header: t('marketplace.chatOrder.receivedTitle'),
     message: t('marketplace.chatOrder.receivedBody'),
     buttons: [
       { text: t('common.cancel'), role: 'cancel' },
-      { text: t('marketplace.chatOrder.received'), handler: () => { run(() => buyerConfirmReceived(props.order!.id), t('marketplace.chatOrder.thanks')) } },
+      { text: t('marketplace.chatOrder.received'), role: 'confirm' },
     ],
   })
   await alert.present()
+  const { role } = await alert.onDidDismiss()
+  if (role !== 'confirm') return
+  // Finished: go straight to the receipt.
+  if (await run(() => buyerConfirmReceived(orderId), t('marketplace.chatOrder.thanks'))) router.push('/store/receipt/' + orderId)
 }
 
 function openMaps() {
