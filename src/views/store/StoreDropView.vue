@@ -43,7 +43,7 @@
           </div>
 
           <p v-if="isFull" class="full-note">{{ $t('marketplace.drop.fullNote') }}</p>
-          <p v-if="isOwnStore" class="full-note">{{ $t('marketplace.drop.ownStore') }}<template v-if="capacity?.max"> {{ $t('marketplace.sellerDrops.ordersUsed', { used: capacity.used, max: capacity.max }) }}</template></p>
+          <p v-if="isOwnStore" class="full-note">{{ $t('marketplace.drop.ownStore') }}</p>
 
           <p v-if="dropDescription" class="drop-desc">{{ dropDescription }}</p>
         </div>
@@ -145,8 +145,8 @@ import { useStoreCart } from '@/composables/useStoreCart'
 import { useStoreChat } from '@/composables/useStoreChat'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import {
-  DROP_SELECT, dropPhase, fillOrderTemplate, timeLeft, getDropItems, getDropCapacity, getStoreGroupInfo, requestStoreGroupJoin, marketplaceErrorMessage,
-  type DropCapacity, type DropItem, type StoreGroupInfo
+  DROP_SELECT, dropPhase, fillOrderTemplate, timeLeft, getDropItems, getStorePlanUsage, getStoreGroupInfo, requestStoreGroupJoin, marketplaceErrorMessage,
+  type DropItem, type StorePlanUsage, type StoreGroupInfo
 } from '@/services/MarketplaceService'
 import { reportMarketplaceItem } from '@/services/MarketplaceReport'
 
@@ -168,9 +168,10 @@ let timer: ReturnType<typeof setInterval> | null = null
 
 const phase = computed(() => (drop.value ? dropPhase(drop.value, now.value) : 'closed'))
 const modes = computed<string[]>(() => drop.value?.order_modes || [])
-const capacity = ref<DropCapacity | null>(null)
+// The store's monthly limit: once used up, no pre-order of it takes in-app orders.
+const plan = ref<StorePlanUsage | null>(null)
 const myId = ref<string | null>(null)
-const isFull = computed(() => phase.value === 'open' && modes.value.includes('in_app') && !!capacity.value?.full)
+const isFull = computed(() => phase.value === 'open' && modes.value.includes('in_app') && !!plan.value?.full)
 // Sellers can't order from themselves, so their own pre-order shows no order buttons.
 const isOwnStore = computed(() => !!myId.value && drop.value?.merchant_stores?.user_id === myId.value)
 const canOrderInApp = computed(() => phase.value === 'open' && modes.value.includes('in_app'))
@@ -290,14 +291,14 @@ async function load() {
   const { data } = await supabase.from('store_drops').select(DROP_SELECT).eq('id', dropId).maybeSingle()
   drop.value = data
   if (data) {
-    const [list, cap, auth, group] = await Promise.all([
+    const [list, usage, auth, group] = await Promise.all([
       getDropItems(dropId).catch(() => []),
-      getDropCapacity(dropId).catch(() => null),
+      getStorePlanUsage(data.store_id).catch(() => null),
       supabase.auth.getSession(),
       data.order_modes?.includes('group') ? getStoreGroupInfo(data.store_id).catch(() => null) : Promise.resolve(null),
     ])
     items.value = list
-    capacity.value = cap
+    plan.value = usage
     myId.value = auth.data.session?.user.id || null
     groupInfo.value = group
     ActivityLogService.log('store_drop_view', { drop_id: dropId })

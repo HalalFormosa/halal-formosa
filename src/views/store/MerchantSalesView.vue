@@ -33,6 +33,8 @@
             <div class="tile"><span class="tile-label">{{ $t('marketplace.sales.buyers') }}</span><span class="tile-value">{{ sales.buyers }}</span></div>
           </div>
 
+          <SellerPlanUsage :usage="plan" />
+
           <div v-if="sales.open_orders || sales.waiting_received" class="notice" @click="router.push('/merchant/store/orders')">
             <ion-icon :icon="hourglassOutline" />
             <span>{{ $t('marketplace.sales.openNotice', { open: sales.open_orders, waiting: sales.waiting_received }) }}</span>
@@ -84,7 +86,8 @@ import {
 import { hourglassOutline } from 'ionicons/icons'
 import { useI18n } from 'vue-i18n'
 import AppHeader from '@/components/AppHeader.vue'
-import { getManagedStores, getStoreSales, marketplaceErrorMessage, type StoreSales } from '@/services/MarketplaceService'
+import SellerPlanUsage from '@/components/store/SellerPlanUsage.vue'
+import { getManagedStores, getStoreSales, getStorePlanUsage, marketplaceErrorMessage, type StorePlanUsage, type StoreSales } from '@/services/MarketplaceService'
 
 const { locale } = useI18n()
 const router = useRouter()
@@ -92,6 +95,7 @@ const stores = ref<any[]>([])
 const storeId = ref<string | null>(null)
 const days = ref(30)
 const sales = ref<StoreSales | null>(null)
+const plan = ref<StorePlanUsage | null>(null)
 const loading = ref(true)
 
 function localized(zh?: string | null, en?: string | null) {
@@ -110,7 +114,12 @@ async function load() {
   if (!storeId.value) return
   loading.value = true
   try {
-    sales.value = await getStoreSales(storeId.value, days.value)
+    const [s, u] = await Promise.all([
+      getStoreSales(storeId.value, days.value),
+      getStorePlanUsage(storeId.value).catch(() => null),
+    ])
+    sales.value = s
+    plan.value = u
   } catch (err) {
     const el = await toastController.create({ message: marketplaceErrorMessage(err), duration: 2500, color: 'danger' })
     el.present()

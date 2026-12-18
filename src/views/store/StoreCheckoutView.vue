@@ -197,10 +197,11 @@
 
     <ion-footer v-if="currentStore">
       <ion-toolbar class="checkout-footer">
+        <p v-if="planNote" class="store-full">{{ planNote }}</p>
         <ion-button
           expand="block" color="carrot" class="place-order-btn"
           @click="placeOrder"
-          :disabled="isUnderConstruction || submitting || currentItems.length === 0 || !selectedPayment || !selectedDelivery"
+          :disabled="isUnderConstruction || !!planNote || submitting || currentItems.length === 0 || !selectedPayment || !selectedDelivery"
         >
           <ion-spinner v-if="submitting" name="crescent" slot="start" />
           {{ isUnderConstruction ? $t('store.purchasesDisabled') : (submitting ? $t('store.saving') : $t('marketplace.checkout.sendOrder')) }}
@@ -229,7 +230,7 @@ import { ActivityLogService } from '@/services/ActivityLogService'
 import { MERCHANT_STORE_PUBLIC_COLUMNS } from '@/utils/merchantStore'
 import {
   DIRECT_DELIVERY_METHODS, DIRECT_PAYMENT_METHODS, type CodPlace, deliveryFee, needsAddress, placeMarketplaceOrder,
-  marketplaceErrorMessage, getDropItems, timeLeft, type DirectDeliveryMethod, type PaymentMethod
+  marketplaceErrorMessage, getDropItems, getStorePlanUsage, type StorePlanUsage, timeLeft, type DirectDeliveryMethod, type PaymentMethod
 } from '@/services/MarketplaceService'
 import { useI18n } from 'vue-i18n'
 
@@ -309,6 +310,21 @@ const paymentOptions = computed(() => [
 const deliveryOptions = computed(() => {
   const opts: string[] = Array.isArray(currentStore.value?.delivery_options) ? currentStore.value.delivery_options : []
   return DIRECT_DELIVERY_METHODS.filter(m => opts.includes(m)).map(key => ({ key, icon: DELIVERY_ICONS[key], fee: deliveryFee(currentStore.value, key) }))
+})
+
+// The store's monthly limit: say so before the buyer fills in the form, not after sending.
+const plan = ref<StorePlanUsage | null>(null)
+async function loadPlan() {
+  const id = currentStore.value?.id
+  const usage = id ? await getStorePlanUsage(id).catch(() => null) : null
+  if (currentStore.value?.id === id) plan.value = usage
+}
+watch(() => currentStore.value?.id, () => { plan.value = null; loadPlan() }, { immediate: true })
+const planNote = computed(() => {
+  if (!plan.value) return ''
+  if (plan.value.full) return t('marketplace.errors.monthly_limit')
+  const count = currentItems.value.reduce((n, i) => n + i.quantity, 0)
+  return count > plan.value.items_left ? t('marketplace.plan.itemsLeft', { n: plan.value.items_left }, plan.value.items_left) : ''
 })
 
 watch(currentStore, store => {
@@ -409,6 +425,7 @@ async function placeOrder() {
     toast(marketplaceErrorMessage(err), 'danger')
     // Prices or stock may have changed on the server: reload what we show.
     loadStores()
+    loadPlan()
   } finally {
     submitting.value = false
   }
@@ -416,6 +433,7 @@ async function placeOrder() {
 </script>
 
 <style scoped>
+.store-full { margin: 0 0 8px; text-align: center; font-size: 0.85rem; color: var(--ion-text-color); }
 .checkout-wrapper {
   padding: 16px;
   display: flex;

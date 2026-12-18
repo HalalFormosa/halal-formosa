@@ -15,11 +15,7 @@
           </ion-button>
         </div>
 
-        <div v-if="capacity?.max && form.order_modes.includes('in_app')" class="card">
-          <div class="cap-row"><span>{{ $t('marketplace.sellerDrops.ordersUsed', { used: capacity.used, max: capacity.max }) }}</span></div>
-          <ion-progress-bar :value="Math.min(1, (capacity.used || 0) / capacity.max)" :color="capacity.full ? 'danger' : 'carrot'" />
-          <p class="hint">{{ capacity.full ? $t('marketplace.sellerDrops.fullHint') : $t('marketplace.sellerDrops.ordersUsedHint') }}</p>
-        </div>
+        <SellerPlanUsage :usage="plan" />
 
         <div v-if="stores.length > 1" class="card">
           <label class="lbl">{{ $t('marketplace.sellerDrops.store') }}</label>
@@ -129,17 +125,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  IonPage, IonHeader, IonContent, IonButton, IonIcon, IonSpinner, IonInput, IonTextarea, IonCheckbox, IonSelect, IonSelectOption, IonProgressBar,
+  IonPage, IonHeader, IonContent, IonButton, IonIcon, IonSpinner, IonInput, IonTextarea, IonCheckbox, IonSelect, IonSelectOption,
   toastController, alertController
 } from '@ionic/vue'
 import { addOutline, imagesOutline } from 'ionicons/icons'
 import { useI18n } from 'vue-i18n'
 import AppHeader from '@/components/AppHeader.vue'
+import SellerPlanUsage from '@/components/store/SellerPlanUsage.vue'
 import { supabase } from '@/plugins/supabaseClient'
-import { DROP_ORDER_MODES, DEFAULT_ORDER_TEMPLATE, dropPhase, getDropCapacity, getManagedStores, marketplaceErrorMessage, uploadStoreImage, type DropCapacity } from '@/services/MarketplaceService'
+import { DROP_ORDER_MODES, DEFAULT_ORDER_TEMPLATE, dropPhase, getManagedStores, getStorePlanUsage, marketplaceErrorMessage, uploadStoreImage, type StorePlanUsage } from '@/services/MarketplaceService'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -152,7 +149,7 @@ const saving = ref(false)
 const uploading = ref(false)
 const stores = ref<any[]>([])
 const products = ref<any[]>([])
-const capacity = ref<DropCapacity | null>(null)
+const plan = ref<StorePlanUsage | null>(null)
 const picked = reactive<Record<string, { quota: number | null } | undefined>>({})
 
 const form = reactive({
@@ -165,6 +162,12 @@ const form = reactive({
   form_url: '',
   order_template: '',
   status: 'draft',
+})
+
+// Limits are per store, so they follow the chosen one.
+watch(() => form.store_id, async id => {
+  const usage = id ? await getStorePlanUsage(id).catch(() => null) : null
+  if (form.store_id === id) plan.value = usage
 })
 
 const phase = computed(() => (form.opens_at && form.closes_at ? dropPhase({ status: form.status, opens_at: fromLocal(form.opens_at)!, closes_at: fromLocal(form.closes_at)! }) : 'draft'))
@@ -304,12 +307,10 @@ onMounted(async () => {
     form.opens_at = toLocal(start.toISOString())
     form.closes_at = toLocal(end.toISOString())
   } else {
-    const [{ data: d }, { data: items }, cap] = await Promise.all([
+    const [{ data: d }, { data: items }] = await Promise.all([
       supabase.from('store_drops').select('*').eq('id', dropId!).maybeSingle(),
       supabase.from('store_drop_items').select('product_id, quota, sort').eq('drop_id', dropId!),
-      getDropCapacity(dropId!).catch(() => null),
     ])
-    capacity.value = cap
     if (d) {
       Object.assign(form, {
         store_id: d.store_id, title: d.title || '', title_zh: d.title_zh || '', description: d.description || '', description_zh: d.description_zh || '',
@@ -330,7 +331,6 @@ onMounted(async () => {
 .edit-wrapper { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .card { padding: 14px 16px; border-radius: 16px; background: var(--card-bg, var(--ion-card-background, #fff)); box-shadow: var(--card-shadow); border: 1px solid var(--card-border, transparent); display: flex; flex-direction: column; }
 .lbl { font-size: 0.72rem; font-weight: 700; color: var(--ion-color-carrot); text-transform: uppercase; margin-top: 10px; }
-.cap-row { font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; color: var(--ion-text-color); }
 .lbl:first-child { margin-top: 0; }
 .hint { font-size: 0.78rem; color: var(--ion-color-medium); margin: 4px 0; }
 .dt { margin-top: 4px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--card-border, rgba(0, 0, 0, 0.12)); background: transparent; color: var(--ion-text-color); font: inherit; font-size: 0.95rem; }

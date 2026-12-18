@@ -300,20 +300,21 @@ export async function getDropItems(dropId: string): Promise<DropItem[]> {
   return (await rpc<DropItem[]>('get_drop_items', { p_drop_id: dropId })) || []
 }
 
-/** Order limit of a pre-order. Buyers only get `full`; the store's managers also get the numbers. */
-export interface DropCapacity {
+/** Free plan of a store this month. `numbers` is only sent to the store's managers. */
+export interface StorePlanUsage {
+  /** No more in-app orders this month. */
   full: boolean
-  can_manage: boolean
-  used?: number
-  max?: number
+  items_left: number
+  numbers?: {
+    sales: number; max_sales: number
+    items: number; max_items: number
+    drops: number; max_drops: number
+    max_open_drops: number
+  }
 }
 
-export function getDropCapacity(dropId: string) {
-  return rpc<DropCapacity | null>('get_drop_capacity', { p_drop_id: dropId })
-}
-
-export function getStorePreorderLimits(storeId: string) {
-  return rpc<{ max_orders: number; max_open_drops: number }>('get_store_preorder_limits', { p_store_id: storeId })
+export function getStorePlanUsage(storeId: string) {
+  return rpc<StorePlanUsage | null>('get_store_plan_usage', { p_store_id: storeId })
 }
 
 /** 'upcoming' | 'open' | 'closed' | 'draft' | 'cancelled' for a drop row. */
