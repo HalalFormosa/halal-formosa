@@ -24,6 +24,14 @@
 ### Marketplace
 - **Pay the seller directly.** Orders are placed in chat, with meeting places and receipts. Sellers can run pre-order drops and post Reels.
 - **Free plan limits** per month, with a usage card for sellers and a Received step and receipt for buyers.
+- **Full-screen Reels.** One post per swipe, with the price and order button always on screen, plus Share and Report.
+- **New order alerts.** The seller gets a push notification for each new order, so they can accept it.
+- **Share links** for products, stores and pre-orders, which open in the app.
+- **One simple top row** for Reels and Marketplace: search, the switch, cart and profile. The title row is gone, and chats are now in your profile.
+- **More to browse** on a product page: "From the same shop" and "You may also like".
+- **Easier pre-ordering.** One item is already selected, so the order button works straight away.
+- **Meet-up map links.** Sellers can add a Google Maps link to each fixed meeting place.
+- **Tidier look.** Flat category chips, a smaller sponsored card on product pages, and no theme button on store pages.
 
 ### Explore
 - **Navigation mode.** The second tap on locate-me tilts the map. Choose an arrow, car, motorcycle, bicycle or walking person. A GPS fix every second, heading that follows your movement, and a calmer, clearer screen.
@@ -46,6 +54,7 @@
 ### Everyday
 - **One product push a day** (20:30 Taipei) replaces several, so you are no longer buzzed for every new product.
 - **A thinner floating tab bar.**
+- **Matching headers.** Browse and the Store use the same round buttons and switch.
 - **Widgets** show the action name under every icon at every size.
 - **Missions.** The daily bonus needs any five of the six everyday missions. The Scan Barcode mission opens the barcode scanner, and Review a Location opens Explore. A busy day no longer hides a later barcode scan.
 - **Sign-in.** Accounts with 2FA enter their code in the app. "Signing you in" shows while a sign-in finishes.
