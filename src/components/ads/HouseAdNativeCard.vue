@@ -174,7 +174,7 @@
   <!-- TRIP MODE — mirrors TripListView's .trip-card-v2 layout. -->
   <div
       v-else-if="item && mode === 'trip'"
-      :class="['trip-card-v2', 'tier-card-' + item.tier]"
+      :class="['trip-card-v2', 'tier-card-' + item.tier, { 'is-compact': compact }]"
       @click="onOpen"
   >
     <div :class="['trip-cover-wrap', { 'trip-cover-wrap--logo': item.kind === 'partner' }]">
@@ -196,6 +196,13 @@
     </div>
 
     <div class="trip-card-body">
+      <div v-if="compact" class="tier-header">
+        <span :class="['house-ad-native-store-badge', 'is-inline', item.tier]">{{ item.tier.toUpperCase() }}</span>
+        <span class="house-ad-native-sponsored">
+          <ion-icon :icon="starOutline" />
+          {{ $t('home.sponsored') }}
+        </span>
+      </div>
       <h3 class="trip-card-title">{{ item.title }}</h3>
       <div class="trip-card-provider-row">
         <span class="trip-card-provider house-ad-native-provider">
@@ -287,6 +294,9 @@ const props = defineProps<{
   // Restricts the rotation to only these tiers, e.g. Place Details wants
   // gold-tier sponsors only, never silver/bronze.
   onlyTiers?: HouseAdTier[]
+  // Trip mode only: a short side-by-side card (square photo, text beside it) for pages where the tall
+  // cover card takes too much room, e.g. a store product page.
+  compact?: boolean
 }>()
 
 const router = useRouter()
@@ -643,6 +653,19 @@ function onVisibilityChange() {
   align-items: center;
   gap: 8px;
 }
+
+/* Compact trip card: photo on the left, text on the right. The tier and Sponsored labels move into the
+   text column, since they would cover most of a small photo. */
+.trip-card-v2.is-compact { display: flex; align-items: stretch; min-height: 112px; }
+.trip-card-v2.is-compact .trip-cover-wrap { width: 112px; height: auto; flex-shrink: 0; border-radius: 0; }
+.trip-card-v2.is-compact .trip-cover { position: absolute; inset: 0; }
+.trip-card-v2.is-compact .trip-cover-wrap--logo .trip-cover { padding: 10px; }
+.trip-card-v2.is-compact .trip-tier-badge,
+.trip-card-v2.is-compact .house-ad-native-sponsored--overlay,
+.trip-card-v2.is-compact .trip-cover-gradient { display: none; }
+.trip-card-v2.is-compact .trip-card-body { flex: 1; min-width: 0; justify-content: center; padding: 12px 14px; gap: 6px; }
+.trip-card-v2.is-compact .trip-card-title { font-size: 0.95rem; }
+.house-ad-native-store-badge.is-inline { position: static; box-shadow: none; }
 
 .store-product-card {
   position: relative;

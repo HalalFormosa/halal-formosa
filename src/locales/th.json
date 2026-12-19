@@ -1547,6 +1547,7 @@
     "loadingMore": "กำลังโหลดผลิตภัณฑ์เพิ่มเติม...",
     "showingResults": "กำลังแสดง {count}ของผลิตภัณฑ์ {total}",
     "cart": "รถเข็น",
+    "chats": "แชท",
     "cartEmpty": "รถเข็นของคุณว่างเปล่า",
     "cartTotal": "ทั้งหมด",
     "checkout": "ชำระเงิน",

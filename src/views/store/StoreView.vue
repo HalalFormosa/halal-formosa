@@ -9,14 +9,15 @@
            native cards (see HouseAdNativeCard below). -->
       <HouseAdCard v-if="!isDonor && (!isNative || failedAdSpaceId === 'ad-space-store')" variant="banner" exclude-kind="product" />
 
-      <app-header :title="$t('store.title')" :icon="bagHandleOutline" :showProfile="true" />
+      <!-- Reels drops the title row to give the posts the room; the profile button moves beside the switch. -->
+      <app-header v-if="storeMode !== 'reels'" :title="$t('store.title')" :icon="bagHandleOutline" :showProfile="true" />
     </ion-header>
 
-    <ion-content>
+    <ion-content ref="contentRef" :scroll-y="storeMode !== 'reels'">
       <!-- ion-refresher must be a direct child of ion-content — nested
            inside the wrapper divs below, it never rendered its pulling
            icon/text even though the refresh itself still fired. -->
-      <ion-refresher slot="fixed" @ionRefresh="doRefresh($event)">
+      <ion-refresher slot="fixed" :disabled="storeMode === 'reels' && !reelsAtTop" @ionRefresh="doRefresh($event)">
         <ion-refresher-content
             :pulling-icon="chevronDownCircleOutline"
             :pullingText="$t('search.pullToRefresh')"
@@ -26,7 +27,7 @@
 
       <!-- Search bar + chats/cart float over the content instead of sitting
            in their own ion-toolbar — matches Product/Trip's pattern. -->
-      <div class="header-main-actions" slot="fixed">
+      <div :class="['header-main-actions', { 'in-reels': storeMode === 'reels', 'no-ads': isDonor }]" slot="fixed">
         <!-- Same row as Search: search button, Reels | Marketplace switch, then chats and cart. Tapping search opens the bar over the switch. -->
         <ion-button v-if="!storeSearchOpen" fill="clear" class="classic-action-btn" data-tour="store-search" :aria-label="$t('store.searchPlaceholder')" @click="openStoreSearch">
           <ion-icon :icon="searchOutline" />
@@ -51,7 +52,8 @@
           </button>
         </div>
 
-        <div class="right-actions-group" data-tour="store-actions">
+        <!-- On Reels, chats and cart live in the profile page; a dot on the profile button says something is there. -->
+        <div v-if="storeMode !== 'reels'" class="right-actions-group" data-tour="store-actions">
           <ion-button @click="openChats" class="classic-action-btn">
             <ion-icon :icon="chatbubblesOutline" />
             <ion-badge v-if="totalUnreadCount > 0" color="danger" class="header-badge">{{ totalUnreadCount }}</ion-badge>
@@ -61,9 +63,11 @@
             <ion-badge v-if="cartCount > 0" color="danger" class="header-badge">{{ cartCount }}</ion-badge>
           </ion-button>
         </div>
+
+        <rail-profile-button v-if="storeMode === 'reels' && !storeSearchOpen" :dot="totalUnreadCount > 0 || cartCount > 0" />
       </div>
 
-      <div class="store-view-wrapper" style="position: relative; min-height: 100%;">
+      <div :class="['store-view-wrapper', { 'in-reels': storeMode === 'reels', 'no-ads': isDonor }]" style="position: relative; min-height: 100%;">
         <div class="store-container">
           <!-- Test Phase Disclaimer Banner -->
           <div v-if="isUnderConstruction" class="test-phase-banner" style="margin-bottom: 0;" data-tour="store-testing">
@@ -71,7 +75,7 @@
             <span>{{ $t('store.testPhaseDisclaimer') }}</span>
           </div>
 
-          <MarketplaceReels v-if="storeMode === 'reels'" ref="reelsRef" @browse="setStoreMode('marketplace')" />
+          <MarketplaceReels v-if="storeMode === 'reels'" ref="reelsRef" @browse="setStoreMode('marketplace')" @at-top="reelsAtTop = $event" />
 
           <template v-if="storeMode === 'marketplace'">
           <!-- Promo Banners -->
@@ -348,7 +352,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, onBeforeUnmount, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
   IonPage, IonHeader, IonContent, IonToolbar, IonButtons, IonButton, IonIcon,
@@ -372,6 +376,7 @@ import {
   warningOutline, chevronDownCircleOutline
 } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
+import RailProfileButton from '@/components/discover/RailProfileButton.vue'
 import MarketplaceReels from '@/components/store/MarketplaceReels.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { notifyFetchError } from '@/utils/offlineFeedback'
@@ -384,6 +389,7 @@ import { useRecaptcha } from '@/composables/useRecaptcha'
 
 const { t, locale } = useI18n()
 const router = useRouter()
+const route = useRoute()
 const { items: cartItems, cartCount, cartTotal, updateQty } = useStoreCart()
 const { totalUnreadCount, initGlobalUnreadSubscription } = useStoreChat()
 const { execute: executeRecaptcha, isCaptchaEnabled } = useRecaptcha()
@@ -394,6 +400,7 @@ const houseAdAtTop = useHouseAdAtTop('ad-space-store', isDonor)
 
 onIonViewDidEnter(() => {
   scheduleBannerUpdate()
+  reelsRef.value?.fitHeight()
 })
 
 const isUnderConstruction = computed(() => import.meta.env.VITE_STORE_UNDER_CONSTRUCTION === 'true')
@@ -402,6 +409,9 @@ const isUnderConstruction = computed(() => import.meta.env.VITE_STORE_UNDER_CONS
 const STORE_MODE_KEY = 'hf_store_mode'
 const storeMode = ref<'reels' | 'marketplace'>(localStorage.getItem(STORE_MODE_KEY) === 'reels' ? 'reels' : 'marketplace')
 const reelsRef = ref<InstanceType<typeof MarketplaceReels> | null>(null)
+const contentRef = ref<any>(null)
+// Reels scrolls inside itself, so pull-to-refresh is only allowed while it shows the first post.
+const reelsAtTop = ref(true)
 // Search sits behind a button, like Search's Discover | Browse row; searching always shows the Marketplace.
 const storeSearchOpen = ref(false)
 const openStoreSearch = async () => {
@@ -413,6 +423,8 @@ const openStoreSearch = async () => {
 function setStoreMode(mode: 'reels' | 'marketplace') {
   if (storeMode.value === mode) return
   storeMode.value = mode
+  reelsAtTop.value = true
+  if (mode === 'reels') contentRef.value?.$el?.scrollToTop?.(0)
   localStorage.setItem(STORE_MODE_KEY, mode)
   ActivityLogService.log('store_mode_switch', { mode })
 }
@@ -507,6 +519,13 @@ function openCart() {
   cartOpen.value = true
   ActivityLogService.log('store_cart_open')
 }
+
+// The profile page opens the cart through /store?cart=1.
+watch(() => [route.path, route.query.cart], ([path, cart]) => {
+  if (path !== '/store' || !cart) return
+  openCart()
+  router.replace('/store')
+}, { immediate: true })
 
 function openChats() {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
@@ -1547,4 +1566,14 @@ onBeforeUnmount(() => {
 .store-mode-switch button { flex: 1; min-width: 0; border: 0; border-radius: 18px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .store-mode-switch button.active { background: var(--ion-color-carrot); color: #000; font-weight: 700; }
 .ion-palette-dark .store-mode-switch { border-color: rgba(255, 255, 255, 0.08); }
+
+/* Reels has no title row: one tighter row holds search, the switch, chats, cart and profile. */
+.header-main-actions.in-reels { left: 12px; right: 12px; gap: 6px; align-items: center; }
+.header-main-actions.in-reels .classic-action-btn { width: 40px !important; min-width: 40px !important; height: 40px !important; min-height: 40px !important; --border-radius: 50% !important; border-radius: 50%; }
+/* Each tab takes its label's width, so the longer "Marketplace" never wraps. */
+.header-main-actions.in-reels .store-mode-switch button { flex: 1 1 auto; padding: 0 6px; font-size: 13px; white-space: nowrap; }
+.header-main-actions.in-reels .rail-profile { flex-shrink: 0; width: 40px; height: 40px; margin: 0; border-width: 1.5px; border-color: var(--ion-color-carrot); }
+/* With no banner above, keep the row clear of the status bar. */
+.header-main-actions.in-reels.no-ads { top: calc(10px + env(safe-area-inset-top, 0px)); }
+.store-view-wrapper.in-reels.no-ads { padding-top: calc(78px + env(safe-area-inset-top, 0px)); }
 </style>

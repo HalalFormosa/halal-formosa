@@ -2692,6 +2692,7 @@
     "loadingMore": "Loading more products...",
     "showingResults": "Showing {count} of {total} products",
     "cart": "Cart",
+    "chats": "Chats",
     "cartEmpty": "Your cart is empty",
     "cartTotal": "Total",
     "checkout": "Checkout",

@@ -7,6 +7,9 @@
         </ion-buttons>
         <ion-title>{{ store?.name || $t('store.title') }}</ion-title>
         <ion-buttons slot="end">
+          <ion-button :disabled="!store" :aria-label="$t('search.details.share')" @click="shareStoreLink">
+            <ion-icon :icon="shareOutline" />
+          </ion-button>
           <ion-button @click="toggleDarkPalette(!isDark)">
             <ion-icon :icon="isDark ? sunnyOutline : moonOutline" />
           </ion-button>
@@ -248,8 +251,9 @@ import {
 import {
   chatbubbleOutline, checkmarkCircleOutline, imageOutline, bagHandleOutline,
   settingsOutline, chevronDownOutline, checkmarkOutline, filterOutline,
-  closeOutline, moonOutline, sunnyOutline
+  closeOutline, moonOutline, sunnyOutline, shareOutline
 } from 'ionicons/icons'
+import { shareStore } from '@/utils/shareStoreLink'
 import { supabase } from '@/plugins/supabaseClient'
 import { MERCHANT_STORE_PUBLIC_COLUMNS } from '@/utils/merchantStore'
 import { useI18n } from 'vue-i18n'
@@ -328,6 +332,18 @@ const isOwner = computed(() => {
   if (!store.value || !currentUserId.value) return false
   return store.value.user_id === currentUserId.value
 })
+
+async function shareStoreLink() {
+  const s = store.value
+  if (!s) return
+  await shareStore({
+    id: s.id,
+    title: localized(s.name_zh, s.name) || s.name,
+    detail: localized(s.description_zh, s.description).slice(0, 120) || undefined,
+    photoUrl: s.logo_url ?? null,
+    dialogTitle: t('search.details.share'),
+  })
+}
 
 function localized(zh: string | null | undefined, en: string | null | undefined): string {
   if (locale.value === 'zh') return zh || en || ''

@@ -2,7 +2,7 @@
   <button type="button" class="rail-profile" :aria-label="t('profile.title')" @click.stop="goProfile">
     <img v-if="pic && !failed" :src="pic" alt="" class="rail-profile-img" @error="failed = true" />
     <ion-icon v-else :icon="personCircle" class="rail-profile-ph" aria-hidden="true" />
-    <span v-if="unread > 0" class="rail-profile-dot" aria-hidden="true"></span>
+    <span v-if="unread > 0 || dot" class="rail-profile-dot" aria-hidden="true"></span>
   </button>
 </template>
 
@@ -33,6 +33,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useNotifications } from '@/composables/useNotifications'
 
+defineProps<{ /** Something else is waiting inside the profile page. */ dot?: boolean }>()
 const { t } = useI18n()
 const router = useRouter()
 const { totalUnreadCount } = useNotifications()

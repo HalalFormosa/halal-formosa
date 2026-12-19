@@ -2212,6 +2212,7 @@
     "loadingMore": "正在加载更多产品...",
     "showingResults": "显示{count}个产品，共{total}个产品",
     "cart": "大车",
+    "chats": "聊天",
     "cartEmpty": "您的购物车是空的",
     "cartTotal": "全部的",
     "checkout": "查看",

@@ -1547,6 +1547,7 @@
     "loadingMore": "さらに製品を読み込んでいます...",
     "showingResults": "{count}商品の{total}を表示しています",
     "cart": "カート",
+    "chats": "チャット",
     "cartEmpty": "カートは空です",
     "cartTotal": "合計",
     "checkout": "チェックアウト",

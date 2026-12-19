@@ -491,6 +491,26 @@
           </ion-list>
         </ion-card>
 
+        <!-- Cart and chats. The cart is kept on the device, so guests see it too. -->
+        <ion-card class="menu-card">
+          <ion-list lines="none">
+            <ion-item button data-testid="profile-cart" @click="$router.push('/store?cart=1')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.cartOutline" />
+              </div>
+              <ion-label>{{ $t('store.cart') }}</ion-label>
+              <ion-badge v-if="cartCount > 0" slot="end" color="danger">{{ cartCount }}</ion-badge>
+            </ion-item>
+            <ion-item v-if="userEmail" button data-testid="profile-chats" @click="$router.push(isAdmin ? '/admin/store/chat-inbox' : '/store/chat-inbox')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.chatbubblesOutline" />
+              </div>
+              <ion-label>{{ $t('store.chats') }}</ion-label>
+              <ion-badge v-if="unreadChats > 0" slot="end" color="danger">{{ unreadChats }}</ion-badge>
+            </ion-item>
+          </ion-list>
+        </ion-card>
+
         <!-- Contributions Section -->
         <h3 class="menu-section-label" v-if="userEmail">{{ $t('profile.sections.contributions') }}</h3>
         <ion-card class="menu-card" v-if="userEmail">
@@ -1071,6 +1091,8 @@ import {
   alertController
 } from "@ionic/vue";
 import AppHeader from "@/components/AppHeader.vue";
+import { useStoreCart } from "@/composables/useStoreCart";
+import { useStoreChat } from "@/composables/useStoreChat";
 import ModalHeader from "@/components/ModalHeader.vue";
 import CosmeticBadge from "@/components/CosmeticBadge.vue";
 import { useBadgeCosmetics } from "@/composables/useBadgeCosmetics";
@@ -1098,6 +1120,7 @@ import {
   chevronDown,
   chevronUp,
   bagHandleOutline,
+  cartOutline,
   chatbubblesOutline,
   storefrontOutline,
   timeOutline,
@@ -1162,6 +1185,7 @@ const { notifyEvent } = useNotifier();
 
 // Icons for use in template
 const icons = {
+  cartOutline,
   calendarOutline, statsChartOutline,
   imagesOutline,
   eyeOutline,
@@ -1240,6 +1264,8 @@ const loadingAdmin = ref(false)      // admin-only data
 
 const user = ref<any | null>(null);
 const router = useRouter();
+const { cartCount } = useStoreCart();
+const { totalUnreadCount: unreadChats, initGlobalUnreadSubscription } = useStoreChat();
 
 const userBio = editBio;
 const userNationality = editNationality;
@@ -1693,6 +1719,7 @@ async function refreshAllData(userId: string) {
 onIonViewWillEnter(async () => {
   const { data } = await supabase.auth.getUser()
   if (!data?.user || !isMemberUser(data.user)) return // a guest sees the signed-out Profile
+  initGlobalUnreadSubscription()
   
   refreshAllData(data.user.id);
 })
