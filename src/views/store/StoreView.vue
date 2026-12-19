@@ -1581,7 +1581,10 @@ onBeforeUnmount(() => {
 .header-main-actions .store-mode-switch { background: rgba(255, 255, 255, 0.65); border: 1px solid var(--card-border); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .ion-palette-dark .header-main-actions .store-mode-switch { background: rgba(20, 20, 22, 0.65); }
 .header-main-actions .store-mode-switch button { border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
-.header-main-actions .rail-profile { width: 46px; height: 46px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+/* A photo filling the whole circle looks bigger than the icon buttons, so it sits inside the same see-through circle. */
+.header-main-actions .rail-profile { width: 46px; height: 46px; box-sizing: border-box; padding: 5px; border: 1px solid var(--card-border); background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+.ion-palette-dark .header-main-actions .rail-profile { background: rgba(20, 20, 22, 0.65); }
+.header-main-actions .rail-profile :deep(.rail-profile-ph) { font-size: 34px; color: var(--ion-color-dark); }
 .store-container .category-scroll { gap: 8px; margin: 0; padding: 4px 16px 8px; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
 .store-container .premium-cat-pill { flex-shrink: 0; gap: 6px; height: 34px; min-width: 0; padding: 0 14px; border: 1px solid var(--card-border); border-radius: 999px; background: var(--card-bg); box-shadow: var(--card-shadow); color: var(--ion-color-medium); }
 .store-container .premium-cat-pill::before, .store-container .premium-cat-pill::after { display: none; }

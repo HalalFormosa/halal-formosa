@@ -90,7 +90,6 @@
                   data-testid="explore-filter"
                   @click="eventsMode ? (eventFiltersOpen = true) : (isFilterModalOpen = true)"
                   class="header-btn filter-toggle-btn"
-                  color="carrot"
               >
                 <ion-icon :icon="optionsOutline"/>
               </ion-button>
@@ -103,7 +102,6 @@
             <ion-button
                 @click="viewMode = viewMode === 'map' ? 'list' : 'map'"
                 class="header-btn"
-                color="carrot"
                 data-tour="explore-view"
             >
               <ion-icon :icon="viewMode === 'map' ? listOutline : mapOutline"/>
@@ -6952,4 +6950,16 @@ button.gm-ui-hover-effect > span {
   font-size: 1rem;
   margin: 0;
 }
+
+/* Header matches Browse and the Store: see-through, blurred round buttons and switch. */
+.search-row-container .header-btn, .search-row-container .nav-search-btn, .search-row-container .explore-switch {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.search-row-container .header-btn { --background: rgba(255, 255, 255, 0.65); --color: var(--ion-color-dark); border: 1px solid var(--card-border); border-radius: 50%; }
+.search-row-container .nav-search-btn, .search-row-container .explore-switch { background: rgba(255, 255, 255, 0.65); border: 1px solid var(--card-border); }
+.search-row-container .nav-search-btn, .search-row-container .header-btn ion-icon { color: var(--ion-color-dark); }
+.search-row-container .explore-switch { padding: 0; }
+.ion-palette-dark .search-row-container .header-btn { --background: rgba(20, 20, 22, 0.65); }
+.ion-palette-dark .search-row-container .nav-search-btn, .ion-palette-dark .search-row-container .explore-switch { background: rgba(20, 20, 22, 0.65); }
 </style>
