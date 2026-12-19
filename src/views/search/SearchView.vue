@@ -2836,6 +2836,14 @@ ion-header {
 .search-mode-switch { flex: 1; min-width: 0; display: flex; height: 44px; padding: 4px; box-sizing: border-box; border-radius: 22px; background: var(--ion-card-background, #fff); border: 1px solid rgba(0, 0, 0, 0.07); }
 .search-mode-switch button { flex: 1; min-width: 0; border: 0; border-radius: 18px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .search-mode-switch button.active { background: var(--ion-color-carrot); color: #000; font-weight: 700; }
+/* Browse matches the Store header: round buttons and a pill of the same height. */
+.browse-page .header-main-actions .classic-action-btn { height: 46px !important; min-height: 46px !important; max-height: 46px !important; width: 46px !important; min-width: 46px !important; max-width: 46px !important; --border-radius: 50% !important; --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); --padding-start: 0 !important; --padding-end: 0 !important; border-radius: 50%; }
+.browse-page .header-main-actions .classic-action-btn ion-icon { font-size: 22px; color: var(--ion-color-dark); }
+.browse-page .header-main-actions .search-mode-switch { height: 46px; padding: 0; border: 0; border-radius: 999px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+/* Same see-through background and blur as the round buttons beside it. */
+.browse-page .header-main-actions .search-mode-switch { background: rgba(255, 255, 255, 0.65); border: 1px solid var(--card-border); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ion-palette-dark .browse-page .header-main-actions .search-mode-switch { background: rgba(20, 20, 22, 0.65); }
+.browse-page .header-main-actions .search-mode-switch button { border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
 </style>
 
 <!-- Not scoped on purpose: these reach into the Discover cards. While Discover is on screen the feed runs edge to edge under

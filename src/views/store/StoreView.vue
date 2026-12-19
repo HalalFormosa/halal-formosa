@@ -1573,10 +1573,13 @@ onBeforeUnmount(() => {
 .header-main-actions.no-ads { top: calc(10px + env(safe-area-inset-top, 0px)); }
 .store-view-wrapper.no-ads { padding-top: calc(78px + env(safe-area-inset-top, 0px)); }
 
-/* Same look as the Explore map header: orange round buttons, a floating pill and flat category chips. */
-.header-main-actions .classic-action-btn { width: 46px !important; min-width: 46px !important; height: 46px !important; min-height: 46px !important; --background: var(--ion-color-carrot) !important; --background-activated: var(--ion-color-carrot-shade, #c96718); --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
-.header-main-actions .classic-action-btn ion-icon { color: #000; }
+/* Shaped like the Explore map header: round buttons, a floating pill and flat category chips. */
+.header-main-actions .classic-action-btn { width: 46px !important; min-width: 46px !important; height: 46px !important; min-height: 46px !important; --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+.header-main-actions .classic-action-btn ion-icon { color: var(--ion-color-dark); }
 .header-main-actions .store-mode-switch { height: 46px; padding: 0; border: 0; border-radius: 999px; background: var(--ion-card-background, #fff); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+/* Same see-through background and blur as the round buttons beside it. */
+.header-main-actions .store-mode-switch { background: rgba(255, 255, 255, 0.65); border: 1px solid var(--card-border); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ion-palette-dark .header-main-actions .store-mode-switch { background: rgba(20, 20, 22, 0.65); }
 .header-main-actions .store-mode-switch button { border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
 .header-main-actions .rail-profile { width: 46px; height: 46px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
 .store-container .category-scroll { gap: 8px; margin: 0; padding: 4px 16px 8px; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
