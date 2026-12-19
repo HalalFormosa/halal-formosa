@@ -708,6 +708,7 @@
     "language": "اللغة (تجريبية)"
   },
   "profile": {
+    "hub": { "orders": "الطلبات", "saved": "المحفوظات", "myStuff": "أغراضي", "manage": "الإدارة", "more": "المزيد", "badges": "الشارات" },
     "sections": {
       "account": "الحساب والتفضيلات",
       "activity": "نشاط",

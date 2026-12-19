@@ -1224,6 +1224,7 @@
     "researchParticipationError": "Pilihan tidak dapat disimpan. Silakan coba lagi."
   },
   "profile": {
+    "hub": { "orders": "Pesanan", "saved": "Tersimpan", "myStuff": "Milik saya", "manage": "Kelola", "more": "Lainnya", "badges": "Lencana" },
     "sections": {
       "account": "Akun & Preferensi",
       "activity": "Aktivitas",

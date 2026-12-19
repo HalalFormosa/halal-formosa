@@ -84,6 +84,12 @@ const routes: Array<RouteRecordRaw> = [
         ],
     },
     {
+        path: '/profile/menu/:section',
+        name: 'ProfileSection',
+        component: () => import('@/views/profile/ProfileView.vue'),
+        meta: { requiresAuth: true, noTabs: true, noAds: true }
+    },
+    {
         path: '/profile/edit',
         name: 'EditProfile',
         component: () => import('@/views/profile/EditProfileView.vue'),

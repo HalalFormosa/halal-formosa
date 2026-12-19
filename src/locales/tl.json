@@ -708,6 +708,7 @@
     "language": "Wika (Eksperimental)"
   },
   "profile": {
+    "hub": { "orders": "Mga order", "saved": "Naka-save", "myStuff": "Akin", "manage": "Pamahalaan", "more": "Iba pa", "badges": "Mga badge" },
     "sections": {
       "account": "Account at Mga Kagustuhan",
       "activity": "Aktibidad",

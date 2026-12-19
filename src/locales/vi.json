@@ -708,6 +708,7 @@
     "language": "Ngôn ngữ (Thử nghiệm)"
   },
   "profile": {
+    "hub": { "orders": "Đơn hàng", "saved": "Đã lưu", "myStuff": "Của tôi", "manage": "Quản lý", "more": "Thêm", "badges": "Huy hiệu" },
     "sections": {
       "account": "Tài khoản & Tùy chọn",
       "activity": "Hoạt động",

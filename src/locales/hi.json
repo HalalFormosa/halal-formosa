@@ -708,6 +708,7 @@
     "language": "भाषा (प्रायोगिक)"
   },
   "profile": {
+    "hub": { "orders": "ऑर्डर", "saved": "सहेजे गए", "myStuff": "मेरी चीज़ें", "manage": "प्रबंधन", "more": "और", "badges": "बैज" },
     "sections": {
       "account": "खाता एवं प्राथमिकताएँ",
       "activity": "गतिविधि",

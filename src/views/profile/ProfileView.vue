@@ -1,19 +1,25 @@
 <template>
   <ion-page>
     <ion-header class="ion-no-border">
-      <app-header :title="$t('profile.title')" :icon="icons.personCircleOutline" />
+      <ion-toolbar v-if="section">
+        <ion-buttons slot="start">
+          <ion-back-button default-href="/profile" />
+        </ion-buttons>
+        <ion-title>{{ sectionTitle }}</ion-title>
+      </ion-toolbar>
+      <app-header v-else :title="$t('profile.title')" :icon="icons.personCircleOutline" />
     </ion-header>
 
     <ion-content class="ion-padding">
 
-      <ion-header collapse="condense" class="ion-no-border">
+      <ion-header v-if="!section" collapse="condense" class="ion-no-border">
         <ion-toolbar>
           <ion-title size="large">{{ $t('profile.title') }}</ion-title>
         </ion-toolbar>
       </ion-header>
 
       <!-- ================= LOADING STATE ================= -->
-      <template v-if="loadingProfile">
+      <template v-if="loadingProfile && !section">
         <!-- Hero card skeleton -->
         <div class="profile-hero-card">
           <div class="profile-header-premium">
@@ -73,8 +79,344 @@
 
       <!-- ================= ACTUAL CONTENT ================= -->
       <template v-else>
+        <template v-if="section === 'contributions'">
+        <ion-card class="menu-card">
+          <ion-list lines="none">
+            <ion-item button @click="$router.push('/submissions/products')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.bagHandleOutline" />
+              </div>
+              <ion-label>{{ $t('profile.submittedProducts') }}</ion-label>
+              <span v-if="myProductsCount !== null" slot="end" class="menu-note">{{ myProductsCount }}</span>
+            </ion-item>
+            <ion-item button @click="$router.push('/submissions/locations')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.locationOutline" />
+              </div>
+              <ion-label>{{ $t('profile.submittedLocations') }}</ion-label>
+              <span v-if="myLocationsCount !== null" slot="end" class="menu-note">{{ myLocationsCount }}</span>
+            </ion-item>
+            <ion-item button @click="$router.push('/submissions/product-reports')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.flagOutline" />
+              </div>
+              <ion-label>{{ $t('profile.myProductReports.title') }}</ion-label>
+              <span v-if="myProductReportsCount !== null" slot="end" class="menu-note">{{ myProductReportsCount }}</span>
+            </ion-item>
+            <ion-item button @click="$router.push('/submissions/location-reports')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.flagOutline" />
+              </div>
+              <ion-label>{{ $t('profile.myLocationReports.title') }}</ion-label>
+              <span v-if="myLocationReportsCount !== null" slot="end" class="menu-note">{{ myLocationReportsCount }}</span>
+            </ion-item>
+            <ion-item v-if="!isAdmin && !isContributor" button @click="showContributorAppModal = true">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.documentTextOutline" />
+              </div>
+              <ion-label>{{ $t('profile.contributor.title') }}</ion-label>
+              <span v-if="contributorAppStatus === 'pending'" slot="end" class="menu-note">{{ $t('profile.contributor.pendingShort') }}</span>
+            </ion-item>
+          </ion-list>
+        </ion-card>
+
+        </template>
+
+        <template v-if="section === 'selling'">
+        <SellerPlanUsage v-if="merchantStore && !isStoreUnderConstruction" :usage="sellerPlan" class="seller-plan" />
+        <ion-card class="menu-card" v-if="merchantStore">
+          <div v-if="isStoreUnderConstruction" class="xp-section vendor-onboarding construction">
+            <div class="pending-status-box">
+              <div class="icon-pulse">
+                <ion-icon :icon="icons.constructOutline" color="primary" />
+              </div>
+              <div class="status-text">
+                <h3 style="color: var(--hf-primary-text)">{{ $t('common.underConstruction') }}</h3>
+                <p>{{ $t('store.underConstructionDesc') }}</p>
+              </div>
+            </div>
+          </div>
+
+          <ion-list v-else lines="none">
+            <ion-item button @click="$router.push('/merchant/store/settings')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.settingsOutline" />
+              </div>
+              <ion-label>
+                <h3>{{ $t('store.sellerCenter.manageStore') }}</h3>
+                <p>{{ merchantStore.name_en || merchantStore.name_zh }}</p>
+              </ion-label>
+            </ion-item>
+
+            <ion-item button @click="$router.push('/merchant/store/products')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.bagHandleOutline" />
+              </div>
+              <ion-label>{{ $t('store.sellerCenter.manageProducts') }}</ion-label>
+            </ion-item>
+
+            <ion-item button @click="$router.push('/merchant/store/orders')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.listOutline" />
+              </div>
+              <ion-label>{{ $t('store.sellerCenter.manageOrders') }}</ion-label>
+              <ion-badge v-if="pendingOrdersCount > 0" color="warning" slot="end" style="border-radius: 8px;">{{ pendingOrdersCount }}</ion-badge>
+            </ion-item>
+
+            <ion-item button @click="$router.push('/merchant/store/sales')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.statsChartOutline" />
+              </div>
+              <ion-label>{{ $t('marketplace.sales.title') }}</ion-label>
+            </ion-item>
+
+            <ion-item button @click="$router.push('/merchant/store/drops')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.calendarOutline" />
+              </div>
+              <ion-label>{{ $t('marketplace.sellerDrops.title') }}</ion-label>
+            </ion-item>
+
+            <ion-item button @click="$router.push('/merchant/store/posts')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.imagesOutline" />
+              </div>
+              <ion-label>{{ $t('marketplace.sellerPosts.title') }}</ion-label>
+            </ion-item>
+
+            <ion-item button @click="$router.push('/merchant/store/chat-inbox')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.chatbubblesOutline" />
+              </div>
+              <ion-label>{{ $t('store.sellerCenter.manageMessages') }}</ion-label>
+              <ion-badge v-if="unreadChatsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ unreadChatsCount }}</ion-badge>
+            </ion-item>
+          </ion-list>
+        </ion-card>
+
+        </template>
+
+        <template v-if="section === 'admin'">
+        <!-- Admin Section -->
+        <template v-if="isAdmin">
+        <h3 class="menu-section-label admin-label">{{ $t('profile.admin.sections.content') }}</h3>
+        <ion-card class="menu-card">
+          <ion-list lines="none">
+            <ion-item button @click="goToReviewSubmissions">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.listOutline" />
+              </div>
+              <ion-label>{{ $t('profile.review') }}</ion-label>
+              <ion-badge v-if="pendingCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingCount }}</ion-badge>
+            </ion-item>
+
+            <ion-item button @click="goToReviewLocations">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.listOutline" />
+              </div>
+              <ion-label>{{ $t('profile.admin.locationsReview') }}</ion-label>
+              <ion-badge v-if="pendingLocationsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingLocationsCount }}</ion-badge>
+            </ion-item>
+
+            <ion-item button @click="goToProductReports">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.listOutline" />
+              </div>
+              <ion-label>{{ $t('profile.admin.productReports') }}</ion-label>
+              <ion-badge v-if="pendingProductReportsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingProductReportsCount }}</ion-badge>
+            </ion-item>
+
+            <ion-item button @click="goToLocationReports">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.listOutline" />
+              </div>
+              <ion-label>{{ $t('profile.admin.locationReports') }}</ion-label>
+              <ion-badge v-if="pendingLocationReportsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingLocationReportsCount }}</ion-badge>
+            </ion-item>
+          </ion-list>
+        </ion-card>
+
+        <h3 class="menu-section-label admin-label">{{ $t('profile.admin.sections.store') }}</h3>
+        <ion-card class="menu-card">
+          <ion-list lines="none">
+            <ion-item button @click="goToStoreOrders">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.bagHandleOutline" />
+              </div>
+              <ion-label>{{ $t('store.adminOrders') }}</ion-label>
+              <ion-badge v-if="pendingOrdersCount > 0" color="warning" slot="end" style="border-radius: 8px;">{{ pendingOrdersCount }}</ion-badge>
+            </ion-item>
+
+            <ion-item button @click="$router.push('/admin/store/chat-inbox')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.chatbubblesOutline" />
+              </div>
+              <ion-label>{{ $t('store.chat.storeMessages') }}</ion-label>
+              <ion-badge v-if="unreadChatsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ unreadChatsCount }}</ion-badge>
+            </ion-item>
+          </ion-list>
+        </ion-card>
+
+        <h3 class="menu-section-label admin-label">{{ $t('profile.admin.sections.management') }}</h3>
+        <ion-card class="menu-card">
+          <ion-list lines="none">
+            <ion-item button @click="goToUsersList">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.peopleOutline" />
+              </div>
+              <ion-label>{{ $t('profile.admin.users') }}</ion-label>
+            </ion-item>
+
+            <ion-item button @click="$router.push('/admin/contributor-applications')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.documentTextOutline" />
+              </div>
+              <ion-label>Contributor Applications</ion-label>
+              <ion-badge v-if="pendingContributorAppsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingContributorAppsCount }}</ion-badge>
+            </ion-item>
+
+            <ion-item button @click="goToMerchantApplications">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.storefrontOutline" />
+              </div>
+              <ion-label>{{ $t('admin.merchant.title') }}</ion-label>
+              <ion-badge v-if="pendingMerchantAppsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingMerchantAppsCount }}</ion-badge>
+            </ion-item>
+
+            <ion-item button @click="$router.push('/admin/location-claims')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.ribbonOutline" />
+              </div>
+              <ion-label>{{ $t('admin.claims.title') }}</ion-label>
+              <ion-badge v-if="pendingClaimsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingClaimsCount }}</ion-badge>
+            </ion-item>
+
+            <ion-item button @click="$router.push('/admin/location-edit-requests')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.createOutline" />
+              </div>
+              <ion-label>{{ $t('admin.editRequests.title') }}</ion-label>
+              <ion-badge v-if="pendingEditRequestsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingEditRequestsCount }}</ion-badge>
+            </ion-item>
+
+            <ion-item button @click="goToMasterData">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.constructOutline" />
+              </div>
+              <ion-label>{{ $t('profile.admin.masterData') }}</ion-label>
+            </ion-item>
+
+            <ion-item button @click="$router.push('/admin/duplicate-products')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.copyOutline" />
+              </div>
+              <ion-label>Merge Duplicate Products</ion-label>
+            </ion-item>
+
+            <ion-item button @click="$router.push('/admin/referrals')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.giftOutline" />
+              </div>
+              <ion-label>Referrals</ion-label>
+            </ion-item>
+          </ion-list>
+        </ion-card>
+
+        <h3 class="menu-section-label admin-label">{{ $t('profile.admin.sections.system') }}</h3>
+        <ion-card class="menu-card">
+          <ion-list lines="none">
+            <ion-item button @click="goToPointsLogs">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.listOutline" />
+              </div>
+              <ion-label>{{ $t('profile.admin.pointsLogs') }}</ion-label>
+            </ion-item>
+
+            <ion-item button @click="goToScanLogs">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.listOutline" />
+              </div>
+              <ion-label>{{ $t('profile.admin.scanLogs') }}</ion-label>
+            </ion-item>
+
+            <ion-item button @click="goToAuditLog">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.shieldCheckmarkOutline" />
+              </div>
+              <ion-label>{{ $t('profile.admin.auditLog') }}</ion-label>
+            </ion-item>
+
+            <ion-item button @click="goToAdminTools">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.constructOutline" />
+              </div>
+              <ion-label>{{ $t('profile.admin.tools') }}</ion-label>
+            </ion-item>
+
+            <ion-item button @click="goToSurveyResults">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.clipboardOutline" />
+              </div>
+              <ion-label>{{ $t('profile.admin.survey') }}</ion-label>
+            </ion-item>
+
+            <ion-item button @click="goToAnalyticsDashboard">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.listOutline" />
+              </div>
+              <ion-label>{{ $t('profile.admin.analytics') }}</ion-label>
+            </ion-item>
+          </ion-list>
+        </ion-card>
+        </template>
+        </template>
+
+        <template v-if="section === 'badges'">
+        <ion-card class="menu-card">
+          <ion-list lines="none">
+            <ion-item button @click="$router.push('/profile/badge-customize')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.colorPaletteOutline" />
+              </div>
+              <ion-label>{{ $t('profile.badgeCustomize.title') }}</ion-label>
+            </ion-item>
+            <ion-item button @click="$router.push('/profile/badge-shop')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.storefrontOutline" />
+              </div>
+              <ion-label>{{ $t('profile.badgeShop.title') }}</ion-label>
+            </ion-item>
+          </ion-list>
+        </ion-card>
+
+        </template>
+
+        <template v-if="section === 'about'">
+        <ion-card class="menu-card">
+          <ion-list lines="none">
+            <ion-item button @click="goToLegal">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.documentTextOutline" />
+              </div>
+              <ion-label>{{ $t('profile.legal') }}</ion-label>
+            </ion-item>
+            <ion-item button @click="goToCredits">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.peopleOutline" />
+              </div>
+              <ion-label>{{ $t('profile.credits') }}</ion-label>
+            </ion-item>
+          </ion-list>
+        </ion-card>
+
+        </template>
+
+        <template v-if="!section">
         <!-- Profile Header Card -->
         <div class="profile-hero-card" :class="{ 'no-user': !userEmail }">
+          <ion-button fill="clear" class="hero-edit-btn hero-settings-btn" :aria-label="$t('profile.settings')" @click="goToSettings">
+            <ion-icon :icon="icons.settingsOutline" slot="icon-only" />
+          </ion-button>
           <ion-button
               v-if="userEmail"
               fill="clear"
@@ -144,23 +486,6 @@
                 </ion-badge>
               </div>
 
-              <!-- Stat row: contributions + XP -->
-              <div class="hero-stats-row">
-                <div class="hero-stat">
-                  <span class="hero-stat-value">{{ myProductsCount ?? 0 }}</span>
-                  <span class="hero-stat-label">{{ $t('profile.stats.products') }}</span>
-                </div>
-                <div class="hero-stat-divider"></div>
-                <div class="hero-stat">
-                  <span class="hero-stat-value">{{ myLocationsCount ?? 0 }}</span>
-                  <span class="hero-stat-label">{{ $t('profile.stats.places') }}</span>
-                </div>
-                <div class="hero-stat-divider"></div>
-                <div class="hero-stat">
-                  <span class="hero-stat-value">{{ formatXp(currentPoints || 0) }}</span>
-                  <span class="hero-stat-label">{{ $t('profile.stats.xp') }}</span>
-                </div>
-              </div>
             </div>
 
             <div v-else class="login-prompt">
@@ -336,236 +661,98 @@
           </div>
         </ion-card>
 
-        <!-- Account & Preferences Section -->
-        <h3 class="menu-section-label">{{ $t('profile.sections.account') }}</h3>
-        <ion-card class="menu-card">
-          <ion-list lines="none">
-            <ion-item v-if="userEmail" button @click="goToEditProfile">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.createOutline" />
-              </div>
-              <ion-label>
-                <h3>{{ $t('profile.editProfile.title') }}</h3>
-                <p>{{ userBio || $t('profile.noBio') }}</p>
-              </ion-label>
-              <ion-icon :icon="icons.settingsOutline" slot="end" size="small" style="color: var(--hf-muted-text)" />
-            </ion-item>
+        <!-- The things people come here for. The cart is kept on the device, so guests see it too. -->
+        <div class="hub-tiles">
+          <button v-if="userEmail" type="button" class="hub-tile" :disabled="isStoreUnderConstruction" @click="$router.push('/store/my-orders')">
+            <ion-icon :icon="icons.bagHandleOutline" />
+            <span>{{ $t('profile.hub.orders') }}</span>
+          </button>
+          <button type="button" class="hub-tile" data-testid="profile-cart" @click="$router.push('/store?cart=1')">
+            <ion-icon :icon="icons.cartOutline" />
+            <span>{{ $t('store.cart') }}</span>
+            <ion-badge v-if="cartCount > 0" color="danger">{{ cartCount }}</ion-badge>
+          </button>
+          <button v-if="userEmail" type="button" class="hub-tile" data-testid="profile-chats" @click="$router.push(isAdmin ? '/admin/store/chat-inbox' : '/store/chat-inbox')">
+            <ion-icon :icon="icons.chatbubblesOutline" />
+            <span>{{ $t('store.chats') }}</span>
+            <ion-badge v-if="unreadChats > 0" color="danger">{{ unreadChats }}</ion-badge>
+          </button>
+          <button v-if="userEmail" type="button" class="hub-tile" @click="goToSavedItems">
+            <ion-icon :icon="icons.bookmarkOutline" />
+            <span>{{ $t('profile.hub.saved') }}</span>
+          </button>
+        </div>
 
-            <ion-item v-if="userEmail" button data-testid="profile-preview-public" @click="$router.push('/contributor/me')">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.eyeOutline" />
-              </div>
-              <ion-label>
-                <h3>{{ $t('profile.previewPublic.title') }}</h3>
-                <p>{{ $t('profile.previewPublic.subtitle') }}</p>
-              </ion-label>
-            </ion-item>
-
-            <ion-item button @click="goToSettings">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.settingsOutline" />
-              </div>
-              <ion-label>{{ $t('profile.settings') }}</ion-label>
-            </ion-item>
-
-            <ion-item v-if="userEmail" button @click="$router.push('/profile/linked-accounts')">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.linkOutline" />
-              </div>
-              <ion-label>{{ $t('profile.linkedAccounts.title') }}</ion-label>
-            </ion-item>
-
-            <ion-item v-if="userEmail" button @click="$router.push('/profile/badge-customize')">
-              <div class="icon-box icon-box-cosmetic" slot="start">
-                <ion-icon :icon="icons.colorPaletteOutline" />
-              </div>
-              <ion-label>
-                <h3>{{ $t('profile.badgeCustomize.title') }}</h3>
-                <p>{{ $t('profile.badgeCustomize.subtitle') }}</p>
-              </ion-label>
-            </ion-item>
-
-            <ion-item v-if="userEmail" button @click="$router.push('/profile/badge-shop')">
-              <div class="icon-box icon-box-shop" slot="start">
-                <ion-icon :icon="icons.storefrontOutline" />
-              </div>
-              <ion-label>
-                <h3>{{ $t('profile.badgeShop.title') }}</h3>
-                <p>{{ $t('profile.badgeShop.menuSubtitle') }}</p>
-              </ion-label>
-            </ion-item>
-
-            <ion-item v-if="userEmail" button data-testid="profile-my-events" @click="$router.push('/events/mine')">
-              <div class="icon-box icon-box-shop" slot="start">
-                <ion-icon :icon="icons.peopleOutline" />
-              </div>
-              <ion-label>
-                <h3>{{ $t('events.member.myEvents') }}</h3>
-                <p>{{ $t('events.member.myEventsSubtitle') }}</p>
-              </ion-label>
-            </ion-item>
-
-            <ion-item v-if="userEmail" button data-testid="profile-communities" @click="$router.push('/communities')">
-              <div class="icon-box icon-box-shop" slot="start">
-                <ion-icon :icon="icons.peopleOutline" />
-              </div>
-              <ion-label>
-                <h3>{{ $t('events.mine.title') }}</h3>
-                <p>{{ $t('events.mine.menuSubtitle') }}</p>
-              </ion-label>
-            </ion-item>
-
-            <ion-item v-if="userEmail && hasOwnedBusinesses" button @click="$router.push('/business')">
-              <div class="icon-box icon-box-shop" slot="start">
-                <ion-icon :icon="icons.briefcaseOutline" />
-              </div>
-              <ion-label>
-                <h3>{{ $t('business.dashboard.title') }}</h3>
-                <p>{{ $t('business.dashboard.manageCta') }}</p>
-              </ion-label>
-            </ion-item>
-          </ion-list>
-        </ion-card>
-
-        <!-- General Activity Section -->
-        <h3 class="menu-section-label" v-if="userEmail">{{ $t('profile.sections.activity') }}</h3>
+        <h3 class="menu-section-label" v-if="userEmail">{{ $t('profile.hub.myStuff') }}</h3>
         <ion-card class="menu-card" v-if="userEmail">
           <ion-list lines="none">
-            <ion-item v-if="userEmail" button @click="goToSavedItems">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.bookmarkOutline" />
-              </div>
-              <ion-label>{{ $t('profile.savedItems') }}</ion-label>
-            </ion-item>
-
             <ion-item v-if="userEmail" button @click="goToSavedLocations">
               <div class="icon-box" slot="start">
                 <ion-icon :icon="icons.locationOutline" />
               </div>
               <ion-label>{{ $t('savedLocations.title') }}</ion-label>
             </ion-item>
-
             <ion-item v-if="userEmail" button @click="$router.push('/profile/scan-history')">
               <div class="icon-box" slot="start">
                 <ion-icon :icon="icons.timeOutline" />
               </div>
-              <ion-label style="display: flex; align-items: center; gap: 8px;">
-                <span>{{ $t('profile.scanHistory') }}</span>
-                <span class="activity-pro-badge">PRO</span>
-              </ion-label>
+              <ion-label><span>{{ $t('profile.scanHistory') }}</span> <span class="activity-pro-badge">PRO</span></ion-label>
             </ion-item>
-
             <ion-item v-if="userEmail" button @click="$router.push('/profile/ingredient-encyclopedia')">
               <div class="icon-box" slot="start">
                 <ion-icon :icon="icons.libraryOutline" />
               </div>
-              <ion-label style="display: flex; align-items: center; gap: 8px;">
-                <span>{{ $t('profile.ingredientEncyclopedia') }}</span>
-                <span class="activity-pro-badge">PRO</span>
-              </ion-label>
+              <ion-label><span>{{ $t('profile.ingredientEncyclopedia') }}</span> <span class="activity-pro-badge">PRO</span></ion-label>
             </ion-item>
-
             <ion-item v-if="userEmail" button @click="$router.push('/profile/achievements')">
               <div class="icon-box" slot="start">
                 <ion-icon :icon="icons.trophyOutline" />
               </div>
               <ion-label>{{ $t('achievements.title') }}</ion-label>
             </ion-item>
-
-            <ion-item v-if="userEmail" button @click="$router.push('/profile/invite-earn')">
+            <ion-item v-if="userEmail" button data-testid="profile-my-events" @click="$router.push('/events/mine')">
               <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.giftOutline" />
+                <ion-icon :icon="icons.calendarOutline" />
               </div>
-              <ion-label>{{ inviteMenuLabel }}</ion-label>
+              <ion-label>{{ $t('events.member.myEvents') }}</ion-label>
             </ion-item>
-
-            <ion-item v-if="userEmail" button @click="$router.push('/store/my-orders')" :disabled="isStoreUnderConstruction">
+            <ion-item v-if="userEmail" button data-testid="profile-communities" @click="$router.push('/communities')">
               <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.bagHandleOutline" />
+                <ion-icon :icon="icons.peopleOutline" />
               </div>
-              <ion-label>
-                <h3>{{ $t('store.myOrders') }}</h3>
-                <p v-if="isStoreUnderConstruction" class="construction-text-small">{{ $t('common.underConstruction') }}</p>
-              </ion-label>
+              <ion-label>{{ $t('events.mine.title') }}</ion-label>
             </ion-item>
           </ion-list>
         </ion-card>
 
-        <!-- Cart and chats. The cart is kept on the device, so guests see it too. -->
-        <ion-card class="menu-card">
-          <ion-list lines="none">
-            <ion-item button data-testid="profile-cart" @click="$router.push('/store?cart=1')">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.cartOutline" />
-              </div>
-              <ion-label>{{ $t('store.cart') }}</ion-label>
-              <ion-badge v-if="cartCount > 0" slot="end" color="danger">{{ cartCount }}</ion-badge>
-            </ion-item>
-            <ion-item v-if="userEmail" button data-testid="profile-chats" @click="$router.push(isAdmin ? '/admin/store/chat-inbox' : '/store/chat-inbox')">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.chatbubblesOutline" />
-              </div>
-              <ion-label>{{ $t('store.chats') }}</ion-label>
-              <ion-badge v-if="unreadChats > 0" slot="end" color="danger">{{ unreadChats }}</ion-badge>
-            </ion-item>
-          </ion-list>
-        </ion-card>
-
-        <!-- Contributions Section -->
-        <h3 class="menu-section-label" v-if="userEmail">{{ $t('profile.sections.contributions') }}</h3>
+        <h3 class="menu-section-label" v-if="userEmail">{{ $t('profile.hub.manage') }}</h3>
         <ion-card class="menu-card" v-if="userEmail">
           <ion-list lines="none">
-            <ion-item button @click="$router.push('/submissions/products')">
+            <ion-item v-if="userEmail" button @click="$router.push('/profile/menu/contributions')">
               <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.bagHandleOutline" />
+                <ion-icon :icon="icons.createOutline" />
               </div>
-              <ion-label>
-                <h3>{{ $t('profile.submittedProducts') }}</h3>
-                <p v-if="myProductsCount !== null">{{ myProductsCount }} {{ $t('profile.itemsCount') }}</p>
-              </ion-label>
+              <ion-label>{{ $t('profile.sections.contributions') }}</ion-label>
             </ion-item>
-
-            <ion-item button @click="$router.push('/submissions/locations')">
+            <ion-item v-if="userEmail && merchantStore" button @click="$router.push('/profile/menu/selling')">
               <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.locationOutline" />
+                <ion-icon :icon="icons.storefrontOutline" />
               </div>
-              <ion-label>
-                <h3>{{ $t('profile.submittedLocations') }}</h3>
-                <p v-if="myLocationsCount !== null">{{ myLocationsCount }} {{ $t('profile.placesCount') }}</p>
-              </ion-label>
+              <ion-label>{{ $t('store.sellerCenter.title') }}</ion-label>
+              <ion-badge v-if="sellerWaiting > 0" slot="end" color="warning" class="menu-count">{{ sellerWaiting }}</ion-badge>
             </ion-item>
-
-            <ion-item button @click="$router.push('/submissions/product-reports')">
+            <ion-item v-if="userEmail && hasOwnedBusinesses" button @click="$router.push('/business')">
               <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.flagOutline" />
+                <ion-icon :icon="icons.briefcaseOutline" />
               </div>
-              <ion-label>
-                <h3>{{ $t('profile.myProductReports.title') }}</h3>
-                <p v-if="myProductReportsCount !== null">{{ myProductReportsCount }} {{ $t('profile.reportsCount') }}</p>
-              </ion-label>
+              <ion-label>{{ $t('business.dashboard.title') }}</ion-label>
             </ion-item>
-
-            <ion-item button @click="$router.push('/submissions/location-reports')">
+            <ion-item v-if="isAdmin" button @click="$router.push('/profile/menu/admin')">
               <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.flagOutline" />
+                <ion-icon :icon="icons.shieldCheckmarkOutline" />
               </div>
-              <ion-label>
-                <h3>{{ $t('profile.myLocationReports.title') }}</h3>
-                <p v-if="myLocationReportsCount !== null">{{ myLocationReportsCount }} {{ $t('profile.reportsCount') }}</p>
-              </ion-label>
-            </ion-item>
-
-            <!-- Dedicated Contributor Application (For regular users only) -->
-            <ion-item v-if="!isAdmin && !isContributor" button @click="showContributorAppModal = true">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.documentTextOutline" />
-              </div>
-              <ion-label>
-                <h3 style="font-weight: 700; color: var(--ion-color-dark);">{{ $t('profile.contributor.title') }}</h3>
-                <p style="font-size: 0.8rem; color: var(--ion-color-medium);">
-                  {{ contributorAppStatus === 'pending' ? $t('profile.contributor.pendingShort') : $t('profile.contributor.subtitle') }}
-                </p>
-              </ion-label>
+              <ion-label>{{ $t('profile.admin.badge') }}</ion-label>
+              <ion-badge v-if="adminWaiting > 0" slot="end" color="danger" class="menu-count">{{ adminWaiting }}</ion-badge>
             </ion-item>
           </ion-list>
         </ion-card>
@@ -634,250 +821,91 @@
           </template>
         </ion-card>
 
-        <h3 class="menu-section-label" v-if="merchantStore && !isStoreUnderConstruction">{{ $t('store.sellerCenter.title') }}</h3>
-        <SellerPlanUsage v-if="merchantStore && !isStoreUnderConstruction" :usage="sellerPlan" class="seller-plan" />
-        <ion-card class="menu-card" v-if="merchantStore">
-          <div v-if="isStoreUnderConstruction" class="xp-section vendor-onboarding construction">
-            <div class="pending-status-box">
-              <div class="icon-pulse">
-                <ion-icon :icon="icons.constructOutline" color="primary" />
-              </div>
-              <div class="status-text">
-                <h3 style="color: var(--hf-primary-text)">{{ $t('common.underConstruction') }}</h3>
-                <p>{{ $t('store.underConstructionDesc') }}</p>
-              </div>
-            </div>
-          </div>
-
-          <ion-list v-else lines="none">
-            <ion-item button @click="$router.push('/merchant/store/settings')">
-              <div class="icon-box" slot="start" style="background: rgba(var(--ion-color-primary-rgb), 0.1);">
-                <ion-icon :icon="icons.settingsOutline" color="primary" />
-              </div>
-              <ion-label>
-                <h3>{{ $t('store.sellerCenter.manageStore') }}</h3>
-                <p>{{ merchantStore.name_en || merchantStore.name_zh }}</p>
-              </ion-label>
-            </ion-item>
-
-            <ion-item button @click="$router.push('/merchant/store/products')">
-              <div class="icon-box" slot="start" style="background: rgba(var(--ion-color-primary-rgb), 0.1);">
-                <ion-icon :icon="icons.bagHandleOutline" color="primary" />
-              </div>
-              <ion-label>{{ $t('store.sellerCenter.manageProducts') }}</ion-label>
-            </ion-item>
-
-            <ion-item button @click="$router.push('/merchant/store/orders')">
-              <div class="icon-box" slot="start" style="background: rgba(var(--ion-color-primary-rgb), 0.1);">
-                <ion-icon :icon="icons.listOutline" color="primary" />
-              </div>
-              <ion-label>{{ $t('store.sellerCenter.manageOrders') }}</ion-label>
-              <ion-badge v-if="pendingOrdersCount > 0" color="warning" slot="end" style="border-radius: 8px;">{{ pendingOrdersCount }}</ion-badge>
-            </ion-item>
-
-            <ion-item button @click="$router.push('/merchant/store/sales')">
-              <div class="icon-box" slot="start" style="background: rgba(var(--ion-color-success-rgb), 0.1);">
-                <ion-icon :icon="icons.statsChartOutline" color="success" />
-              </div>
-              <ion-label>{{ $t('marketplace.sales.title') }}</ion-label>
-            </ion-item>
-
-            <ion-item button @click="$router.push('/merchant/store/drops')">
-              <div class="icon-box" slot="start" style="background: rgba(var(--ion-color-primary-rgb), 0.1);">
-                <ion-icon :icon="icons.calendarOutline" color="primary" />
-              </div>
-              <ion-label>{{ $t('marketplace.sellerDrops.title') }}</ion-label>
-            </ion-item>
-
-            <ion-item button @click="$router.push('/merchant/store/posts')">
-              <div class="icon-box" slot="start" style="background: rgba(var(--ion-color-primary-rgb), 0.1);">
-                <ion-icon :icon="icons.imagesOutline" color="primary" />
-              </div>
-              <ion-label>{{ $t('marketplace.sellerPosts.title') }}</ion-label>
-            </ion-item>
-
-            <ion-item button @click="$router.push('/merchant/store/chat-inbox')">
-              <div class="icon-box" slot="start" style="background: rgba(var(--ion-color-secondary-rgb), 0.1);">
-                <ion-icon :icon="icons.chatbubblesOutline" color="secondary" />
-              </div>
-              <ion-label>{{ $t('store.sellerCenter.manageMessages') }}</ion-label>
-              <ion-badge v-if="unreadChatsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ unreadChatsCount }}</ion-badge>
-            </ion-item>
-          </ion-list>
-        </ion-card>
-
-        <!-- Admin Section -->
-        <template v-if="isAdmin">
-        <h3 class="menu-section-label admin-label">{{ $t('profile.admin.sections.content') }}</h3>
+        <h3 class="menu-section-label">{{ $t('profile.hub.more') }}</h3>
         <ion-card class="menu-card">
           <ion-list lines="none">
-            <ion-item button @click="goToReviewSubmissions">
+            <ion-item v-if="userEmail" button data-testid="profile-preview-public" @click="$router.push('/contributor/me')">
               <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.listOutline" />
+                <ion-icon :icon="icons.eyeOutline" />
               </div>
-              <ion-label>{{ $t('profile.review') }}</ion-label>
-              <ion-badge v-if="pendingCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingCount }}</ion-badge>
+              <ion-label>{{ $t('profile.previewPublic.title') }}</ion-label>
             </ion-item>
-
-            <ion-item button @click="goToReviewLocations">
+            <ion-item v-if="userEmail" button @click="$router.push('/profile/menu/badges')">
               <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.listOutline" />
+                <ion-icon :icon="icons.colorPaletteOutline" />
               </div>
-              <ion-label>{{ $t('profile.admin.locationsReview') }}</ion-label>
-              <ion-badge v-if="pendingLocationsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingLocationsCount }}</ion-badge>
+              <ion-label>{{ $t('profile.hub.badges') }}</ion-label>
             </ion-item>
-
-            <ion-item button @click="goToProductReports">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.listOutline" />
-              </div>
-              <ion-label>{{ $t('profile.admin.productReports') }}</ion-label>
-              <ion-badge v-if="pendingProductReportsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingProductReportsCount }}</ion-badge>
-            </ion-item>
-
-            <ion-item button @click="goToLocationReports">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.listOutline" />
-              </div>
-              <ion-label>{{ $t('profile.admin.locationReports') }}</ion-label>
-              <ion-badge v-if="pendingLocationReportsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingLocationReportsCount }}</ion-badge>
-            </ion-item>
-          </ion-list>
-        </ion-card>
-
-        <h3 class="menu-section-label admin-label">{{ $t('profile.admin.sections.store') }}</h3>
-        <ion-card class="menu-card">
-          <ion-list lines="none">
-            <ion-item button @click="goToStoreOrders">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.bagHandleOutline" />
-              </div>
-              <ion-label>{{ $t('store.adminOrders') }}</ion-label>
-              <ion-badge v-if="pendingOrdersCount > 0" color="warning" slot="end" style="border-radius: 8px;">{{ pendingOrdersCount }}</ion-badge>
-            </ion-item>
-
-            <ion-item button @click="$router.push('/admin/store/chat-inbox')">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.chatbubblesOutline" />
-              </div>
-              <ion-label>{{ $t('store.chat.storeMessages') }}</ion-label>
-              <ion-badge v-if="unreadChatsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ unreadChatsCount }}</ion-badge>
-            </ion-item>
-          </ion-list>
-        </ion-card>
-
-        <h3 class="menu-section-label admin-label">{{ $t('profile.admin.sections.management') }}</h3>
-        <ion-card class="menu-card">
-          <ion-list lines="none">
-            <ion-item button @click="goToUsersList">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.peopleOutline" />
-              </div>
-              <ion-label>{{ $t('profile.admin.users') }}</ion-label>
-            </ion-item>
-
-            <ion-item button @click="$router.push('/admin/contributor-applications')">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.documentTextOutline" />
-              </div>
-              <ion-label>Contributor Applications</ion-label>
-              <ion-badge v-if="pendingContributorAppsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingContributorAppsCount }}</ion-badge>
-            </ion-item>
-
-            <ion-item button @click="goToMerchantApplications">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.storefrontOutline" />
-              </div>
-              <ion-label>{{ $t('admin.merchant.title') }}</ion-label>
-              <ion-badge v-if="pendingMerchantAppsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingMerchantAppsCount }}</ion-badge>
-            </ion-item>
-
-            <ion-item button @click="$router.push('/admin/location-claims')">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.ribbonOutline" />
-              </div>
-              <ion-label>{{ $t('admin.claims.title') }}</ion-label>
-              <ion-badge v-if="pendingClaimsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingClaimsCount }}</ion-badge>
-            </ion-item>
-
-            <ion-item button @click="$router.push('/admin/location-edit-requests')">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.createOutline" />
-              </div>
-              <ion-label>{{ $t('admin.editRequests.title') }}</ion-label>
-              <ion-badge v-if="pendingEditRequestsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingEditRequestsCount }}</ion-badge>
-            </ion-item>
-
-            <ion-item button @click="goToMasterData">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.constructOutline" />
-              </div>
-              <ion-label>{{ $t('profile.admin.masterData') }}</ion-label>
-            </ion-item>
-
-            <ion-item button @click="$router.push('/admin/duplicate-products')">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.copyOutline" />
-              </div>
-              <ion-label>Merge Duplicate Products</ion-label>
-            </ion-item>
-
-            <ion-item button @click="$router.push('/admin/referrals')">
+            <ion-item v-if="userEmail" button @click="$router.push('/profile/invite-earn')">
               <div class="icon-box" slot="start">
                 <ion-icon :icon="icons.giftOutline" />
               </div>
-              <ion-label>Referrals</ion-label>
+              <ion-label>{{ inviteMenuLabel }}</ion-label>
+            </ion-item>
+            <ion-item v-if="userEmail" button @click="$router.push('/profile/linked-accounts')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.linkOutline" />
+              </div>
+              <ion-label>{{ $t('profile.linkedAccounts.title') }}</ion-label>
+            </ion-item>
+            <ion-item button @click="goToSettings">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.settingsOutline" />
+              </div>
+              <ion-label>{{ $t('profile.settings') }}</ion-label>
+            </ion-item>
+            <ion-item button @click="$router.push('/profile/menu/about')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.documentTextOutline" />
+              </div>
+              <ion-label>{{ $t('profile.sections.about') }}</ion-label>
             </ion-item>
           </ion-list>
         </ion-card>
 
-        <h3 class="menu-section-label admin-label">{{ $t('profile.admin.sections.system') }}</h3>
-        <ion-card class="menu-card">
-          <ion-list lines="none">
-            <ion-item button @click="goToPointsLogs">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.listOutline" />
-              </div>
-              <ion-label>{{ $t('profile.admin.pointsLogs') }}</ion-label>
-            </ion-item>
+        <!-- Social Media Card -->
+        <ion-card>
+          <div class="social-grid-premium">
+            <a class="social-item-premium" @click.prevent="logAndOpen('instagram', 'https://www.instagram.com/halalformosa/')">
+              <ion-icon :icon="icons.logoInstagram" class="social-icon-btn" style="color: #E1306C" />
+              <span class="social-label-premium">{{ $t('profile.social.instagram') }}</span>
+            </a>
+            
+            <a class="social-item-premium" @click.prevent="logAndOpen('line', 'https://line.me/R/ti/p/@975schpu')">
+              <img src="/social-logo/line-logo.png" alt="LINE" class="social-img-premium" />
+              <span class="social-label-premium">{{ $t('profile.social.line') }}</span>
+            </a>
+            
+            <a class="social-item-premium" @click.prevent="logAndOpen('tiktok', 'https://www.tiktok.com/@halalformosa')">
+              <ion-icon :icon="icons.logoTiktok" class="social-icon-btn" style="color: var(--ion-text-color, #000000)" />
+              <span class="social-label-premium">{{ te('profile.social.tiktok') ? $t('profile.social.tiktok') : 'TikTok' }}</span>
+            </a>
 
-            <ion-item button @click="goToScanLogs">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.listOutline" />
-              </div>
-              <ion-label>{{ $t('profile.admin.scanLogs') }}</ion-label>
-            </ion-item>
+            <a class="social-item-premium" @click.prevent="logAndOpen('facebook', 'https://www.facebook.com/halalformosa/')">
+              <ion-icon :icon="icons.logoFacebook" class="social-icon-btn" style="color: #1877F2" />
+              <span class="social-label-premium">{{ te('profile.social.facebook') ? $t('profile.social.facebook') : 'Facebook' }}</span>
+            </a>
 
-            <ion-item button @click="goToAuditLog">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.shieldCheckmarkOutline" />
-              </div>
-              <ion-label>{{ $t('profile.admin.auditLog') }}</ion-label>
-            </ion-item>
-
-            <ion-item button @click="goToAdminTools">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.constructOutline" />
-              </div>
-              <ion-label>{{ $t('profile.admin.tools') }}</ion-label>
-            </ion-item>
-
-            <ion-item button @click="goToSurveyResults">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.clipboardOutline" />
-              </div>
-              <ion-label>{{ $t('profile.admin.survey') }}</ion-label>
-            </ion-item>
-
-            <ion-item button @click="goToAnalyticsDashboard">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.listOutline" />
-              </div>
-              <ion-label>{{ $t('profile.admin.analytics') }}</ion-label>
-            </ion-item>
-          </ion-list>
+            <a class="social-item-premium" style="grid-column: span 2;" @click.prevent="logAndOpen('web', 'https://halalformosa.com')">
+              <ion-icon :icon="icons.globeOutline" class="social-icon-btn" style="color: var(--hf-carrot-text)" />
+              <span class="social-label-premium">{{ $t('profile.social.website') }}</span>
+            </a>
+          </div>
         </ion-card>
+
+        <!-- App Info (Subtle) -->
+        <div class="system-section fade-in">
+          <p class="app-info-text">
+            {{ $t('profile.appName') }} • v{{ appVersion || '1.0.0' }}
+          </p>
+          
+          <button v-if="userEmail" class="logout-button" @click.prevent="handleLogout">
+            <ion-icon :icon="icons.logOutOutline" />
+            <span>{{ $t('profile.logout') }}</span>
+          </button>
+        </div>
         </template>
+
 
 
         <!-- Dedicated Contributor Application Modal -->
@@ -935,66 +963,6 @@
         </ion-modal>
 
         <!-- Information & About Section -->
-        <h3 class="menu-section-label">{{ $t('profile.sections.about') }}</h3>
-        <ion-card class="menu-card">
-          <ion-list lines="none">
-            <ion-item button @click="goToLegal">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.documentTextOutline" />
-              </div>
-              <ion-label>{{ $t('profile.legal') }}</ion-label>
-            </ion-item>
-
-            <ion-item button @click="goToCredits">
-              <div class="icon-box" slot="start">
-                <ion-icon :icon="icons.peopleOutline" />
-              </div>
-              <ion-label>{{ $t('profile.credits') }}</ion-label>
-            </ion-item>
-          </ion-list>
-        </ion-card>
-
-        <!-- Social Media Card -->
-        <ion-card>
-          <div class="social-grid-premium">
-            <a class="social-item-premium" @click.prevent="logAndOpen('instagram', 'https://www.instagram.com/halalformosa/')">
-              <ion-icon :icon="icons.logoInstagram" class="social-icon-btn" style="color: #E1306C" />
-              <span class="social-label-premium">{{ $t('profile.social.instagram') }}</span>
-            </a>
-            
-            <a class="social-item-premium" @click.prevent="logAndOpen('line', 'https://line.me/R/ti/p/@975schpu')">
-              <img src="/social-logo/line-logo.png" alt="LINE" class="social-img-premium" />
-              <span class="social-label-premium">{{ $t('profile.social.line') }}</span>
-            </a>
-            
-            <a class="social-item-premium" @click.prevent="logAndOpen('tiktok', 'https://www.tiktok.com/@halalformosa')">
-              <ion-icon :icon="icons.logoTiktok" class="social-icon-btn" style="color: var(--ion-text-color, #000000)" />
-              <span class="social-label-premium">{{ te('profile.social.tiktok') ? $t('profile.social.tiktok') : 'TikTok' }}</span>
-            </a>
-
-            <a class="social-item-premium" @click.prevent="logAndOpen('facebook', 'https://www.facebook.com/halalformosa/')">
-              <ion-icon :icon="icons.logoFacebook" class="social-icon-btn" style="color: #1877F2" />
-              <span class="social-label-premium">{{ te('profile.social.facebook') ? $t('profile.social.facebook') : 'Facebook' }}</span>
-            </a>
-
-            <a class="social-item-premium" style="grid-column: span 2;" @click.prevent="logAndOpen('web', 'https://halalformosa.com')">
-              <ion-icon :icon="icons.globeOutline" class="social-icon-btn" style="color: var(--hf-carrot-text)" />
-              <span class="social-label-premium">{{ $t('profile.social.website') }}</span>
-            </a>
-          </div>
-        </ion-card>
-
-        <!-- App Info (Subtle) -->
-        <div class="system-section fade-in">
-          <p class="app-info-text">
-            {{ $t('profile.appName') }} • v{{ appVersion || '1.0.0' }}
-          </p>
-          
-          <button v-if="userEmail" class="logout-button" @click.prevent="handleLogout">
-            <ion-icon :icon="icons.logOutOutline" />
-            <span>{{ $t('profile.logout') }}</span>
-          </button>
-        </div>
       </template>
 
       <!-- Business (merchant) subscription details -->
@@ -1053,7 +1021,7 @@
 
 <script setup lang="ts">
 import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
-import {useRouter} from "vue-router";
+import {useRoute, useRouter} from "vue-router";
 import {supabase, signOutExplicitly} from "@/plugins/supabaseClient";
 import { isMemberUser } from "@/utils/guestAwareness";
 import {MERCHANT_STORE_PUBLIC_COLUMNS} from "@/utils/merchantStore";
@@ -1062,6 +1030,7 @@ import { getStorePlanUsage, type StorePlanUsage } from "@/services/MarketplaceSe
 
 // ✅ Ionic components
 import {
+  IonBackButton,
   IonBadge,
   IonButton,
   IonButtons,
@@ -1264,6 +1233,8 @@ const loadingAdmin = ref(false)      // admin-only data
 
 const user = ref<any | null>(null);
 const router = useRouter();
+// The same page is the hub (/profile) and each of its section pages (/profile/menu/:section).
+const section = String(useRoute().params.section || '');
 const { cartCount } = useStoreCart();
 const { totalUnreadCount: unreadChats, initGlobalUnreadSubscription } = useStoreChat();
 
@@ -1715,6 +1686,20 @@ async function refreshAllData(userId: string) {
   }
 }
 
+const sellerWaiting = computed(() => (pendingOrdersCount.value || 0) + (unreadChatsCount.value || 0))
+const adminWaiting = computed(() => [
+  pendingCount, pendingLocationsCount, pendingProductReportsCount, pendingLocationReportsCount,
+  pendingContributorAppsCount, pendingMerchantAppsCount, pendingClaimsCount, pendingEditRequestsCount,
+].reduce((sum, c) => sum + (c.value || 0), 0))
+const SECTION_TITLES: Record<string, string> = {
+  contributions: 'profile.sections.contributions',
+  selling: 'store.sellerCenter.title',
+  admin: 'profile.admin.badge',
+  badges: 'profile.hub.badges',
+  about: 'profile.sections.about',
+}
+const sectionTitle = computed(() => (SECTION_TITLES[section] ? t(SECTION_TITLES[section]) : ''))
+
 // ✅ Always refresh when ProfileView becomes active
 onIonViewWillEnter(async () => {
   const { data } = await supabase.auth.getUser()
@@ -1732,7 +1717,7 @@ onIonViewDidEnter(async () => {
     refreshCustomerInfo().catch(() => {});
   }
 
-  ActivityLogService.log('profile_page_open', {
+  if (!section) ActivityLogService.log('profile_page_open', {
     user_id: data.user.id
   }).catch(() => {});
 })
@@ -3080,4 +3065,15 @@ ion-header {
   flex-shrink: 0;
   box-shadow: 0 0 5px rgba(250, 204, 21, 0.4);
 }
+
+/* Hub: four shortcuts, then plain one-line rows that all look alike. */
+.hub-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 12px 16px 4px; }
+.hub-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 4px; border: 1px solid var(--card-border); border-radius: var(--radius-md); background: var(--card-bg); box-shadow: var(--card-shadow); color: var(--ion-color-dark); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.hub-tile:disabled { opacity: 0.45; }
+.hub-tile ion-icon { font-size: 22px; color: var(--hf-carrot-text); }
+.hub-tile ion-badge { position: absolute; top: 6px; right: 8px; }
+ion-card.menu-card ion-item ion-label { font-size: 14px; font-weight: 500; }
+.menu-note { font-size: 13px; color: var(--hf-muted-text); }
+.menu-count { border-radius: 8px; }
+.hero-settings-btn { left: 8px; right: auto; }
 </style>

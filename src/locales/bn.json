@@ -708,6 +708,7 @@
     "language": "ভাষা (পরীক্ষামূলক)"
   },
   "profile": {
+    "hub": { "orders": "অর্ডার", "saved": "সংরক্ষিত", "myStuff": "আমার জিনিস", "manage": "পরিচালনা", "more": "আরও", "badges": "ব্যাজ" },
     "sections": {
       "account": "অ্যাকাউন্ট এবং পছন্দসমূহ",
       "activity": "কার্যকলাপ",

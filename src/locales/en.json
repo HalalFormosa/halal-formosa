@@ -1087,6 +1087,7 @@
     "statusSignedUp": "Signed up"
   },
   "profile": {
+    "hub": { "orders": "Orders", "saved": "Saved", "myStuff": "My stuff", "manage": "Manage", "more": "More", "badges": "Badges" },
     "sections": {
       "account": "Account & Preferences",
       "activity": "Activity",

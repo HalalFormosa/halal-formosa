@@ -708,6 +708,7 @@
     "language": "Dil (Deneysel)"
   },
   "profile": {
+    "hub": { "orders": "Siparişler", "saved": "Kaydedilen", "myStuff": "Benimkiler", "manage": "Yönet", "more": "Daha fazla", "badges": "Rozetler" },
     "sections": {
       "account": "Hesap ve Tercihler",
       "activity": "Etkinlik",

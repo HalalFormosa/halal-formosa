@@ -1038,6 +1038,7 @@
     "scanMethodAsk": "每次询问"
   },
   "profile": {
+    "hub": { "orders": "订单", "saved": "收藏", "myStuff": "我的内容", "manage": "管理", "more": "更多", "badges": "徽章" },
     "sections": {
       "account": "帐户和偏好设置",
       "activity": "活动",

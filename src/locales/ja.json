@@ -708,6 +708,7 @@
     "language": "言語 (実験的)"
   },
   "profile": {
+    "hub": { "orders": "注文", "saved": "保存済み", "myStuff": "マイコンテンツ", "manage": "管理", "more": "その他", "badges": "バッジ" },
     "sections": {
       "account": "アカウントと設定",
       "activity": "活動",

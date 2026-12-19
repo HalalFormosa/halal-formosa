@@ -708,6 +708,7 @@
     "language": "Bahasa (Percubaan)"
   },
   "profile": {
+    "hub": { "orders": "Pesanan", "saved": "Disimpan", "myStuff": "Milik saya", "manage": "Urus", "more": "Lagi", "badges": "Lencana" },
     "sections": {
       "account": "Akaun & Keutamaan",
       "activity": "Aktiviti",

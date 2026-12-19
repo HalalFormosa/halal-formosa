@@ -1051,6 +1051,7 @@
     "researchParticipationError": "無法儲存你的選擇，請再試一次。"
   },
   "profile": {
+    "hub": { "orders": "订单", "saved": "收藏", "myStuff": "我的内容", "manage": "管理", "more": "更多", "badges": "徽章" },
     "sections": {
       "account": "帳戶與偏好",
       "activity": "活動",

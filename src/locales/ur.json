@@ -708,6 +708,7 @@
     "language": "زبان (تجرباتی)"
   },
   "profile": {
+    "hub": { "orders": "آرڈرز", "saved": "محفوظ", "myStuff": "میری چیزیں", "manage": "انتظام", "more": "مزید", "badges": "بیجز" },
     "sections": {
       "account": "اکاؤنٹ اور ترجیحات",
       "activity": "سرگرمی",

@@ -708,6 +708,7 @@
     "language": "언어(실험적)"
   },
   "profile": {
+    "hub": { "orders": "주문", "saved": "저장됨", "myStuff": "내 항목", "manage": "관리", "more": "더보기", "badges": "배지" },
     "sections": {
       "account": "계정 및 환경설정",
       "activity": "활동",
