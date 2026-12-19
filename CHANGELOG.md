@@ -1,5 +1,63 @@
 # Changelog
 
+## 2.2.0
+
+### Discover
+- **A full-screen feed of products.** Swipe through new products one photo at a time, with the verdict, store and who added it. Double-tap or tap the heart to love a product, share it, open the store page or the contributor.
+- **Why this verdict.** A "Why?" chip next to the verdict opens the ingredient breakdown. Muslim-friendly ingredients are left out of a Syubhah or Haram explanation.
+- **Filters and sort.** Filter the feed and sort it. Products you have already discovered are left out, and new products come first.
+- **Daily discovery mission.** Discovering products counts towards your daily missions and the daily bonus. A progress counter shows how far you are; tap it to see what it counts.
+- **What's New sneak peek.** After a few products, a short muted clip from our latest social posts appears, with how long ago it was posted. Tap the speaker for sound, tap the card to open the post.
+- **Pull to refresh** works from the first card, so a swipe down halfway through the feed no longer reloads it.
+- **Profiles.** Contributor pages show bio, places, products, reviews, views and rank. Your own page has an owner preview and edit.
+- **Browse** keeps the same top bar, with Add and Search on the Discover screen and a Loved list in Saved.
+
+### Events and communities
+- **Events from verified communities.** See events on Home, in Explore and on a place page. RSVP, share, and open the venue in the app or in Google Maps. The event page has an immersive cover and a clear link to the place.
+- **Explore: Places | Events.** One switch in a single row, with search, filters (who can join, food, language), map or list, and Today / This week pills. Pins show the day, tap once for a popup and again to open.
+- **Check-in by QR.** Attendees show a pass; organizers scan it at the door. The door page opens by itself before the event and stays open for an hour after.
+- **Organizers.** Weekly events show as one card, there are no event limits on any community plan, and there are insights for past events and community totals. Organizers agree to the organizer terms before they can see attendee names.
+- **Community pages.** A Facebook link, latest posts, page views and link taps, an official partner row and a public 30-day viewer count (shown from 50). Communities can be claimed, and the Verified badge shows only when a real account manages it.
+- **Reports and sponsors.** Anyone can report an event. Sponsored slots are labelled.
+- **Home** has a compact events row and a Communities section.
+
+### Marketplace
+- **Pay the seller directly.** Orders are placed in chat, with meeting places and receipts. Sellers can run pre-order drops and post Reels.
+- **Free plan limits** per month, with a usage card for sellers and a Received step and receipt for buyers.
+
+### Explore
+- **Navigation mode.** The second tap on locate-me tilts the map. Choose an arrow, car, motorcycle, bicycle or walking person. A GPS fix every second, heading that follows your movement, and a calmer, clearer screen.
+- **Map colour.** The map goes dark after sunset, with a "Map color" setting. The default is "Same as app".
+- **Smoother pins.** Tapping a pin makes it bump and the card spring out of it, with a sparkle. The card strip returns to the nearest card after a few seconds, and the featured partner stays first.
+- **Optional exact Google Maps link** per place. Maps links search the place name with its district.
+- **Qibla AR** shows a ground guide where the phone points.
+
+### Scanning
+- **Syubhah and Haram results** explain themselves and suggest a next step.
+- **Product names** are read from the line above the ingredients when the label has no 品名 line.
+- **First-scan tour.** A short skippable tour on Home, the scan screen and the results, which you can replay from Settings. First-open tutorials also appear on Search, Explore, Trip and Store.
+- **Shorter path** from first open to first scan.
+
+### Speed
+- **Home** leaves the launch splash as soon as it is drawn, and its sections fade in.
+- **Place and product pages** open at once from a card.
+- **Smaller start-up.** Only your language is loaded, and the next pages' code loads while you are idle.
+
+### Everyday
+- **One product push a day** (20:30 Taipei) replaces several, so you are no longer buzzed for every new product.
+- **A thinner floating tab bar.**
+- **Widgets** show the action name under every icon at every size.
+- **Missions.** The daily bonus needs any five of the six everyday missions. The Scan Barcode mission opens the barcode scanner, and Review a Location opens Explore. A busy day no longer hides a later barcode scan.
+- **Sign-in.** Accounts with 2FA enter their code in the app. "Signing you in" shows while a sign-in finishes.
+- **Offline.** An offline banner appears, and you stay signed in while offline.
+- **Remove ads** on the sponsored banner opens Pro.
+- **Branded placeholders** replace missing photos. Shared app.halalformosa.com links open in the app on iPhone.
+- **Fixes.** Status and navigation bar icons are readable on Android 14 and older. The back button goes back one page. Login and Sign-up follow your theme. Barcode scans show in Scan History again. Compact prayer widget shows all prayer times. Better contrast across the profile and Pro card. Adding a place no longer saves it twice. The audit log shows the approver and an Admin pill. The hidden reCAPTCHA badge no longer shifts the page.
+
+### Not active yet
+- **Guest scanning** (one free ingredient scan a day without an account) is built but switched off, so signed-out users still go to sign-in when they tap Scan.
+- **Event notifications** (reminders, cancellations and new events) are built but not scheduled.
+
 ## 2.1.1
 
 ### Scanning
