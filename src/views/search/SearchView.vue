@@ -1826,7 +1826,7 @@ const getStatusIcon = (status: string) => {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: var(--floating-tab-bar-offset);
+  bottom: calc(var(--floating-tab-bar-offset) + 8px);
   display: flex;
   justify-content: center;
   pointer-events: none;
