@@ -91,9 +91,9 @@
               v-for="cat in allCategories"
               :key="cat.id ?? 'all'"
               :class="['premium-cat-pill', { 'pill-active': selectedCategory === cat.id }]"
-              :style="{ backgroundImage: `url(${cat.image_url})` }"
               @click="selectedCategory = selectedCategory === cat.id ? null : cat.id"
             >
+              <span class="pill-emoji" aria-hidden="true">{{ categoryEmoji(cat) }}</span>
               <span class="pill-text">{{ localized(cat.name_zh, cat.name) }}</span>
             </button>
           </div>
@@ -511,6 +511,16 @@ function renderStars(rating: number): string {
 function openCart() {
   cartOpen.value = true
   ActivityLogService.log('store_cart_open')
+}
+
+/** Chips look like Explore's quick filters: an emoji and the name. */
+const CATEGORY_EMOJI: [RegExp, string][] = [
+  [/spice|sauce/i, '🌶️'], [/bever|drink/i, '🥤'], [/snack/i, '🍿'], [/apparel|cloth|fashion/i, '👕'],
+  [/health|beauty/i, '🧴'], [/gift|hamper/i, '🎁'], [/food/i, '🍱'],
+]
+function categoryEmoji(cat: { id: number | null; name?: string | null }) {
+  if (cat.id === null) return '🛍️'
+  return CATEGORY_EMOJI.find(([re]) => re.test(cat.name || ''))?.[1] ?? '🏷️'
 }
 
 // The profile page opens the cart through /store?cart=1.
@@ -1562,4 +1572,17 @@ onBeforeUnmount(() => {
 /* With no banner above, keep the row clear of the status bar. */
 .header-main-actions.no-ads { top: calc(10px + env(safe-area-inset-top, 0px)); }
 .store-view-wrapper.no-ads { padding-top: calc(78px + env(safe-area-inset-top, 0px)); }
+
+/* Same look as the Explore map header: orange round buttons, a floating pill and flat category chips. */
+.header-main-actions .classic-action-btn { width: 46px !important; min-width: 46px !important; height: 46px !important; min-height: 46px !important; --background: var(--ion-color-carrot) !important; --background-activated: var(--ion-color-carrot-shade, #c96718); --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+.header-main-actions .classic-action-btn ion-icon { color: #000; }
+.header-main-actions .store-mode-switch { height: 46px; padding: 0; border: 0; border-radius: 999px; background: var(--ion-card-background, #fff); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+.header-main-actions .store-mode-switch button { border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+.header-main-actions .rail-profile { width: 46px; height: 46px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+.store-container .category-scroll { gap: 8px; margin: 0; padding: 4px 16px 8px; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.store-container .premium-cat-pill { flex-shrink: 0; gap: 6px; height: 34px; min-width: 0; padding: 0 14px; border: 1px solid var(--card-border); border-radius: 999px; background: var(--card-bg); box-shadow: var(--card-shadow); color: var(--ion-color-medium); }
+.store-container .premium-cat-pill::before, .store-container .premium-cat-pill::after { display: none; }
+.store-container .premium-cat-pill .pill-text { color: inherit; font-size: 13px; font-weight: 600; text-shadow: none; }
+.store-container .premium-cat-pill .pill-emoji { position: relative; font-size: 13px; }
+.store-container .premium-cat-pill.pill-active { background: var(--ion-color-carrot); border-color: transparent; color: #000; box-shadow: 0 3px 8px rgba(var(--ion-color-carrot-rgb), 0.25); transform: none; }
 </style>
