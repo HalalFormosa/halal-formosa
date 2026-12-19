@@ -1,4 +1,12 @@
 <template>
+  <!-- Every third sponsor spot of a list (the 2nd, 5th, ...) is our own Pro invitation. -->
+  <pro-invite-card
+      v-if="proTurn"
+      :variant="mode === 'reel' ? 'reel' : mode === 'grid' || mode === 'store' ? 'tile' : 'row'"
+      :class="{ 'pro-invite-span': mode === 'grid' }"
+      :source="'pro_card_' + mode"
+  />
+
   <!-- REEL MODE — a full-height card in the Discover feed, laid out like a product reel:
        photo, a "Sponsored" byline at the top, headline and caption at the bottom. -->
   <article
@@ -24,7 +32,10 @@
       <div class="ad-reel-avatar" aria-hidden="true"><ion-icon :icon="kindIcon" /></div>
       <div class="ad-reel-head-text">
         <span class="ad-reel-name">{{ item.title }}</span>
-        <span class="ad-reel-sponsored">{{ $t('home.sponsored') }}</span>
+        <span class="ad-reel-by">
+          <span class="ad-reel-sponsored">{{ $t('home.sponsored') }}</span>
+          <button type="button" class="house-ad-native-remove on-photo" @click.stop="onRemoveAds">{{ $t('home.removeAds') }}</button>
+        </span>
       </div>
     </header>
 
@@ -79,6 +90,7 @@
               <ion-icon :icon="starOutline" />
               {{ $t('home.sponsored') }}
             </span>
+            <button type="button" class="house-ad-native-remove" @click.stop="onRemoveAds">{{ $t('home.removeAds') }}</button>
           </div>
           <h3 class="name">{{ item.title }}</h3>
           <div class="metas metas-indent">
@@ -119,6 +131,7 @@
         <span>{{ $t('home.sponsored') }}</span>
       </div>
       <div class="house-ad-native-grid-title">{{ item.title }}</div>
+      <button type="button" class="house-ad-native-remove on-photo at-corner" @click.stop="onRemoveAds">{{ $t('home.removeAds') }}</button>
     </div>
     <div v-if="item.tier === 'gold' || item.tier === 'silver'" class="premium-flare"></div>
     <div class="house-ad-progress-track">
@@ -162,6 +175,7 @@
             </span>
           </div>
           <p v-if="item.subtitle" class="house-ad-native-subtitle">{{ item.subtitle }}</p>
+          <button type="button" class="house-ad-native-remove" @click.stop="onRemoveAds">{{ $t('home.removeAds') }}</button>
         </div>
       </div>
       <div v-if="item.tier === 'gold' || item.tier === 'silver'" class="premium-flare"></div>
@@ -209,6 +223,7 @@
           <ion-icon :icon="kindIcon" class="lucide-meta-icon" />
           <span>{{ providerLabel }}</span>
         </span>
+        <button type="button" class="house-ad-native-remove" @click.stop="onRemoveAds">{{ $t('home.removeAds') }}</button>
       </div>
     </div>
 
@@ -247,6 +262,7 @@
         <ion-icon :icon="kindIcon" class="store-icon" />
         <span class="store-name-text">{{ providerLabel }}</span>
       </div>
+      <button type="button" class="house-ad-native-remove" @click.stop="onRemoveAds">{{ $t('home.removeAds') }}</button>
     </div>
     <div class="house-ad-progress-track">
       <div :class="['house-ad-progress-bar', item.tier]" :style="{ width: progressPercent + '%' }" />
@@ -264,6 +280,9 @@ import { Share } from '@capacitor/share'
 import { checkmarkCircle, starOutline, storefront, pricetag, locationSharp, airplane, heart, heartOutline, shareOutline } from 'ionicons/icons'
 import { fetchAdLove, setAdLove } from '@/services/DiscoverService'
 import RailProfileButton from '@/components/discover/RailProfileButton.vue'
+import ProInviteCard from '@/components/ads/ProInviteCard.vue'
+import { openRemoveAds } from '@/utils/removeAds'
+import { isDonor } from '@/composables/useSubscriptionStatus'
 import {
   useHouseAds,
   getHouseAdAtOffset,
@@ -297,6 +316,8 @@ const props = defineProps<{
   // Trip mode only: a short side-by-side card (square photo, text beside it) for pages where the tall
   // cover card takes too much room, e.g. a store product page.
   compact?: boolean
+  // Set by scrolling feeds: some of their sponsor spots then show our own Pro invitation.
+  proTurns?: boolean
 }>()
 
 const router = useRouter()
@@ -315,7 +336,14 @@ const EXCLUDE_KIND_BY_MODE: Record<typeof props.mode, HouseAdKind | undefined> =
   reel: 'product',
 }
 
+const proTurn = computed(() => !!props.proTurns && !isDonor.value && props.slot % 3 === 1)
+
+function onRemoveAds() {
+  void openRemoveAds('remove_ads_' + props.mode, t('profile.pro.nativeOnly'))
+}
+
 const item = computed(() => {
+  if (proTurn.value) return null // no sponsor, and so no impression, on Pro's turn
   void rotationIndex.value
   void poolLoaded.value
   const exclude = props.excludeKind ?? EXCLUDE_KIND_BY_MODE[props.mode]
@@ -908,4 +936,13 @@ function onVisibilityChange() {
   text-overflow: ellipsis;
   z-index: 1;
 }
+
+/* "Remove ads" on every sponsor card; Pro members never see the cards at all. */
+.house-ad-native-remove { position: relative; z-index: 3; align-self: flex-start; flex-shrink: 0; width: fit-content; margin-top: 4px; padding: 2px 8px; border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.6); border-radius: 999px; background: transparent; color: var(--hf-carrot-text); font: inherit; font-size: 11px; font-weight: 700; line-height: 1.4; cursor: pointer; }
+.house-ad-native-remove.on-photo { background: rgba(0, 0, 0, 0.55); border-color: rgba(255, 255, 255, 0.5); color: #fff; }
+.house-ad-native-remove.at-corner { position: absolute; top: 8px; right: 8px; margin: 0; }
+.tier-header .house-ad-native-remove { margin-top: 0; }
+.pro-invite-span { grid-column: span 2; }
+.ad-reel-by { display: flex; align-items: center; gap: 8px; }
+.ad-reel-by .house-ad-native-remove { margin-top: 0; }
 </style>

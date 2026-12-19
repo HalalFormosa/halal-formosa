@@ -3,6 +3,7 @@
     <ion-header class="ion-no-border immersive-header" :class="{ 'is-scrolled': isScrolled, 'has-ads': isNative && showAds, 'house-ad-top': adSlotCollapsed }">
       <!-- Native (mobile) AdMob banner -->
       <div v-if="isNative && showAds" id="ad-space-item-details" :style="adSpaceStyle(adSlotCollapsed)"></div>
+      <ad-remove-line space-id="ad-space-item-details" />
       <!-- No house-ad fallback banner here — when there's no real ad, the
            sponsored slot instead appears further down the page, right
            before Description, so it doesn't delay the content someone
@@ -600,6 +601,7 @@
 </template>
 
 <script setup lang="ts">
+import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import {
   IonPage,
   IonContent, IonSkeletonText, IonChip, IonButton, IonHeader, IonModal,

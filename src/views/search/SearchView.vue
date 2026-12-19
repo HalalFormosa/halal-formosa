@@ -10,6 +10,7 @@
            this IS the product list. The feed also gets recurring native
            cards (see HouseAdNativeCard below). -->
       <div v-if="isNative && !isDonor" id="ad-space-search" :style="adSpaceStyle(houseAdAtTop)"></div>
+      <ad-remove-line space-id="ad-space-search" />
       <HouseAdCard v-if="!isDonor && (!isNative || failedAdSpaceId === 'ad-space-search')" variant="banner" exclude-kind="product" />
 
       <app-header
@@ -589,6 +590,7 @@
                 <HouseAdNativeCard
                     v-if="!isDonor && (productIndex + 1) % HOUSE_AD_NATIVE_INTERVAL === 0"
                     :mode="viewMode"
+                    pro-turns
                     :slot="Math.floor(productIndex / HOUSE_AD_NATIVE_INTERVAL)"
                 />
               </template>
@@ -646,6 +648,7 @@
 </template>
 
 <script setup lang="ts">
+import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import { vReveal } from '@/directives/reveal';
 
 /* ---------------- Imports ---------------- */

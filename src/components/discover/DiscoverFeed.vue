@@ -46,7 +46,7 @@
           <discover-reel-card :reel="reelAt(i)!" />
         </div>
         <div v-if="!isDonor && (i + 1) % AD_EVERY === 0" class="feed-ad">
-          <house-ad-native-card mode="reel" :slot="Math.floor(i / AD_EVERY)" />
+          <house-ad-native-card mode="reel" pro-turns :slot="Math.floor(i / AD_EVERY)" />
         </div>
       </template>
 

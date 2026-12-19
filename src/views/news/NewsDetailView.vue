@@ -5,6 +5,7 @@
            collapses, and the sponsored slot is the in-article native card
            below (HouseAdNativeCard), same as Item/Place Details. -->
       <div v-if="isNative && showAds" id="ad-space-news-detail" :style="adSpaceStyle(adSlotCollapsed)"></div>
+      <ad-remove-line space-id="ad-space-news-detail" />
       <app-header
         :title="newsItem?.title || ''" 
         show-back 
@@ -90,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import {ref, onMounted, nextTick, computed} from 'vue';
 import {
   IonPage,

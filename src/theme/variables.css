@@ -1419,6 +1419,11 @@ ion-header.house-ad-top ion-toolbar {
     --ion-safe-area-top: 0px;
 }
 
+/* The same when the "Remove ads" line under a real banner already clears it. */
+ion-header:has(.ad-remove-line) ion-toolbar {
+    --ion-safe-area-top: 0px;
+}
+
 /* ion-header itself has no bottom shadow/border */
 ion-header {
     --box-shadow: none !important;

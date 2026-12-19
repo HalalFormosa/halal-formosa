@@ -3,6 +3,7 @@
     <ion-header class="ion-no-border immersive-header" :class="{ 'is-scrolled': isScrolled, 'has-ads': isNative && showAds, 'house-ad-top': adSlotCollapsed }">
       <!-- Native (mobile) AdMob banner -->
       <div v-if="isNative && showAds" id="ad-space-store-detail" :style="adSpaceStyle(adSlotCollapsed)"></div>
+      <ad-remove-line space-id="ad-space-store-detail" />
       <app-header 
           :title="product?.name || $t('store.title')" 
           :showBack="true" 
@@ -390,6 +391,7 @@
 </template>
 
 <script setup lang="ts">
+import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {

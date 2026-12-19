@@ -3,6 +3,7 @@
     <ion-header :class="{ 'house-ad-top': houseAdAtTop }">
       <!-- Native (mobile) AdMob banner -->
       <div v-if="isNative && !isDonor" id="ad-space-store" :style="adSpaceStyle(houseAdAtTop)"></div>
+      <ad-remove-line space-id="ad-space-store" />
       <!-- House-ad fallback banner (web, or the real banner failed to fill /
            LevelPlay is disabled), like Explore — minus the 'product' kind,
            since this IS the product store. The feed also gets recurring
@@ -176,6 +177,7 @@
             <HouseAdNativeCard
                 v-if="!isDonor && (productIndex + 1) % HOUSE_AD_NATIVE_INTERVAL === 0"
                 mode="store"
+                pro-turns
                 :slot="Math.floor(productIndex / HOUSE_AD_NATIVE_INTERVAL)"
             />
             </template>
@@ -345,6 +347,7 @@
 </template>
 
 <script setup lang="ts">
+import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import { ref, computed, onMounted, watch, onBeforeUnmount, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'

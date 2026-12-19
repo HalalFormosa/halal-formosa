@@ -6,6 +6,7 @@
 
       <!-- Native (mobile) AdMob banner -->
       <div v-if="isNative && !isDonor" id="ad-space-trip" :style="adSpaceStyle(houseAdAtTop)"></div>
+      <ad-remove-line space-id="ad-space-trip" />
       <!-- House-ad fallback banner (web, or the real banner failed to fill /
            LevelPlay is disabled), like Explore — minus the 'trip' kind,
            since this IS the trip list. The feed also gets recurring native
@@ -225,6 +226,8 @@
 
           <!-- Recurring native sponsored card, woven into the trip feed
                every HOUSE_AD_NATIVE_INTERVAL trips. -->
+          <!-- The trip list is short, so Pro has its own place here, after the second trip. -->
+          <pro-invite-card v-if="!isDonor && tripIndex === 1" source="pro_card_trip" />
           <HouseAdNativeCard
               v-if="!isDonor && (tripIndex + 1) % HOUSE_AD_NATIVE_INTERVAL === 0"
               mode="trip"
@@ -244,6 +247,7 @@
 
 
 <script setup lang="ts">
+import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import {ref, computed, onMounted, onUnmounted, watch} from 'vue'
 import {
   IonPage, IonContent, IonSearchbar, IonToolbar,
@@ -255,6 +259,7 @@ import {
 import { Capacitor } from '@capacitor/core'
 import HouseAdCard from '@/components/ads/HouseAdCard.vue'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
+import ProInviteCard from '@/components/ads/ProInviteCard.vue'
 import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/useAdFallback'
 import { isDonor } from "@/composables/useSubscriptionStatus"
 import { scheduleBannerUpdate } from '@/plugins/admob'

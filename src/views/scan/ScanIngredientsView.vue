@@ -3,6 +3,7 @@
     <ion-header ref="headerRef" :class="{ 'ion-no-border immersive-header': immersiveResults,'is-scrolled': immersiveResults && isScrolled, 'has-ads': isNative && !isDonor && currentStep === STEP_RESULTS, 'house-ad-top': adSlotCollapsed && currentStep === STEP_RESULTS }">
       <!-- Native (mobile) AdMob banner - shown only on results step -->
       <div v-if="isNative && !isDonor && currentStep === STEP_RESULTS" id="ad-space-scan-results" :style="adSpaceStyle(adSlotCollapsed)"></div>
+      <ad-remove-line space-id="ad-space-scan-results" />
       <!-- House-ad banner (web, or the real banner failed to fill / LevelPlay is
            disabled), like Trip/Store/Search — minus 'product' ads, since this
            IS the product/ingredient flow. Replaces the in-content native card
@@ -623,7 +624,7 @@
           :ocr-image-width="ocrImageWidth"
           :ocr-image-height="ocrImageHeight"
           :highlights="dangerousHighlights"
-          :ad-height="isNative && !isDonor && !adSlotCollapsed ? '65px' : '0px'"
+          :ad-height="isNative && !isDonor && !adSlotCollapsed ? '93px' : '0px'"
           @close="showPhotoViewer = false"
       />
 
@@ -799,6 +800,7 @@
 </template>
 
 <script setup lang="ts">
+import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import {
   IonPage, IonContent, IonButton, IonIcon, IonCard, IonCardContent, IonItem,
   IonTextarea, IonModal, IonHeader, IonToolbar, IonTitle, IonToast,

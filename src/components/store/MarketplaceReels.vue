@@ -13,7 +13,8 @@
       <ion-button fill="outline" color="carrot" @click="$emit('browse')">{{ $t('marketplace.reels.browse') }}</ion-button>
     </div>
 
-    <div v-for="p in posts" :key="p.post_id" class="reel-slide">
+    <template v-for="(p, i) in posts" :key="p.post_id">
+    <div class="reel-slide">
       <article class="reel-card">
         <div v-if="p.images.length" class="media" @scroll.passive="onPhotoScroll(p, $event)" @click="openTarget(p)">
           <div v-for="(src, i) in p.images" :key="i" class="photo">
@@ -72,12 +73,18 @@
         </div>
       </article>
     </div>
+    <div v-if="!isDonor && (i + 1) % PRO_EVERY === 0" class="reel-slide">
+      <pro-invite-card variant="reel" source="pro_card_store_reels" />
+    </div>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
+import ProInviteCard from '@/components/ads/ProInviteCard.vue'
+import { isDonor } from '@/composables/useSubscriptionStatus'
 import { IonButton, IonIcon, IonSkeletonText } from '@ionic/vue'
 import { storefrontOutline, playCircleOutline, locationOutline, flagOutline, sparklesOutline, shareOutline } from 'ionicons/icons'
 import { useI18n } from 'vue-i18n'
@@ -92,6 +99,7 @@ const { t, locale } = useI18n()
 const router = useRouter()
 
 const PAGE = 10
+const PRO_EVERY = 6
 const posts = ref<ReelPost[]>([])
 const loading = ref(true)
 const noMore = ref(false)

@@ -5,6 +5,7 @@
            shrink the reserved 65px slot to just the status-bar inset so the
            house ad isn't pushed down by an empty gap. -->
       <div v-if="isNative && !isDonor" id="ad-space-explore" :style="{ height: houseAdAtTop ? 'var(--ion-safe-area-top, 0px)' : '65px' }"></div>
+      <ad-remove-line space-id="ad-space-explore" />
       <!-- Floating fallback banner in map mode; a flush banner-style one in
            list mode so the reserved ad slot never sits empty when the real
            banner fails to fill or drops out mid-session — list mode also
@@ -654,6 +655,7 @@
             <HouseAdNativeCard
                 v-if="!isDonor && (placeIndex + 1) % HOUSE_AD_NATIVE_INTERVAL === 0"
                 mode="location"
+                pro-turns
                 :slot="Math.floor(placeIndex / HOUSE_AD_NATIVE_INTERVAL)"
             />
             </template>
@@ -934,9 +936,8 @@
             </Transition>
             </div>
 
+            <template v-for="(place, stripIndex) in visibleMapLocations.slice(1, stripRenderLimit)" :key="place.id">
             <div
-                v-for="place in visibleMapLocations.slice(1, stripRenderLimit)"
-                :key="place.id"
                 v-reveal
                 :data-id="place.id"
                 :ref="setCardRef(place.id)"
@@ -1035,6 +1036,11 @@
                 <div v-if="['gold', 'silver'].includes(String(place.partner_tier || '').toLowerCase())" class="premium-flare"></div>
               </div>
             </div>
+            <!-- Not a .modern-location-card, so the map never treats it as a place. -->
+            <div v-if="!isDonor && stripIndex === 2" class="map-pro-card">
+              <pro-invite-card variant="tile" source="pro_card_map" />
+            </div>
+            </template>
 
             <div v-if="mapShowsGoldOnly" class="map-empty-hint">
               <ion-icon :icon="locationOutline" />
@@ -1134,6 +1140,7 @@
 
 
 <script setup lang="ts">
+import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import { vReveal } from '@/directives/reveal';
 import { animateClusterChanges } from '@/utils/clusterBurst';
 
@@ -1173,6 +1180,7 @@ import HouseAdCard from '@/components/ads/HouseAdCard.vue'
 import TabTour, { type TabTourStepDef } from '@/components/tour/TabTour.vue'
 import { useTabTourReady } from '@/composables/useTabTourReady'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
+import ProInviteCard from '@/components/ads/ProInviteCard.vue'
 import { failedAdSpaceId } from '@/composables/useAdFallback'
 import {Geolocation} from '@capacitor/geolocation'
 import { StatusBar, Style } from '@capacitor/status-bar'
@@ -6962,4 +6970,5 @@ button.gm-ui-hover-effect > span {
 .search-row-container .explore-switch { padding: 0; }
 .ion-palette-dark .search-row-container .header-btn { --background: rgba(20, 20, 22, 0.65); }
 .ion-palette-dark .search-row-container .nav-search-btn, .ion-palette-dark .search-row-container .explore-switch { background: rgba(20, 20, 22, 0.65); }
+.map-pro-card { flex: 0 0 240px; align-self: stretch; pointer-events: auto; }
 </style>
