@@ -250,6 +250,9 @@ async function load() {
       data.order_modes?.includes('group') ? getStoreGroupInfo(data.store_id).catch(() => null) : Promise.resolve(null),
     ])
     items.value = list
+    // Start with one of the first item that is left, so the order button works straight away.
+    const first = list.find(i => i.remaining !== 0)
+    if (first && !selectedCount.value) qty[first.product_id] = 1
     plan.value = usage
     myId.value = auth.data.session?.user.id || null
     groupInfo.value = group

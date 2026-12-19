@@ -4190,6 +4190,8 @@
       "placeAddress": "Address (optional)",
       "placeNote": "Note (optional, e.g. weekdays after 6 pm)",
       "addPlace": "Add a place",
+      "placeMapLink": "Google Maps link (shows the exact spot)",
+      "badMapLink": "Use a Google Maps link, or leave that field empty.",
       "needPlace": "Add at least one meeting place, or choose Flexible.",
       "orderTemplate": "Order message",
       "orderTemplateHelp": "What a buyer's order says in the chat. You can use {'{name}'}, {'{items}'}, {'{total}'}, {'{phone}'}, {'{place}'} and {'{preorder}'}.",

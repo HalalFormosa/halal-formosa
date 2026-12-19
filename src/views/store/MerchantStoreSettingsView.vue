@@ -187,6 +187,7 @@
                   <ion-input v-model="place.name" :maxlength="80" :placeholder="$t('marketplace.settings.placeName')" class="premium-input" />
                   <ion-input v-model="place.address" :maxlength="200" :placeholder="$t('marketplace.settings.placeAddress')" class="premium-input" />
                   <ion-input v-model="place.note" :maxlength="200" :placeholder="$t('marketplace.settings.placeNote')" class="premium-input" />
+                  <ion-input v-model="place.map_link" type="url" inputmode="url" :maxlength="300" :placeholder="$t('marketplace.settings.placeMapLink')" class="premium-input" />
                 </div>
                 <ion-button v-if="(store.cod_places || []).length < 10" fill="outline" color="carrot" size="small" @click="addPlace">
                   {{ $t('marketplace.settings.addPlace') }}
@@ -347,6 +348,7 @@
 </template>
 
 <script setup lang="ts">
+import { isGoogleMapsUrl } from '@/utils/mapsLink'
 import { ref, onMounted, computed } from 'vue'
 import {
   IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle,
@@ -590,7 +592,7 @@ function setCodMode(mode: 'fixed' | 'flexible') {
 function addPlace() {
   if (!store.value) return
   if (!Array.isArray(store.value.cod_places)) store.value.cod_places = []
-  if (store.value.cod_places.length < 10) store.value.cod_places.push({ name: '', address: '', note: '' })
+  if (store.value.cod_places.length < 10) store.value.cod_places.push({ name: '', address: '', note: '', map_link: '' })
 }
 
 /** Places without a name are dropped; text is trimmed and capped like on the server. */
@@ -600,6 +602,7 @@ function cleanPlaces(list: any): CodPlace[] {
       name: String(p?.name || '').trim().slice(0, 80),
       address: String(p?.address || '').trim().slice(0, 200) || null,
       note: String(p?.note || '').trim().slice(0, 200) || null,
+      map_link: String(p?.map_link || '').trim().slice(0, 300) || null,
     }))
     .filter(p => p.name)
     .slice(0, 10)
@@ -608,6 +611,10 @@ function cleanPlaces(list: any): CodPlace[] {
 async function saveSettings() {
   if (!store.value) return
   const places = cleanPlaces(store.value.cod_places)
+  if (isDeliveryEnabled('cod_meetup') && store.value.cod_mode === 'fixed' && places.some(p => p.map_link && !isGoogleMapsUrl(p.map_link))) {
+    showToast(t('marketplace.settings.badMapLink'), 'warning')
+    return
+  }
   if (isDeliveryEnabled('cod_meetup') && store.value.cod_mode === 'fixed' && !places.length) {
     showToast(t('marketplace.settings.needPlace'), 'warning')
     return

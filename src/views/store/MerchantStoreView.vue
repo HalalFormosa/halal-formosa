@@ -10,9 +10,6 @@
           <ion-button :disabled="!store" :aria-label="$t('search.details.share')" @click="shareStoreLink">
             <ion-icon :icon="shareOutline" />
           </ion-button>
-          <ion-button @click="toggleDarkPalette(!isDark)">
-            <ion-icon :icon="isDark ? sunnyOutline : moonOutline" />
-          </ion-button>
           <ion-button v-if="isOwner" @click="navigateToSettings">
             <ion-icon :icon="settingsOutline" />
           </ion-button>
@@ -251,14 +248,13 @@ import {
 import {
   chatbubbleOutline, checkmarkCircleOutline, imageOutline, bagHandleOutline,
   settingsOutline, chevronDownOutline, checkmarkOutline, filterOutline,
-  closeOutline, moonOutline, sunnyOutline, shareOutline
+  closeOutline, shareOutline
 } from 'ionicons/icons'
 import { shareStore } from '@/utils/shareStoreLink'
 import { supabase } from '@/plugins/supabaseClient'
 import { MERCHANT_STORE_PUBLIC_COLUMNS } from '@/utils/merchantStore'
 import { useI18n } from 'vue-i18n'
 import { useStoreChat } from '@/composables/useStoreChat'
-import { useTheme } from '@/composables/useTheme'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Pagination, Zoom } from 'swiper/modules'
 import 'swiper/css'
@@ -269,7 +265,6 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { getOrCreateConversation } = useStoreChat()
-const { isDark, toggleDarkPalette } = useTheme()
 
 const store = ref<any>(null)
 const products = ref<any[]>([])

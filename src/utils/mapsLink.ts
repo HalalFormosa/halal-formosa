@@ -17,7 +17,7 @@ export function districtOf(address?: string | null): string {
 
 /** Only real Google Maps links are trusted (the field is typed by hand). */
 export function isGoogleMapsUrl(u?: string | null): u is string {
-    return !!u && /^https:\/\/((www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(u.trim())
+    return !!u && /^https:\/\/((www\.)?google\.(com(\.[a-z]{2})?|co\.[a-z]{2}|[a-z]{2})\/maps|maps\.google\.(com(\.[a-z]{2})?|co\.[a-z]{2}|[a-z]{2})\/|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(u.trim())
 }
 
 export function placeMapsUrl(p: { name: string; address?: string | null; lat: number; lng: number; google_maps_url?: string | null }): string {

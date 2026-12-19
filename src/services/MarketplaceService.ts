@@ -8,6 +8,7 @@
  * Payment methods: 'cash' and 'bank_transfer' work now. 'ecpay_cvs' and 'ecpay_online' are reserved for
  * when ECPay is approved; only an admin can turn them on for a store.
  */
+import { isGoogleMapsUrl } from '@/utils/mapsLink'
 import { supabase } from '@/plugins/supabaseClient'
 import { i18n } from '@/i18n'
 
@@ -38,13 +39,16 @@ export interface CodPlace {
   name: string
   address?: string | null
   note?: string | null
+  /** Google Maps link pasted by the seller, so the pin is exact. */
+  map_link?: string | null
   lat?: number | null
   lng?: number | null
 }
 
-/** Google Maps link for a meeting place: its coordinates if set, else a search on its name and address. */
+/** Google Maps link for a meeting place: the seller's link, else its coordinates if set, else a search on its name and address. */
 export function placeMapsUrl(place: CodPlace | null | undefined): string | null {
   if (!place) return null
+  if (isGoogleMapsUrl(place.map_link)) return place.map_link!.trim()
   if (typeof place.lat === 'number' && typeof place.lng === 'number') {
     return `https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}`
   }

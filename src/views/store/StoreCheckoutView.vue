@@ -119,6 +119,7 @@
                       <h3>{{ p.name }}</h3>
                       <p v-if="p.address">{{ p.address }}</p>
                       <p v-if="p.note">{{ p.note }}</p>
+                      <a v-if="placeMapsUrl(p)" class="place-map" :href="placeMapsUrl(p)!" target="_blank" rel="noopener" @click.stop>{{ $t('marketplace.chatOrder.openMaps') }}</a>
                     </ion-label>
                     <ion-radio slot="end" :value="i" />
                   </ion-item>
@@ -229,7 +230,7 @@ import { useStoreCart, type CartItem } from '@/composables/useStoreCart'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { MERCHANT_STORE_PUBLIC_COLUMNS } from '@/utils/merchantStore'
 import {
-  DIRECT_DELIVERY_METHODS, DIRECT_PAYMENT_METHODS, type CodPlace, deliveryFee, needsAddress, placeMarketplaceOrder,
+  DIRECT_DELIVERY_METHODS, DIRECT_PAYMENT_METHODS, type CodPlace, deliveryFee, needsAddress, placeMarketplaceOrder, placeMapsUrl,
   marketplaceErrorMessage, getDropItems, getStorePlanUsage, type StorePlanUsage, timeLeft, type DirectDeliveryMethod, type PaymentMethod
 } from '@/services/MarketplaceService'
 import { useI18n } from 'vue-i18n'
@@ -713,4 +714,5 @@ async function placeOrder() {
 .next-steps ol { margin: 0; padding-left: 18px; font-size: 0.84rem; color: var(--ion-text-color); line-height: 1.5; }
 .empty-state { display: flex; flex-direction: column; align-items: center; padding: 60px 20px; color: var(--ion-color-medium); }
 .empty-icon { font-size: 64px; margin-bottom: 16px; opacity: 0.5; }
+.place-map { display: inline-block; margin-top: 4px; color: var(--ion-color-carrot); font-size: 13px; font-weight: 600; }
 </style>
