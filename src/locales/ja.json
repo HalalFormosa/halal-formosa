@@ -36,8 +36,8 @@
       "testingBody": "ストアはテスト中です。まだ実際の購入はしないでください。",
       "searchTitle": "ストアを見る",
       "searchBody": "コミュニティストアの商品を検索できます。",
-      "actionsTitle": "カートとチャット",
-      "actionsBody": "カートはここにあり、ストアとのチャットもここにあります。"
+      "actionsTitle": "カート",
+      "actionsBody": "カートはここです。お店とのチャットはプロフィールにあります。"
     }
   },
   "tour": {
@@ -1547,6 +1547,9 @@
     "loadingMore": "さらに製品を読み込んでいます...",
     "showingResults": "{count}商品の{total}を表示しています",
     "cart": "カート",
+    "fromSameShop": "同じショップの商品",
+    "youMayAlsoLike": "こちらもおすすめ",
+    "seeAll": "すべて見る",
     "chats": "チャット",
     "cartEmpty": "カートは空です",
     "cartTotal": "合計",

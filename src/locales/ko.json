@@ -36,8 +36,8 @@
       "testingBody": "스토어는 테스트 중입니다. 아직 실제 구매는 하지 마세요.",
       "searchTitle": "스토어 둘러보기",
       "searchBody": "커뮤니티 스토어의 상품을 검색하세요.",
-      "actionsTitle": "장바구니와 채팅",
-      "actionsBody": "장바구니와 스토어와의 채팅이 여기에 있습니다."
+      "actionsTitle": "장바구니",
+      "actionsBody": "장바구니는 여기에 있어요. 가게와의 채팅은 프로필에 있어요."
     }
   },
   "tour": {
@@ -1547,6 +1547,9 @@
     "loadingMore": "더 많은 제품 로드 중...",
     "showingResults": "{count} 제품 중 {total} 표시 중",
     "cart": "카트",
+    "fromSameShop": "같은 가게의 상품",
+    "youMayAlsoLike": "이런 상품은 어때요",
+    "seeAll": "전체 보기",
     "chats": "채팅",
     "cartEmpty": "장바구니가 비어 있습니다.",
     "cartTotal": "총",

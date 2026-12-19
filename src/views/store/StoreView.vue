@@ -9,8 +9,6 @@
            native cards (see HouseAdNativeCard below). -->
       <HouseAdCard v-if="!isDonor && (!isNative || failedAdSpaceId === 'ad-space-store')" variant="banner" exclude-kind="product" />
 
-      <!-- Reels drops the title row to give the posts the room; the profile button moves beside the switch. -->
-      <app-header v-if="storeMode !== 'reels'" :title="$t('store.title')" :icon="bagHandleOutline" :showProfile="true" />
     </ion-header>
 
     <ion-content ref="contentRef" :scroll-y="storeMode !== 'reels'">
@@ -52,19 +50,15 @@
           </button>
         </div>
 
-        <!-- On Reels, chats and cart live in the profile page; a dot on the profile button says something is there. -->
-        <div v-if="storeMode !== 'reels'" class="right-actions-group" data-tour="store-actions">
-          <ion-button @click="openChats" class="classic-action-btn">
-            <ion-icon :icon="chatbubblesOutline" />
-            <ion-badge v-if="totalUnreadCount > 0" color="danger" class="header-badge">{{ totalUnreadCount }}</ion-badge>
-          </ion-button>
+        <!-- Chats live in the profile page. Reels has no cart button either, so there the profile dot covers the cart too. -->
+        <div v-if="storeMode === 'marketplace'" class="right-actions-group" data-tour="store-actions">
           <ion-button @click="openCart" class="classic-action-btn cart-button">
             <ion-icon :icon="cartOutline" />
             <ion-badge v-if="cartCount > 0" color="danger" class="header-badge">{{ cartCount }}</ion-badge>
           </ion-button>
         </div>
 
-        <rail-profile-button v-if="storeMode === 'reels' && !storeSearchOpen" :dot="totalUnreadCount > 0 || cartCount > 0" />
+        <rail-profile-button v-if="!storeSearchOpen" :dot="totalUnreadCount > 0 || (storeMode === 'reels' && cartCount > 0)" />
       </div>
 
       <div :class="['store-view-wrapper', { 'in-reels': storeMode === 'reels', 'no-ads': isDonor }]" style="position: relative; min-height: 100%;">
@@ -370,12 +364,11 @@ import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/us
 import { isDonor } from "@/composables/useSubscriptionStatus"
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import {
-  bagHandleOutline, chatbubblesOutline, searchOutline, cartOutline, constructOutline,
+  bagHandleOutline,searchOutline, cartOutline, constructOutline,
   chevronDownOutline, checkmarkOutline, filterOutline, imageOutline,
   closeOutline, storefrontOutline, addOutline, removeCircleOutline, addCircleOutline,
   warningOutline, chevronDownCircleOutline
 } from 'ionicons/icons'
-import AppHeader from '@/components/AppHeader.vue'
 import RailProfileButton from '@/components/discover/RailProfileButton.vue'
 import MarketplaceReels from '@/components/store/MarketplaceReels.vue'
 import { supabase } from '@/plugins/supabaseClient'
@@ -526,15 +519,6 @@ watch(() => [route.path, route.query.cart], ([path, cart]) => {
   openCart()
   router.replace('/store')
 }, { immediate: true })
-
-function openChats() {
-  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-  if (isAdmin.value) {
-    router.push('/admin/store/chat-inbox')
-  } else {
-    router.push('/store/chat-inbox')
-  }
-}
 
 function goCheckout() {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
@@ -1567,13 +1551,15 @@ onBeforeUnmount(() => {
 .store-mode-switch button.active { background: var(--ion-color-carrot); color: #000; font-weight: 700; }
 .ion-palette-dark .store-mode-switch { border-color: rgba(255, 255, 255, 0.08); }
 
-/* Reels has no title row: one tighter row holds search, the switch, chats, cart and profile. */
-.header-main-actions.in-reels { left: 12px; right: 12px; gap: 6px; align-items: center; }
-.header-main-actions.in-reels .classic-action-btn { width: 40px !important; min-width: 40px !important; height: 40px !important; min-height: 40px !important; --border-radius: 50% !important; border-radius: 50%; }
+/* Both store views share one tight row: a round button, the Reels | Marketplace pill, then round buttons. */
+.header-main-actions { left: 12px; right: 12px; gap: 6px; align-items: center; }
+.header-main-actions .right-actions-group { gap: 6px; }
+.header-main-actions .classic-action-btn { width: 40px !important; min-width: 40px !important; height: 40px !important; min-height: 40px !important; --border-radius: 50% !important; border-radius: 50%; --padding-start: 0 !important; --padding-end: 0 !important; }
+.header-main-actions .classic-action-btn ion-icon { font-size: 22px; }
 /* Each tab takes its label's width, so the longer "Marketplace" never wraps. */
-.header-main-actions.in-reels .store-mode-switch button { flex: 1 1 auto; padding: 0 6px; font-size: 13px; white-space: nowrap; }
-.header-main-actions.in-reels .rail-profile { flex-shrink: 0; width: 40px; height: 40px; margin: 0; border-width: 1.5px; border-color: var(--ion-color-carrot); }
+.header-main-actions .store-mode-switch button { flex: 1 1 auto; padding: 0 6px; font-size: 13px; white-space: nowrap; }
+.header-main-actions .rail-profile { flex-shrink: 0; width: 40px; height: 40px; margin: 0; border-width: 1.5px; border-color: var(--ion-color-carrot); }
 /* With no banner above, keep the row clear of the status bar. */
-.header-main-actions.in-reels.no-ads { top: calc(10px + env(safe-area-inset-top, 0px)); }
-.store-view-wrapper.in-reels.no-ads { padding-top: calc(78px + env(safe-area-inset-top, 0px)); }
+.header-main-actions.no-ads { top: calc(10px + env(safe-area-inset-top, 0px)); }
+.store-view-wrapper.no-ads { padding-top: calc(78px + env(safe-area-inset-top, 0px)); }
 </style>

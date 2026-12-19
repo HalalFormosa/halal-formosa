@@ -36,8 +36,8 @@
       "testingBody": "商店測試中，請先不要進行真實購買。",
       "searchTitle": "逛逛商店",
       "searchBody": "搜尋我們社群商店的商品。",
-      "actionsTitle": "購物車與聊天",
-      "actionsBody": "你的購物車在這裡，與商店的聊天也在這裡。"
+      "actionsTitle": "購物車",
+      "actionsBody": "購物車在這裡。與商店的聊天在個人檔案裡。"
     }
   },
   "tour": {
@@ -2184,6 +2184,9 @@
     "loadingMore": "正在載入更多商品...",
     "showingResults": "正在顯示 {total} 件商品中的 {count} 件",
     "cart": "購物車",
+    "fromSameShop": "同店商品",
+    "youMayAlsoLike": "你可能也喜歡",
+    "seeAll": "查看全部",
     "chats": "聊天",
     "cartEmpty": "購物車為空",
     "cartTotal": "總計",

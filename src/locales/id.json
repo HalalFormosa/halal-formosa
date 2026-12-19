@@ -36,8 +36,8 @@
       "testingBody": "Toko sedang diuji coba. Mohon jangan melakukan pembelian sungguhan dulu.",
       "searchTitle": "Jelajahi toko",
       "searchBody": "Cari barang dari toko-toko komunitas kami.",
-      "actionsTitle": "Keranjang dan obrolan",
-      "actionsBody": "Keranjangmu ada di sini, begitu juga obrolanmu dengan toko."
+      "actionsTitle": "Keranjang Anda",
+      "actionsBody": "Keranjang Anda ada di sini. Obrolan dengan toko ada di profil Anda."
     }
   },
   "tour": {
@@ -2322,6 +2322,9 @@
     "loadingMore": "Memuat produk lainnya...",
     "showingResults": "Menampilkan {count} dari {total} produk",
     "cart": "Keranjang",
+    "fromSameShop": "Dari toko yang sama",
+    "youMayAlsoLike": "Anda mungkin juga suka",
+    "seeAll": "Lihat semua",
     "chats": "Obrolan",
     "cartEmpty": "Keranjang kosong",
     "cartTotal": "Total",

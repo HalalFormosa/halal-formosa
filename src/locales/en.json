@@ -36,8 +36,8 @@
       "testingBody": "Store is in testing. Please don't make real purchases yet.",
       "searchTitle": "Browse the store",
       "searchBody": "Search items from our community stores.",
-      "actionsTitle": "Cart and chats",
-      "actionsBody": "Your cart is here, and so are your chats with the stores."
+      "actionsTitle": "Your cart",
+      "actionsBody": "Your cart is here. Chats with stores are in your profile."
     }
   },
   "tour": {
@@ -2692,6 +2692,9 @@
     "loadingMore": "Loading more products...",
     "showingResults": "Showing {count} of {total} products",
     "cart": "Cart",
+    "fromSameShop": "From the same shop",
+    "youMayAlsoLike": "You may also like",
+    "seeAll": "See all",
     "chats": "Chats",
     "cartEmpty": "Your cart is empty",
     "cartTotal": "Total",

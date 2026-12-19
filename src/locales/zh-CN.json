@@ -36,8 +36,8 @@
       "testingBody": "商店正在测试中，请先不要进行真实购买。",
       "searchTitle": "逛逛商店",
       "searchBody": "搜索我们社区商店的商品。",
-      "actionsTitle": "购物车与聊天",
-      "actionsBody": "你的购物车在这里，与商店的聊天也在这里。"
+      "actionsTitle": "购物车",
+      "actionsBody": "购物车在这里。与商店的聊天在个人资料里。"
     }
   },
   "tour": {
@@ -2212,6 +2212,9 @@
     "loadingMore": "正在加载更多产品...",
     "showingResults": "显示{count}个产品，共{total}个产品",
     "cart": "大车",
+    "fromSameShop": "同店商品",
+    "youMayAlsoLike": "猜你喜欢",
+    "seeAll": "查看全部",
     "chats": "聊天",
     "cartEmpty": "您的购物车是空的",
     "cartTotal": "全部的",

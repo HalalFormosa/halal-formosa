@@ -36,8 +36,8 @@
       "testingBody": "Sinusubukan pa ang Store. Pakiusap, huwag munang bumili nang totoo.",
       "searchTitle": "I-browse ang store",
       "searchBody": "Maghanap ng mga item mula sa mga community store namin.",
-      "actionsTitle": "Cart at mga chat",
-      "actionsBody": "Narito ang iyong cart, pati ang mga chat mo sa mga tindahan."
+      "actionsTitle": "Iyong cart",
+      "actionsBody": "Nandito ang iyong cart. Nasa iyong profile ang mga chat sa mga tindahan."
     }
   },
   "tour": {
@@ -1547,6 +1547,9 @@
     "loadingMore": "Naglo-load ng higit pang mga produkto...",
     "showingResults": "Ipinapakita ang {bilang} ng {kabuuan} mga produkto",
     "cart": "Cart",
+    "fromSameShop": "Mula sa parehong tindahan",
+    "youMayAlsoLike": "Baka magustuhan mo rin",
+    "seeAll": "Tingnan lahat",
     "chats": "Mga Chat",
     "cartEmpty": "Walang laman ang iyong cart",
     "cartTotal": "Kabuuan",

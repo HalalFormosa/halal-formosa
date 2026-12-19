@@ -36,8 +36,8 @@
       "testingBody": "Mağaza test aşamasındadır. Lütfen şimdilik gerçek alışveriş yapmayın.",
       "searchTitle": "Mağazaya göz at",
       "searchBody": "Topluluk mağazalarımızdaki ürünleri arayın.",
-      "actionsTitle": "Sepet ve sohbetler",
-      "actionsBody": "Sepetiniz burada, mağazalarla sohbetleriniz de burada."
+      "actionsTitle": "Sepetin",
+      "actionsBody": "Sepetin burada. Mağazalarla sohbetlerin profilinde."
     }
   },
   "tour": {
@@ -1547,6 +1547,9 @@
     "loadingMore": "Daha fazla ürün yükleniyor...",
     "showingResults": "{count} üründen {total} gösteriliyor",
     "cart": "Sepet",
+    "fromSameShop": "Aynı mağazadan",
+    "youMayAlsoLike": "Bunları da beğenebilirsin",
+    "seeAll": "Tümünü gör",
     "chats": "Sohbetler",
     "cartEmpty": "Sepetiniz boş",
     "cartTotal": "Toplam",

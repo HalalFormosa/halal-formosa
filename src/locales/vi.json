@@ -36,8 +36,8 @@
       "testingBody": "Cửa hàng đang thử nghiệm. Vui lòng chưa mua hàng thật.",
       "searchTitle": "Xem cửa hàng",
       "searchBody": "Tìm món đồ từ các cửa hàng cộng đồng của chúng tôi.",
-      "actionsTitle": "Giỏ hàng và trò chuyện",
-      "actionsBody": "Giỏ hàng của bạn ở đây, cùng với các cuộc trò chuyện với cửa hàng."
+      "actionsTitle": "Giỏ hàng của bạn",
+      "actionsBody": "Giỏ hàng của bạn ở đây. Trò chuyện với cửa hàng nằm trong hồ sơ của bạn."
     }
   },
   "tour": {
@@ -1547,6 +1547,9 @@
     "loadingMore": "Đang tải thêm sản phẩm...",
     "showingResults": "Hiển thị {count} trong số {total} sản phẩm",
     "cart": "Xe đẩy",
+    "fromSameShop": "Từ cùng cửa hàng",
+    "youMayAlsoLike": "Có thể bạn cũng thích",
+    "seeAll": "Xem tất cả",
     "chats": "Trò chuyện",
     "cartEmpty": "Giỏ hàng của bạn trống",
     "cartTotal": "Tổng cộng",

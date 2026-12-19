@@ -36,8 +36,8 @@
       "testingBody": "Kedai sedang diuji. Sila jangan buat pembelian sebenar lagi.",
       "searchTitle": "Layari kedai",
       "searchBody": "Cari barangan daripada kedai komuniti kami.",
-      "actionsTitle": "Troli dan sembang",
-      "actionsBody": "Troli anda ada di sini, begitu juga sembang anda dengan kedai."
+      "actionsTitle": "Troli anda",
+      "actionsBody": "Troli anda di sini. Sembang dengan kedai ada dalam profil anda."
     }
   },
   "tour": {
@@ -1547,6 +1547,9 @@
     "loadingMore": "Memuatkan lebih banyak produk...",
     "showingResults": "Menunjukkan {bilangan} daripada {jumlah} produk",
     "cart": "Troli",
+    "fromSameShop": "Daripada kedai yang sama",
+    "youMayAlsoLike": "Anda mungkin juga suka",
+    "seeAll": "Lihat semua",
     "chats": "Sembang",
     "cartEmpty": "Troli anda kosong",
     "cartTotal": "Jumlah",

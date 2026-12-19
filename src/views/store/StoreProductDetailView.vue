@@ -217,6 +217,8 @@
                 <p>{{ isOwner ? $t('store.noReviewsYet') : $t('store.noReviews') }}</p>
               </div>
             </div>
+
+            <related-products :key="product.id" :product-id="product.id" :store-id="product.store_id" :category-id="product.category_id ?? null" />
             </div><!-- .detail-body -->
           </div><!-- .details-container -->
         </div><!-- .detail-page-container -->
@@ -409,6 +411,7 @@ import {
 } from 'ionicons/icons'
 import { shareStoreProduct } from '@/utils/shareStoreLink'
 import AppHeader from '@/components/AppHeader.vue'
+import RelatedProducts from '@/components/store/RelatedProducts.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { useStoreCart } from '@/composables/useStoreCart'
 import { useStoreChat } from '@/composables/useStoreChat'
