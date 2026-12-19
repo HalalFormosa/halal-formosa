@@ -54,7 +54,8 @@
 ### Everyday
 - **One product push a day** (20:30 Taipei) replaces several, so you are no longer buzzed for every new product.
 - **A thinner floating tab bar.**
-- **Matching headers.** Browse and the Store use the same round buttons and switch.
+- **Matching headers.** Explore, Browse and the Store use the same see-through round buttons and switch.
+- **A tidier profile page.** Orders, Cart, Chats and Saved are shortcuts at the top, the menu is grouped into My stuff, Manage and More, and Seller Center, Admin, Contributions, Badges and About open on their own pages.
 - **Widgets** show the action name under every icon at every size.
 - **Missions.** The daily bonus needs any five of the six everyday missions. The Scan Barcode mission opens the barcode scanner, and Review a Location opens Explore. A busy day no longer hides a later barcode scan.
 - **Sign-in.** Accounts with 2FA enter their code in the app. "Signing you in" shows while a sign-in finishes.
