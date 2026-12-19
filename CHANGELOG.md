@@ -60,7 +60,8 @@
 - **Missions.** The daily bonus needs any five of the six everyday missions. The Scan Barcode mission opens the barcode scanner, and Review a Location opens Explore. A busy day no longer hides a later barcode scan.
 - **Sign-in.** Accounts with 2FA enter their code in the app. "Signing you in" shows while a sign-in finishes.
 - **Offline.** An offline banner appears, and you stay signed in while offline.
-- **Remove ads** on the sponsored banner opens Pro.
+- **Remove ads** on every sponsored card and under the ad banners opens Pro. Pro members see no ads.
+- **Pro invitations** appear in Discover, Browse, Explore, Trips, the Marketplace and Reels, mostly taking a turn in the sponsor spots.
 - **Branded placeholders** replace missing photos. Shared app.halalformosa.com links open in the app on iPhone.
 - **Fixes.** Status and navigation bar icons are readable on Android 14 and older. The back button goes back one page. Login and Sign-up follow your theme. Barcode scans show in Scan History again. Compact prayer widget shows all prayer times. Better contrast across the profile and Pro card. Adding a place no longer saves it twice. The audit log shows the approver and an Admin pill. The hidden reCAPTCHA badge no longer shifts the page.
 
