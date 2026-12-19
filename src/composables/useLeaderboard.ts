@@ -84,7 +84,7 @@ export function useLeaderboard() {
             leaderboard.value = data.map((u: any, idx: number) => ({
                 ...u,
                 display_name: u.public_profile ? u.display_name : getThemedAnonymousName(u.id, idx + 1),
-                avatar_url: u.public_profile ? u.avatar_url : "https://placehold.co/64x64",
+                avatar_url: u.public_profile ? u.avatar_url : "/placeholders/person.svg",
                 equipped_cosmetics: u.equipped_cosmetics || null,
                 total_points: u.total_points ?? u.points
             }));

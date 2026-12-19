@@ -31,6 +31,7 @@ import { IonPage, IonHeader, IonContent, IonIcon } from '@ionic/vue'
 import {
   constructOutline, chevronForwardOutline, phonePortraitOutline, settingsOutline, pulseOutline, cardOutline,
   megaphoneOutline, barcodeOutline, bugOutline, starOutline, chatbubblesOutline, clipboardOutline,
+  peopleOutline, calendarOutline, ribbonOutline,
 } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import '@/views/admin/adminPage.css'
@@ -58,6 +59,14 @@ const groups = [
       { id: 'subs', path: '/admin/subscriptions', icon: cardOutline },
       { id: 'announcements', path: '/admin/announcements', icon: megaphoneOutline },
       { id: 'survey', path: '/admin/survey', icon: clipboardOutline },
+    ],
+  },
+  {
+    key: 'events',
+    tools: [
+      { id: 'communities', path: '/admin/communities', icon: peopleOutline },
+      { id: 'eventReview', path: '/admin/event-review', icon: calendarOutline },
+      { id: 'eventSponsors', path: '/admin/event-sponsors', icon: ribbonOutline },
     ],
   },
   {

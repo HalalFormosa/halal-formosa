@@ -26,6 +26,44 @@ function cleanName(raw: string): string {
         .trim()
 }
 
+/**
+ * Many Taiwanese labels have no "品名:" line at all: the name is simply the line printed right above the
+ * ingredients ("成分:" / "原料:" / "Ingredients:"), e.g. "JLINxPASSION24 果力水 - 補給飲" over "成 分:水、…".
+ */
+const INGREDIENT_HEADER = /^\W{0,2}(?:成\s*分|原\s*料|配\s*料|ingredients?)\s*[:：]/i
+// Lines that sit near the header but are never the name: company, address, dates, contacts, quantities.
+const NOT_A_NAME = /(?:地\s*址|電\s*話|出\s*品|製\s*造|廠商|有效|保存|原產|產地|內容|淨重|净重|容量|統一編號|客服|www\.|https?:|@|\.com|\d{5,}|^\W*$)/i
+
+function usableNameAbove(raw: string): string {
+    const text = raw.trim()
+    if (!text || INGREDIENT_HEADER.test(text) || NOT_A_NAME.test(text)) return ''
+    const name = cleanName(text)
+    // Needs real letters or characters, and not a lone brand fragment.
+    return name.length >= 2 && /[\u4e00-\u9fffA-Za-z]/.test(name) ? name : ''
+}
+
+/** Plain-text version: the line directly above the ingredients header. */
+export function nameAboveIngredientsText(text: string): string {
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+    const i = lines.findIndex(l => INGREDIENT_HEADER.test(l))
+    return i > 0 ? usableNameAbove(lines[i - 1]) : ''
+}
+
+/** Frame version: uses where the lines are, since OCR blocks do not come in reading order. */
+export function nameAboveIngredients(frame: LiveTextFrame): string {
+    const lines = frame.blocks.flatMap(b => b.lines).filter(l => l.box)
+    const header = lines.find(l => INGREDIENT_HEADER.test(l.text.trim()))
+    if (!header) return ''
+    const top = header.box.y
+    const above = lines
+        .filter(l => l !== header && l.box.y + l.box.height <= top + header.box.height * 0.5)
+        .sort((a, b) => (b.box.y + b.box.height) - (a.box.y + a.box.height))[0]
+    if (!above) return ''
+    // Too far up means something else sits between the name and the header.
+    if (top - (above.box.y + above.box.height) > header.box.height * 2.5) return ''
+    return usableNameAbove(above.text)
+}
+
 /** The product name printed in this frame, or '' when no name line is in view. */
 export function extractLiveProductName(frame: LiveTextFrame): string {
     for (const block of frame.blocks) {
@@ -36,7 +74,7 @@ export function extractLiveProductName(frame: LiveTextFrame): string {
             if (name.length >= 2) return name
         }
     }
-    return ''
+    return nameAboveIngredients(frame)
 }
 
 function bigrams(s: string): Set<string> {

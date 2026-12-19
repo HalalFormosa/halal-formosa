@@ -7,8 +7,8 @@
         </ion-buttons>
         <ion-title>{{ store?.name || $t('store.title') }}</ion-title>
         <ion-buttons slot="end">
-          <ion-button @click="toggleDarkPalette(!isDark)">
-            <ion-icon :icon="isDark ? sunnyOutline : moonOutline" />
+          <ion-button :disabled="!store" :aria-label="$t('search.details.share')" @click="shareStoreLink">
+            <ion-icon :icon="shareOutline" />
           </ion-button>
           <ion-button v-if="isOwner" @click="navigateToSettings">
             <ion-icon :icon="settingsOutline" />
@@ -48,6 +48,20 @@
                 </span>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Open and upcoming pre-orders (2.2) -->
+        <div v-if="storeDrops.length" class="store-drops">
+          <h3 class="drops-title">{{ $t('marketplace.drop.storeSection') }}</h3>
+          <div class="drops-scroll">
+            <button v-for="d in storeDrops" :key="d.id" type="button" class="drop-chip" @click="router.push('/store/drop/' + d.id)">
+              <img v-if="d.cover_images?.[0]" :src="d.cover_images[0]" alt="" />
+              <span class="drop-chip-text">
+                <strong>{{ (locale === 'zh' ? d.title_zh || d.title : d.title) }}</strong>
+                <small>{{ dropPhase(d) === 'open' ? $t('marketplace.drop.closesIn', { time: timeLeft(d.closes_at) }) : $t('marketplace.drop.opensIn', { time: timeLeft(d.opens_at) }) }}</small>
+              </span>
+            </button>
           </div>
         </div>
 
@@ -223,6 +237,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
+import { dropPhase, timeLeft } from '@/services/MarketplaceService'
 import { useRoute, useRouter } from 'vue-router'
 import {
   IonPage, IonHeader, IonContent, IonToolbar, IonButtons, IonBackButton,
@@ -233,13 +248,13 @@ import {
 import {
   chatbubbleOutline, checkmarkCircleOutline, imageOutline, bagHandleOutline,
   settingsOutline, chevronDownOutline, checkmarkOutline, filterOutline,
-  closeOutline, moonOutline, sunnyOutline
+  closeOutline, shareOutline
 } from 'ionicons/icons'
+import { shareStore } from '@/utils/shareStoreLink'
 import { supabase } from '@/plugins/supabaseClient'
 import { MERCHANT_STORE_PUBLIC_COLUMNS } from '@/utils/merchantStore'
 import { useI18n } from 'vue-i18n'
 import { useStoreChat } from '@/composables/useStoreChat'
-import { useTheme } from '@/composables/useTheme'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Pagination, Zoom } from 'swiper/modules'
 import 'swiper/css'
@@ -250,7 +265,6 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { getOrCreateConversation } = useStoreChat()
-const { isDark, toggleDarkPalette } = useTheme()
 
 const store = ref<any>(null)
 const products = ref<any[]>([])
@@ -313,6 +327,18 @@ const isOwner = computed(() => {
   if (!store.value || !currentUserId.value) return false
   return store.value.user_id === currentUserId.value
 })
+
+async function shareStoreLink() {
+  const s = store.value
+  if (!s) return
+  await shareStore({
+    id: s.id,
+    title: localized(s.name_zh, s.name) || s.name,
+    detail: localized(s.description_zh, s.description).slice(0, 120) || undefined,
+    photoUrl: s.logo_url ?? null,
+    dialogTitle: t('search.details.share'),
+  })
+}
 
 function localized(zh: string | null | undefined, en: string | null | undefined): string {
   if (locale.value === 'zh') return zh || en || ''
@@ -427,6 +453,15 @@ async function fetchProducts(silent = false) {
   if (!silent) loading.value = false
 }
 
+const storeDrops = ref<any[]>([])
+async function fetchStoreDrops(storeId: string) {
+  const { data } = await supabase.from('store_drops')
+    .select('id, title, title_zh, cover_images, opens_at, closes_at, status')
+    .eq('store_id', storeId).eq('status', 'published').gt('closes_at', new Date().toISOString())
+    .order('opens_at').limit(10)
+  storeDrops.value = data || []
+}
+
 async function fetchStoreData() {
   const storeId = route.params.id as string
   const { data: storeData } = await supabase
@@ -439,7 +474,8 @@ async function fetchStoreData() {
     store.value = storeData
     await Promise.all([
       fetchProducts(),
-      fetchCategories()
+      fetchCategories(),
+      fetchStoreDrops(storeId)
     ])
   }
 }
@@ -1004,4 +1040,16 @@ onIonViewWillEnter(() => {
   background: var(--ion-color-carrot);
   opacity: 1;
 }
+</style>
+
+<style scoped>
+.store-drops { padding: 4px 16px 8px; }
+.drops-title { font-size: 0.95rem; font-weight: 800; margin: 4px 0 8px; color: var(--ion-text-color); }
+.drops-scroll { display: flex; gap: 10px; overflow-x: auto; }
+.drops-scroll::-webkit-scrollbar { display: none; }
+.drop-chip { display: flex; align-items: center; gap: 10px; flex-shrink: 0; max-width: 260px; padding: 8px 12px 8px 8px; border-radius: 14px; border: 1px solid var(--ion-color-carrot); background: var(--card-bg, var(--ion-card-background, #fff)); color: var(--ion-text-color); font: inherit; text-align: left; cursor: pointer; }
+.drop-chip img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
+.drop-chip-text { display: flex; flex-direction: column; min-width: 0; }
+.drop-chip-text strong { font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drop-chip-text small { font-size: 0.72rem; color: var(--ion-color-medium); }
 </style>

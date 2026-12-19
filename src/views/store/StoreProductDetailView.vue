@@ -11,6 +11,10 @@
           :contrast="!isScrolled"
       >
         <template #actions>
+          <ion-item v-if="product" button :detail="false" lines="none" @click="shareProductLink">
+            <ion-icon :icon="shareOutline" slot="start" />
+            <ion-label>{{ $t('search.details.share') }}</ion-label>
+          </ion-item>
           <ion-item button :detail="false" lines="none" @click="handleChat">
             <ion-icon :icon="chatbubbleOutline" slot="start" />
             <ion-label>{{ $t('common.chat') || 'Chat' }}</ion-label>
@@ -151,6 +155,7 @@
             <HouseAdNativeCard
                 v-if="showAds"
                 mode="trip"
+                compact
                 :only-kinds="['partner', 'trip']"
                 :only-tiers="['gold', 'silver']"
                 :slot="0"
@@ -212,6 +217,8 @@
                 <p>{{ isOwner ? $t('store.noReviewsYet') : $t('store.noReviews') }}</p>
               </div>
             </div>
+
+            <related-products :key="product.id" :product-id="product.id" :store-id="product.store_id" :category-id="product.category_id ?? null" />
             </div><!-- .detail-body -->
           </div><!-- .details-container -->
         </div><!-- .detail-page-container -->
@@ -400,9 +407,11 @@ import {
   imageOutline, cartOutline, bagHandleOutline, removeOutline, addOutline,
   checkmarkCircleOutline, closeCircleOutline, chatbubbleOutline, constructOutline,
   storefrontOutline, createOutline, closeOutline, removeCircleOutline, addCircleOutline,
-  chevronBackOutline, chevronForwardOutline, warningOutline
+  chevronBackOutline, chevronForwardOutline, warningOutline, shareOutline
 } from 'ionicons/icons'
+import { shareStoreProduct } from '@/utils/shareStoreLink'
 import AppHeader from '@/components/AppHeader.vue'
+import RelatedProducts from '@/components/store/RelatedProducts.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { useStoreCart } from '@/composables/useStoreCart'
 import { useStoreChat } from '@/composables/useStoreChat'
@@ -489,6 +498,20 @@ const isOwner = computed(() => {
   if (!product.value || !currentUserId.value) return false
   return product.value.user_id === currentUserId.value
 })
+
+async function shareProductLink() {
+  const p = product.value
+  if (!p) return
+  const storeName = p.merchant_stores?.name
+  ActivityLogService.log('store_product_share', { product_id: p.id, name: p.name })
+  await shareStoreProduct({
+    id: p.id,
+    title: localized(p.name_zh, p.name) || p.name,
+    detail: `NT$${formatPrice(p.price)}${storeName ? ` · ${storeName}` : ''}`,
+    photoUrl: p.images?.[0] ?? null,
+    dialogTitle: t('search.details.share'),
+  })
+}
 
 function formatPrice(price: number) {
   return Number(price).toLocaleString()

@@ -449,7 +449,7 @@
                 color="carrot" 
                 style="height: 56px; font-weight: 700; --border-radius: 12px;" 
                 @click="submitPlace"
-                :disabled="submitting || uploading || !isValid"
+                :disabled="submitting || saved || uploading || !isValid"
               >
                 <ion-spinner v-if="submitting" name="crescent" slot="start" />
                 <span v-else>{{ isEditing ? $t('addPlace.updateBtn') : $t('addPlace.saveBtn') }}</span>
@@ -528,6 +528,8 @@
 <script setup lang="ts">
 import OpeningHoursEditor from '@/components/OpeningHoursEditor.vue'
 import { emptyWeek, weekFromDb, weekFromGooglePeriods, weekToDb, type WeekShifts } from '@/utils/openingHours'
+import { uploadPlaceCardThumb } from '@/utils/placeThumbnail'
+import { placeThumbPath } from '@/utils/imageHelpers'
 import {
   IonPage,
   IonHeader,
@@ -670,6 +672,9 @@ async function submitApplication() {
 }
 
 onIonViewWillEnter(async () => {
+  // Ionic keeps this page alive, so a finished form would still be filled in.
+  // While submitting, the pending redirect is about to leave the page anyway.
+  if (saved.value && !submitting.value) await resetForm()
   limitReached.value = await isContributionLimitReached()
   if (limitReached.value) {
     await checkPendingApplication()
@@ -770,7 +775,7 @@ function selectModalLocationType(lt: { id: number; name: string }) {
 }
 
 /* -------------------- Form State -------------------- */
-const form = ref<{
+type PlaceForm = {
   name: string
   type_id: number | null
   lat: number
@@ -785,7 +790,9 @@ const form = ref<{
   opening_hours: WeekShifts,
   tags: string[],
   approved: boolean,
-}>({
+}
+
+const emptyForm = (): PlaceForm => ({
   name: '',
   type_id: null,
   lat: DEFAULT_CENTER.lat,
@@ -802,6 +809,8 @@ const form = ref<{
 
   opening_hours: emptyWeek(true),
 })
+
+const form = ref<PlaceForm>(emptyForm())
 
 const tagInput = ref('')
 const isTagsManuallyEdited = ref(false)
@@ -966,6 +975,7 @@ function handleBack() {
 
 
 const submitting = ref(false)
+const saved = ref(false) // a new place was created from the values now in the form
 const toast = ref<{ open: boolean; message: string; color: string }>({
   open: false,
   message: '',
@@ -1210,7 +1220,15 @@ const initMap = async () => {
 
   advancedMarkerLib = markerLib
 
-  map = new Map(document.getElementById('add-map') as HTMLElement, {
+  // Look the container up AFTER the awaits: if the user left the step/page while the
+  // library loaded, #add-map is gone and new Map(null) throws InvalidValueError.
+  const mapEl = document.getElementById('add-map')
+  if (!mapEl) {
+    mapLoading.value = false
+    return
+  }
+
+  map = new Map(mapEl, {
     center: {lat: form.value.lat, lng: form.value.lng},
     zoom: 14,
     disableDefaultUI: true,
@@ -1285,9 +1303,10 @@ const initMap = async () => {
     map!.panTo({lat, lng})
 
     // add a quick "pop" animation for feedback
-    if (pinEl?.element) {
-      pinEl.element.classList.add('marker-pop')
-      setTimeout(() => pinEl.element.classList.remove('marker-pop'), 220)
+    const popEl = pinEl?.element
+    if (popEl) {
+      popEl.classList.add('marker-pop')
+      setTimeout(() => popEl.classList.remove('marker-pop'), 220)
     }
 
     if (!firstTapDone) {
@@ -1419,6 +1438,29 @@ function convertOpeningHoursForEdit(dbHours: any) {
   return weekFromDb(dbHours, false)
 }
 
+/* -------------------- Reset -------------------- */
+// Back to what a freshly opened Add Place shows.
+async function resetForm() {
+  saved.value = false
+  coordUpdateSource.value = 'init' // don't geocode the address we are clearing
+  form.value = {...emptyForm(), approved: myRole.value === 'admin'}
+  currentStep.value = STEP_IDENTITY
+  tagInput.value = ''
+  isTagsManuallyEdited.value = false
+  addressTags.value = []
+  nearbyMatches.value = []
+  openingHoursTouched.value = true
+
+  await centerOnUserOnce()
+  if (!form.value.address) {
+    const addr = await reverseGeocode(form.value.lat, form.value.lng)
+    if (addr) form.value.address = addr
+  }
+  updateMapMarker()
+  map?.setZoom(14) // the opening zoom, not the closer one updateMapMarker uses
+  coordUpdateSource.value = null
+}
+
 /* -------------------- Submit -------------------- */
 const uploadToSupabase = async (file: File): Promise<string> => {
   uploading.value = true
@@ -1427,10 +1469,12 @@ const uploadToSupabase = async (file: File): Promise<string> => {
     if (!user) throw new Error('You must be logged in.')
     const safeBase = makeSafeBase()
     const rand = Math.random().toString(36).slice(2, 8)
-    const path = `${user.id}/${safeBase}/${Date.now()}_${rand}.jpg`   // folder per place
+    // "_full" marks photos that have a matching "_thumb" (older photos have neither)
+    const path = `${user.id}/${safeBase}/${Date.now()}_${rand}_full.jpg`   // folder per place
     const {error: upErr} = await supabase.storage.from('location-image')
         .upload(path, file, {cacheControl: '3600', upsert: false, contentType: 'image/jpeg'})
     if (upErr) throw upErr
+    await uploadPlaceCardThumb(path, file)   // best-effort; never blocks the save
     const {data: pub} = supabase.storage.from('location-image').getPublicUrl(path)
     if (!pub?.publicUrl) throw new Error('Could not get public URL.')
     return pub.publicUrl
@@ -1446,7 +1490,7 @@ const normalizeOpeningHours = () => {
 
 
 const submitPlace = async () => {
-  if (submitting.value) return
+  if (submitting.value || saved.value) return
 
   // ✅ Auto-add any pending tag in input box before saving
   if (tagInput.value.trim()) {
@@ -1469,7 +1513,10 @@ const submitPlace = async () => {
     // delete old image if editing + new image selected
     if (isEditing.value && pendingFile.value && form.value.image) {
       const oldPath = form.value.image.split('/storage/v1/object/public/location-image/')[1]
-      if (oldPath) await supabase.storage.from('location-image').remove([oldPath])
+      if (oldPath) {
+        const oldThumb = placeThumbPath(oldPath)   // new-style photos also have a thumbnail
+        await supabase.storage.from('location-image').remove(oldThumb ? [oldPath, oldThumb] : [oldPath])
+      }
     }
 
     // upload new image if selected
@@ -1552,55 +1599,61 @@ const submitPlace = async () => {
           .single()
 
       if (error) throw error
+      saved.value = true
 
-      // 🎁 Award scan bonus quota for contributing a place
-      await awardScanBonus(1)
+      // The place exists now, so a failure below must not look like a failed save
+      try {
+        // 🎁 Award scan bonus quota for contributing a place
+        await awardScanBonus(1)
 
-      toast.value = {
-        open: true,
-        message: payload.approved ? '✅ Place published!' : '✅ Place submitted and awaiting approval.',
-        color: 'success',
+        toast.value = {
+          open: true,
+          message: payload.approved ? '✅ Place published!' : '✅ Place submitted and awaiting approval.',
+          color: 'success',
+        }
+
+        // ✅ Notification if approved
+        const userEmail = user?.email || 'Unknown'
+        const userName = user?.user_metadata?.name || user?.user_metadata?.full_name || 'Unknown'
+
+        if (payload.approved) {
+          const selectedType = locationTypes.value.find(t => t.id === form.value.type_id)
+          const placeTypeName = selectedType?.name || 'Halal Place'
+
+          await notifyEvent(
+              'new_place',
+              `🕌 New ${placeTypeName} Added!`,
+              `${form.value.name} (${placeTypeName})\nLat: ${form.value.lat}, Lng: ${form.value.lng}\nAdded by: ${userName} (${userEmail})`,
+              form.value.image ?? undefined,
+              { id: newPlace.id, lat: form.value.lat, lng: form.value.lng, isNative: true, added_by: userEmail, user_id: user?.id }
+          )
+        } else {
+          // 🔴 Non-admin → notify Discord and push to Admin accounts
+          const selectedType = locationTypes.value.find(t => t.id === form.value.type_id)
+          const placeTypeName = selectedType?.name || 'Halal Place'
+
+          await notifyEvent(
+              'location_needs_review',
+              `🔍 Location Needs Review`,
+              `${form.value.name} (${placeTypeName})\nAddress: ${form.value.address || 'N/A'}\nSubmitted by: ${userName} (${userEmail})\nAwaiting approval.`,
+              form.value.image ?? undefined,
+              { id: newPlace.id, lat: form.value.lat, lng: form.value.lng, isNative: true, added_by: userEmail, user_id: user?.id, target_role: 'admin' },
+              ['discord', 'onesignal']
+          )
+        }
+
+        await awardAndCelebrate('add_place', 10000)
+
+        await ActivityLogService.log("add_place_success", {
+          id: newPlace.id,
+          name: form.value.name,
+          address: form.value.address,
+          lat: form.value.lat,
+          lng: form.value.lng
+        })
+      } catch (e) {
+        console.warn('Place saved, but a follow-up step failed:', e)
       }
-
-      // ✅ Notification if approved
-      const userEmail = user?.email || 'Unknown'
-      const userName = user?.user_metadata?.name || user?.user_metadata?.full_name || 'Unknown'
-
-      if (payload.approved) {
-        const selectedType = locationTypes.value.find(t => t.id === form.value.type_id)
-        const placeTypeName = selectedType?.name || 'Halal Place'
-
-        await notifyEvent(
-            'new_place',
-            `🕌 New ${placeTypeName} Added!`,
-            `${form.value.name} (${placeTypeName})\nLat: ${form.value.lat}, Lng: ${form.value.lng}\nAdded by: ${userName} (${userEmail})`,
-            form.value.image ?? undefined,
-            { id: newPlace.id, lat: form.value.lat, lng: form.value.lng, isNative: true, added_by: userEmail, user_id: user?.id }
-        )
-      } else {
-        // 🔴 Non-admin → notify Discord and push to Admin accounts
-        const selectedType = locationTypes.value.find(t => t.id === form.value.type_id)
-        const placeTypeName = selectedType?.name || 'Halal Place'
-
-        await notifyEvent(
-            'location_needs_review',
-            `🔍 Location Needs Review`,
-            `${form.value.name} (${placeTypeName})\nAddress: ${form.value.address || 'N/A'}\nSubmitted by: ${userName} (${userEmail})\nAwaiting approval.`,
-            form.value.image ?? undefined,
-            { id: newPlace.id, lat: form.value.lat, lng: form.value.lng, isNative: true, added_by: userEmail, user_id: user?.id, target_role: 'admin' },
-            ['discord', 'onesignal']
-        )
-      }
-
-      await awardAndCelebrate('add_place', 10000)
-
-      await ActivityLogService.log("add_place_success", {
-        id: newPlace.id,
-        name: form.value.name,
-        address: form.value.address,
-        lat: form.value.lat,
-        lng: form.value.lng
-      })
 
       setTimeout(() => {
         router.replace(payload.approved ? `/explore?focus=${newPlace.id}` : `/explore`)

@@ -97,6 +97,8 @@ Your browser will automatically open to `http://localhost:8100` (or whichever po
 
 Compiling hybrid packages for mobile devices is fully automated:
 
+> `ionic build` runs the `ionic:build` npm script, which builds without the legacy-browser chunks the website needs (the app's WebView never loads them). Build the website with `npm run build`; that build also works in the apps, it is just larger.
+
 ### iOS (Xcode)
 ```bash
 # 1. Compile web bundle

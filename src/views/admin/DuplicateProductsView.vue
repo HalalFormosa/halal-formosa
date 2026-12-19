@@ -51,7 +51,7 @@
                       @keydown.enter="goToProduct(listing.barcode)"
                   >
                     <img
-                        :src="listing.photo_front_url || 'https://placehold.co/96x96'"
+                        :src="listing.photo_front_url || '/placeholders/product.svg'"
                         alt=""
                         class="listing-photo"
                     />

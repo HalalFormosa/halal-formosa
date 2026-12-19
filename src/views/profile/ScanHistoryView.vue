@@ -166,7 +166,7 @@ async function loadScanHistory() {
       if (barcodes.length > 0) {
         const { data: productData } = await supabase
           .from('products')
-          .select('id, name, barcode, photo_front_url, status, brand')
+          .select('id, name, barcode, photo_front_url, status')
           .in('barcode', barcodes)
           .eq('is_archived', false)
 
@@ -179,7 +179,7 @@ async function loadScanHistory() {
             type: 'barcode',
             created_at: log.created_at,
             name: product.name,
-            subtitle: product.brand || '',
+            subtitle: '',
             photo: product.photo_front_url || null,
             status: product.status || '',
             product

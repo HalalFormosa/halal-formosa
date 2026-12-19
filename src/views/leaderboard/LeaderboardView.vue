@@ -81,7 +81,7 @@
           <div slot="start" class="leaderboard-avatar-cell" :style="getLeaderboardGlowStyle(user)" style="margin-right: 10px;">
             <ion-avatar style="width: 36px; height: 36px; position: relative;" :style="getLeaderboardFrameStyle(user)">
               <img
-                :src="(user.public_profile || currentUser?.id === user.id) ? (user.public_profile ? (user.avatar_url || 'https://placehold.co/64x64/e5e7eb/374151') : (currentUser?.user_metadata?.avatar_url || 'https://placehold.co/64x64/e5e7eb/374151')) : `https://placehold.co/64x64/e5e7eb/374151?text=${$t('home.unknownAvatar')}`"
+                :src="(user.public_profile || currentUser?.id === user.id) ? (user.public_profile ? (user.avatar_url || '/placeholders/person.svg') : (currentUser?.user_metadata?.avatar_url || '/placeholders/person.svg')) : '/placeholders/person.svg'"
                 :alt="$t('home.altAvatar')"
                 loading="lazy"
                 @error="handleImgError"
@@ -205,7 +205,7 @@
             <template v-if="selectedUser.public_profile || currentUser?.id === selectedUser.id">
               <div class="popover-cosmetic-wrapper" :style="getPopoverGlowStyle(selectedUser)">
                 <ion-avatar style="width:72px;height:72px;margin:0;" :style="getPopoverFrameStyle(selectedUser)">
-                  <img :src="(selectedUser.public_profile ? selectedUser.avatar_url : currentUser?.user_metadata?.avatar_url) || 'https://placehold.co/72px/e5e7eb/374151?text=?'" :alt="$t('home.altAvatar')" @error="handleImgError"/>
+                  <img :src="(selectedUser.public_profile ? selectedUser.avatar_url : currentUser?.user_metadata?.avatar_url) || '/placeholders/person.svg'" :alt="$t('home.altAvatar')" @error="handleImgError"/>
                 </ion-avatar>
               </div>
 
@@ -296,6 +296,10 @@
                 </div>
               </div>
             </template>
+
+            <button type="button" class="popover-view-profile" :disabled="openingProfile" @click="openProfile(selectedUser)">
+              {{ $t('discover.contributor.viewProfile') }}
+            </button>
           </div>
         </div>
       </ion-content>
@@ -305,12 +309,12 @@
 
 <script setup lang="ts">
 import { ref, onMounted, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
   IonPage, IonContent, IonHeader, IonSearchbar, IonList, IonItem, IonAvatar, IonLabel, IonBadge,
   IonIcon, IonPopover, IonInfiniteScroll, IonInfiniteScrollContent, IonSkeletonText,
-  IonSegment, IonSegmentButton, alertController, IonButton, IonSpinner
+  IonSegment, IonSegmentButton, alertController, IonButton, IonSpinner, onIonViewWillEnter
 } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
 import {
@@ -325,6 +329,7 @@ import {
   locationOutline
 } from 'ionicons/icons'
 import { supabase } from '@/plugins/supabaseClient'
+import { openMemberProfile } from '@/utils/openMemberProfile'
 import { getThemedAnonymousName } from '@/composables/useLeaderboard'
 import { getLevelAccentRgb, formatCompactPoints } from '@/composables/useLevels'
 import { getLevelFromPoints } from '@/utils/xp'
@@ -333,6 +338,7 @@ import { isPublicProfile, currentUser } from '@/composables/userProfile'
 import { ActivityLogService } from '@/services/ActivityLogService'
 
 const router = useRouter()
+const route = useRoute()
 const { t, locale } = useI18n()
 
 /* ---------------- State ---------------- */
@@ -363,7 +369,7 @@ function getDisplayRank(user: any, index: number): number {
 }
 
 function handleImgError(ev: Event) {
-  (ev.target as HTMLImageElement).src = 'https://placehold.co/64x64?text=👤'
+  (ev.target as HTMLImageElement).src = '/placeholders/person.svg'
 }
 
 async function resolveRanks(usersList: any[]) {
@@ -434,7 +440,7 @@ async function fetchUsersPage(isAppend = false) {
         return {
           ...u,
           display_name: u.public_profile ? u.display_name : getThemedAnonymousName(u.id, absRank || 1),
-          avatar_url: u.public_profile ? u.avatar_url : 'https://placehold.co/64x64',
+          avatar_url: u.public_profile ? u.avatar_url : '/placeholders/person.svg',
           rank: absRank,
           total_points: u.total_points ?? u.points
         }
@@ -545,7 +551,7 @@ async function fetchUsersUpToPage(targetPage: number) {
       return {
         ...u,
         display_name: u.public_profile ? u.display_name : getThemedAnonymousName(u.id, absRank || 1),
-        avatar_url: u.public_profile ? u.avatar_url : 'https://placehold.co/64x64',
+        avatar_url: u.public_profile ? u.avatar_url : '/placeholders/person.svg',
         rank: absRank,
         total_points: u.total_points ?? u.points
       }
@@ -658,6 +664,18 @@ function openUserProfile(user: any, ev: Event) {
 
   selectedUser.value = user
   popoverEvent.value = ev
+}
+
+const openingProfile = ref(false)
+async function openProfile(user: any) {
+  if (!user?.id || openingProfile.value) return
+  openingProfile.value = true
+  try {
+    const ok = await openMemberProfile(router, user.id, t('discover.contributor.noProfile'))
+    if (ok) closePopover()
+  } finally {
+    openingProfile.value = false
+  }
 }
 
 function closePopover() {
@@ -821,10 +839,40 @@ function isBackgroundLight(cosmetic?: any | null): boolean {
 }
 
 /* ---------------- Lifecycle ---------------- */
+// /leaderboard?rank=249 (from a contributor's profile): open the all-time board and scroll to that place.
+let appliedRank: number | null = null
+async function scrollToRank(rank: number) {
+  leaderboardType.value = 'all_time'
+  searchQuery.value = ''
+  isInfiniteScrollDisabled.value = false
+  infiniteScrollKey.value++
+  rankingLoading.value = true
+  try {
+    await fetchUsersUpToPage(Math.floor((rank - 1) / pageSize))
+    await nextTick()
+    const target = users.value[rank - 1] ?? users.value[users.value.length - 1]
+    if (!target) return
+    setTimeout(() => {
+      document.getElementById('leaderboard-user-' + target.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      highlightedUserId.value = target.id
+      setTimeout(() => { highlightedUserId.value = null }, 3000)
+    }, 150)
+  } finally {
+    rankingLoading.value = false
+  }
+}
+function applyRankQuery(): boolean {
+  const rank = Number(route.query.rank)
+  if (!Number.isInteger(rank) || rank < 1 || rank === appliedRank) return false
+  appliedRank = rank
+  void scrollToRank(rank)
+  return true
+}
 onMounted(() => {
-  fetchUsersPage(false)
   fetchCurrentUserRank()
+  if (!applyRankQuery()) fetchUsersPage(false)
 })
+onIonViewWillEnter(() => { applyRankQuery() })
 </script>
 
 <style scoped>
@@ -1157,6 +1205,8 @@ ion-searchbar {
   color: #ffffff;
 }
 
+.popover-view-profile { margin: 14px auto 2px; display: block; border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.7); background: transparent; color: var(--ion-color-carrot); font: inherit; font-size: 14px; font-weight: 700; padding: 9px 20px; border-radius: 999px; cursor: pointer; }
+.popover-view-profile:disabled { opacity: 0.6; }
 .mock-popover-bio {
   margin: 16px 0 0;
   font-size: 0.85rem;

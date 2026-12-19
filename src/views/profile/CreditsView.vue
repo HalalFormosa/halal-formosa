@@ -133,7 +133,7 @@
       <ion-content class="ion-padding popover-custom-content" style="text-align:center; min-width: 250px;">
         <div v-if="selectedUser" style="position: relative; z-index: 1;">
           <ion-avatar style="width:72px;height:72px;margin:12px auto 8px; border: 2px solid var(--ion-color-carrot);">
-            <img :src="selectedUser.avatar_url || 'https://placehold.co/72px?text=?'" alt="Avatar"/>
+            <img :src="selectedUser.avatar_url || '/placeholders/person.svg'" alt="Avatar"/>
           </ion-avatar>
 
           <div v-if="selectedUser.donor_type && selectedUser.donor_type.toLowerCase().includes('pro')" class="mock-popover-pro-badge">

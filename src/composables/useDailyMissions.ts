@@ -5,6 +5,8 @@ import utc from 'dayjs/plugin/utc'
 import timezone from 'dayjs/plugin/timezone'
 import { usePoints } from '@/composables/usePoints'
 import { ActivityLogService } from '@/services/ActivityLogService'
+import { isGuestUser } from '@/services/GuestScanService'
+import { getDiscoveryProgress } from '@/services/DiscoverService'
 
 dayjs.extend(utc)
 dayjs.extend(timezone)
@@ -66,6 +68,16 @@ const missions = ref<Mission[]>([
         icon: 'location-outline'
     },
     {
+        // Counts the products opened today (the Discovery Quest). Its XP is paid by the quest itself at 3, 6 and 10: 5 + 5 + 10.
+        id: 'discover_products',
+        label: 'Discover products',
+        required: 10,
+        current: 0,
+        points: 20,
+        completed: false,
+        icon: 'compass-outline'
+    },
+    {
         id: 'add_product',
         label: 'Add A New Product',
         required: 1,
@@ -87,6 +99,9 @@ const missions = ref<Mission[]>([
 
 const loading = ref(false)
 const claimedBonus = ref(false)
+// Paid when the task itself is done, not when the mission list sees it
+const BONUS_NEEDED = 5
+const PAID_ELSEWHERE = ['add_product', 'discover_products']
 
 // Lets a caller elsewhere in the app (e.g. the notifications feed's "Daily
 // Mission still available" nudge) ask DailyMissions.vue to open its details
@@ -100,20 +115,38 @@ function requestOpenMissionsModal() {
 }
 
 const claimedMissions = ref<Record<string, boolean>>({})
+// The log types the missions count. The query must ask for only these: the API returns at most 1,000
+// rows, and a busy day of screen views and impressions pushes later scans past that.
+const COUNTED_ACTIVITY = [
+    'home_page_open',
+    'scan_ingredients_success',
+    'barcode_scan_success',
+    'explore_place_detail_open',
+    'add_product_success',
+    'add_place_success',
+    'location_review_success',
+]
+
 const awardingMissions = new Set<string>() // 🛡️ Prevent double-awarding during rapid refresh
 
 export function useDailyMissions() {
     const { awardAndCelebrate } = usePoints()
 
+    // Once the daily bonus is claimed the day's missions are done: the rest no longer nag
+    // (red count, notification, tab badge).
     const allCompleted = computed(() => {
-        return missions.value.every(m => m.completed)
+        return claimedBonus.value || missions.value.every(m => m.completed)
     })
+    // The daily bonus needs any 5 missions, whichever they are.
+    const bonusDone = computed(() => missions.value.filter(m => m.completed).length)
+    const bonusReady = computed(() => bonusDone.value >= BONUS_NEEDED)
+    const bonusProgress = computed(() => Math.min(bonusDone.value / BONUS_NEEDED, 1))
 
     async function fetchProgress() {
         loading.value = true
         try {
             const { data: { user } } = await supabase.auth.getUser()
-            if (!user) return
+            if (!user || isGuestUser(user)) return // missions award points: members only
 
             // 🕒 Calculate "Today" in Taipei (+8)
             const today = dayjs().tz('Asia/Taipei').startOf('day').toISOString()
@@ -124,6 +157,7 @@ export function useDailyMissions() {
                 .from('activity_log')
                 .select('activity_type, activity_detail')
                 .eq('user_id', user.id)
+                .in('activity_type', COUNTED_ACTIVITY)
                 .gte('created_at', today)
                 .lt('created_at', tomorrow)
 
@@ -205,6 +239,10 @@ export function useDailyMissions() {
                 }
             })
 
+            // Discovered products come from the quest's own count, not the activity log
+            const discovery = missions.value.find(m => m.id === 'discover_products')
+            if (discovery) discovery.current = Math.min((await getDiscoveryProgress()).countToday, discovery.required)
+
             // Fetch point logs to determine claimed status
             const { data: pointLogs } = await supabase
                 .from('point_logs')
@@ -228,11 +266,11 @@ export function useDailyMissions() {
 
                 if (m.current >= m.required) {
                     m.completed = true
-                    // except for add_product which are awarded during submission
+                    // except the ones that are paid by the task itself (see PAID_ELSEWHERE)
                     if (
                         !claimedMissions.value[m.id] &&
                         !awardingMissions.has(m.id) &&
-                        m.id !== 'add_product'
+                        !PAID_ELSEWHERE.includes(m.id)
                     ) {
                         console.log(`[Missions] Awarding points for: ${missionClaimAction}`)
                         awardingMissions.add(m.id)
@@ -252,9 +290,9 @@ export function useDailyMissions() {
 
             claimedBonus.value = logActions.includes('daily_mission_bonus')
 
-            // Auto-award the completion bonus as soon as every mission is
-            // done, instead of waiting for the user to tap the bonus card.
-            if (allCompleted.value && !claimedBonus.value) {
+            // Auto-award the bonus as soon as 5 missions are done,
+            // instead of waiting for the user to tap the bonus card.
+            if (bonusReady.value && !claimedBonus.value) {
                 await checkAndAwardBonus()
             }
 
@@ -266,9 +304,9 @@ export function useDailyMissions() {
     }
 
     async function checkAndAwardBonus() {
-        if (allCompleted.value && !claimedBonus.value && !awardingMissions.has('daily_bonus')) {
+        if (bonusReady.value && !claimedBonus.value && !awardingMissions.has('daily_bonus')) {
             const { data: { user } } = await supabase.auth.getUser()
-            if (!user) return
+            if (!user || isGuestUser(user)) return
 
             console.log('[Missions] Awarding daily bonus...')
             awardingMissions.add('daily_bonus')
@@ -289,6 +327,8 @@ export function useDailyMissions() {
         loading,
         claimedBonus,
         allCompleted,
+        bonusReady,
+        bonusProgress,
         openModalRequested,
         requestOpenMissionsModal,
         fetchProgress,

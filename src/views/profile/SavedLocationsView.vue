@@ -173,7 +173,7 @@
                 v-for="saved in activeFolder.saved_locations" 
                 :key="saved.id" 
                 class="location-card"
-                @click="goToLocation(saved.location_id)"
+                @click="goToLocation(saved.location_id, saved.locations)"
               >
                 <!-- Move button -->
                 <ion-button 
@@ -196,7 +196,7 @@
                 </ion-button>
 
                 <div class="location-img-wrapper">
-                  <img :src="saved.locations?.image || 'https://via.placeholder.com/80.webp'" alt="Location Image" />
+                  <img :src="saved.locations?.image || '/placeholders/place.svg'" alt="Location Image" />
                 </div>
                 <div class="location-info">
                   <span class="location-name">{{ saved.locations?.name || 'Unknown Location' }}</span>
@@ -218,12 +218,12 @@
                 v-for="saved in activeFolder.saved_locations" 
                 :key="saved.id" 
                 button 
-                @click="goToLocation(saved.location_id)"
+                @click="goToLocation(saved.location_id, saved.locations)"
                 class="location-list-item"
                 lines="none"
               >
                 <ion-thumbnail slot="start" class="location-thumbnail">
-                  <img :src="saved.locations?.image || 'https://via.placeholder.com/80.webp'" alt="Location Image" />
+                  <img :src="saved.locations?.image || '/placeholders/place.svg'" alt="Location Image" />
                 </ion-thumbnail>
                 <ion-label>
                   <h3 class="location-list-name">{{ saved.locations?.name || 'Unknown Location' }}</h3>
@@ -282,6 +282,7 @@ import type { SavedLocationFolder } from '@/types/SavedLocation';
 // Subscription Logic
 import { isDonor } from '@/composables/useSubscriptionStatus';
 import { presentProPaywall } from '@/utils/proPaywall';
+import { handOffPlace } from '@/services/detailHandoff';
 
 const router = useRouter();
 const { t } = useI18n();
@@ -354,7 +355,8 @@ async function promptCreateFolder() {
   await alert.present();
 }
 
-function goToLocation(locationId: number) {
+function goToLocation(locationId: number, location?: any) {
+  handOffPlace(location) // the card shows the full photo, already cached for the detail page
   router.push(`/place/${locationId}`);
 }
 

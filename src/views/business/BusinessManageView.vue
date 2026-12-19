@@ -15,7 +15,7 @@
         <div class="plan-banner" :class="tier">
           <div>
             <span class="plan-label">{{ $t('business.plan.current') }}</span>
-            <span class="plan-tier">{{ tier }}</span>
+            <span class="plan-tier">{{ $t(`business.tiers.${tier}`) }}</span>
             <span class="plan-accountwide">{{ $t('business.plan.accountWide') }}</span>
           </div>
           <!-- Admins can assign a plan tier + preview the paywall -->
@@ -646,7 +646,7 @@
       </ion-header>
       <ion-content>
         <div class="pv-hero">
-          <img :src="heroImage || 'https://placehold.co/600x300?text=No+Image'" />
+          <img :src="heroImage || '/placeholders/place.svg'" />
         </div>
         <div class="pv-body">
           <h1 class="pv-name">{{ info.name || '—' }}</h1>

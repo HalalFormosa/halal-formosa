@@ -9,14 +9,13 @@
            native cards (see HouseAdNativeCard below). -->
       <HouseAdCard v-if="!isDonor && (!isNative || failedAdSpaceId === 'ad-space-store')" variant="banner" exclude-kind="product" />
 
-      <app-header :title="$t('store.title')" :icon="bagHandleOutline" :showProfile="true" />
     </ion-header>
 
-    <ion-content>
+    <ion-content ref="contentRef" :scroll-y="storeMode !== 'reels'">
       <!-- ion-refresher must be a direct child of ion-content — nested
            inside the wrapper divs below, it never rendered its pulling
            icon/text even though the refresh itself still fired. -->
-      <ion-refresher slot="fixed" @ionRefresh="doRefresh($event)">
+      <ion-refresher slot="fixed" :disabled="storeMode === 'reels' && !reelsAtTop" @ionRefresh="doRefresh($event)">
         <ion-refresher-content
             :pulling-icon="chevronDownCircleOutline"
             :pullingText="$t('search.pullToRefresh')"
@@ -26,35 +25,53 @@
 
       <!-- Search bar + chats/cart float over the content instead of sitting
            in their own ion-toolbar — matches Product/Trip's pattern. -->
-      <div class="header-main-actions" slot="fixed">
+      <div :class="['header-main-actions', { 'in-reels': storeMode === 'reels', 'no-ads': isDonor }]" slot="fixed">
+        <!-- Same row as Search: search button, Reels | Marketplace switch, then chats and cart. Tapping search opens the bar over the switch. -->
+        <ion-button v-if="!storeSearchOpen" fill="clear" class="classic-action-btn" data-tour="store-search" :aria-label="$t('store.searchPlaceholder')" @click="openStoreSearch">
+          <ion-icon :icon="searchOutline" />
+        </ion-button>
         <ion-searchbar
+            v-else
             v-model="searchQuery"
             :placeholder="$t('store.searchPlaceholder')"
             :debounce="400"
             show-clear-button="focus"
             class="compact-searchbar inline-searchbar"
+            data-tour="store-search"
+            @ionBlur="!searchQuery && (storeSearchOpen = false)"
         />
 
-        <div class="right-actions-group">
-          <ion-button @click="openChats" class="classic-action-btn">
-            <ion-icon :icon="chatbubblesOutline" />
-            <ion-badge v-if="totalUnreadCount > 0" color="danger" class="header-badge">{{ totalUnreadCount }}</ion-badge>
-          </ion-button>
+        <div v-if="!storeSearchOpen" class="store-mode-switch" role="tablist" :aria-label="$t('marketplace.reels.switchLabel')">
+          <button role="tab" type="button" :aria-selected="storeMode === 'reels'" :class="{ active: storeMode === 'reels' }" @click="setStoreMode('reels')">
+            {{ $t('marketplace.reels.tab') }}
+          </button>
+          <button role="tab" type="button" :aria-selected="storeMode === 'marketplace'" :class="{ active: storeMode === 'marketplace' }" @click="setStoreMode('marketplace')">
+            {{ $t('marketplace.reels.marketplaceTab') }}
+          </button>
+        </div>
+
+        <!-- Chats live in the profile page. Reels has no cart button either, so there the profile dot covers the cart too. -->
+        <div v-if="storeMode === 'marketplace'" class="right-actions-group" data-tour="store-actions">
           <ion-button @click="openCart" class="classic-action-btn cart-button">
             <ion-icon :icon="cartOutline" />
             <ion-badge v-if="cartCount > 0" color="danger" class="header-badge">{{ cartCount }}</ion-badge>
           </ion-button>
         </div>
+
+        <rail-profile-button v-if="!storeSearchOpen" :dot="totalUnreadCount > 0 || (storeMode === 'reels' && cartCount > 0)" />
       </div>
 
-      <div class="store-view-wrapper" style="position: relative; min-height: 100%;">
+      <div :class="['store-view-wrapper', { 'in-reels': storeMode === 'reels', 'no-ads': isDonor }]" style="position: relative; min-height: 100%;">
         <div class="store-container">
           <!-- Test Phase Disclaimer Banner -->
-          <div v-if="isUnderConstruction" class="test-phase-banner" style="margin-bottom: 0;">
+          <div v-if="isUnderConstruction" class="test-phase-banner" style="margin-bottom: 0;" data-tour="store-testing">
             <ion-icon :icon="warningOutline" class="test-phase-icon" />
             <span>{{ $t('store.testPhaseDisclaimer') }}</span>
           </div>
 
+          <MarketplaceReels v-if="storeMode === 'reels'" ref="reelsRef" @browse="setStoreMode('marketplace')" @at-top="reelsAtTop = $event" />
+
+          <template v-if="storeMode === 'marketplace'">
           <!-- Promo Banners -->
           <div v-if="promoBanners.length > 0" class="promo-section">
             <div ref="promoScroll" class="promo-scroll">
@@ -74,9 +91,9 @@
               v-for="cat in allCategories"
               :key="cat.id ?? 'all'"
               :class="['premium-cat-pill', { 'pill-active': selectedCategory === cat.id }]"
-              :style="{ backgroundImage: `url(${cat.image_url})` }"
               @click="selectedCategory = selectedCategory === cat.id ? null : cat.id"
             >
+              <span class="pill-emoji" aria-hidden="true">{{ categoryEmoji(cat) }}</span>
               <span class="pill-text">{{ localized(cat.name_zh, cat.name) }}</span>
             </button>
           </div>
@@ -186,6 +203,7 @@
           <ion-infinite-scroll @ionInfinite="loadMore($event)" :disabled="noMore">
             <ion-infinite-scroll-content :loading-text="$t('store.loadingMore')" />
           </ion-infinite-scroll>
+          </template>
         </div>
       </div>
 
@@ -203,11 +221,14 @@
       <!-- Results-count pill: lives inside ion-content (slot="fixed") so it
            floats over the product grid instead of reserving its own footer
            row, matching SearchView's frosted-glass results pill. -->
-      <div v-if="totalCount > 0" class="footer-count" slot="fixed">
+      <div v-if="totalCount > 0 && storeMode === 'marketplace'" class="footer-count" slot="fixed">
         <small>
           {{ $t('store.showingResults', { count: products.length, total: totalCount }) }}
         </small>
       </div>
+
+      <!-- First-open tutorial for this tab (new installs, and after Replay tutorial) -->
+      <TabTour tab="store" :steps="storeTourSteps" :ready="storeTourReady" />
     </ion-content>
 
     <!-- Cart Modal -->
@@ -325,7 +346,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, onBeforeUnmount, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
   IonPage, IonHeader, IonContent, IonToolbar, IonButtons, IonButton, IonIcon,
@@ -336,17 +357,20 @@ import {
 } from '@ionic/vue'
 import { Capacitor } from '@capacitor/core'
 import HouseAdCard from '@/components/ads/HouseAdCard.vue'
+import TabTour, { type TabTourStepDef } from '@/components/tour/TabTour.vue'
+import { useTabTourReady } from '@/composables/useTabTourReady'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/useAdFallback'
 import { isDonor } from "@/composables/useSubscriptionStatus"
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import {
-  bagHandleOutline, chatbubblesOutline, cartOutline, constructOutline,
+  bagHandleOutline,searchOutline, cartOutline, constructOutline,
   chevronDownOutline, checkmarkOutline, filterOutline, imageOutline,
   closeOutline, storefrontOutline, addOutline, removeCircleOutline, addCircleOutline,
   warningOutline, chevronDownCircleOutline
 } from 'ionicons/icons'
-import AppHeader from '@/components/AppHeader.vue'
+import RailProfileButton from '@/components/discover/RailProfileButton.vue'
+import MarketplaceReels from '@/components/store/MarketplaceReels.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { notifyFetchError } from '@/utils/offlineFeedback'
 import { isAdmin } from '@/composables/userProfile'
@@ -358,6 +382,7 @@ import { useRecaptcha } from '@/composables/useRecaptcha'
 
 const { t, locale } = useI18n()
 const router = useRouter()
+const route = useRoute()
 const { items: cartItems, cartCount, cartTotal, updateQty } = useStoreCart()
 const { totalUnreadCount, initGlobalUnreadSubscription } = useStoreChat()
 const { execute: executeRecaptcha, isCaptchaEnabled } = useRecaptcha()
@@ -368,9 +393,34 @@ const houseAdAtTop = useHouseAdAtTop('ad-space-store', isDonor)
 
 onIonViewDidEnter(() => {
   scheduleBannerUpdate()
+  reelsRef.value?.fitHeight()
 })
 
 const isUnderConstruction = computed(() => import.meta.env.VITE_STORE_UNDER_CONSTRUCTION === 'true')
+
+// Reels | Marketplace switch. Marketplace stays the default until Reels has posts; the choice is remembered.
+const STORE_MODE_KEY = 'hf_store_mode'
+const storeMode = ref<'reels' | 'marketplace'>(localStorage.getItem(STORE_MODE_KEY) === 'reels' ? 'reels' : 'marketplace')
+const reelsRef = ref<InstanceType<typeof MarketplaceReels> | null>(null)
+const contentRef = ref<any>(null)
+// Reels scrolls inside itself, so pull-to-refresh is only allowed while it shows the first post.
+const reelsAtTop = ref(true)
+// Search sits behind a button, like Search's Discover | Browse row; searching always shows the Marketplace.
+const storeSearchOpen = ref(false)
+const openStoreSearch = async () => {
+  storeSearchOpen.value = true
+  setStoreMode('marketplace')
+  await nextTick()
+  ;(document.querySelector('.header-main-actions ion-searchbar') as any)?.setFocus?.()
+}
+function setStoreMode(mode: 'reels' | 'marketplace') {
+  if (storeMode.value === mode) return
+  storeMode.value = mode
+  reelsAtTop.value = true
+  if (mode === 'reels') contentRef.value?.$el?.scrollToTop?.(0)
+  localStorage.setItem(STORE_MODE_KEY, mode)
+  ActivityLogService.log('store_mode_switch', { mode })
+}
 const promoScroll = ref<HTMLElement | null>(null)
 let autoScrollInterval: any = null
 const loading = ref(true)
@@ -385,6 +435,15 @@ const searchQuery = ref('')
 const selectedCategory = ref<number | null>(null)
 const sortBy = ref('popular')
 const cartOpen = ref(false)
+
+// First-open tutorial. The first step points at the testing banner; when the banner is switched
+// off (store live) its target never appears and the step is skipped quietly.
+const storeTourSteps: TabTourStepDef[] = [
+  { selector: '[data-tour="store-testing"]', title: 'tabTour.store.testingTitle', body: 'tabTour.store.testingBody' },
+  { selector: '[data-tour="store-search"]', title: 'tabTour.store.searchTitle', body: 'tabTour.store.searchBody' },
+  { selector: '[data-tour="store-actions"]', title: 'tabTour.store.actionsTitle', body: 'tabTour.store.actionsBody' },
+]
+const storeTourReady = useTabTourReady(cartOpen)
 const totalCount = ref(0)
 const noMore = ref(false)
 const PAGE_SIZE = 20
@@ -454,14 +513,22 @@ function openCart() {
   ActivityLogService.log('store_cart_open')
 }
 
-function openChats() {
-  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-  if (isAdmin.value) {
-    router.push('/admin/store/chat-inbox')
-  } else {
-    router.push('/store/chat-inbox')
-  }
+/** Chips look like Explore's quick filters: an emoji and the name. */
+const CATEGORY_EMOJI: [RegExp, string][] = [
+  [/spice|sauce/i, '🌶️'], [/bever|drink/i, '🥤'], [/snack/i, '🍿'], [/apparel|cloth|fashion/i, '👕'],
+  [/health|beauty/i, '🧴'], [/gift|hamper/i, '🎁'], [/food/i, '🍱'],
+]
+function categoryEmoji(cat: { id: number | null; name?: string | null }) {
+  if (cat.id === null) return '🛍️'
+  return CATEGORY_EMOJI.find(([re]) => re.test(cat.name || ''))?.[1] ?? '🏷️'
 }
+
+// The profile page opens the cart through /store?cart=1.
+watch(() => [route.path, route.query.cart], ([path, cart]) => {
+  if (path !== '/store' || !cart) return
+  openCart()
+  router.replace('/store')
+}, { immediate: true })
 
 function goCheckout() {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
@@ -639,6 +706,11 @@ async function loadMore(event: any) {
 }
 
 async function doRefresh(event: any) {
+  if (storeMode.value === 'reels') {
+    await reelsRef.value?.refresh()
+    event.target.complete()
+    return
+  }
   stopAutoScroll()
   await Promise.all([fetchProducts(true, false), fetchCategories(), fetchBanners()])
   startAutoScroll()
@@ -1480,4 +1552,43 @@ onBeforeUnmount(() => {
 .has-ads {
   background: var(--ion-background-color);
 }
+</style>
+
+<style scoped>
+/* Reels | Marketplace switch: same pill as Search's Discover | Browse. */
+.store-mode-switch { flex: 1; min-width: 0; display: flex; height: 44px; padding: 4px; margin: 0; box-sizing: border-box; border-radius: 22px; background: var(--ion-card-background, #fff); border: 1px solid rgba(0, 0, 0, 0.07); }
+.store-mode-switch button { flex: 1; min-width: 0; border: 0; border-radius: 18px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.store-mode-switch button.active { background: var(--ion-color-carrot); color: #000; font-weight: 700; }
+.ion-palette-dark .store-mode-switch { border-color: rgba(255, 255, 255, 0.08); }
+
+/* Both store views share one tight row: a round button, the Reels | Marketplace pill, then round buttons. */
+.header-main-actions { left: 12px; right: 12px; gap: 6px; align-items: center; }
+.header-main-actions .right-actions-group { gap: 6px; }
+.header-main-actions .classic-action-btn { width: 40px !important; min-width: 40px !important; height: 40px !important; min-height: 40px !important; --border-radius: 50% !important; border-radius: 50%; --padding-start: 0 !important; --padding-end: 0 !important; }
+.header-main-actions .classic-action-btn ion-icon { font-size: 22px; }
+/* Each tab takes its label's width, so the longer "Marketplace" never wraps. */
+.header-main-actions .store-mode-switch button { flex: 1 1 auto; padding: 0 6px; font-size: 13px; white-space: nowrap; }
+.header-main-actions .rail-profile { flex-shrink: 0; width: 40px; height: 40px; margin: 0; border-width: 1.5px; border-color: var(--ion-color-carrot); }
+/* With no banner above, keep the row clear of the status bar. */
+.header-main-actions.no-ads { top: calc(10px + env(safe-area-inset-top, 0px)); }
+.store-view-wrapper.no-ads { padding-top: calc(78px + env(safe-area-inset-top, 0px)); }
+
+/* Shaped like the Explore map header: round buttons, a floating pill and flat category chips. */
+.header-main-actions .classic-action-btn { width: 46px !important; min-width: 46px !important; height: 46px !important; min-height: 46px !important; --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+.header-main-actions .classic-action-btn ion-icon { color: var(--ion-color-dark); }
+.header-main-actions .store-mode-switch { height: 46px; padding: 0; border: 0; border-radius: 999px; background: var(--ion-card-background, #fff); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+/* Same see-through background and blur as the round buttons beside it. */
+.header-main-actions .store-mode-switch { background: rgba(255, 255, 255, 0.65); border: 1px solid var(--card-border); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ion-palette-dark .header-main-actions .store-mode-switch { background: rgba(20, 20, 22, 0.65); }
+.header-main-actions .store-mode-switch button { border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+/* A photo filling the whole circle looks bigger than the icon buttons, so it sits inside the same see-through circle. */
+.header-main-actions .rail-profile { width: 46px; height: 46px; box-sizing: border-box; padding: 5px; border: 1px solid var(--card-border); background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+.ion-palette-dark .header-main-actions .rail-profile { background: rgba(20, 20, 22, 0.65); }
+.header-main-actions .rail-profile :deep(.rail-profile-ph) { font-size: 34px; color: var(--ion-color-dark); }
+.store-container .category-scroll { gap: 8px; margin: 0; padding: 4px 16px 8px; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.store-container .premium-cat-pill { flex-shrink: 0; gap: 6px; height: 34px; min-width: 0; padding: 0 14px; border: 1px solid var(--card-border); border-radius: 999px; background: var(--card-bg); box-shadow: var(--card-shadow); color: var(--ion-color-medium); }
+.store-container .premium-cat-pill::before, .store-container .premium-cat-pill::after { display: none; }
+.store-container .premium-cat-pill .pill-text { color: inherit; font-size: 13px; font-weight: 600; text-shadow: none; }
+.store-container .premium-cat-pill .pill-emoji { position: relative; font-size: 13px; }
+.store-container .premium-cat-pill.pill-active { background: var(--ion-color-carrot); border-color: transparent; color: #000; box-shadow: 0 3px 8px rgba(var(--ion-color-carrot-rgb), 0.25); transform: none; }
 </style>

@@ -3,7 +3,7 @@
     <ion-header>
       <app-header :title="$t('store.myOrders')" :showBack="true" icon="none">
         <template #end>
-          <ion-button @click="toggleDarkPalette(!isDark)" class="theme-toggle-btn">
+          <ion-button @click="toggleDarkPalette(!isDark)" class="theme-toggle-btn" :aria-label="$t('marketplace.orders.toggleTheme')">
             <ion-icon :icon="isDark ? sunnyOutline : moonOutline" slot="icon-only" />
           </ion-button>
         </template>
@@ -11,202 +11,215 @@
     </ion-header>
 
     <ion-content :fullscreen="true">
-      <div v-if="isUnderConstruction" slot="fixed" class="under-construction-overlay">
-        <div class="construction-card">
-          <ion-icon :icon="constructOutline" class="construction-icon" />
-          <h2>{{ $t('common.underConstruction') || 'Under Construction' }}</h2>
-          <p>Order tracking is being finalized. Stay tuned!</p>
-        </div>
-      </div>
-
       <div class="user-orders-wrapper" style="position: relative; min-height: 100%; background: var(--ion-background-color);">
-
-        <ion-refresher v-if="!isUnderConstruction" slot="fixed" @ionRefresh="doRefresh($event)">
+        <ion-refresher slot="fixed" @ionRefresh="doRefresh($event)">
           <ion-refresher-content />
         </ion-refresher>
 
-      <!-- Status filter -->
-      <div class="status-chips">
-        <ion-chip
-          v-for="s in statusFilters"
-          :key="s.value"
-          :class="['modern-category-chip', { 'selected': selectedStatus === s.value }]"
-          @click="selectedStatus = s.value"
-        >
-          <ion-icon :icon="s.icon" class="chip-status-icon" />
-          {{ s.label }}
-        </ion-chip>
-      </div>
+        <div class="status-chips">
+          <ion-chip
+            v-for="s in statusFilters" :key="s.value"
+            :class="['modern-category-chip', { selected: selectedFilter === s.value }]"
+            @click="selectedFilter = s.value"
+          >
+            <ion-icon :icon="s.icon" class="chip-status-icon" />
+            {{ s.label }}
+          </ion-chip>
+        </div>
 
-      <!-- Orders -->
-      <div class="orders-list" v-if="!loading && orders.length > 0">
-        <div v-for="order in orders" :key="order.id" class="order-card" @click="toggleExpand(order.id)">
-          <div class="order-header">
-            <div class="order-id-col">
-              <span class="order-id">#{{ order.id.slice(0, 8).toUpperCase() }}</span>
-              <span class="order-date">{{ formatDate(order.created_at) }}</span>
-            </div>
-            <div class="order-status-col">
-              <ion-badge :color="statusColor(order.status)" class="status-badge">
-                <ion-icon :icon="statusIcon(order.status)" class="badge-icon" />
-                {{ statusLabel(order.status) }}
-              </ion-badge>
-              <span class="order-total">{{ $t('store.twd') }}{{ formatPrice(order.total_amount) }}</span>
-            </div>
-          </div>
+        <!-- What I bought: completed orders, items and money spent (like a running receipt). -->
+        <div v-if="!loading && spent.orders > 0" class="spent-card">
+          <div><span class="spent-value">{{ spent.orders }}</span><span class="spent-label">{{ $t('marketplace.receipt.ordersDone') }}</span></div>
+          <div><span class="spent-value">{{ spent.items }}</span><span class="spent-label">{{ $t('marketplace.receipt.itemsBought') }}</span></div>
+          <div><span class="spent-value">{{ $t('store.twd') }}{{ formatPrice(spent.total) }}</span><span class="spent-label">{{ $t('marketplace.receipt.totalSpent') }}</span></div>
+        </div>
 
-          <!-- Status timeline -->
-          <div class="status-timeline">
-            <div v-for="step in timelineSteps" :key="step.key"
-              :class="['timeline-step', { 'active': isStepReached(order.status, step.key), 'current': order.status === step.key }]">
-              <div class="timeline-dot" />
-              <ion-icon :icon="step.icon" class="timeline-icon" />
-              <span class="timeline-text">{{ step.label }}</span>
+        <div class="orders-list" v-if="!loading && filteredOrders.length > 0">
+          <div v-for="order in filteredOrders" :key="order.id" :id="'order-' + order.id" class="order-card" @click="toggleExpand(order.id)">
+            <div class="order-header">
+              <div class="order-id-col">
+                <span class="order-store" v-if="order.merchant_stores">
+                  <ion-icon :icon="storefrontOutline" class="store-icon" />
+                  {{ localized(order.merchant_stores.name_zh, order.merchant_stores.name) }}
+                </span>
+                <span class="order-id">#{{ order.id.slice(0, 8).toUpperCase() }}</span>
+                <span class="order-date">{{ formatDate(order.created_at) }}</span>
+              </div>
+              <div class="order-status-col">
+                <ion-badge :color="statusColor(order.status)" class="status-badge">
+                  <ion-icon :icon="statusIcon(order.status)" class="badge-icon" />
+                  {{ statusLabel(order.status) }}
+                </ion-badge>
+                <span class="order-total">{{ $t('store.twd') }}{{ formatPrice(order.total_amount) }}</span>
+              </div>
             </div>
-            <div class="timeline-line" />
-          </div>
 
-          <!-- Expanded details -->
-          <transition name="slide-down">
-            <div v-if="expandedId === order.id" class="order-details">
-              <!-- Items -->
-              <div class="items-section">
-                <div v-for="item in order.store_order_items" :key="item.id" class="order-item-row clickable" @click.stop="navigateToProduct(item.product_id)">
-                  <div class="item-img-wrap" v-if="item.store_products?.images?.[0]">
-                    <img :src="item.store_products.images[0]" :alt="item.store_products?.name" />
-                  </div>
-                  <div class="item-info">
-                    <span class="item-name">{{ localized(item.store_products?.name_zh, item.store_products?.name) || 'Product' }}</span>
-                    <span class="item-store" v-if="item.store_products?.merchant_stores">
-                      <ion-icon :icon="storefrontOutline" class="store-icon" />
-                      {{ localized(item.store_products.merchant_stores.name_zh, item.store_products.merchant_stores.name) }}
-                    </span>
-                    <span class="item-qty-price">×{{ item.quantity }} · {{ $t('store.twd') }}{{ formatPrice(item.unit_price * item.quantity) }}</span>
+            <div class="status-timeline" v-if="!['cancelled', 'rejected'].includes(order.status)">
+              <div v-for="step in timelineFor(order)" :key="step.key"
+                :class="['timeline-step', { active: step.reached, current: step.current }]">
+                <div class="timeline-dot" />
+                <span class="timeline-text">{{ step.label }}</span>
+              </div>
+              <div class="timeline-line" />
+            </div>
+
+            <!-- What the buyer should do now: always visible, no need to expand -->
+            <div class="next-hint" v-if="nextHint(order)">
+              <ion-icon :icon="informationCircleOutline" />
+              <span>{{ nextHint(order) }}</span>
+            </div>
+
+            <!-- Finished orders: the receipt is one tap away, no need to expand -->
+            <ion-button v-if="order.status === 'completed'" size="small" expand="block" fill="outline" color="carrot" class="receipt-btn" @click.stop="router.push('/store/receipt/' + order.id)">
+              <ion-icon :icon="receiptOutline" slot="start" />
+              {{ $t('marketplace.chatOrder.viewReceipt') }}
+            </ion-button>
+
+            <transition name="slide-down">
+              <div v-if="expandedId === order.id" class="order-details" @click.stop>
+                <div class="items-section">
+                  <div v-for="item in order.store_order_items" :key="item.id" class="order-item-row clickable" @click="navigateToProduct(item.product_id)">
+                    <div class="item-img-wrap" v-if="item.store_products?.images?.[0]">
+                      <img :src="item.store_products.images[0]" :alt="item.store_products?.name" />
+                    </div>
+                    <div class="item-info">
+                      <span class="item-name">{{ localized(item.store_products?.name_zh, item.store_products?.name) || $t('marketplace.orders.product') }}</span>
+                      <span class="item-qty-price">×{{ item.quantity }} · {{ $t('store.twd') }}{{ formatPrice(item.unit_price * item.quantity) }}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <!-- Pay Now button for pending orders -->
-              <div v-if="order.status === 'pending'" class="pay-now-section">
-                <ion-button expand="block" color="carrot" @click.stop="payNow(order.id)" :disabled="purchasesDisabled || submittingId === order.id">
-                  <ion-spinner v-if="submittingId === order.id" name="crescent" slot="start" />
-                  {{ purchasesDisabled ? $t('store.purchasesDisabled') : ($t('store.payNow') || 'Pay Now') }}
-                </ion-button>
-              </div>
+                <div class="detail-row" v-if="order.payment_method">
+                  <ion-icon :icon="cashOutline" />
+                  <span>{{ $t('marketplace.payment.' + order.payment_method) }}</span>
+                </div>
+                <div class="detail-row" v-if="order.delivery_method">
+                  <ion-icon :icon="cubeOutline" />
+                  <span>{{ deliveryLabel(order.delivery_method) }}</span>
+                </div>
+                <div class="detail-row" v-if="order.shipping_fee">
+                  <ion-icon :icon="receiptOutline" />
+                  <span>{{ $t('store.shippingFee') }}: {{ $t('store.twd') }}{{ formatPrice(order.shipping_fee) }}</span>
+                </div>
+                <div class="detail-row" v-if="order.shipping_address">
+                  <ion-icon :icon="locationOutline" />
+                  <span>{{ order.shipping_address }}</span>
+                </div>
+                <div class="detail-row" v-if="order.pickup_slot">
+                  <ion-icon :icon="calendarOutline" />
+                  <span>{{ order.pickup_slot }}</span>
+                </div>
+                <div class="detail-row" v-if="order.merchant_stores?.pickup_note && !order.shipping_address">
+                  <ion-icon :icon="locationOutline" />
+                  <span>{{ order.merchant_stores.pickup_note }}</span>
+                </div>
+                <div class="detail-row tracking-row" v-if="order.tracking_number">
+                  <ion-icon :icon="barcodeOutline" />
+                  <span>{{ $t('store.trackingNumber') }}: <strong>{{ order.tracking_number }}</strong><span v-if="order.courier_name"> · {{ order.courier_name }}</span></span>
+                </div>
+                <div class="detail-row" v-if="order.seller_note">
+                  <ion-icon :icon="chatbubbleOutline" />
+                  <span>{{ $t('marketplace.orders.sellerNote') }}: {{ order.seller_note }}</span>
+                </div>
+                <div class="detail-row" v-if="order.cancel_reason">
+                  <ion-icon :icon="closeOutline" />
+                  <span>{{ order.cancel_reason }}</span>
+                </div>
 
-              <!-- Delivery method -->
-              <div v-if="order.delivery_method" class="detail-row">
-                <ion-icon :icon="cubeOutline" />
-                <span>{{ deliveryLabel(order.delivery_method) }}</span>
-              </div>
+                <!-- Bank transfer: details only after the seller accepted -->
+                <div v-if="order.payment_method === 'bank_transfer' && ['accepted', 'payment_sent'].includes(order.status)" class="bank-box">
+                  <h4>{{ $t('marketplace.orders.bankTitle') }}</h4>
+                  <div v-if="bankLoading[order.id]" class="ion-text-center"><ion-spinner name="dots" /></div>
+                  <template v-else-if="bankDetails[order.id]">
+                    <div class="bank-line"><span>{{ $t('marketplace.bank.bankCode') }}</span><strong>{{ bankDetails[order.id]!.bank_code }} {{ bankDetails[order.id]!.bank_name || '' }}</strong></div>
+                    <div class="bank-line" v-if="bankDetails[order.id]!.branch_name"><span>{{ $t('marketplace.bank.branch') }}</span><strong>{{ bankDetails[order.id]!.branch_name }}</strong></div>
+                    <div class="bank-line"><span>{{ $t('marketplace.bank.accountName') }}</span><strong>{{ bankDetails[order.id]!.account_name }}</strong></div>
+                    <div class="bank-line">
+                      <span>{{ $t('marketplace.bank.accountNumber') }}</span>
+                      <strong class="mono">{{ bankDetails[order.id]!.account_number }}</strong>
+                      <ion-button size="small" fill="clear" color="carrot" @click="copy(bankDetails[order.id]!.account_number)">{{ $t('marketplace.orders.copy') }}</ion-button>
+                    </div>
+                    <div class="bank-line"><span>{{ $t('marketplace.orders.amount') }}</span><strong>{{ $t('store.twd') }}{{ formatPrice(bankDetails[order.id]!.amount) }}</strong></div>
+                    <p class="field-hint">{{ $t('marketplace.orders.bankWarning') }}</p>
+                  </template>
+                  <p v-else class="field-hint">{{ $t('marketplace.orders.bankMissing') }}</p>
 
-              <!-- COD location -->
-              <div v-if="order.cod_location" class="detail-row">
-                <ion-icon :icon="locationOutline" />
-                <span>📍 {{ order.cod_location }}</span>
-              </div>
+                  <div v-if="order.status === 'accepted'" class="paid-form">
+                    <ion-item class="form-item" lines="full">
+                      <ion-input v-model="paidReference[order.id]" :label="$t('marketplace.orders.reference')" :placeholder="$t('marketplace.orders.referenceHint')" label-placement="stacked" :maxlength="30" />
+                    </ion-item>
+                    <label class="proof-picker">
+                      <input type="file" accept="image/*" @change="onProofPicked(order.id, $event)" />
+                      <ion-icon :icon="imageOutline" />
+                      {{ proofFile[order.id]?.name || $t('marketplace.orders.addScreenshot') }}
+                    </label>
+                    <ion-button expand="block" color="carrot" class="black-text" :disabled="busyId === order.id" @click="markPaid(order)">
+                      <ion-spinner v-if="busyId === order.id" name="crescent" slot="start" />
+                      {{ $t('marketplace.orders.iHavePaid') }}
+                    </ion-button>
+                  </div>
+                  <p v-else class="field-hint">{{ $t('marketplace.orders.paymentSentAt', { ref: order.payment_reference }) }}</p>
+                </div>
 
-              <!-- COD date -->
-              <div v-if="order.cod_date" class="detail-row">
-                <ion-icon :icon="calendarOutline" />
-                <span>📅 {{ formatCodDate(order.cod_date) }}</span>
+                <div class="order-actions">
+                  <ion-button v-if="order.status === 'delivered'" size="small" color="carrot" class="black-text" :disabled="busyId === order.id" @click="confirmReceived(order)">
+                    <ion-icon :icon="checkmarkCircleOutline" slot="start" />
+                    {{ $t('marketplace.chatOrder.received') }}
+                  </ion-button>
+                  <ion-button v-if="order.status !== 'completed'" size="small" fill="outline" color="medium" @click="router.push('/store/receipt/' + order.id)">
+                    <ion-icon :icon="receiptOutline" slot="start" />
+                    {{ $t('marketplace.chatOrder.receipt') }}
+                  </ion-button>
+                  <ion-button v-if="order.merchant_stores?.user_id" size="small" fill="outline" color="carrot" @click="messageSeller(order)">
+                    <ion-icon :icon="chatbubbleOutline" slot="start" />
+                    {{ $t('marketplace.orders.messageSeller') }}
+                  </ion-button>
+                  <ion-button v-if="['awaiting_seller', 'accepted'].includes(order.status)" size="small" fill="outline" color="danger" :disabled="busyId === order.id" @click="cancelOrder(order)">
+                    <ion-icon :icon="closeOutline" slot="start" />
+                    {{ $t('marketplace.orders.cancel') }}
+                  </ion-button>
+                  <!-- Old ECPay orders made before 2.2 -->
+                  <ion-button v-if="order.status === 'pending' && !order.payment_method && ECPAY_ENABLED" size="small" color="carrot" :disabled="purchasesDisabled || submittingId === order.id" @click="payNow(order.id)">
+                    {{ purchasesDisabled ? $t('store.purchasesDisabled') : $t('store.payNow') }}
+                  </ion-button>
+                </div>
               </div>
-
-              <!-- CVS store info -->
-              <div v-if="order.cvs_store_name || order.cvs_store_info" class="detail-row">
-                <ion-icon :icon="storefrontOutline" />
-                <span>🏪 {{ order.cvs_store_name || order.cvs_store_info }} <span v-if="order.cvs_store_id" style="opacity:0.6">({{ order.cvs_store_id }})</span></span>
-              </div>
-              <div v-if="order.cvs_store_address" class="detail-row">
-                <ion-icon :icon="locationOutline" />
-                <span>{{ order.cvs_store_address }}</span>
-              </div>
-
-              <!-- Logistics tracking -->
-              <div v-if="order.cvs_payment_no" class="detail-row">
-                <ion-icon :icon="barcodeOutline" />
-                <span>{{ $t('store.shippingNo') || 'Shipping No' }}: <strong>{{ order.cvs_payment_no }}</strong><span v-if="order.cvs_validation_no"> / {{ order.cvs_validation_no }}</span></span>
-              </div>
-              <div v-if="order.logistics_status_msg" class="detail-row">
-                <ion-icon :icon="informationCircleOutline" />
-                <span>{{ order.logistics_status_msg }}</span>
-              </div>
-
-              <!-- Shipping address -->
-              <div v-if="order.shipping_address" class="detail-row">
-                <ion-icon :icon="locationOutline" />
-                <span>{{ order.shipping_address }}</span>
-              </div>
-
-              <!-- Shipping fee -->
-              <div v-if="order.shipping_fee" class="detail-row">
-                <ion-icon :icon="receiptOutline" />
-                <span>{{ $t('store.shippingFee') || 'Shipping Fee' }}: {{ $t('store.twd') }}{{ formatPrice(order.shipping_fee) }}</span>
-              </div>
-
-              <!-- COD badge -->
-              <div v-if="order.is_cod" class="detail-row">
-                <ion-icon :icon="receiptOutline" />
-                <span class="cod-badge">💰 {{ $t('store.codPayment') || 'Cash on Delivery (COD)' }}</span>
-              </div>
-
-              <!-- Tracking number (home delivery) -->
-              <div v-if="order.tracking_number" class="detail-row tracking-row">
-                <ion-icon :icon="barcodeOutline" />
-                <span>{{ $t('store.trackingNumber') || 'Tracking Number' }}: <strong>{{ order.tracking_number }}</strong></span>
-              </div>
-
-              <!-- Courier name -->
-              <div v-if="order.courier_name" class="detail-row">
-                <ion-icon :icon="barcodeOutline" />
-                <span>🐱 {{ order.courier_name }}</span>
-              </div>
-
-              <!-- Invoice -->
-              <div v-if="order.ecpay_invoice_no" class="detail-row">
-                <ion-icon :icon="receiptOutline" />
-                <span>{{ $t('store.invoiceNo') }}: {{ order.ecpay_invoice_no }}</span>
-              </div>
-            </div>
-          </transition>
-        </div>
-      </div>
-
-      <!-- Skeleton -->
-      <div v-if="loading" class="orders-list">
-        <div v-for="n in 3" :key="n" class="order-card skeleton-card">
-          <div class="order-header">
-            <ion-skeleton-text animated style="width: 40%; height: 16px;" />
-            <ion-skeleton-text animated style="width: 25%; height: 16px;" />
+            </transition>
           </div>
-          <ion-skeleton-text animated style="width: 100%; height: 8px; margin-top: 12px; border-radius: 4px;" />
         </div>
-      </div>
 
-      <!-- Empty -->
-      <div v-if="!loading && orders.length === 0" class="empty-state">
-        <ion-icon :icon="bagHandleOutline" class="empty-icon" />
-        <p>{{ $t('store.noOrders') }}</p>
-        <ion-button fill="outline" color="carrot" @click="$router.push('/store')" class="shop-btn">
-          {{ $t('store.backToStore') }}
-        </ion-button>
-      </div>
+        <div v-if="loading" class="orders-list">
+          <div v-for="n in 3" :key="n" class="order-card skeleton-card">
+            <div class="order-header">
+              <ion-skeleton-text animated style="width: 40%; height: 16px;" />
+              <ion-skeleton-text animated style="width: 25%; height: 16px;" />
+            </div>
+            <ion-skeleton-text animated style="width: 100%; height: 8px; margin-top: 12px; border-radius: 4px;" />
+          </div>
+        </div>
+
+        <div v-if="!loading && filteredOrders.length === 0" class="empty-state">
+          <ion-icon :icon="bagHandleOutline" class="empty-icon" />
+          <p>{{ $t('store.noOrders') }}</p>
+          <ion-button fill="outline" color="carrot" @click="$router.push('/store')" class="shop-btn">
+            {{ $t('store.backToStore') }}
+          </ion-button>
+        </div>
       </div>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, nextTick, reactive } from 'vue'
 import {
-  IonPage, IonHeader, IonContent, IonChip, IonBadge, IonButton, IonIcon,
-  IonRefresher, IonRefresherContent, IonSkeletonText, IonSpinner
+  IonPage, IonHeader, IonContent, IonChip, IonBadge, IonButton, IonIcon, IonRefresher, IonRefresherContent,
+  IonSkeletonText, IonSpinner, IonItem, IonInput, toastController, alertController
 } from '@ionic/vue'
 import {
-  locationOutline, receiptOutline, bagHandleOutline, constructOutline,
-  timeOutline, cardOutline, cubeOutline, checkmarkCircleOutline, closeOutline,
-  storefrontOutline, moonOutline, sunnyOutline, calendarOutline,
-  barcodeOutline, informationCircleOutline
+  locationOutline, receiptOutline, bagHandleOutline, timeOutline, cardOutline, cubeOutline, checkmarkCircleOutline,
+  closeOutline, storefrontOutline, moonOutline, sunnyOutline, calendarOutline, barcodeOutline, informationCircleOutline,
+  chatbubbleOutline, cashOutline, imageOutline, hourglassOutline, thumbsUpOutline
 } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
@@ -215,49 +228,90 @@ import { useI18n } from 'vue-i18n'
 import { useTheme } from '@/composables/useTheme'
 import { useRouter, useRoute } from 'vue-router'
 import { useEcpayPayment } from '@/composables/useEcpayPayment'
+import { useStoreChat } from '@/composables/useStoreChat'
+import {
+  ORDER_SELECT, ECPAY_ENABLED, buyerCancelOrder, buyerConfirmReceived, buyerMarkPaymentSent, getOrderPaymentDetails, marketplaceErrorMessage,
+  uploadPaymentProof, type PaymentDetails
+} from '@/services/MarketplaceService'
 
 const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const { isDark, toggleDarkPalette } = useTheme()
 const { initiatePayment, submittingOrderId: submittingId } = useEcpayPayment()
+const { getOrCreateConversation } = useStoreChat()
 
-const isUnderConstruction = false
-// Independent of the page-level overlay above (kept off so order tracking/history
-// stays visible) — this one specifically blocks triggering a real payment.
-const purchasesDisabled = computed(() => import.meta.env.VITE_STORE_UNDER_CONSTRUCTION === 'true')
+// Old ECPay orders can only be paid once ECPay is on (it shows as "Coming soon" until then).
+const purchasesDisabled = computed(() => import.meta.env.VITE_STORE_UNDER_CONSTRUCTION === 'true' || !ECPAY_ENABLED)
 const loading = ref(true)
 const orders = ref<any[]>([])
 const expandedId = ref<string | null>(null)
-const selectedStatus = ref('all')
+const selectedFilter = ref<'all' | 'active' | 'completed' | 'closed'>('all')
+const busyId = ref<string | null>(null)
+
+const bankDetails = reactive<Record<string, PaymentDetails | null>>({})
+const bankLoading = reactive<Record<string, boolean>>({})
+const paidReference = reactive<Record<string, string>>({})
+const proofFile = reactive<Record<string, File | null>>({})
+
+const ACTIVE = ['pending', 'awaiting_seller', 'accepted', 'payment_sent', 'paid', 'ready', 'shipped', 'delivered']
+const CLOSED = ['cancelled', 'rejected']
 
 const statusFilters = computed(() => [
-  { value: 'all', label: t('store.allCategories'), icon: receiptOutline },
-  { value: 'pending', label: t('store.orderPending'), icon: timeOutline },
-  { value: 'paid', label: t('store.orderPaid'), icon: cardOutline },
-  { value: 'shipped', label: t('store.orderShipped'), icon: cubeOutline },
-  { value: 'completed', label: t('store.orderCompleted'), icon: checkmarkCircleOutline }
+  { value: 'all' as const, label: t('store.allCategories'), icon: receiptOutline },
+  { value: 'active' as const, label: t('marketplace.orders.filterActive'), icon: timeOutline },
+  { value: 'completed' as const, label: t('store.orderCompleted'), icon: checkmarkCircleOutline },
+  { value: 'closed' as const, label: t('marketplace.orders.filterClosed'), icon: closeOutline },
 ])
 
-const timelineSteps = [
-  { key: 'pending', icon: timeOutline, label: t('store.orderPending') },
-  { key: 'paid', icon: cardOutline, label: t('store.orderPaid') },
-  { key: 'shipped', icon: cubeOutline, label: t('store.orderShipped') },
-  { key: 'completed', icon: checkmarkCircleOutline, label: t('store.orderCompleted') }
-]
+const filteredOrders = computed(() => orders.value.filter(o => {
+  if (selectedFilter.value === 'active') return ACTIVE.includes(o.status)
+  if (selectedFilter.value === 'completed') return o.status === 'completed'
+  if (selectedFilter.value === 'closed') return CLOSED.includes(o.status)
+  return true
+}))
 
-const statusOrder = ['pending', 'paid', 'shipped', 'completed']
+const RANK: Record<string, number> = { pending: 0, awaiting_seller: 0, accepted: 1, payment_sent: 2, paid: 3, ready: 4, shipped: 4, delivered: 4.5, completed: 5 }
 
-function isStepReached(currentStatus: string, stepKey: string) {
-  if (currentStatus === 'cancelled') return false
-  return statusOrder.indexOf(stepKey) <= statusOrder.indexOf(currentStatus)
+const spent = computed(() => {
+  const done = orders.value.filter(o => o.status === 'completed')
+  return {
+    orders: done.length,
+    items: done.reduce((n, o) => n + (o.store_order_items || []).reduce((m: number, i: any) => m + Number(i.quantity || 0), 0), 0),
+    total: done.reduce((n, o) => n + Number(o.total_amount || 0), 0),
+  }
+})
+
+function timelineFor(order: any) {
+  const rank = RANK[order.status] ?? 0
+  const steps = order.payment_method === 'bank_transfer'
+    ? [{ key: 'sent', r: 0 }, { key: 'accepted', r: 1 }, { key: 'paid', r: 3 }, { key: 'onTheWay', r: 4 }, { key: 'done', r: 5 }]
+    : order.payment_method === 'cash'
+      ? [{ key: 'sent', r: 0 }, { key: 'accepted', r: 1 }, { key: 'onTheWay', r: 4 }, { key: 'done', r: 5 }]
+      : [{ key: 'sent', r: 0 }, { key: 'paid', r: 3 }, { key: 'onTheWay', r: 4 }, { key: 'done', r: 5 }]
+  const currentIdx = steps.reduce((acc, s, i) => (s.r <= rank ? i : acc), 0)
+  return steps.map((s, i) => ({ key: s.key, label: t('marketplace.timeline.' + s.key), reached: s.r <= rank, current: i === currentIdx }))
+}
+
+function nextHint(order: any): string {
+  const transfer = order.payment_method === 'bank_transfer'
+  switch (order.status) {
+    case 'awaiting_seller': return t('marketplace.orders.hintAwaiting')
+    case 'accepted': return transfer ? t('marketplace.orders.hintPayNow') : t('marketplace.orders.hintCash')
+    case 'payment_sent': return t('marketplace.orders.hintChecking')
+    case 'paid': return t('marketplace.orders.hintPaid')
+    case 'ready': return t('marketplace.orders.hintReady')
+    case 'shipped': return t('marketplace.orders.hintShipped')
+    case 'delivered': return t('marketplace.orders.hintDelivered')
+    case 'rejected': return t('marketplace.orders.hintRejected')
+    default: return ''
+  }
 }
 
 function formatPrice(price: number) { return Number(price).toLocaleString() }
 
 function localized(zh: string | null | undefined, en: string | null | undefined): string {
-  if (locale.value === 'zh') return zh || en || ''
-  return en || zh || ''
+  return (locale.value === 'zh' ? zh || en : en || zh) || ''
 }
 
 function formatDate(d: string) {
@@ -265,29 +319,55 @@ function formatDate(d: string) {
 }
 
 function statusColor(status: string) {
-  const map: Record<string, string> = { pending: 'warning', pending_cod: 'warning', paid: 'success', shipped: 'tertiary', completed: 'medium', cancelled: 'danger' }
+  const map: Record<string, string> = {
+    pending: 'warning', awaiting_seller: 'warning', accepted: 'tertiary', payment_sent: 'warning', paid: 'success',
+    ready: 'success', shipped: 'tertiary', delivered: 'warning', completed: 'medium', cancelled: 'danger', rejected: 'danger'
+  }
   return map[status] || 'medium'
 }
 
 function statusIcon(status: string) {
-  const map: Record<string, any> = { pending: timeOutline, pending_cod: timeOutline, paid: cardOutline, shipped: cubeOutline, completed: checkmarkCircleOutline, cancelled: closeOutline }
+  const map: Record<string, string> = {
+    pending: timeOutline, awaiting_seller: hourglassOutline, accepted: thumbsUpOutline, payment_sent: timeOutline, paid: cardOutline,
+    ready: checkmarkCircleOutline, shipped: cubeOutline, completed: checkmarkCircleOutline, cancelled: closeOutline, rejected: closeOutline
+  }
   return map[status] || receiptOutline
 }
 
 function statusLabel(status: string) {
-  const map: Record<string, string> = {
-    pending: t('store.orderPending'),
-    pending_cod: t('store.codPending') || 'COD Pending',
-    paid: t('store.orderPaid'),
-    shipped: t('store.orderShipped'),
-    completed: t('store.orderCompleted'),
-    cancelled: t('store.orderCancelled')
+  return t('marketplace.status.' + status)
+}
+
+const LEGACY_DELIVERY: Record<string, string> = {
+  home_delivery: 'Home Delivery / 宅配到府', '7eleven': '7-Eleven / 7-ELEVEN 取貨', family_mart: 'FamilyMart / 全家取貨',
+  hi_life: 'Hi-Life / 萊爾富取貨', ok_mart: 'OK Mart / OK超商取貨',
+}
+function deliveryLabel(method: string): string {
+  return LEGACY_DELIVERY[method] || t('marketplace.delivery.' + method)
+}
+
+async function toast(message: string, color = 'success') {
+  const el = await toastController.create({ message, duration: 2500, color, position: 'bottom' })
+  el.present()
+}
+
+async function loadBankDetails(order: any) {
+  if (order.payment_method !== 'bank_transfer' || !['accepted', 'payment_sent'].includes(order.status)) return
+  if (order.id in bankDetails) return
+  bankLoading[order.id] = true
+  try {
+    bankDetails[order.id] = await getOrderPaymentDetails(order.id)
+  } catch {
+    bankDetails[order.id] = null
+  } finally {
+    bankLoading[order.id] = false
   }
-  return map[status] || status
 }
 
 function toggleExpand(id: string) {
   expandedId.value = expandedId.value === id ? null : id
+  const order = orders.value.find(o => o.id === id)
+  if (expandedId.value && order) loadBankDetails(order)
 }
 
 function navigateToProduct(id: string) {
@@ -295,27 +375,93 @@ function navigateToProduct(id: string) {
   router.push(`/store/product/${id}`)
 }
 
-const DELIVERY_LABELS: Record<string, string> = {
-  home_delivery: '🚚 Home Delivery / 宅配到府',
-  '7eleven': '🏪 7-Eleven Pickup / 7-ELEVEN 取貨',
-  family_mart: '🏪 FamilyMart Pickup / 全家取貨',
-  hi_life: '🏪 Hi-Life Pickup / 萊爾富取貨',
-  ok_mart: '🏪 OK Mart Pickup / OK超商取貨',
-  cod_meetup: '🤝 Meet in Person / 面交自取',
-}
-
-function deliveryLabel(method: string): string {
-  return DELIVERY_LABELS[method] || method
-}
-
-function formatCodDate(dateStr: string): string {
+async function copy(text: string) {
   try {
-    const d = new Date(dateStr)
-    return d.toLocaleString(locale.value === 'zh-TW' ? 'zh-TW' : 'en-US', {
-      year: 'numeric', month: 'short', day: 'numeric',
-      hour: '2-digit', minute: '2-digit'
-    })
-  } catch { return dateStr }
+    await navigator.clipboard.writeText(text)
+    toast(t('marketplace.orders.copied'))
+  } catch { /* clipboard not available */ }
+}
+
+function onProofPicked(orderId: string, event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0] || null
+  if (file && file.size > 5 * 1024 * 1024) {
+    toast(t('marketplace.orders.screenshotTooBig'), 'warning')
+    return
+  }
+  proofFile[orderId] = file
+}
+
+async function markPaid(order: any) {
+  const ref = (paidReference[order.id] || '').trim()
+  if (ref.length < 3) return toast(t('marketplace.errors.reference_required'), 'warning')
+  busyId.value = order.id
+  try {
+    const file = proofFile[order.id]
+    const path = file ? await uploadPaymentProof(order.id, file) : null
+    await buyerMarkPaymentSent(order.id, ref, path)
+    ActivityLogService.log('store_order_payment_sent', { order_id: order.id, has_proof: !!path })
+    toast(t('marketplace.orders.paymentSentToast'))
+    await fetchOrders()
+  } catch (err) {
+    toast(marketplaceErrorMessage(err), 'danger')
+  } finally {
+    busyId.value = null
+  }
+}
+
+async function cancelOrder(order: any) {
+  const alert = await alertController.create({
+    header: t('marketplace.orders.cancelTitle'),
+    message: t('marketplace.orders.cancelBody'),
+    inputs: [{ name: 'reason', type: 'text', placeholder: t('marketplace.orders.cancelReason'), attributes: { maxlength: 300 } }],
+    buttons: [
+      { text: t('marketplace.orders.keep'), role: 'cancel' },
+      { text: t('marketplace.orders.cancel'), role: 'destructive', cssClass: 'alert-danger' },
+    ],
+  })
+  await alert.present()
+  const { role, data } = await alert.onDidDismiss()
+  if (role !== 'destructive') return
+  busyId.value = order.id
+  try {
+    await buyerCancelOrder(order.id, data?.values?.reason)
+    ActivityLogService.log('store_order_buyer_cancel', { order_id: order.id })
+    toast(t('marketplace.orders.cancelled'))
+    await fetchOrders()
+  } catch (err) {
+    toast(marketplaceErrorMessage(err), 'danger')
+  } finally {
+    busyId.value = null
+  }
+}
+
+async function confirmReceived(order: any) {
+  const alert = await alertController.create({
+    header: t('marketplace.chatOrder.receivedTitle'),
+    message: t('marketplace.chatOrder.receivedBody'),
+    buttons: [{ text: t('common.cancel'), role: 'cancel' }, { text: t('marketplace.chatOrder.received'), role: 'confirm' }],
+  })
+  await alert.present()
+  const { role } = await alert.onDidDismiss()
+  if (role !== 'confirm') return
+  busyId.value = order.id
+  try {
+    await buyerConfirmReceived(order.id)
+    ActivityLogService.log('store_order_received', { order_id: order.id })
+    toast(t('marketplace.chatOrder.thanks'))
+    router.push('/store/receipt/' + order.id)
+    await fetchOrders()
+  } catch (err) {
+    toast(marketplaceErrorMessage(err), 'danger')
+  } finally {
+    busyId.value = null
+  }
+}
+
+async function messageSeller(order: any) {
+  const convId = await getOrCreateConversation(order.merchant_stores.user_id)
+  if (convId) router.push(`/store/chat/${convId}`)
+  else toast(t('marketplace.errors.generic'), 'danger')
 }
 
 async function payNow(orderId: string) {
@@ -324,27 +470,27 @@ async function payNow(orderId: string) {
   try {
     await initiatePayment(orderId)
   } catch (err: any) {
-    console.error('❌ Payment failed:', err)
+    console.error('Payment failed:', err)
   }
 }
 
 async function fetchOrders() {
-  loading.value = true
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) { loading.value = false; return }
-
-  let query = supabase
+  const { data, error } = await supabase
     .from('store_orders')
-    .select('*, store_order_items(*, store_products(id, name, name_zh, images, merchant_stores(name, name_zh)))')
+    .select(ORDER_SELECT)
     .eq('user_id', session.user.id)
     .order('created_at', { ascending: false })
-
-  if (selectedStatus.value !== 'all') {
-    query = query.eq('status', selectedStatus.value)
-  }
-
-  const { data } = await query
+    .limit(100)
+  if (error) console.error('Orders load failed:', error.message)
   orders.value = data || []
+  // Refresh bank details for orders whose state changed.
+  for (const k of Object.keys(bankDetails)) delete bankDetails[k]
+  if (expandedId.value) {
+    const open = orders.value.find(o => o.id === expandedId.value)
+    if (open) loadBankDetails(open)
+  }
   loading.value = false
 }
 
@@ -353,30 +499,15 @@ async function doRefresh(event: any) {
   event.target.complete()
 }
 
-// Poll for payment status if returning from ECPay
-let stopPolling: (() => void) | null = null
-
-watch(selectedStatus, () => fetchOrders())
-
 onMounted(async () => {
   ActivityLogService.log('store_orders_page_open')
   await fetchOrders()
-
-  // Check for pending orders that might be transitioning to paid
-  const pendingOrders = orders.value.filter(o => o.status === 'pending' && o.merchant_trade_no)
-  if (pendingOrders.length > 0) {
-    // If we have pending orders with trade numbers, poll the most recent one
-    const { pollPaymentStatus } = useEcpayPayment()
-    const latestPending = pendingOrders[0] // Already sorted by created_at DESC
-    stopPolling = pollPaymentStatus(latestPending.id, () => {
-      // Refresh orders when payment is confirmed
-      fetchOrders()
-    })
+  const focus = typeof route.query.order === 'string' ? route.query.order : null
+  if (focus && orders.value.some(o => o.id === focus)) {
+    toggleExpand(focus)
+    await nextTick()
+    document.getElementById('order-' + focus)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
-})
-
-onUnmounted(() => {
-  if (stopPolling) stopPolling()
 })
 </script>
 
@@ -695,4 +826,36 @@ onUnmounted(() => {
   font-weight: 700;
   color: var(--ion-color-success);
 }
+
+/* Marketplace 2.2 */
+.modern-category-chip.selected { --color: #000; }
+.order-store { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 700; color: var(--ion-text-color); }
+.next-hint {
+  display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 8px 10px; border-radius: 10px;
+  background: rgba(var(--ion-color-carrot-rgb), 0.08); font-size: 0.8rem; color: var(--ion-text-color);
+}
+.next-hint ion-icon { font-size: 16px; flex-shrink: 0; color: var(--ion-color-carrot); margin-top: 1px; }
+.receipt-btn { margin: 12px 0 0; }
+.bank-box { margin: 10px 0; padding: 12px; border-radius: 12px; border: 1px solid var(--card-border); background: var(--ion-background-color); }
+.bank-box h4 { margin: 0 0 8px; font-size: 0.9rem; font-weight: 700; color: var(--ion-text-color); }
+.bank-line { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; padding: 3px 0; color: var(--ion-color-medium); }
+.bank-line span { min-width: 92px; }
+.bank-line strong { color: var(--ion-text-color); }
+.bank-line ion-button { margin: 0 0 0 auto; }
+.mono { font-family: monospace; letter-spacing: 0.5px; }
+.field-hint { font-size: 0.78rem; color: var(--ion-color-medium); margin: 6px 0 0; }
+.paid-form { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.form-item { --padding-start: 0; --inner-padding-end: 0; --background: transparent; }
+.proof-picker {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--ion-color-medium);
+  font-size: 0.82rem; color: var(--ion-text-color); cursor: pointer;
+}
+.proof-picker input { display: none; }
+.black-text { --color: #000; font-weight: 700; }
+.order-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.spent-card { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 16px 12px; padding: 12px; border-radius: 14px; background: var(--card-bg, var(--ion-card-background, #fff)); box-shadow: var(--card-shadow); border: 1px solid var(--card-border, transparent); text-align: center; }
+.spent-card > div { display: flex; flex-direction: column; gap: 2px; }
+.spent-value { font-weight: 800; font-size: 1rem; color: var(--ion-text-color); font-variant-numeric: tabular-nums; }
+.spent-label { font-size: 0.7rem; color: var(--ion-color-medium); }
+.black-text { --color: #000; font-weight: 700; }
 </style>

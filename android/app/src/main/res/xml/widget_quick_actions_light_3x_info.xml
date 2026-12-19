@@ -6,7 +6,7 @@
     android:minResizeHeight="150dp"
     android:maxResizeWidth="600dp"
     android:maxResizeHeight="420dp"
-    android:targetCellWidth="3"
+    android:targetCellWidth="4"
     android:targetCellHeight="3"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_quick_actions_light_3x"

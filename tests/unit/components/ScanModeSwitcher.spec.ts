@@ -11,7 +11,10 @@ const state = vi.hoisted(() => ({
 
 vi.mock('vue-router', () => ({ useRouter: () => ({ replace: state.replace, back: state.back }) }))
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string, fallback?: string) => fallback ?? key }) }))
-vi.mock('@capacitor/core', () => ({ Capacitor: { getPlatform: () => state.platform } }))
+vi.mock('@capacitor/core', () => ({
+    Capacitor: { getPlatform: () => state.platform },
+    registerPlugin: () => ({}),
+}))
 vi.mock('@/utils/proPaywall', () => ({ presentProPaywall: state.paywall }))
 vi.mock('@/composables/useSubscriptionStatus', () => ({ isDonor: state.donor }))
 

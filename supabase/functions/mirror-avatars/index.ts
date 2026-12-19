@@ -9,6 +9,7 @@
 //
 // The token is injected only for the duration of a backfill deploy and is empty in the repo.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { GUEST_NOT_ALLOWED } from '../_shared/guestScan.ts'
 
 const BACKFILL_TOKEN = ''
 const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' }
@@ -99,6 +100,7 @@ Deno.serve(async (req) => {
   const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')
   const { data: { user } } = await admin.auth.getUser(jwt)
   if (!user) return json({ error: 'unauthorized' }, 401)
+  if (user.is_anonymous === true) return json(GUEST_NOT_ALLOWED, 403) // guests have no avatar to mirror
 
   const { data: profile } = await admin.from('user_profiles').select('avatar_url').eq('id', user.id).maybeSingle()
   if (!isGoogleAvatar(profile?.avatar_url ?? null)) return json({ status: 'nothing_to_mirror' })

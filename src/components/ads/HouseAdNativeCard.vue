@@ -1,4 +1,56 @@
 <template>
+  <!-- REEL MODE — a full-height card in the Discover feed, laid out like a product reel:
+       photo, a "Sponsored" byline at the top, headline and caption at the bottom. -->
+  <article
+      v-if="item && mode === 'reel'"
+      :class="['ad-reel', 'tier-' + item.tier]"
+      role="button"
+      tabindex="0"
+      @click="onOpen"
+      @keydown.enter="onOpen"
+  >
+    <img
+        class="ad-reel-photo"
+        :class="{ 'is-logo': item.kind === 'partner' }"
+        loading="lazy"
+        decoding="async"
+        :src="item.image || '/placeholders/image.svg'"
+        :alt="item.title"
+    />
+    <div class="ad-reel-scrim-top" aria-hidden="true"></div>
+    <div class="ad-reel-scrim-bottom" aria-hidden="true"></div>
+
+    <header class="ad-reel-head">
+      <div class="ad-reel-avatar" aria-hidden="true"><ion-icon :icon="kindIcon" /></div>
+      <div class="ad-reel-head-text">
+        <span class="ad-reel-name">{{ item.title }}</span>
+        <span class="ad-reel-sponsored">{{ $t('home.sponsored') }}</span>
+      </div>
+    </header>
+
+    <div class="ad-reel-rail">
+      <rail-profile-button />
+      <button type="button" class="ad-rail-btn" :class="{ loved }" :aria-pressed="loved" :aria-label="$t(loved ? 'discover.love.remove' : 'discover.love.add')" @click.stop="onLove">
+        <ion-icon :icon="loved ? heart : heartOutline" aria-hidden="true" />
+        <span v-if="loveCount >= 1" class="ad-rail-count">{{ loveCount }}</span>
+      </button>
+      <button type="button" class="ad-rail-btn" :aria-label="$t('search.details.share')" @click.stop="onShare">
+        <ion-icon :icon="shareOutline" aria-hidden="true" />
+      </button>
+    </div>
+
+    <div class="ad-reel-bottom">
+      <div :class="['ad-reel-tier', item.tier]">
+        <ion-icon :icon="checkmarkCircle" v-if="item.tier === 'gold'" />
+        <span>{{ item.tier.toUpperCase() }}</span>
+      </div>
+      <h3 class="ad-reel-title">{{ item.title }}</h3>
+      <p class="ad-reel-meta">{{ providerLabel }}</p>
+      <p v-if="item.subtitle" class="ad-reel-caption">{{ item.subtitle }}</p>
+      <button type="button" class="ad-reel-cta" @click.stop="onOpen">{{ $t('home.learnMore') }}</button>
+    </div>
+  </article>
+
   <!-- LIST MODE — mirrors SearchView's .modern-product-card layout so it
        sits in the feed as a native-looking row, not a banner. -->
   <div
@@ -11,7 +63,7 @@
         <img
             loading="lazy"
             decoding="async"
-            :src="item.image || `https://placehold.co/300x300?text=${encodeURIComponent(item.title)}`"
+            :src="item.image || '/placeholders/image.svg'"
             :alt="item.title"
         />
       </div>
@@ -55,7 +107,7 @@
       <img
           loading="lazy"
           decoding="async"
-          :src="item.image || `https://placehold.co/300x300?text=${encodeURIComponent(item.title)}`"
+          :src="item.image || '/placeholders/image.svg'"
           :alt="item.title"
       />
       <div :class="['grid-tier-badge', item.tier]">
@@ -86,7 +138,7 @@
       <div class="card-image-section" :class="{ 'is-logo': item.kind === 'partner' }">
         <img
             loading="lazy"
-            :src="item.image || `https://placehold.co/300x300?text=${encodeURIComponent(item.title)}`"
+            :src="item.image || '/placeholders/image.svg'"
             :alt="item.title"
         />
         <div class="floating-tier-badge">
@@ -122,13 +174,13 @@
   <!-- TRIP MODE — mirrors TripListView's .trip-card-v2 layout. -->
   <div
       v-else-if="item && mode === 'trip'"
-      :class="['trip-card-v2', 'tier-card-' + item.tier]"
+      :class="['trip-card-v2', 'tier-card-' + item.tier, { 'is-compact': compact }]"
       @click="onOpen"
   >
     <div :class="['trip-cover-wrap', { 'trip-cover-wrap--logo': item.kind === 'partner' }]">
       <img
           loading="lazy"
-          :src="item.image || `https://placehold.co/600x380?text=${encodeURIComponent(item.title)}`"
+          :src="item.image || '/placeholders/image.svg'"
           :alt="item.title"
           class="trip-cover"
       />
@@ -144,6 +196,13 @@
     </div>
 
     <div class="trip-card-body">
+      <div v-if="compact" class="tier-header">
+        <span :class="['house-ad-native-store-badge', 'is-inline', item.tier]">{{ item.tier.toUpperCase() }}</span>
+        <span class="house-ad-native-sponsored">
+          <ion-icon :icon="starOutline" />
+          {{ $t('home.sponsored') }}
+        </span>
+      </div>
       <h3 class="trip-card-title">{{ item.title }}</h3>
       <div class="trip-card-provider-row">
         <span class="trip-card-provider house-ad-native-provider">
@@ -168,7 +227,7 @@
     <div class="product-image-wrapper">
       <img
           loading="lazy"
-          :src="item.image || `https://placehold.co/300x300?text=${encodeURIComponent(item.title)}`"
+          :src="item.image || '/placeholders/image.svg'"
           :alt="item.title"
           class="product-image"
       />
@@ -201,7 +260,10 @@ import { IonIcon } from '@ionic/vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Browser } from '@capacitor/browser'
-import { checkmarkCircle, starOutline, storefront, pricetag, locationSharp, airplane } from 'ionicons/icons'
+import { Share } from '@capacitor/share'
+import { checkmarkCircle, starOutline, storefront, pricetag, locationSharp, airplane, heart, heartOutline, shareOutline } from 'ionicons/icons'
+import { fetchAdLove, setAdLove } from '@/services/DiscoverService'
+import RailProfileButton from '@/components/discover/RailProfileButton.vue'
 import {
   useHouseAds,
   getHouseAdAtOffset,
@@ -215,7 +277,7 @@ import { ActivityLogService } from '@/services/ActivityLogService'
 import { supabase } from '@/plugins/supabaseClient'
 
 const props = defineProps<{
-  mode: 'list' | 'grid' | 'trip' | 'store' | 'location'
+  mode: 'list' | 'grid' | 'trip' | 'store' | 'location' | 'reel'
   // Which slot occurrence this is (0, 1, 2, ...) — each recurring slot in
   // the feed shows a different item from the rotation, not the same one
   // repeated, by offsetting from the shared rotation index.
@@ -232,6 +294,9 @@ const props = defineProps<{
   // Restricts the rotation to only these tiers, e.g. Place Details wants
   // gold-tier sponsors only, never silver/bronze.
   onlyTiers?: HouseAdTier[]
+  // Trip mode only: a short side-by-side card (square photo, text beside it) for pages where the tall
+  // cover card takes too much room, e.g. a store product page.
+  compact?: boolean
 }>()
 
 const router = useRouter()
@@ -247,6 +312,7 @@ const EXCLUDE_KIND_BY_MODE: Record<typeof props.mode, HouseAdKind | undefined> =
   trip: 'trip',
   store: 'product',
   location: 'location',
+  reel: 'product',
 }
 
 const item = computed(() => {
@@ -356,6 +422,54 @@ async function onOpen() {
   router.push(ad.to)
 }
 
+/* ---- Reel mode: heart and share, like a product card ---- */
+const loved = ref(false)
+const loveCount = ref(0)
+
+async function loadLove() {
+  loved.value = false
+  loveCount.value = 0
+  const ad = item.value
+  if (!ad || props.mode !== 'reel') return
+  const info = await fetchAdLove(ad.kind, String(ad.id))
+  if (item.value === ad) { loved.value = info.loved; loveCount.value = info.count }
+}
+watch(() => (item.value ? item.value.kind + ':' + item.value.id : ''), () => { void loadLove() }, { immediate: true })
+
+async function onLove() {
+  const ad = item.value
+  if (!ad) return
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user || user.is_anonymous === true) { router.push('/login?redirect=/search'); return }
+  const next = !loved.value
+  const before = { loved: loved.value, count: loveCount.value }
+  loved.value = next
+  loveCount.value = Math.max(0, loveCount.value + (next ? 1 : -1))
+  try {
+    loveCount.value = await setAdLove(ad.kind, String(ad.id), next)
+  } catch {
+    loved.value = before.loved
+    loveCount.value = before.count
+  }
+}
+
+/** The page the ad leads to: a trip's own booking page, otherwise the matching page in the app. */
+function adLink(ad: NonNullable<typeof item.value>): string {
+  if (ad.kind === 'trip' && ad.externalUrl) return ad.externalUrl
+  return 'https://app.halalformosa.com' + router.resolve(ad.to).href
+}
+
+async function onShare() {
+  const ad = item.value
+  if (!ad) return
+  ActivityLogService.log('house_ad_share', adLogDetail(ad))
+  const url = adLink(ad)
+  const text = ad.subtitle ? ad.title + ' — ' + ad.subtitle : ad.title
+  try {
+    await Share.share({ title: ad.title, text, url, dialogTitle: t('search.details.share') })
+  } catch { /* the person closed the share sheet */ }
+}
+
 // Logs one impression each time a genuinely different ad rotates into this
 // slot — not on every re-render (progressPercent ticks every 500ms but
 // doesn't change `item`, so this watcher stays quiet in between turns).
@@ -375,6 +489,32 @@ function onVisibilityChange() {
 </script>
 
 <style scoped>
+/* Reel mode: same frame as a Discover product card (rounded, dark, photo shown whole). */
+.ad-reel { position: relative; width: 100%; height: 100%; border-radius: 22px; overflow: hidden; background: #111; color: #fff; cursor: pointer; }
+.ad-reel-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.ad-reel-photo.is-logo { padding: 18%; box-sizing: border-box; background: #fff; }
+.ad-reel-scrim-top { position: absolute; inset: 0 0 auto 0; height: 130px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.58), transparent); pointer-events: none; }
+.ad-reel-scrim-bottom { position: absolute; inset: auto 0 0 0; height: 260px; background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.4) 55%, transparent); pointer-events: none; }
+.ad-reel-head { position: absolute; top: 12px; left: 12px; right: 96px; display: flex; align-items: center; gap: 12px; z-index: 2; }
+.ad-reel-avatar { width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: #111; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.ad-reel-head-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+.ad-reel-name { font-size: 15px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-reel-sponsored { font-size: 12px; font-weight: 600; line-height: 1.2; color: rgba(255, 255, 255, 0.85); }
+.ad-reel-rail { position: absolute; right: 8px; bottom: 150px; display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 3; }
+.ad-rail-btn { min-height: 44px; width: 48px; padding: 0; border: 0; background: none; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 32px; cursor: pointer; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55)); }
+.ad-rail-btn.loved { color: var(--ion-color-carrot); }
+.ad-rail-count { font-size: 12px; font-weight: 700; line-height: 1; }
+.ad-reel-title, .ad-reel-meta, .ad-reel-caption { max-width: calc(100% - 52px); }
+.ad-reel-bottom { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; z-index: 2; }
+.ad-reel-tier { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 800; color: #fff; background: #64748b; }
+.ad-reel-tier.gold { background: linear-gradient(135deg, #facc15, #ca8a04); color: #000; }
+.ad-reel-tier.silver { background: linear-gradient(135deg, #cbd5e1, #64748b); }
+.ad-reel-tier.bronze { background: linear-gradient(135deg, #d97706, #78350f); }
+.ad-reel-title { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 800; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ad-reel-meta { margin: 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.8); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+.ad-reel-caption { margin: 0; font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ad-reel-cta { align-self: stretch; height: 44px; margin-top: 4px; border: 0; border-radius: 10px; background: var(--ion-color-carrot); color: #000; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+
 /* Rotation progress bar — shared across every mode. Sits at the very
    bottom edge of whichever root card is active; each root already has
    position:relative + overflow:hidden (own or duplicated CSS above), so
@@ -513,6 +653,19 @@ function onVisibilityChange() {
   align-items: center;
   gap: 8px;
 }
+
+/* Compact trip card: photo on the left, text on the right. The tier and Sponsored labels move into the
+   text column, since they would cover most of a small photo. */
+.trip-card-v2.is-compact { display: flex; align-items: stretch; min-height: 112px; }
+.trip-card-v2.is-compact .trip-cover-wrap { width: 112px; height: auto; flex-shrink: 0; border-radius: 0; }
+.trip-card-v2.is-compact .trip-cover { position: absolute; inset: 0; }
+.trip-card-v2.is-compact .trip-cover-wrap--logo .trip-cover { padding: 10px; }
+.trip-card-v2.is-compact .trip-tier-badge,
+.trip-card-v2.is-compact .house-ad-native-sponsored--overlay,
+.trip-card-v2.is-compact .trip-cover-gradient { display: none; }
+.trip-card-v2.is-compact .trip-card-body { flex: 1; min-width: 0; justify-content: center; padding: 12px 14px; gap: 6px; }
+.trip-card-v2.is-compact .trip-card-title { font-size: 0.95rem; }
+.house-ad-native-store-badge.is-inline { position: static; box-shadow: none; }
 
 .store-product-card {
   position: relative;

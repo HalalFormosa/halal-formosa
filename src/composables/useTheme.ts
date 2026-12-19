@@ -1,7 +1,5 @@
 import { ref, onMounted } from 'vue'
-import { StatusBar, Style } from '@capacitor/status-bar'
-import { NavigationBar } from '@capgo/capacitor-navigation-bar'
-import { Capacitor } from '@capacitor/core'
+import { applyThemeBars } from '@/plugins/systemBars'
 
 export const isDark = ref(false)
 
@@ -11,29 +9,8 @@ export function useTheme() {
         document.documentElement.classList.toggle('ion-palette-dark', enabled)
         localStorage.setItem('preferred-theme', enabled ? 'dark' : 'light')
 
-        if (Capacitor.isNativePlatform()) {
-            try {
-                if (enabled) {
-                    // 🌓 High Contrast: Dark Theme App -> Light System Bar
-                    await StatusBar.setStyle({ style: Style.Dark }) // Dark text/icons
-                    await StatusBar.setBackgroundColor({ color: '#ffffff' }) // White background
-                    await NavigationBar.setNavigationBarColor({
-                        color: '#ffffff',
-                        darkButtons: true, // Dark icons
-                    })
-                } else {
-                    // 🌓 High Contrast: Light Theme App -> Dark System Bar
-                    await StatusBar.setStyle({ style: Style.Light }) // White text/icons
-                    await StatusBar.setBackgroundColor({ color: '#1c1c1d' }) // Dark gray
-                    await NavigationBar.setNavigationBarColor({
-                        color: '#1c1c1d',
-                        darkButtons: false, // White icons
-                    })
-                }
-            } catch (e) {
-                console.warn('System bar update failed:', e)
-            }
-        }
+        // Status and navigation bars take the page's colour, with icons that contrast with it
+        await applyThemeBars(enabled)
     }
 
     const initTheme = () => {
