@@ -113,6 +113,15 @@ export const EventsService = {
 
   follow: (id: string) => rpc<null>('follow_community', { p_id: id }),
   unfollow: (id: string) => rpc<null>('unfollow_community', { p_id: id }),
+  /** The bell: does this follower want pushes from this community. Only changes the caller's own follow. */
+  setCommunityNotify: (id: string, on: boolean) => rpc<boolean>('set_community_notify', { p_id: id, p_on: on }),
+  /** The caller's own bell for a community they follow (false when not following). */
+  async getCommunityNotify(id: string): Promise<boolean> {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return false
+    const { data } = await supabase.from('community_follows').select('notify').eq('community_id', id).eq('user_id', user.id).maybeSingle()
+    return !!data?.notify
+  },
 
   /** Communities the signed-in user manages (RLS limits the rows; column grants require named columns). */
   async myCommunities(): Promise<MyCommunity[]> {

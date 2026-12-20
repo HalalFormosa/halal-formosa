@@ -31,6 +31,13 @@
             >
               {{ community.is_following ? $t('events.community.following') : $t('events.community.follow') }}
             </ion-button>
+            <ion-button
+              v-if="community.is_following" :color="notifyOn ? 'carrot' : 'medium'" :fill="notifyOn ? 'solid' : 'outline'"
+              mode="md" :disabled="busy" class="bell-btn" data-testid="bell-btn"
+              :aria-label="notifyOn ? $t('events.community.notifyOn') : $t('events.community.notifyOff')" @click="toggleBell"
+            >
+              <ion-icon slot="icon-only" :icon="notifyOn ? notifications : notificationsOutline" />
+            </ion-button>
             <ion-button v-if="community.can_manage" color="carrot" fill="outline" mode="md" data-testid="manage-btn" @click="router.push(`/community/${community.slug}/manage`)">
               {{ $t('events.community.manage') }}
             </ion-button>
@@ -104,11 +111,12 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { IonPage, IonHeader, IonContent, IonButton, IonIcon, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
-import { chevronForward, locationOutline } from 'ionicons/icons'
+import { IonPage, IonHeader, IonContent, IonButton, IonIcon, IonSpinner, alertController, toastController, onIonViewWillEnter } from '@ionic/vue'
+import { chevronForward, locationOutline, notifications, notificationsOutline } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import CommunityPostsRow from '@/components/events/CommunityPostsRow.vue'
 import { EventsService } from '@/services/EventsService'
+import { ensurePushPermission } from '@/composables/usePushPermission'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
 import { supabase } from '@/plugins/supabaseClient'
 import { venueMapsUrl } from '@/utils/mapsLink'
@@ -116,19 +124,21 @@ import type { CommunityLinkKind, CommunityPage, EventListItem } from '@/types/Ev
 
 const route = useRoute()
 const router = useRouter()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const { showError } = useEventsUi()
 
 const community = ref<CommunityPage | null>(null)
 const events = ref<EventListItem[]>([])
 const loading = ref(true)
 const busy = ref(false)
+const notifyOn = ref(false)
 
 async function load() {
   try {
     community.value = await EventsService.getCommunity(String(route.params.slug))
     if (community.value) {
       // anonymous reach numbers for the organizers; managers and admins are not counted on the server
+      notifyOn.value = community.value.is_following ? await EventsService.getCommunityNotify(community.value.id) : false
       if (!community.value.can_manage) EventsService.recordCommunityView(community.value.id)
       events.value = await EventsService.listEvents({ communityId: community.value.id, to: new Date(Date.now() + 60 * 86400000).toISOString() })
     }
@@ -145,6 +155,47 @@ function track(kind: CommunityLinkKind) {
   if (community.value && !community.value.can_manage) EventsService.recordCommunityClick(community.value.id, kind)
 }
 
+/** Following alone sends nothing. Right after a follow we ask once whether to turn the bell on. */
+async function askToNotify() {
+  if (!community.value) return
+  const name = community.value.name
+  const alert = await alertController.create({
+    header: t('events.community.askTitle'),
+    message: t('events.community.askBody', { name }),
+    buttons: [
+      { text: t('events.community.askNo'), role: 'cancel' },
+      { text: t('events.community.askYes'), role: 'confirm' },
+    ],
+  })
+  await alert.present()
+  const { role } = await alert.onDidDismiss()
+  if (role === 'confirm') await setBell(true)
+}
+
+async function setBell(on: boolean) {
+  if (!community.value) return
+  try {
+    if (on) {
+      const perm = await ensurePushPermission()
+      if (perm === 'denied') {
+        const toast = await toastController.create({ message: t('events.community.permissionDenied'), duration: 4000, position: 'bottom' })
+        await toast.present()
+        return
+      }
+    }
+    await EventsService.setCommunityNotify(community.value.id, on)
+    notifyOn.value = on
+  } catch (e) {
+    await showError(e)
+  }
+}
+
+async function toggleBell() {
+  if (!community.value || busy.value) return
+  busy.value = true
+  try { await setBell(!notifyOn.value) } finally { busy.value = false }
+}
+
 async function toggleFollow() {
   if (!community.value || busy.value) return
   const { data: { session } } = await supabase.auth.getSession()
@@ -154,11 +205,14 @@ async function toggleFollow() {
     if (community.value.is_following) {
       await EventsService.unfollow(community.value.id)
       community.value.is_following = false
+      notifyOn.value = false
       community.value.follower_count = Math.max(0, community.value.follower_count - 1)
     } else {
       await EventsService.follow(community.value.id)
       community.value.is_following = true
       community.value.follower_count += 1
+      busy.value = false
+      await askToNotify()
     }
   } catch (e) {
     await showError(e)
@@ -189,6 +243,7 @@ async function toggleFollow() {
 .viewers { display: block; margin: -4px 0 6px; font-size: 0.75rem; color: var(--ion-color-medium); }
 .count { margin: 2px 0 6px; font-size: 0.82rem; font-weight: 600; }
 .actions { display: flex; gap: 8px; }
+.bell-btn { --padding-start: 12px; --padding-end: 12px; }
 .about { margin: 6px 0 0; line-height: 1.5; white-space: pre-line; }
 .chips, .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { padding: 3px 10px; border-radius: 999px; background: rgba(var(--ion-color-carrot-rgb), 0.12); font-size: 0.74rem; font-weight: 600; }
