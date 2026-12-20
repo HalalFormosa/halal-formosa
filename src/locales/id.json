@@ -2132,11 +2132,21 @@
       "approveFailed": "Persetujuan gagal",
       "rejectSuccess": "Aplikasi ditolak",
       "rejectFailed": "Penolakan gagal",
+      "overdue": "Menunggu {h} jam: terlambat",
+      "waiting": "Menunggu {h} jam",
+      "contacted": "Sudah dihubungi",
+      "markContacted": "Tandai sudah dihubungi",
+      "contactedSaved": "Ditandai sudah dihubungi",
+      "addNote": "Catatan verifikasi",
+      "noteHint": "Hanya untuk admin. Tulis apa yang dicek dan kapan (misalnya: ditelepon, melihat sertifikat halal).",
       "fields": {
         "phone": "Telepon Kontak",
         "ubn": "UBN",
         "address": "Alamat",
-        "description": "Deskripsi"
+        "description": "Deskripsi",
+        "community": "Komunitas",
+        "declaration": "Dinyatakan pada",
+        "note": "Catatan verifikasi"
       }
     },
     "locationReports": {
@@ -2595,10 +2605,10 @@
         "lineId": "💬 Opsional. Sediakan LINE ID Anda untuk komunikasi yang lebih mudah.",
         "ubn": "Apakah Anda memiliki Nomor Bisnis Terpadu (UBN)?",
         "phone_warning": "Harus nomor yang valid agar tim kami dapat memverifikasi identitas Anda.",
-        "contact_note": "Setelah pengiriman, tim kami akan menghubungi Anda melalui Telepon, WhatsApp, atau LINE untuk verifikasi identitas akhir. Bisnis Halal harus Mudah dan Terpercaya!",
+        "contact_note": "Setelah dikirim, tim kami akan menghubungi Anda dalam 2 hari (48 jam) lewat telepon, WhatsApp, atau LINE untuk memverifikasi toko Anda. Toko dibuka setelah pengecekan selesai.",
         "human_verify": "Verifikasi Manusia",
         "review": "Harap tinjau informasi Anda sebelum mengirimkan.",
-        "review_note": "Dengan mengirimkan, Anda setuju bahwa Halal Formosa akan menghubungi Anda melalui telepon untuk verifikasi identitas."
+        "review_note": "Dengan mengirimkan, Anda setuju bahwa Halal Formosa akan menghubungi Anda lewat telepon, WhatsApp, atau LINE untuk memverifikasi toko Anda."
       },
       "success": "Aplikasi berhasil dikirim! Tim kami akan segera menghubungi Anda.",
       "rejectedStatus": "Aplikasi Ditolak",
@@ -2610,8 +2620,23 @@
       "sectionTitle": "Toko Merchant",
       "successTitle": "Aplikasi Dikirim!",
       "successSubtitle": "Terima kasih telah bergabung dengan Halal Formosa.",
-      "successText": "Tim verifikasi kami akan meninjau aplikasi Anda dan menghubungi Anda melalui Telepon, WhatsApp, atau LINE untuk verifikasi identitas akhir. Bisnis Halal harus Mudah dan Terpercaya!",
-      "backToProfile": "Kembali ke Profil"
+      "successText": "Terima kasih. Tim kami akan menghubungi Anda dalam 2 hari (48 jam) lewat telepon, WhatsApp, atau LINE untuk memverifikasi toko Anda. Toko dibuka setelah pengecekan selesai. Tidak ada yang perlu Anda lakukan di aplikasi sampai saat itu.",
+      "backToProfile": "Kembali ke Profil",
+      "type": {
+        "title": "Anda penjual jenis apa?",
+        "subtitle": "Ini membantu tim kami menentukan cara verifikasi. Pilih satu.",
+        "business": "Bisnis",
+        "businessDesc": "Toko, restoran, atau merek yang terdaftar.",
+        "home": "Penjual rumahan",
+        "homeDesc": "Anda membuat makanan atau barang di rumah dan menjualnya sendiri.",
+        "community": "Toko komunitas",
+        "communityDesc": "Komunitas terverifikasi (masjid, kelompok mahasiswa) berjualan untuk anggotanya.",
+        "declaration": "Saya menyatakan produk saya hanya memakai bahan halal, dibuat secara higienis, dan saya mengikuti aturan penjualan makanan di Taiwan.",
+        "pickCommunity": "Pilih komunitas Anda",
+        "noCommunity": "Toko komunitas hanya bisa dibuka oleh pengelola komunitas terverifikasi. Anda belum mengelola komunitas.",
+        "contactPromise": "Tim kami akan menghubungi Anda dalam 2 hari (48 jam) lewat telepon, WhatsApp, atau LINE untuk memverifikasi toko Anda.",
+        "ubnNotNeeded": "Nomor usaha tidak diperlukan untuk jenis penjual ini. Ketuk Berikutnya."
+      }
     },
     "products": {
       "pricingBreakdown": "Rincian Harga",

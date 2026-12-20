@@ -1993,11 +1993,21 @@
       "approveFailed": "核准失敗",
       "rejectSuccess": "申請已駁回",
       "rejectFailed": "駁回失敗",
+      "overdue": "已等待 {h} 小時：逾時",
+      "waiting": "已等待 {h} 小時",
+      "contacted": "已聯繫",
+      "markContacted": "標記為已聯繫",
+      "contactedSaved": "已標記為已聯繫",
+      "addNote": "驗證備註",
+      "noteHint": "僅管理員可見。請寫下查核內容與時間（例如：已致電、已看到清真認證）。",
       "fields": {
         "phone": "聯絡電話",
         "ubn": "統一編號",
         "address": "地址",
-        "description": "說明"
+        "description": "說明",
+        "community": "社群",
+        "declaration": "聲明日期",
+        "note": "驗證備註"
       }
     },
     "report": {
@@ -2412,10 +2422,10 @@
         "lineId": "💬 選填。提供您的 LINE ID 以便更順暢的溝通。",
         "ubn": "您是否有統一編號 (UBN)？",
         "phone_warning": "必須提供有效的電話號碼，以便我們的團隊進行身分驗證。",
-        "contact_note": "提交後，我們的團隊將透過電話、WhatsApp 或 LINE 與您聯繫進行最終身分驗證。經營清真商機應該是簡單且值得信賴的！",
+        "contact_note": "提交後，我們的團隊將在 2 天（48 小時）內透過電話、WhatsApp 或 LINE 與您聯繫，驗證您的店家。驗證完成後店家才會開通。",
         "human_verify": "人工驗證",
         "review": "請在提交前檢查您的資訊。",
-        "review_note": "提交即代表您同意 Halal Formosa 透過電話與您聯繫以進行身分驗證。"
+        "review_note": "提交即代表您同意 Halal Formosa 透過電話、WhatsApp 或 LINE 與您聯繫以驗證您的店家。"
       },
       "success": "申請已成功提交！我們的團隊將很快與您聯繫。",
       "rejectedStatus": "申請未通過",
@@ -2427,8 +2437,23 @@
       "sectionTitle": "商家店鋪",
       "successTitle": "申請已提交！",
       "successSubtitle": "感謝您加入 Halal Formosa。",
-      "successText": "我們的審核團隊將審核您的申請，並透過電話、WhatsApp 或 LINE 與您聯繫進行最終身份驗證。讓清真生意更簡單、更值得信賴！",
-      "backToProfile": "返回個人資料"
+      "successText": "謝謝您。我們的團隊將在 2 天（48 小時）內透過電話、WhatsApp 或 LINE 與您聯繫，驗證您的店家。驗證完成後店家才會開通，在此之前您不需要在 App 內做任何事。",
+      "backToProfile": "返回個人資料",
+      "type": {
+        "title": "您是哪一種賣家？",
+        "subtitle": "我們的團隊會依此決定驗證方式。只能選擇一種。",
+        "business": "商家",
+        "businessDesc": "已登記的商店、餐廳或品牌。",
+        "home": "家庭賣家",
+        "homeDesc": "在家製作食品或商品並自行販售。",
+        "community": "社群商店",
+        "communityDesc": "經驗證的社群（清真寺、學生團體）為成員販售。",
+        "declaration": "我確認我的商品只使用清真原料、衛生製作，並遵守台灣的食品販售規定。",
+        "pickCommunity": "選擇您的社群",
+        "noCommunity": "社群商店只能由已驗證社群的管理員開設。您目前沒有管理任何社群。",
+        "contactPromise": "我們的團隊將在 2 天（48 小時）內透過電話、WhatsApp 或 LINE 與您聯繫，驗證您的店家。",
+        "ubnNotNeeded": "此賣家類型不需要統一編號，請點選下一步。"
+      }
     },
     "products": {
       "pricingBreakdown": "價格明細",

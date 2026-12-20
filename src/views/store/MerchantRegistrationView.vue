@@ -45,8 +45,60 @@
           </div>
         </div>
 
-        <!-- Step 1: Store Name -->
-        <div v-if="currentStep === 1" class="step-content fade-in">
+        <!-- Step 1: Seller type -->
+        <div v-if="currentStep === 1" class="step-content fade-in" data-testid="seller-type-step">
+          <div class="step-header">
+            <h1 class="step-title">{{ $t('merchant.register.type.title') }}</h1>
+            <p class="step-subtitle">{{ $t('merchant.register.type.subtitle') }}</p>
+          </div>
+
+          <button
+            v-for="ty in sellerTypes"
+            :key="ty.id"
+            type="button"
+            class="type-card"
+            :class="{ selected: sellerType === ty.id }"
+            :data-testid="'seller-type-' + ty.id"
+            @click="pickSellerType(ty.id)"
+          >
+            <ion-icon :icon="ty.icon" class="type-icon" />
+            <span class="type-text">
+              <strong>{{ $t('merchant.register.type.' + ty.id) }}</strong>
+              <small>{{ $t('merchant.register.type.' + ty.id + 'Desc') }}</small>
+            </span>
+            <ion-icon v-if="sellerType === ty.id" :icon="checkmarkCircle" class="type-check" />
+          </button>
+
+          <label v-if="sellerType === 'home'" class="declaration" data-testid="self-declaration">
+            <ion-checkbox v-model="selfDeclared" label-placement="end" justify="start">
+              <span class="declaration-text">{{ $t('merchant.register.type.declaration') }}</span>
+            </ion-checkbox>
+          </label>
+
+          <div v-if="sellerType === 'community'" class="community-pick" data-testid="community-pick">
+            <p v-if="managedCommunities.length === 0" class="field-hint">
+              <ion-icon :icon="alertCircleOutline" color="warning" />
+              {{ $t('merchant.register.type.noCommunity') }}
+            </p>
+            <ion-select
+              v-else
+              v-model="communityId"
+              interface="popover"
+              :placeholder="$t('merchant.register.type.pickCommunity')"
+              class="community-select"
+            >
+              <ion-select-option v-for="c in managedCommunities" :key="c.id" :value="c.id">{{ c.name }}</ion-select-option>
+            </ion-select>
+          </div>
+
+          <div class="verification-note ion-margin-top ion-padding">
+            <ion-icon :icon="callOutline" size="large" color="carrot" />
+            <p>{{ $t('merchant.register.type.contactPromise') }}</p>
+          </div>
+        </div>
+
+        <!-- Step 2: Store Name -->
+        <div v-if="currentStep === 2" class="step-content fade-in">
           <div class="step-header">
             <h1 class="step-title">{{ $t('merchant.register.steps.storeInfo') }}</h1>
             <p class="step-subtitle">{{ $t('merchant.register.subtitle') }}</p>
@@ -86,8 +138,8 @@
           </div>
         </div>
 
-        <!-- Step 2: Store Address -->
-        <div v-if="currentStep === 2" class="step-content fade-in">
+        <!-- Step 3: Store Address -->
+        <div v-if="currentStep === 3" class="step-content fade-in">
           <div class="step-header">
             <h1 class="step-title">{{ $t('merchant.register.steps.address') }}</h1>
             <p class="step-subtitle">{{ $t('merchant.register.hints.address') }}</p>
@@ -109,8 +161,8 @@
           </div>
         </div>
 
-        <!-- Step 3: Store Description -->
-        <div v-if="currentStep === 3" class="step-content fade-in">
+        <!-- Step 4: Store Description -->
+        <div v-if="currentStep === 4" class="step-content fade-in">
           <div class="step-header">
             <h1 class="step-title">{{ $t('merchant.register.steps.description') }}</h1>
             <p class="step-subtitle">{{ $t('merchant.register.hints.description') }}</p>
@@ -140,8 +192,8 @@
           </div>
         </div>
 
-        <!-- Step 4: Contact Phone -->
-        <div v-if="currentStep === 4" class="step-content fade-in">
+        <!-- Step 5: Contact Phone -->
+        <div v-if="currentStep === 5" class="step-content fade-in">
           <div class="step-header">
             <h1 class="step-title">{{ $t('merchant.register.steps.contact') }}</h1>
             <p class="step-subtitle">{{ $t('merchant.register.hints.phone') }}</p>
@@ -214,14 +266,17 @@
           </div>
         </div>
 
-        <!-- Step 5: Business UBN -->
-        <div v-if="currentStep === 5" class="step-content fade-in">
+        <!-- Step 6: Business UBN (business sellers only) -->
+        <div v-if="currentStep === 6" class="step-content fade-in">
           <div class="step-header">
             <h1 class="step-title">{{ $t('merchant.register.steps.business') }}</h1>
             <p class="step-subtitle">{{ $t('merchant.register.hints.ubn') }}</p>
           </div>
           
-          <div class="choice-container ion-margin-vertical">
+          <p v-if="sellerType !== 'business'" class="field-hint ion-margin-vertical" data-testid="ubn-not-needed">
+            {{ $t('merchant.register.type.ubnNotNeeded') }}
+          </p>
+          <div v-else class="choice-container ion-margin-vertical">
             <ion-button 
               :fill="hasUbn === true ? 'solid' : 'outline'" 
               @click="hasUbn = true" 
@@ -245,7 +300,7 @@
             </ion-button>
           </div>
 
-          <div v-if="hasUbn" class="innovative-field fade-in" :class="{ 'field-is-valid': form.unified_business_number.length === 8 }">
+          <div v-if="sellerType === 'business' && hasUbn" class="innovative-field fade-in" :class="{ 'field-is-valid': form.unified_business_number.length === 8 }">
             <div class="field-icon-wrapper">
               <ion-icon :icon="businessOutline" />
             </div>
@@ -262,8 +317,8 @@
           </div>
         </div>
 
-        <!-- Step 6: Review -->
-        <div v-if="currentStep === 6" class="step-content fade-in">
+        <!-- Step 7: Review -->
+        <div v-if="currentStep === 7" class="step-content fade-in">
           <div class="step-header">
             <h1 class="step-title">{{ $t('merchant.register.steps.review') }}</h1>
             <p class="step-subtitle">{{ $t('merchant.register.hints.review') }}</p>
@@ -271,6 +326,10 @@
           
           <ion-card class="review-card ion-no-margin">
             <ion-card-content>
+              <div class="review-item">
+                <label>{{ $t('merchant.register.type.title') }}</label>
+                <p>{{ $t('merchant.register.type.' + sellerType) }}</p>
+              </div>
               <div class="review-item">
                 <label>{{ $t('merchant.register.steps.storeInfo') }}</label>
                 <p>{{ form.store_name }} <span v-if="form.store_name_zh">({{ form.store_name_zh }})</span></p>
@@ -346,7 +405,7 @@ import {
   IonPage, IonHeader, IonButtons, IonBackButton, IonTitle, 
   IonContent, IonList, IonItem, IonLabel, IonInput, IonTextarea, 
   IonButton, IonFooter, IonIcon, IonSpinner, IonCard, IonCardContent,
-  IonSelect, IonSelectOption,
+  IonSelect, IonSelectOption, IonCheckbox,
   toastController, onIonViewWillEnter
 } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
@@ -361,7 +420,9 @@ import {
   businessOutline,
   alertCircleOutline,
   checkmarkCircle,
-  chatbubblesOutline
+  chatbubblesOutline,
+  homeOutline,
+  peopleOutline
 } from 'ionicons/icons'
 import { MerchantService } from '@/services/MerchantService'
 import { ActivityLogService } from '@/services/ActivityLogService'
@@ -406,6 +467,9 @@ onIonViewWillEnter(async () => {
       form.value.store_address = app.store_address || ''
       form.value.store_description = app.store_description || ''
       form.value.line_id = app.line_id || ''
+      if (app.seller_type) sellerType.value = app.seller_type
+      communityId.value = app.community_id || null
+      selfDeclared.value = !!app.self_declared_at
       form.value.unified_business_number = app.unified_business_number || ''
       
       if (app.unified_business_number) {
@@ -424,15 +488,34 @@ onIonViewWillEnter(async () => {
       }
     }
   }
+  managedCommunities.value = await MerchantService.getManagedVerifiedCommunities()
   ActivityLogService.log('merchant_registration_page_open')
 })
 
 const currentStep = ref(1)
-const totalSteps = 6
+const totalSteps = 7
 const submitting = ref(false)
 const isSubmitted = ref(false)
 const hasUbn = ref<boolean | null>(null)
 const merchantApplication = ref<any>(null)
+
+// Seller type: business (default), home seller (self-declaration) or community store (a verified community you manage).
+type SellerType = 'business' | 'home' | 'community'
+const sellerType = ref<SellerType>('business')
+const selfDeclared = ref(false)
+const communityId = ref<string | null>(null)
+const managedCommunities = ref<{ id: string; name: string }[]>([])
+const sellerTypes: { id: SellerType; icon: string }[] = [
+  { id: 'business', icon: businessOutline },
+  { id: 'home', icon: homeOutline },
+  { id: 'community', icon: peopleOutline }
+]
+function pickSellerType(type: SellerType) {
+  sellerType.value = type
+  if (type === 'community' && !communityId.value && managedCommunities.value.length === 1) {
+    communityId.value = managedCommunities.value[0].id
+  }
+}
 
 const { notifyEvent } = useNotifier()
 
@@ -459,11 +542,16 @@ const form = ref({
 })
 
 const isStepValid = computed(() => {
-  if (currentStep.value === 1) return form.value.store_name.trim().length > 0
-  if (currentStep.value === 2) return true // Address is optional but recommended
-  if (currentStep.value === 3) return form.value.store_description.trim().length >= 100
-  if (currentStep.value === 4) return form.value.contact_phone.trim().length >= 8
-  if (currentStep.value === 5) return hasUbn.value !== null
+  if (currentStep.value === 1) {
+    if (sellerType.value === 'home') return selfDeclared.value
+    if (sellerType.value === 'community') return !!communityId.value
+    return true
+  }
+  if (currentStep.value === 2) return form.value.store_name.trim().length > 0
+  if (currentStep.value === 3) return true // Address is optional but recommended
+  if (currentStep.value === 4) return form.value.store_description.trim().length >= 100
+  if (currentStep.value === 5) return form.value.contact_phone.trim().length >= 8
+  if (currentStep.value === 6) return sellerType.value !== 'business' || hasUbn.value !== null
   return true
 })
 
@@ -485,13 +573,16 @@ async function submitApplication() {
   submitting.value = true
   try {
     const fullPhone = `${selectedCountryCode.value}${form.value.contact_phone.replace(/^0/, '')}`
-    const payload = { 
+    const payload = {
       ...form.value,
-      contact_phone: fullPhone
+      contact_phone: fullPhone,
+      seller_type: sellerType.value,
+      community_id: sellerType.value === 'community' ? communityId.value : null,
+      self_declared_at: sellerType.value === 'home' ? new Date().toISOString() : null
     }
     
     // Clear UBN if not chosen
-    if (!hasUbn.value) {
+    if (sellerType.value !== 'business' || !hasUbn.value) {
       payload.unified_business_number = ''
     }
 
@@ -507,6 +598,7 @@ async function submitApplication() {
       'new_merchant_application',
       notifyTitle,
       `A merchant has ${isUpdate ? 'resubmitted' : 'applied'} for verification.\n\n` +
+      `**Type:** ${sellerType.value}${sellerType.value === 'community' ? ' (community ' + communityId.value + ')' : ''}\n` +
       `**Store:** ${form.value.store_name} (${form.value.store_name_zh || 'N/A'})\n` +
       `**Phone:** ${fullPhone}\n` +
       `**Line ID:** ${form.value.line_id || 'N/A'}\n` +
@@ -519,6 +611,7 @@ async function submitApplication() {
         contact_phone: fullPhone,
         line_id: form.value.line_id,
         ubn: form.value.unified_business_number,
+        seller_type: sellerType.value,
         is_update: isUpdate
       },
       ['discord']
@@ -549,6 +642,17 @@ async function submitApplication() {
 </script>
 
 <style scoped>
+.type-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 10px; padding: 14px; border-radius: 16px; border: 1.5px solid var(--card-border, rgba(128,128,128,.25)); background: var(--card-bg, var(--ion-card-background, #fff)); color: var(--ion-text-color); font: inherit; }
+.type-card.selected { border-color: var(--ion-color-carrot); background: rgba(230, 126, 34, 0.1); }
+.type-icon { font-size: 1.6rem; color: var(--ion-color-carrot); flex-shrink: 0; }
+.type-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.type-text small { color: var(--ion-color-medium); font-size: 0.8rem; line-height: 1.35; }
+.type-check { color: var(--ion-color-carrot); font-size: 1.4rem; flex-shrink: 0; }
+.declaration { display: block; margin: 6px 0 10px; padding: 12px 14px; border-radius: 14px; background: rgba(230, 126, 34, 0.08); }
+.declaration-text { font-size: 0.85rem; line-height: 1.45; white-space: normal; }
+.community-pick { margin-bottom: 10px; }
+.community-select { border: 1.5px solid var(--card-border, rgba(128,128,128,.25)); border-radius: 14px; padding: 6px 12px; }
+
 .success-screen {
   display: flex;
   flex-direction: column;

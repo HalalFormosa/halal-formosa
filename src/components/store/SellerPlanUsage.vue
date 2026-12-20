@@ -14,6 +14,7 @@
     </div>
     <p v-if="level === 'near'" class="plan-alert">{{ $t('marketplace.plan.near', { items: (n.max_items - n.items).toLocaleString(), sales: (n.max_sales - Number(n.sales)).toLocaleString() }) }}</p>
     <p v-if="n.drops >= n.max_drops" class="plan-alert">{{ $t('marketplace.plan.dropsUsed') }}</p>
+    <p v-if="trialActive" class="plan-note plan-trial" data-testid="plan-trial">{{ $t('marketplace.plan.trial') }}</p>
     <p :class="usage?.full ? 'plan-alert' : 'plan-note'">{{ usage?.full ? $t('marketplace.plan.full') : $t('marketplace.plan.hint', { open: n.max_open_drops }) }}</p>
   </div>
 </template>
@@ -24,6 +25,8 @@ import { IonProgressBar } from '@ionic/vue'
 import type { StorePlanUsage } from '@/services/MarketplaceService'
 
 const props = defineProps<{ usage: StorePlanUsage | null }>()
+// The launch trial ends 1 April 2027 00:00 Taipei; the database switches back at the same moment (20261221010000).
+const trialActive = Date.now() < Date.parse('2027-04-01T00:00:00+08:00')
 const n = computed(() => props.usage?.numbers)
 const meters = computed(() => n.value ? [
   { key: 'drops', used: n.value.drops, max: n.value.max_drops },
@@ -51,5 +54,6 @@ const level = computed(() => props.usage?.full ? 'full' : percent.value >= 75 ? 
 .meter { margin-bottom: 10px; }
 .meter-row { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; margin-bottom: 4px; }
 .meter-value { font-weight: 700; font-variant-numeric: tabular-nums; }
+.plan-trial { margin-bottom: 6px; color: var(--ion-text-color); font-weight: 600; }
 .plan-note { font-size: 0.82rem; line-height: 1.45; color: var(--ion-color-medium); margin: 0; }
 </style>

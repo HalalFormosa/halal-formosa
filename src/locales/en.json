@@ -2567,11 +2567,21 @@
       "approveFailed": "Approval failed",
       "rejectSuccess": "Application rejected",
       "rejectFailed": "Rejection failed",
+      "overdue": "Waiting {h} h: overdue",
+      "waiting": "Waiting {h} h",
+      "contacted": "Contacted",
+      "markContacted": "Mark as contacted",
+      "contactedSaved": "Marked as contacted",
+      "addNote": "Verification note",
+      "noteHint": "Private to admins. Write what you checked and when (for example: called, saw halal certificate).",
       "fields": {
         "phone": "Contact Phone",
         "ubn": "UBN",
         "address": "Address",
-        "description": "Description"
+        "description": "Description",
+        "community": "Community",
+        "declaration": "Declared on",
+        "note": "Verification note"
       }
     },
     "report": {
@@ -2913,10 +2923,10 @@
         "lineId": "💬 Optional. Provide your LINE ID for easier communication.",
         "ubn": "Do you have a Unified Business Number (UBN)?",
         "phone_warning": "Must be a valid number for our team to verify your identity.",
-        "contact_note": "After submission, our team will reach you via Call, WhatsApp, or LINE for final identity verification. Halal business should be Easy and Trusted!",
+        "contact_note": "After submission, our team will contact you within 2 days (48 hours) by phone, WhatsApp or LINE to verify your store. Your store opens once that check is done.",
         "human_verify": "Human Verification",
         "review": "Please review your information before submitting.",
-        "review_note": "By submitting, you agree that Halal Formosa will contact you via phone for identity verification."
+        "review_note": "By submitting, you agree that Halal Formosa will contact you by phone, WhatsApp or LINE to verify your store."
       },
       "success": "Application submitted successfully! Our team will contact you soon.",
       "rejectedStatus": "Application Rejected",
@@ -2928,8 +2938,23 @@
       "sectionTitle": "Merchant Store",
       "successTitle": "Application Submitted!",
       "successSubtitle": "Thank you for joining Halal Formosa.",
-      "successText": "Our verification team will review your application and contact you via Phone, WhatsApp, or LINE for final identity verification. Halal business should be Easy and Trusted!",
-      "backToProfile": "Back to Profile"
+      "successText": "Thank you. Our team will contact you within 2 days (48 hours) by phone, WhatsApp or LINE to verify your store. Your store opens once that check is done. Nothing more is needed from you in the app until then.",
+      "backToProfile": "Back to Profile",
+      "type": {
+        "title": "What kind of seller are you?",
+        "subtitle": "This tells our team how to verify you. You can only choose one.",
+        "business": "Business",
+        "businessDesc": "A registered shop, restaurant or brand.",
+        "home": "Home seller",
+        "homeDesc": "You make food or goods at home and sell them yourself.",
+        "community": "Community store",
+        "communityDesc": "A verified community (mosque, student group) sells for its members.",
+        "declaration": "I confirm my products use only halal ingredients, are made hygienically, and that I follow Taiwan's rules for selling food.",
+        "pickCommunity": "Choose your community",
+        "noCommunity": "A community store can only be opened by a manager of a verified community. You don't manage one yet.",
+        "contactPromise": "Our team will contact you within 2 days (48 hours) by phone, WhatsApp or LINE to verify your store.",
+        "ubnNotNeeded": "A business number isn't needed for this seller type. Tap Next."
+      }
     },
     "products": {
       "pricingBreakdown": "Pricing Breakdown",
@@ -4451,6 +4476,7 @@
       "reached": "Limit reached",
       "near": "You are close to your limit: {items} items and NT${sales} left. When either runs out, buyers can't send new orders in the app until the 1st. Contact Halal Formosa if you need a higher limit.",
       "dropsUsed": "You used all your pre-orders for this month.",
+      "trial": "Launch trial until 31 March 2027: 4 pre-orders and 50 items a month. From 1 April the free plan is 2 pre-orders and 20 items a month.",
       "drops": "Pre-orders",
       "items": "Items sold",
       "sales": "Sales",
