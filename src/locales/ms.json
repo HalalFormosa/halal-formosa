@@ -773,6 +773,10 @@
       "productReports": "Product Reports"
     },
     "pro": {
+      "keepTitle": "Pro sudah aktif",
+      "keepBody": "Log masuk untuk mengekalkan Pro pada telefon lain dan mengimbas tanpa had.",
+      "keepSignIn": "Log masuk",
+      "keepNotNow": "Bukan sekarang",
       "title": "Halal Formosa Pro ⭐",
       "upgrade": "Naik Taraf ke Pro ⭐",
       "active": "✅ Pro aktif",

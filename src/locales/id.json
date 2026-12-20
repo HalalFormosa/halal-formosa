@@ -1277,6 +1277,10 @@
       "tools": "Alat operasional"
     },
     "pro": {
+      "keepTitle": "Pro sudah aktif",
+      "keepBody": "Masuk agar Pro tetap ada di ponsel lain dan bisa memindai tanpa batas.",
+      "keepSignIn": "Masuk",
+      "keepNotNow": "Nanti saja",
       "title": "Halal Formosa Pro ⭐",
       "upgrade": "Upgrade ke Pro ⭐",
       "active": "✅ Pro aktif",

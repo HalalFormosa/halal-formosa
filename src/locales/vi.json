@@ -754,6 +754,10 @@
       "users": "Người dùng"
     },
     "pro": {
+      "keepTitle": "Pro đã được bật",
+      "keepBody": "Đăng nhập để giữ Pro trên điện thoại khác và quét không giới hạn.",
+      "keepSignIn": "Đăng nhập",
+      "keepNotNow": "Để sau",
       "title": "Halal Formosa Pro ⭐",
       "upgrade": "Nâng cấp lên Pro ⭐",
       "active": "✅ Pro đang hoạt động",

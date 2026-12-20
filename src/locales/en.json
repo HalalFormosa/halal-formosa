@@ -1192,6 +1192,10 @@
       "tools": "Operations tools"
     },
     "pro": {
+      "keepTitle": "Pro is on",
+      "keepBody": "Sign in to keep it on your other phones and to use unlimited scans.",
+      "keepSignIn": "Sign in",
+      "keepNotNow": "Not now",
       "title": "Halal Formosa Pro ⭐",
       "upgrade": "Upgrade to Pro ⭐",
       "active": "✅ Pro is active",

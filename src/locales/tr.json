@@ -754,6 +754,10 @@
       "users": "Kullanıcılar"
     },
     "pro": {
+      "keepTitle": "Pro etkin",
+      "keepBody": "Diğer telefonlarınızda da kullanmak ve sınırsız tarama yapmak için giriş yapın.",
+      "keepSignIn": "Giriş yap",
+      "keepNotNow": "Şimdi değil",
       "title": "Helal Formosa Pro ⭐",
       "upgrade": "Pro'ya yükseltin ⭐",
       "active": "✅ Pro aktif",

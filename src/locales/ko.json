@@ -754,6 +754,10 @@
       "users": "사용자"
     },
     "pro": {
+      "keepTitle": "Pro가 활성화되었습니다",
+      "keepBody": "다른 휴대폰에서도 Pro를 유지하고 무제한 스캔을 사용하려면 로그인하세요.",
+      "keepSignIn": "로그인",
+      "keepNotNow": "나중에",
       "title": "할랄 포모사 프로 ⭐",
       "upgrade": "Pro로 업그레이드 ⭐",
       "active": "✅ 프로가 활성화되었습니다",

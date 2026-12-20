@@ -1,4 +1,5 @@
 // Must stay first: records this install's first open before anything writes to localStorage.
+import { claimSignedOutPro } from '@/utils/keepPro'
 import '@/utils/firstOpen'
 import { createApp } from 'vue'
 import { IonicVue } from '@ionic/vue'
@@ -580,6 +581,8 @@ supabase.auth.onAuthStateChange(async (event, session) => {
         const rcUserId = revenueCatAppUserId(session.user)
         if (Capacitor.isNativePlatform() && rcUserId) {
             Purchases.logIn({ appUserID: rcUserId })
+                // Pro bought before signing in moves to this account, then the server records it
+                .then(async () => { if (await claimSignedOutPro()) await refreshSubscriptionStatus({ syncToServer: true }) })
                 .then(() => syncRevenueCatUser(session.user))
                 .catch(console.warn);
             refreshSubscriptionStatus({ syncToServer: true }).catch(console.warn)

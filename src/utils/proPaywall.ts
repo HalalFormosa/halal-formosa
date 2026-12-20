@@ -4,6 +4,7 @@ import { ActivityLogService } from '@/services/ActivityLogService'
 import { isDonor, refreshSubscriptionStatus } from '@/composables/useSubscriptionStatus'
 import { useNotifier } from '@/composables/useNotifier'
 import { supabase } from '@/plugins/supabaseClient'
+import { offerSignInToKeepPro } from '@/utils/keepPro'
 import { logPaywallCancelled, logPaywallFailed, logPaywallRestored } from '@/utils/paywallLogging'
 import { canAutoShowPaywall, markAutoPaywallShown, recordPaywallDismissed, resetPaywallDismissals } from '@/utils/paywallCap'
 
@@ -68,6 +69,7 @@ export async function presentProPaywall(source: string, options: ProPaywallOptio
             } else {
                 logPaywallRestored(source)
             }
+            void offerSignInToKeepPro().catch(console.warn)
             return true
         }
         if (result === PAYWALL_RESULT.CANCELLED) {

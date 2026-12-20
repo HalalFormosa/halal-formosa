@@ -754,6 +754,10 @@
       "users": "Mga gumagamit"
     },
     "pro": {
+      "keepTitle": "Naka-on na ang Pro",
+      "keepBody": "Mag-sign in para manatili ito sa iba mong telepono at magamit ang walang limitasyong pag-scan.",
+      "keepSignIn": "Mag-sign in",
+      "keepNotNow": "Hindi muna",
       "title": "Halal Formosa Pro ⭐",
       "upgrade": "Mag-upgrade sa Pro ⭐",
       "active": "✅ Aktibo ang Pro",

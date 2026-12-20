@@ -1105,6 +1105,10 @@
       "tools": "營運工具"
     },
     "pro": {
+      "keepTitle": "Pro 已啟用",
+      "keepBody": "登入後，換手機也能保留 Pro，並可使用無限掃描。",
+      "keepSignIn": "登入",
+      "keepNotNow": "稍後再說",
       "title": "Halal Formosa Pro ⭐",
       "upgrade": "升級至 Pro ⭐",
       "active": "✅ Pro 已啟用",
