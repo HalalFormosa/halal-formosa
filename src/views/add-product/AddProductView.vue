@@ -1672,6 +1672,7 @@ const {
   confirmCrop,
   closeScanOverlay,
   closeCropper,
+  reset: resetCropperOcr,
   ingredientsTextZh,
   ingredientsText,
   ingredientHighlights,
@@ -3088,10 +3089,18 @@ async function handleSubmit() {
       // reset form
       form.value = { barcode: '', name: '', status: 'Muslim-friendly',
         product_category_id: null, ingredients: '', description: '', store_ids: [], other_store_name: '', tags: [], approved: false }
+      // Free the photo previews, then clear the label photo and everything read from it
+      // (without this the last captured photo and its results stay on screen for the next product).
+      for (const url of new Set([frontPreview.value, backPreview.value, originalFrontPreview.value, originalBackPreview.value])) {
+        if (url?.startsWith('blob:')) URL.revokeObjectURL(url)
+      }
       frontFile.value = null; backFile.value = null
       frontPreview.value = null; backPreview.value = null
       originalFrontFile.value = null; originalBackFile.value = null
       originalFrontPreview.value = null; originalBackPreview.value = null
+      originalFile.value = null
+      closeCropper()
+      resetCropperOcr()
       ingredientHighlights.value = []; barcodeValid.value = null; barcodeMessage.value = ''
       
       // Reset wizard state
