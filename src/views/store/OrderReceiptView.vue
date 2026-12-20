@@ -60,7 +60,7 @@
         <ion-button v-if="order.status === 'delivered'" expand="block" color="carrot" class="black-text" :disabled="busy" @click="confirmReceived">
           {{ $t('marketplace.chatOrder.received') }}
         </ion-button>
-        <ion-button v-if="order.conversation_id" expand="block" fill="outline" color="carrot" @click="router.push('/store/chat/' + order.conversation_id)">
+        <ion-button v-if="order.conversation_id" expand="block" fill="outline" color="carrot" @click="pushOrBack(router, '/store/chat/' + order.conversation_id)">
           {{ $t('marketplace.orders.messageSeller') }}
         </ion-button>
       </div>
@@ -74,6 +74,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { IonPage, IonHeader, IonContent, IonSpinner, IonButton, alertController, toastController, onIonViewWillEnter } from '@ionic/vue'
 import { useI18n } from 'vue-i18n'
 import AppHeader from '@/components/AppHeader.vue'
+import { pushOrBack } from '@/utils/pushOrBack'
 import { supabase } from '@/plugins/supabaseClient'
 import { ORDER_SELECT, buyerConfirmReceived, marketplaceErrorMessage } from '@/services/MarketplaceService'
 

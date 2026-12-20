@@ -127,6 +127,7 @@ import {
 } from '@ionic/vue'
 import { sendOutline, chatbubblesOutline, constructOutline, ellipsisVertical } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
+import { pushOrBack } from '@/utils/pushOrBack'
 import { visibleHeader } from '@/utils/toastAnchor'
 import { supabase } from '@/plugins/supabaseClient'
 import { MERCHANT_STORE_PUBLIC_COLUMNS } from '@/utils/merchantStore'
@@ -280,13 +281,13 @@ function handleHeaderClick() {
   if (!otherUser.value) return
   // If it's a store (it has a name but maybe no display_name)
   if (otherUser.value.id && (otherUser.value.name || otherUser.value.logo_url)) {
-    router.push(`/store/merchant/${otherUser.value.id}`)
+    pushOrBack(router, `/store/merchant/${otherUser.value.id}`)
   }
 }
 
 function goToProductDetail() {
   if (productContext.value?.id) {
-    router.push(`/store/product/${productContext.value.id}`)
+    pushOrBack(router, `/store/product/${productContext.value.id}`)
   }
 }
 

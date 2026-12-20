@@ -260,6 +260,7 @@ import { Pagination, Zoom } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/pagination'
 import 'swiper/css/zoom'
+import { pushOrBack } from '@/utils/pushOrBack'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -494,13 +495,13 @@ async function handleChat() {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
   const convId = await getOrCreateConversation(store.value.user_id)
   if (convId) {
-    router.push(`/store/chat/${convId}`)
+    pushOrBack(router, `/store/chat/${convId}`)
   }
 }
 
 function navigateToProduct(id: string) {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-  router.push(`/store/product/${id}`)
+  pushOrBack(router, `/store/product/${id}`)
 }
 
 function navigateToSettings() {

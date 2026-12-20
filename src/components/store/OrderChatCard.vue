@@ -82,6 +82,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { pushOrBack } from '@/utils/pushOrBack'
 import { IonButton, IonIcon, alertController, toastController } from '@ionic/vue'
 import { receiptOutline, locationOutline, navigateOutline } from 'ionicons/icons'
 import { useI18n } from 'vue-i18n'
@@ -171,7 +172,7 @@ async function received() {
   const { role } = await alert.onDidDismiss()
   if (role !== 'confirm') return
   // Finished: go straight to the receipt.
-  if (await run(() => buyerConfirmReceived(orderId), t('marketplace.chatOrder.thanks'), true)) router.push('/store/receipt/' + orderId)
+  if (await run(() => buyerConfirmReceived(orderId), t('marketplace.chatOrder.thanks'), true)) pushOrBack(router, '/store/receipt/' + orderId)
 }
 
 function openMaps() {
@@ -180,7 +181,8 @@ function openMaps() {
 
 function openDetails() {
   if (!props.order) return
-  router.push(props.isSeller ? { path: '/merchant/store/orders', query: { order: props.order.id } } : { path: '/store/receipt/' + props.order.id })
+  if (props.isSeller) router.push({ path: '/merchant/store/orders', query: { order: props.order.id } })
+  else pushOrBack(router, '/store/receipt/' + props.order.id)
 }
 </script>
 

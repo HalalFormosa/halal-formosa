@@ -413,6 +413,7 @@ import {
 } from 'ionicons/icons'
 import { shareStoreProduct } from '@/utils/shareStoreLink'
 import AppHeader from '@/components/AppHeader.vue'
+import { pushOrBack } from '@/utils/pushOrBack'
 import RelatedProducts from '@/components/store/RelatedProducts.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { useStoreCart } from '@/composables/useStoreCart'
@@ -713,7 +714,7 @@ function navigateToEdit() {
 function navigateToMerchant(id: string) {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
   ActivityLogService.log('store_visit_merchant', { store_id: id })
-  router.push(`/store/merchant/${id}`)
+  pushOrBack(router, `/store/merchant/${id}`)
 }
 
 async function handleChat() {
@@ -722,7 +723,7 @@ async function handleChat() {
   ActivityLogService.log('store_chat_open', { product_id: product.value.id, merchant_id: product.value.user_id })
   const convId = await getOrCreateConversation(product.value.user_id, product.value.id)
   if (convId) {
-    router.push(`/store/chat/${convId}`)
+    pushOrBack(router, `/store/chat/${convId}`)
   }
 }
 
