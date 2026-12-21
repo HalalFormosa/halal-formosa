@@ -83,7 +83,7 @@ const handleUpdate = async () => {
       const appId = 'com.rcreative.halalformosa';
       await AppLauncher.openUrl({ url: `market://details?id=${appId}` });
     } else if (platform === 'ios') {
-      // iOS: itms-apps://itunes.apple.com/app/idYOUR_APP_ID
+      // iOS: itms-apps://itunes.apple.com/app/id6771660859
       // Assuming storeUrl is already the itms-apps link or we can convert it
       const iosUrl = props.storeUrl.replace('https://apps.apple.com', 'itms-apps://itunes.apple.com');
       await AppLauncher.openUrl({ url: iosUrl });

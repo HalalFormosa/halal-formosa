@@ -11,8 +11,8 @@
  * conflated with the brand accent.
  */
 
-/* Inter — modern minimal grotesque */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+/* Inter — modern minimal grotesque. Loaded by a non-blocking <link> in
+   index.html (a cross-origin @import here would block first paint). */
 
 /* Hard guard against horizontal scroll/rubber-band: some mobile browsers
    compute the pannable area from any element's layout box, even ones
@@ -155,7 +155,7 @@ html, body {
        Use this for small pills/footers that should sit immediately above
        the bar rather than scroll-stop padding, which wants the more
        generous clearance. */
-    --floating-tab-bar-offset: calc(78px + 12px + var(--safe-area-inset-bottom));
+    --floating-tab-bar-offset: calc(58px + 12px + var(--safe-area-inset-bottom));
 }
 
 ion-tabs > ion-router-outlet .ion-page > ion-content {
@@ -351,6 +351,13 @@ ion-chip.status-chip.chip-medium {
 
     /* UI Utilities */
     --soft-warning-bg: linear-gradient(135deg, #fef9e7 0%, #fdf2d0 100%);
+
+    /* Text-safe variants (WCAG AA): brand orange as text on light is only 2.6-2.9:1, white on the status red 3.8:1 */
+    --hf-carrot-text: #A8540A;
+    --hf-primary-text: #1F6FA8;
+    --hf-muted-text: #5A5C61;
+    --hf-danger-text: #B02A1F;
+    --hf-danger-fill: #C0392B;
     --soft-warning-text: #7d6608;
     --soft-warning-border: #f9e79f;
 }
@@ -371,6 +378,13 @@ ion-chip.status-chip.chip-medium {
     --soft-warning-bg: linear-gradient(135deg, #1c1c1e 0%, #422006 100%);
     --soft-warning-text: #fef3c7;
     --soft-warning-border: rgba(230, 126, 34, 0.3);
+
+    /* On dark the plain orange is already 6.2:1 */
+    --hf-carrot-text: var(--ion-color-carrot);
+    --hf-primary-text: var(--ion-color-primary);
+    --hf-muted-text: #A0A2A8;
+    --hf-danger-text: #FF7366;
+    --hf-danger-fill: #C0392B;
 }
 
 ion-card {
@@ -1405,6 +1419,11 @@ ion-header.house-ad-top ion-toolbar {
     --ion-safe-area-top: 0px;
 }
 
+/* The same when the "Remove ads" line under a real banner already clears it. */
+ion-header:has(.ad-remove-line) ion-toolbar {
+    --ion-safe-area-top: 0px;
+}
+
 /* ion-header itself has no bottom shadow/border */
 ion-header {
     --box-shadow: none !important;
@@ -1678,7 +1697,49 @@ ion-modal.modal-sheet ion-content {
   overflow: hidden;
 }
 
-/* Hide Google reCAPTCHA invisible badge to prevent overlapping tab bar navigation and FAB elements */
+/* Hide Google reCAPTCHA invisible badge to prevent overlapping tab bar navigation and FAB elements.
+   (Allowed because login and sign-up show the "protected by reCAPTCHA" notice.)
+   Google parks the 256px badge at right: -186px. Ionic gives <body> a transform, which makes
+   body the box fixed elements sit in, so that hidden badge stuck out 186px and anything that
+   scrolled into view (focusing a field, Tab, find in page) could shift the whole app sideways
+   on web. Keep it hidden but inside the screen, at its collapsed size. */
 .grecaptcha-badge {
   visibility: hidden !important;
+  right: 0 !important;
+  width: 70px !important;
+}
+
+/* First successful scan ("First scan done") toast: a card with the brand-orange edge, not the grey default. */
+ion-toast.first-scan-toast {
+    --background: var(--card-bg);
+    --color: var(--ion-text-color);
+    --border-radius: var(--radius-md, 16px);
+    --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    --border-color: var(--ion-color-carrot);
+    --border-style: solid;
+    --border-width: 0 0 0 4px;
+}
+
+ion-toast.first-scan-toast::part(header) {
+    font-weight: 800;
+    font-size: 1rem;
+    margin-bottom: 2px;
+}
+
+ion-toast.first-scan-toast::part(message) {
+    font-size: 0.85rem;
+    color: var(--ion-color-medium);
+}
+
+/* Discover: "Added to Loved" toast, heart and "See all" in carrot (never red). */
+ion-toast.love-added-toast { --button-color: var(--ion-color-carrot); }
+ion-toast.love-added-toast::part(icon) { color: var(--ion-color-carrot); }
+
+/* Section heading on the detail pages (place, product, event): one size everywhere */
+.section-heading {
+    margin: 0 0 10px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--ion-text-color, #000);
 }

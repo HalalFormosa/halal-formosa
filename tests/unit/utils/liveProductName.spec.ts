@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { LiveTextFrame } from '@/plugins/liveText'
-import { extractLiveProductName, LiveProductNameTracker, nameSimilarity } from '@/utils/liveProductName'
+import { extractLiveProductName, LiveProductNameTracker, nameAboveIngredientsText, nameSimilarity } from '@/utils/liveProductName'
 
 function frameWithLines(...lines: string[]): LiveTextFrame {
     return {
@@ -74,5 +74,34 @@ describe('LiveProductNameTracker', () => {
         for (const at of [0, 100]) t.update('咔辣姆久厚切洋芋片', at)
         for (const at of [1500, 1600, 1700]) t.update('香濃奶茶', at)
         expect(t.current(1700)).toBe('香濃奶茶')
+    })
+})
+
+describe('name printed above the ingredients', () => {
+    const lineAt = (text: string, y: number) => ({ text, box: { x: 0, y, width: 400, height: 30 }, elements: [] })
+    const frame = (...lines: ReturnType<typeof lineAt>[]): LiveTextFrame => ({ width: 720, height: 1280, blocks: lines.map(l => ({ lines: [l] })) })
+
+    it('reads the line right above 成分 when there is no 品名 line', () => {
+        const f = frame(lineAt('成 分:水、去離子蘋果濃縮汁', 200), lineAt('JLINxPASSION24 果力水 - 補給飲', 160), lineAt('PASSION24', 100))
+        expect(extractLiveProductName(f)).toBe('JLINxPASSION24 果力水 - 補給飲')
+    })
+
+    it('still prefers an explicit 品名 line', () => {
+        const f = frame(lineAt('品名：香濃奶茶', 100), lineAt('其他文字', 160), lineAt('成分:水', 200))
+        expect(extractLiveProductName(f)).toBe('香濃奶茶')
+    })
+
+    it('does not take an address or company line as the name', () => {
+        const f = frame(lineAt('地址:台中市西屯區台灣大道二段910號', 160), lineAt('成分:水', 200))
+        expect(extractLiveProductName(f)).toBe('')
+    })
+
+    it('ignores a line that is far above the header', () => {
+        const f = frame(lineAt('某某飲料', 20), lineAt('成分:水', 300))
+        expect(extractLiveProductName(f)).toBe('')
+    })
+
+    it('works on plain OCR text too', () => {
+        expect(nameAboveIngredientsText('PASSION24\nJLINxPASSION24 果力水 - 補給飲\n成 分:水、去離子蘋果濃縮汁')).toBe('JLINxPASSION24 果力水 - 補給飲')
     })
 })

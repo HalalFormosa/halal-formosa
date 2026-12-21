@@ -4,10 +4,9 @@ import { usePointRules } from "@/composables/usePointRules";
 import { openReward, closeReward } from "@/composables/useRewardOverlay";
 import { useAchievements } from "@/composables/useAchievements";
 import { i18n } from "@/i18n";
-import confetti from "canvas-confetti";
-import lottie from "lottie-web";
 import { Capacitor } from "@capacitor/core";
 import { ActivityLogService } from "@/services/ActivityLogService";
+import { isGuestUser } from "@/services/GuestScanService";
 import { getLevelFromPoints } from "@/utils/xp";
 
 const EDGE_BASE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
@@ -30,35 +29,41 @@ const fallbackRules: Record<string, { points: number; label: string }> = {
 };
 
 // 🎉 Confetti helper
-function fireConfetti() {
+export function fireConfetti() {
     if (Capacitor.isNativePlatform()) {
-        // 👉 Use Lottie for native
-        const container = document.createElement("div");
-        container.style.position = "fixed";
-        container.style.top = "0";
-        container.style.left = "0";
-        container.style.width = "100%";
-        container.style.height = "100%";
-        container.style.pointerEvents = "none";
-        container.style.zIndex = "9999";
-        document.body.appendChild(container);
+        // 👉 Use Lottie for native. lottie-web is large and only needed here, so it is
+        // loaded on demand instead of being part of the main bundle.
+        import("lottie-web").then(({ default: lottie }) => {
+            const container = document.createElement("div");
+            container.style.position = "fixed";
+            container.style.top = "0";
+            container.style.left = "0";
+            container.style.width = "100%";
+            container.style.height = "100%";
+            container.style.pointerEvents = "none";
+            container.style.zIndex = "9999";
+            document.body.appendChild(container);
 
-        lottie.loadAnimation({
-            container,
-            renderer: "svg",
-            loop: false,
-            autoplay: true,
-            path: "/lottie/Confetti.json",
-        });
+            lottie.loadAnimation({
+                container,
+                renderer: "svg",
+                loop: false,
+                autoplay: true,
+                path: "/lottie/Confetti.json",
+            });
 
-        setTimeout(() => container.remove(), 10000);
+            setTimeout(() => container.remove(), 10000);
+        }).catch((err) => console.warn("[confetti] lottie failed to load:", err));
         return;
     }
 
-    // 👉 Web fallback with canvas-confetti
-    confetti({ particleCount: 100, spread: 70, origin: { x: 0.5, y: 0.4 } });
-    confetti({ particleCount: 60, spread: 100, origin: { x: 0.2, y: 0.6 } });
-    confetti({ particleCount: 60, spread: 100, origin: { x: 0.8, y: 0.6 } });
+    // 👉 Web fallback with canvas-confetti (loaded on demand, like lottie above,
+    // so it stays out of the startup bundle)
+    import("canvas-confetti").then(({ default: confetti }) => {
+        confetti({ particleCount: 100, spread: 70, origin: { x: 0.5, y: 0.4 } });
+        confetti({ particleCount: 60, spread: 100, origin: { x: 0.2, y: 0.6 } });
+        confetti({ particleCount: 60, spread: 100, origin: { x: 0.8, y: 0.6 } });
+    }).catch((err) => console.warn("[confetti] canvas-confetti failed to load:", err));
 }
 
 // 🏆 Checks whether the action that just earned points also crossed an
@@ -110,6 +115,11 @@ export function usePoints() {
 
         // 🔑 Get session for avatar
         const session = (await supabase.auth.getSession()).data.session;
+
+        // A guest (anonymous scan session) earns no points: no popup, no award-points call
+        if (isGuestUser(session?.user)) {
+            return { success: false, error: "guest_not_allowed" };
+        }
         const avatar = session?.user?.user_metadata?.avatar_url || "";
 
         // Show optimistic popup

@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { GUEST_NOT_ALLOWED } from "../_shared/guestScan.ts";
 
 // Server key: the new `default` secret key (SUPABASE_SECRET_KEYS is a JSON object keyed by key name),
 // falling back to the legacy service_role key until that one is deactivated.
@@ -175,6 +176,9 @@ Deno.serve(async (req) => {
 
     if (userError || !user) {
       return jsonResponse({ success: false, error: "Unauthorized" }, 401);
+    }
+    if (user.is_anonymous === true) {
+      return jsonResponse({ success: false, ...GUEST_NOT_ALLOWED }, 403); // guests cannot book
     }
 
     // 📨 Parse body

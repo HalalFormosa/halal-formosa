@@ -54,7 +54,7 @@
               class="contribution-item"
             >
               <ion-thumbnail slot="start">
-                <img :src="location.image || 'https://via.placeholder.com/80.webp'" alt="Location Image" />
+                <img :src="location.image || '/placeholders/place.svg'" alt="Location Image" />
               </ion-thumbnail>
               <ion-label>
                 <h3 class="location-name">{{ location.name }}</h3>

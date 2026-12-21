@@ -54,7 +54,7 @@
               class="contribution-item"
             >
               <ion-thumbnail slot="start">
-                <img :src="product.photo_front_url || 'https://via.placeholder.com/80.webp'" alt="Product Image" />
+                <img :src="product.photo_front_url || '/placeholders/product.svg'" alt="Product Image" />
               </ion-thumbnail>
               <ion-label>
                 <h3 class="product-name">{{ product.name }}</h3>

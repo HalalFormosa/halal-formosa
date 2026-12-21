@@ -132,16 +132,18 @@ export default defineComponent({
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { ensureMfa } from '@/composables/useMfaGate';
 import { useRouter } from 'vue-router';
 import { supabase } from '@/plugins/supabaseClient';
 import { useI18n } from 'vue-i18n'
+import { setAppLocale } from '@/i18n'
 import LanguagePicker from '@/components/LanguagePicker.vue'
 import { saveOutline, arrowBackOutline } from "ionicons/icons";
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 
 // form fields
 const oldPassword = ref('');
@@ -192,6 +194,13 @@ async function handleUpdatePassword() {
       loading.value = false;
       return;
     }
+
+    // The check above started a new session, and Supabase only lets a 2FA account change its
+    // password once that session has its code too.
+    if (!(await ensureMfa())) {
+      loading.value = false;
+      return;
+    }
   }
 
   const { error } = await supabase.auth.updateUser({
@@ -211,8 +220,7 @@ async function handleUpdatePassword() {
 }
 
 function setLanguage(lang: 'en' | 'id' | 'ms' | 'zh') {
-  locale.value = lang
-  localStorage.setItem('lang', lang)
+  void setAppLocale(lang)
 }
 
 function goHome() {

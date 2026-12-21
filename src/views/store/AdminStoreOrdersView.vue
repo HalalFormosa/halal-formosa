@@ -34,8 +34,8 @@
       </div>
 
       <!-- Orders list -->
-      <div class="orders-list" v-if="!loading && orders.length > 0">
-        <div v-for="order in orders" :key="order.id" class="order-card" @click="toggleExpand(order.id)">
+      <div class="orders-list" v-if="!loading && filteredOrders.length > 0">
+        <div v-for="order in filteredOrders" :key="order.id" class="order-card" @click="toggleExpand(order.id)">
           <!-- Order header -->
           <div class="order-header">
             <div class="order-id-col">
@@ -45,7 +45,7 @@
             <div class="order-status-col">
               <ion-badge :color="statusColor(order.status)" class="status-badge">
                 <ion-icon :icon="statusIcon(order.status)" class="badge-icon" />
-                {{ order.status }}
+                {{ $t(order.status === 'delivered' ? 'marketplace.seller.filterWaitingBuyer' : 'marketplace.status.' + order.status) }}
               </ion-badge>
               <span class="order-total">{{ $t('store.twd') }}{{ formatPrice(order.total_amount) }}</span>
             </div>
@@ -57,13 +57,21 @@
             <span>{{ order.buyer_name }}</span>
             <span class="buyer-email">{{ order.buyer_email }}</span>
           </div>
+          <div v-if="order.payment_method" class="buyer-row pay-row">
+            <ion-icon :icon="cashOutline" />
+            <span>{{ $t('marketplace.payment.' + order.payment_method) }} · {{ $t('marketplace.delivery.' + order.delivery_method) }}</span>
+          </div>
 
           <!-- Expanded details -->
           <transition name="slide-down">
-            <div v-if="expandedId === order.id" class="order-details">
+            <div v-if="expandedId === order.id" class="order-details" @click.stop>
               <div v-if="order.buyer_phone" class="detail-row">
                 <ion-icon :icon="callOutline" />
-                <span>{{ order.buyer_phone }}</span>
+                <a :href="'tel:' + order.buyer_phone" class="tel-link">{{ order.buyer_phone }}</a>
+              </div>
+              <div v-if="order.pickup_slot" class="detail-row">
+                <ion-icon :icon="calendarOutline" />
+                <span>{{ order.pickup_slot }}</span>
               </div>
               <div v-if="order.shipping_address" class="detail-row">
                 <ion-icon :icon="locationOutline" />
@@ -81,6 +89,35 @@
                   <span class="item-qty">×{{ item.quantity }}</span>
                   <span class="item-price">{{ $t('store.twd') }}{{ formatPrice(item.unit_price * item.quantity) }}</span>
                 </div>
+              </div>
+
+              <!-- Direct pay (2.2): transfer proof -->
+              <div v-if="order.payment_method === 'bank_transfer' && order.payment_reference" class="logistics-section">
+                <div class="logistics-header">
+                  <ion-icon :icon="businessOutline" />
+                  <strong>{{ $t('marketplace.seller.transferTitle') }}</strong>
+                </div>
+                <div class="detail-row">
+                  <ion-icon :icon="receiptOutline" />
+                  <span>{{ $t('marketplace.orders.reference') }}: <strong>{{ order.payment_reference }}</strong></span>
+                </div>
+                <div v-if="order.payment_sent_at" class="detail-row">
+                  <ion-icon :icon="timeOutline" />
+                  <span>{{ formatDate(order.payment_sent_at) }}</span>
+                </div>
+                <ion-button v-if="order.payment_proof_path" size="small" fill="outline" color="carrot" @click="openProof(order.payment_proof_path)">
+                  <ion-icon :icon="imageOutline" slot="start" />
+                  {{ $t('marketplace.seller.viewScreenshot') }}
+                </ion-button>
+                <p class="seller-hint">{{ $t('marketplace.seller.checkBankHint') }}</p>
+              </div>
+              <div v-if="order.seller_note" class="detail-row">
+                <ion-icon :icon="chatbubbleOutline" />
+                <span>{{ $t('marketplace.orders.sellerNote') }}: {{ order.seller_note }}</span>
+              </div>
+              <div v-if="order.cancel_reason" class="detail-row">
+                <ion-icon :icon="closeOutline" />
+                <span>{{ order.cancel_reason }}</span>
               </div>
 
               <!-- Logistics info for CVS orders -->
@@ -193,8 +230,31 @@
                 </div>
               </div>
 
-              <!-- Status actions -->
-              <div class="status-actions">
+              <!-- Direct pay actions -->
+              <div v-if="isDirectPayOrder(order)" class="status-actions">
+                <template v-if="order.status === 'awaiting_seller'">
+                  <ion-button color="carrot" class="black-text" size="small" :disabled="updating" @click="decide(order, true)">
+                    <ion-icon :icon="checkmarkCircleOutline" slot="start" />
+                    {{ $t('marketplace.seller.accept') }}
+                  </ion-button>
+                  <ion-button color="danger" fill="outline" size="small" :disabled="updating" @click="decide(order, false)">
+                    <ion-icon :icon="closeOutline" slot="start" />
+                    {{ $t('marketplace.seller.reject') }}
+                  </ion-button>
+                </template>
+                <ion-button
+                  v-for="next in sellerNextStatuses(order)" :key="next"
+                  :color="next === 'cancelled' || (order.status === 'payment_sent' && next === 'accepted') ? 'danger' : 'carrot'"
+                  :fill="next === 'cancelled' || (order.status === 'payment_sent' && next === 'accepted') ? 'outline' : 'solid'"
+                  :class="{ 'black-text': !(next === 'cancelled' || (order.status === 'payment_sent' && next === 'accepted')) }"
+                  size="small" :disabled="updating" @click="moveOrder(order, next)"
+                >
+                  {{ actionLabel(order, next) }}
+                </ion-button>
+              </div>
+
+              <!-- Status actions (orders made before 2.2) -->
+              <div v-else-if="isGlobalAdmin" class="status-actions">
                 <ion-button
                   v-for="action in getActions(order.status)"
                   :key="action.status"
@@ -225,7 +285,7 @@
       </div>
 
       <!-- Empty -->
-      <div v-if="!loading && orders.length === 0" class="empty-state">
+      <div v-if="!loading && filteredOrders.length === 0" class="empty-state">
         <ion-icon :icon="receiptOutline" class="empty-icon" />
         <p>{{ $t('store.noOrders') }}</p>
       </div>
@@ -236,6 +296,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import {
   IonPage, IonHeader, IonContent, IonChip, IonBadge, IonButton, IonIcon,
   IonRefresher, IonRefresherContent, IonSkeletonText, IonSpinner, toastController
@@ -243,8 +304,14 @@ import {
 import {
   personOutline, callOutline, locationOutline, chatbubbleOutline, receiptOutline, constructOutline,
   timeOutline, cardOutline, cubeOutline, checkmarkCircleOutline, closeOutline,
-  storefrontOutline, barcodeOutline, printOutline, informationCircleOutline
+  storefrontOutline, barcodeOutline, printOutline, informationCircleOutline,
+  cashOutline, businessOutline, imageOutline, calendarOutline, hourglassOutline
 } from 'ionicons/icons'
+import { alertController } from '@ionic/vue'
+import {
+  ORDER_SELECT, isDirectPayOrder, sellerNextStatuses, merchantDecideOrder, merchantUpdateOrder,
+  marketplaceErrorMessage, paymentProofUrl
+} from '@/services/MarketplaceService'
 import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { useEcpayLogistics } from '@/composables/useEcpayLogistics'
@@ -262,46 +329,59 @@ const loading = ref(true)
 const updating = ref(false)
 const orders = ref<any[]>([])
 const expandedId = ref<string | null>(null)
+const ordersRoute = useRoute()
 const selectedStatus = ref('all')
-const statusCounts = ref<Record<string, number>>({ pending: 0, paid: 0, shipped: 0, completed: 0, cancelled: 0 })
 
 // Filter logic
-const merchantStoreId = ref<string | null>(null)
+const managedStoreIds = ref<string[]>([])
 const isGlobalAdmin = ref(false)
 
 async function resolvePermissions() {
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) return
+  const uid = session.user.id
 
-  // Check if role is admin
-  const { data: roleData } = await supabase
-    .from('user_roles')
-    .select('role')
-    .eq('user_id', session.user.id)
-    .maybeSingle()
-  
+  const { data: roleData } = await supabase.from('user_roles').select('role').eq('user_id', uid).maybeSingle()
   isGlobalAdmin.value = roleData?.role === 'admin'
 
-  // If not admin, or even if admin but we want store-specific view
-  const { data: storeData } = await supabase
-    .from('merchant_stores')
-    .select('id')
-    .eq('user_id', session.user.id)
-    .maybeSingle()
-  
-  if (storeData) {
-    merchantStoreId.value = storeData.id
+  // Stores this user runs: their own, plus stores of communities they manage.
+  const [{ data: own }, { data: managed }] = await Promise.all([
+    supabase.from('merchant_stores').select('id').eq('user_id', uid),
+    supabase.from('community_managers').select('community_id').eq('user_id', uid),
+  ])
+  const ids = new Set<string>((own || []).map((s: any) => s.id))
+  const communityIds = (managed || []).map((m: any) => m.community_id).filter(Boolean)
+  if (communityIds.length > 0) {
+    const { data: cs } = await supabase.from('merchant_stores').select('id').in('community_id', communityIds)
+    for (const s of cs || []) ids.add((s as any).id)
   }
+  managedStoreIds.value = [...ids]
 }
 
-const statusFilters = computed(() => [
-  { value: 'all', label: t('store.allCategories'), icon: receiptOutline, count: 0, badgeColor: 'medium' },
-  { value: 'pending', label: 'Pending', icon: timeOutline, count: statusCounts.value.pending, badgeColor: 'warning' },
-  { value: 'paid', label: 'Paid', icon: cardOutline, count: statusCounts.value.paid, badgeColor: 'success' },
-  { value: 'shipped', label: 'Shipped', icon: cubeOutline, count: statusCounts.value.shipped, badgeColor: 'tertiary' },
-  { value: 'completed', label: 'Done', icon: checkmarkCircleOutline, count: statusCounts.value.completed, badgeColor: 'medium' },
-  { value: 'cancelled', label: 'Cancel', icon: closeOutline, count: statusCounts.value.cancelled, badgeColor: 'danger' }
-])
+const ACTIVE = ['accepted', 'paid', 'ready', 'shipped', 'delivered', 'pending', 'pending_cod']
+const CLOSED = ['cancelled', 'rejected']
+
+function matches(filter: string, status: string) {
+  if (filter === 'all') return true
+  if (filter === 'active') return ACTIVE.includes(status)
+  if (filter === 'closed') return CLOSED.includes(status)
+  return status === filter
+}
+
+const statusFilters = computed(() => {
+  const count = (f: string) => orders.value.filter(o => matches(f, o.status)).length
+  return [
+    { value: 'all', label: t('store.allCategories'), icon: receiptOutline, count: 0, badgeColor: 'medium' },
+    { value: 'awaiting_seller', label: t('marketplace.seller.filterNew'), icon: hourglassOutline, count: count('awaiting_seller'), badgeColor: 'warning' },
+    { value: 'payment_sent', label: t('marketplace.seller.filterCheckPayment'), icon: cardOutline, count: count('payment_sent'), badgeColor: 'warning' },
+    { value: 'delivered', label: t('marketplace.seller.filterWaitingBuyer'), icon: hourglassOutline, count: count('delivered'), badgeColor: 'tertiary' },
+    { value: 'active', label: t('marketplace.orders.filterActive'), icon: cubeOutline, count: count('active'), badgeColor: 'tertiary' },
+    { value: 'completed', label: t('store.orderCompleted'), icon: checkmarkCircleOutline, count: 0, badgeColor: 'medium' },
+    { value: 'closed', label: t('marketplace.orders.filterClosed'), icon: closeOutline, count: 0, badgeColor: 'danger' },
+  ]
+})
+
+const filteredOrders = computed(() => orders.value.filter(o => matches(selectedStatus.value, o.status)))
 
 function formatPrice(price: number) { return Number(price).toLocaleString() }
 
@@ -315,7 +395,10 @@ function formatDate(d: string) {
 }
 
 function statusColor(status: string) {
-  const map: Record<string, string> = { pending: 'warning', pending_cod: 'warning', paid: 'success', shipped: 'tertiary', completed: 'medium', cancelled: 'danger' }
+  const map: Record<string, string> = {
+    pending: 'warning', pending_cod: 'warning', awaiting_seller: 'warning', accepted: 'tertiary', payment_sent: 'warning',
+    paid: 'success', ready: 'success', shipped: 'tertiary', delivered: 'tertiary', completed: 'medium', cancelled: 'danger', rejected: 'danger'
+  }
   return map[status] || 'medium'
 }
 
@@ -404,49 +487,109 @@ function toggleExpand(id: string) {
 }
 
 async function fetchCounts() {
-  const statuses = ['pending', 'paid', 'shipped', 'completed', 'cancelled']
-  for (const s of statuses) {
-    let query = supabase
-      .from('store_orders')
-      .select('*', { count: 'exact', head: true })
-      .eq('status', s)
-    
-    if (!isGlobalAdmin.value && merchantStoreId.value) {
-      query = query.eq('store_id', merchantStoreId.value)
-    } else if (!isGlobalAdmin.value && !merchantStoreId.value) {
-      // Not an admin and no store? Should see nothing
-      statusCounts.value[s] = 0
-      continue
-    }
-
-    const { count } = await query
-    statusCounts.value[s] = count || 0
-  }
+  // Counts come from the loaded orders (see statusFilters); kept for the legacy shipment buttons.
 }
 
 async function fetchOrders() {
   loading.value = true
   let query = supabase
     .from('store_orders')
-    .select('*, store_order_items(*, store_products(name, name_zh, images))')
+    .select(ORDER_SELECT)
     .order('created_at', { ascending: false })
-    .limit(100)
+    .limit(200)
 
-  if (!isGlobalAdmin.value && merchantStoreId.value) {
-    query = query.eq('store_id', merchantStoreId.value)
-  } else if (!isGlobalAdmin.value && !merchantStoreId.value) {
-    orders.value = []
-    loading.value = false
-    return
+  if (!isGlobalAdmin.value) {
+    if (managedStoreIds.value.length === 0) {
+      orders.value = []
+      loading.value = false
+      return
+    }
+    query = query.in('store_id', managedStoreIds.value)
   }
 
-  if (selectedStatus.value !== 'all') {
-    query = query.eq('status', selectedStatus.value)
-  }
-
-  const { data } = await query
+  const { data, error } = await query
+  if (error) console.error('Seller orders load failed:', error.message)
   orders.value = data || []
   loading.value = false
+}
+
+async function toast(message: string, color = 'success') {
+  const el = await toastController.create({ message, duration: 2500, color, position: 'bottom' })
+  el.present()
+}
+
+async function askText(header: string, message: string, placeholder: string, required = false): Promise<string | null> {
+  const alert = await alertController.create({
+    header, message,
+    inputs: [{ name: 'text', type: 'text', placeholder, attributes: { maxlength: 300 } }],
+    buttons: [{ text: t('marketplace.orders.keep'), role: 'cancel' }, { text: t('marketplace.seller.confirm'), role: 'confirm' }],
+  })
+  await alert.present()
+  const { role, data } = await alert.onDidDismiss()
+  if (role !== 'confirm') return null
+  const text = String(data?.values?.text || '').trim()
+  if (required && !text) {
+    toast(t('marketplace.seller.needText'), 'warning')
+    return null
+  }
+  return text
+}
+
+function actionLabel(order: any, next: string) {
+  if (order.status === 'payment_sent' && next === 'paid') return t('marketplace.seller.confirmPayment')
+  if (order.status === 'payment_sent' && next === 'accepted') return t('marketplace.seller.paymentNotFound')
+  if (next === 'paid') return t('marketplace.seller.markPaid')
+  // Handover: "We met" for meet-ups and pickups, "Delivered" otherwise. The buyer then taps Received.
+  if (next === 'delivered') return t(['cod_meetup', 'pickup'].includes(order.delivery_method) ? 'marketplace.chatOrder.haveMet' : 'marketplace.chatOrder.delivered')
+  if (order.status === 'delivered' && next === 'completed') return t('marketplace.seller.closeNoAnswer')
+  return t('marketplace.seller.to_' + next)
+}
+
+async function decide(order: any, accept: boolean) {
+  let note: string | null = ''
+  if (!accept) {
+    note = await askText(t('marketplace.seller.rejectTitle'), t('marketplace.seller.rejectBody'), t('marketplace.seller.reasonPlaceholder'), true)
+    if (note === null) return
+  }
+  updating.value = true
+  try {
+    await merchantDecideOrder(order.id, accept, note)
+    toast(accept ? t('marketplace.seller.accepted') : t('marketplace.seller.rejected'))
+    await fetchOrders()
+  } catch (err) {
+    toast(marketplaceErrorMessage(err), 'danger')
+  } finally {
+    updating.value = false
+  }
+}
+
+async function moveOrder(order: any, next: string) {
+  const opts: { trackingNumber?: string; courierName?: string; note?: string } = {}
+  if (next === 'shipped' && order.delivery_method === 'seller_ships') {
+    const tracking = await askText(t('marketplace.seller.trackingTitle'), t('marketplace.seller.trackingBody'), t('store.trackingNumber'), true)
+    if (tracking === null) return
+    opts.trackingNumber = tracking
+  } else if (next === 'cancelled' || (order.status === 'payment_sent' && next === 'accepted')) {
+    const reason = await askText(actionLabel(order, next), t(next === 'cancelled' && order.paid_at ? 'marketplace.seller.cancelPaid' : 'marketplace.seller.tellBuyer'), t('marketplace.seller.reasonPlaceholder'), true)
+    if (reason === null) return
+    opts.note = reason
+  }
+  updating.value = true
+  try {
+    await merchantUpdateOrder(order.id, next, opts)
+    toast(t('marketplace.seller.updated'))
+    await fetchOrders()
+  } catch (err) {
+    toast(marketplaceErrorMessage(err), 'danger')
+  } finally {
+    updating.value = false
+  }
+}
+
+async function openProof(path: string) {
+  const url = await paymentProofUrl(path)
+  if (url) window.open(url, '_blank')
+  else toast(t('marketplace.errors.generic'), 'danger')
 }
 
 async function updateOrderStatus(orderId: string, newStatus: string) {
@@ -485,11 +628,13 @@ async function doRefresh(event: any) {
   event.target.complete()
 }
 
-watch(selectedStatus, () => fetchOrders())
 
 onMounted(async () => {
   await resolvePermissions()
-  await Promise.all([fetchOrders(), fetchCounts()])
+  await fetchOrders()
+  // Opened from an order card in the chat: show that order.
+  const want = ordersRoute.query.order
+  if (typeof want === 'string') expandedId.value = want
 })
 </script>
 
@@ -792,4 +937,10 @@ onMounted(async () => {
   font-weight: 700;
   color: var(--ion-color-success);
 }
+
+/* Marketplace 2.2 */
+.pay-row { margin-top: 2px; }
+.tel-link { color: var(--ion-color-carrot); font-weight: 600; text-decoration: none; }
+.black-text { --color: #000; font-weight: 700; }
+.seller-hint { font-size: 0.78rem; color: var(--ion-color-medium); margin: 6px 0 0; }
 </style>

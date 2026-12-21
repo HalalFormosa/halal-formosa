@@ -67,12 +67,24 @@ describe('useTheme', () => {
         expect(document.documentElement.classList.toggle).toHaveBeenCalledWith('ion-palette-dark', true)
         expect(localStorage.setItem).toHaveBeenCalledWith('preferred-theme', 'dark')
         
-        // Because it's "high contrast" for the system bar:
-        // When app is dark, system bar gets light background
-        expect(StatusBar.setStyle).toHaveBeenCalledWith({ style: 'DARK' }) // Dark icons
-        expect(StatusBar.setBackgroundColor).toHaveBeenCalledWith({ color: '#ffffff' })
+        // The bar takes the page's colour, with icons that contrast: dark page, white icons (Capacitor's Style.Dark)
+        expect(StatusBar.setStyle).toHaveBeenCalledWith({ style: 'DARK' })
+        expect(StatusBar.setBackgroundColor).toHaveBeenCalledWith({ color: '#1e1e1e' })
         expect(NavigationBar.setNavigationBarColor).toHaveBeenCalledWith({
-            color: '#ffffff',
+            color: '#1e1e1e',
+            darkButtons: false
+        })
+    })
+
+    it('light theme: light bar with dark icons (never dark icons on a dark bar, or white on white)', async () => {
+        const { toggleDarkPalette } = useTheme()
+
+        await toggleDarkPalette(false)
+
+        expect(StatusBar.setStyle).toHaveBeenCalledWith({ style: 'LIGHT' })
+        expect(StatusBar.setBackgroundColor).toHaveBeenCalledWith({ color: '#f7f7f8' })
+        expect(NavigationBar.setNavigationBarColor).toHaveBeenCalledWith({
+            color: '#f7f7f8',
             darkButtons: true
         })
     })

@@ -43,7 +43,7 @@
                   :src="body.logo"
                   :alt="body.name"
                   class="hero-logo clickable"
-                  @error="(e) => (e.target as any).src = `https://placehold.co/200x200?text=${encodeURIComponent(body.name)}`"
+                  @error="(e) => (e.target as any).src = '/placeholders/image.svg'"
               />
             </div>
 
@@ -110,6 +110,8 @@
         </ion-card>
 
 
+        <partner-communities v-if="!loading && body.id" :partner-id="body.id" />
+
         <!-- Programs -->
         <ion-card v-if="loading || body.programs.length">
           <ion-card-header>
@@ -161,9 +163,9 @@
                     @click="openCertifiedProduct(p)"
                 >
                   <img
-                      :src="p.photo_front_url || 'https://placehold.co/200x200'"
+                      :src="p.photo_front_url || '/placeholders/product.svg'"
                       class="discover-img"
-                      @error="(e) => (e.target as any).src = `https://placehold.co/200x200?text=${encodeURIComponent(p.name)}`"
+                      @error="(e) => (e.target as any).src = '/placeholders/product.svg'"
                   />
                   <ion-label class="discover-label">
                     <p class="discover-name" style="text-align: center;">{{ p.name }}</p>
@@ -205,9 +207,9 @@
                     @click="openCertifiedLocation(loc)"
                 >
                   <img
-                      :src="loc.image || 'https://placehold.co/200x200'"
+                      :src="loc.image || '/placeholders/place.svg'"
                       class="discover-img"
-                      @error="(e) => (e.target as any).src = `https://placehold.co/200x200?text=${encodeURIComponent(loc.name)}`"
+                      @error="(e) => (e.target as any).src = '/placeholders/place.svg'"
                   />
                   <ion-label class="discover-label">
                     <p class="discover-name" style="text-align: center;">{{ loc.name }}</p>
@@ -244,9 +246,9 @@
                     @click="openCertifiedLocation(loc)"
                 >
                   <img
-                      :src="loc.image || 'https://placehold.co/200x200'"
+                      :src="loc.image || '/placeholders/place.svg'"
                       class="discover-img"
-                      @error="(e) => (e.target as any).src = `https://placehold.co/200x200?text=${encodeURIComponent(loc.name)}`"
+                      @error="(e) => (e.target as any).src = '/placeholders/place.svg'"
                   />
                   <ion-label class="discover-label">
                     <p class="discover-name" style="text-align: center;">{{ loc.name }}</p>
@@ -316,9 +318,9 @@
                     @click="openProducedProduct(p)"
                 >
                   <img
-                      :src="p.photo_front_url || 'https://placehold.co/200x200'"
+                      :src="p.photo_front_url || '/placeholders/product.svg'"
                       class="discover-img"
-                      @error="(e) => (e.target as any).src = `https://placehold.co/200x200?text=${encodeURIComponent(p.name)}`"
+                      @error="(e) => (e.target as any).src = '/placeholders/product.svg'"
                   />
                   <ion-label class="discover-label">
                     <p class="discover-name" style="text-align: center;">{{ p.name }}</p>
@@ -389,10 +391,10 @@
                   <div v-if="['gold', 'silver'].includes(String(loc.partner?.partner_tier || '').toLowerCase())" class="premium-flare"></div>
 
                   <img
-                      :src="loc.image || 'https://placehold.co/200x200'"
+                      :src="loc.image || '/placeholders/place.svg'"
                       :alt="$t('home.altLocation')"
                       class="discover-img"
-                      @error="(e) => (e.target as any).src = `https://placehold.co/200x200?text=${encodeURIComponent(loc.name)}`"
+                      @error="(e) => (e.target as any).src = '/placeholders/place.svg'"
                   />
                   <ion-label class="discover-label">
                     <div class="name-row">
@@ -448,9 +450,9 @@
                     @click="openProducedProduct(p)"
                 >
                   <img
-                      :src="p.photo_front_url || 'https://placehold.co/200x200'"
+                      :src="p.photo_front_url || '/placeholders/product.svg'"
                       class="discover-img"
-                      @error="(e) => (e.target as any).src = `https://placehold.co/200x200?text=${encodeURIComponent(p.name)}`"
+                      @error="(e) => (e.target as any).src = '/placeholders/product.svg'"
                   />
                   <ion-label class="discover-label">
                     <p class="discover-name" style="text-align: center;">{{ p.name }}</p>
@@ -502,9 +504,9 @@
                     @click="openCertifiedLocation(loc)"
                 >
                   <img
-                      :src="loc.image || 'https://placehold.co/200x200'"
+                      :src="loc.image || '/placeholders/place.svg'"
                       class="discover-img"
-                      @error="(e) => (e.target as any).src = `https://placehold.co/200x200?text=${encodeURIComponent(loc.name)}`"
+                      @error="(e) => (e.target as any).src = '/placeholders/place.svg'"
                   />
                   <ion-label class="discover-label">
                     <p class="discover-name" style="text-align: center;">{{ loc.name }}</p>
@@ -552,9 +554,9 @@
                     @click="openCertifiedLocation(loc)"
                 >
                   <img
-                      :src="loc.image || 'https://placehold.co/200x200'"
+                      :src="loc.image || '/placeholders/place.svg'"
                       class="discover-img"
-                      @error="(e) => (e.target as any).src = `https://placehold.co/200x200?text=${encodeURIComponent(loc.name)}`"
+                      @error="(e) => (e.target as any).src = '/placeholders/place.svg'"
                   />
                   <ion-label class="discover-label">
                     <p class="discover-name" style="text-align: center;">{{ loc.name }}</p>
@@ -597,9 +599,9 @@
                     @click="openTrip(trip)"
                 >
                   <img
-                      :src="trip.cover_url || 'https://placehold.co/200x200'"
+                      :src="trip.cover_url || '/placeholders/image.svg'"
                       class="discover-img"
-                      @error="(e) => (e.target as any).src = `https://placehold.co/200x200?text=${encodeURIComponent($i18n.locale === 'zh-tw' ? (trip.title_zh || trip.title) : trip.title)}`"
+                      @error="(e) => (e.target as any).src = '/placeholders/image.svg'"
                   />
 
                   <ion-label class="discover-label">
@@ -694,7 +696,7 @@
               <img
                   :src="body.logo"
                   :alt="body.name"
-                  @error="(e) => (e.target as any).src = `https://placehold.co/400x400?text=${encodeURIComponent(body.name)}`"
+                  @error="(e) => (e.target as any).src = '/placeholders/image.svg'"
               />
             </div>
           </SwiperSlide>
@@ -707,6 +709,7 @@
 </template>
 
 <script setup lang="ts">
+import { pushOrBack } from '@/utils/pushOrBack'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import {
@@ -727,6 +730,7 @@ import {
     useIonRouter
 } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
+import PartnerCommunities from '@/components/events/PartnerCommunities.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Zoom } from 'swiper/modules'
@@ -1293,7 +1297,7 @@ function openCertifiedProduct(p: any) {
     product_name: p.name
   })
 
-  router.push(`/item/${p.barcode}`)
+  pushOrBack(router, `/item/${p.barcode}`)
 }
 
 function openProducedProduct(p: any) {
@@ -1306,7 +1310,7 @@ function openProducedProduct(p: any) {
     product_name: p.name
   })
 
-  router.push(`/item/${p.barcode}`)
+  pushOrBack(router, `/item/${p.barcode}`)
 }
 
 function openCertifiedLocation(loc: any) {
@@ -1318,7 +1322,7 @@ function openCertifiedLocation(loc: any) {
     location_name: loc.name
   })
 
-  router.push(`/place/${loc.id}`)
+  pushOrBack(router, `/place/${loc.id}`)
 }
 
 function openNearbyLocation(loc: any) {
@@ -1330,7 +1334,7 @@ function openNearbyLocation(loc: any) {
     location_name: loc.name
   })
 
-  router.push(`/place/${loc.id}`)
+  pushOrBack(router, `/place/${loc.id}`)
 }
 
 function viewAllNearbyLocations() {

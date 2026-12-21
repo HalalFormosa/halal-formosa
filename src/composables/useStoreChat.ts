@@ -11,6 +11,10 @@ export interface ChatMessage {
   image_url?: string | null
   is_read: boolean
   created_at: string
+  /** 'text' for people's messages; 'order' | 'location' | 'status' are posted by the server. */
+  kind?: 'text' | 'order' | 'location' | 'status'
+  payload?: any
+  order_id?: string | null
 }
 
 export interface ChatConversation {

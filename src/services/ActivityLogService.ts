@@ -1,6 +1,7 @@
 import {supabase} from '@/plugins/supabaseClient'
 import SessionService from '@/services/SessionService'
 import { useDailyMissions } from '@/composables/useDailyMissions'
+import { isGuestUser } from '@/services/GuestScanService'
 
 // Activity types useDailyMissions.fetchProgress() actually scores (see its
 // switch statement). Re-checking mission progress right after one of these
@@ -541,6 +542,8 @@ function resolveEntity(activity: string, rawDetail: any): EntityResult {
 
         // 🟢 ONBOARDING / APP LIFECYCLE
         case 'onboarding_step_view':
+        case 'onboarding_skip':
+        case 'onboarding_first_scan_tip':
             return {
                 entity_type: 'onboarding_step',
                 entity_id: detail.step != null ? String(detail.step) : null
@@ -578,6 +581,9 @@ function resolveEntity(activity: string, rawDetail: any): EntityResult {
             }
 
         case 'utility_qibla_open':
+        case 'utility_qibla_aligned':
+        case 'utility_qibla_refresh':
+        case 'utility_qibla_ar_open':
             return {
                 entity_type: null,
                 entity_id: null
@@ -643,11 +649,12 @@ function resolveEntity(activity: string, rawDetail: any): EntityResult {
  * This is for analytics attribution only. If the session cannot be read the event is still logged
  * as anonymous rather than lost.
  */
-async function currentUserId(): Promise<string | null> {
+async function currentActor(): Promise<{ userId: string | null; guest: boolean }> {
     try {
-        return (await supabase.auth.getSession()).data.session?.user?.id ?? null
+        const user = (await supabase.auth.getSession()).data.session?.user
+        return { userId: user?.id ?? null, guest: isGuestUser(user) }
     } catch {
-        return null
+        return { userId: null, guest: false }
     }
 }
 
@@ -960,6 +967,11 @@ function resolveActivityGroup(activity: string): string | null {
         case 'auth_password_reset_requested':
         case 'auth_password_update_success':
         case 'auth_password_update_failed':
+        case 'auth_email_code_verified':
+        case 'auth_email_code_failed':
+        case 'auth_email_code_resent':
+        case 'auth_gate_view':
+        case 'auth_email_form_open':
             return 'auth'
 
         /* -------------------------
@@ -1007,6 +1019,8 @@ function resolveActivityGroup(activity: string): string | null {
             return 'reports'
 
         case 'onboarding_step_view':
+        case 'onboarding_skip':
+        case 'onboarding_first_scan_tip':
             return 'onboarding'
 
         case 'app_update_required_shown':
@@ -1030,6 +1044,9 @@ function resolveActivityGroup(activity: string): string | null {
             return 'privacy'
 
         case 'utility_qibla_open':
+        case 'utility_qibla_aligned':
+        case 'utility_qibla_refresh':
+        case 'utility_qibla_ar_open':
             return 'utilities'
 
         /* -------------------------
@@ -1078,6 +1095,45 @@ function resolveActivityGroup(activity: string): string | null {
     }
 }
 
+/** Events that carry the install id even when signed in, so a guest's install can be joined to
+ *  the account it becomes (auth events are often logged without a user, the rest with one). */
+function carriesInstallId(activity: string, userId: string | null): boolean {
+    return !userId
+        || activity === 'app_open'
+        || activity.startsWith('auth_')
+        || activity.startsWith('onboarding_')
+}
+
+/** One activity_log row. Shared by log() and logMany() so both store identical fields. */
+function buildRow(activity: string, rawDetail: any, userId: string | null, session_id: string, guest = false) {
+    // A guest (anonymous scan user) keeps their own user_id so the row passes the insert guard,
+    // but is tagged guest: true and carries the install id, so analytics never count them as a
+    // member and can still join them to the account they may create later.
+    const detail = guest
+        ? { ...normalizeDetail(rawDetail), guest: true, install_id: SessionService.getInstallId() }
+        : carriesInstallId(activity, userId)
+            ? { ...normalizeDetail(rawDetail), install_id: SessionService.getInstallId() }
+            : rawDetail
+    const { entity_type, entity_id } = resolveEntity(activity, detail)
+
+    const skipWarn = activity === 'add_product_start' || activity === 'add_product_ocr_start'; if (entity_type && !entity_id && !skipWarn) {
+        console.warn(
+            `[ActivityLogService] Missing entity_id for activity "${activity}"`,
+            detail
+        )
+    }
+
+    return {
+        user_id: userId,
+        session_id,
+        activity_type: activity,
+        activity_group: resolveActivityGroup(activity),
+        activity_detail: detail,
+        entity_type,
+        entity_id
+    }
+}
+
 /* -------------------------
    Service
 -------------------------- */
@@ -1100,29 +1156,10 @@ export class ActivityLogService {
             return
         }
 
-        const userId = await currentUserId()
+        const { userId, guest } = await currentActor()
         const session_id = SessionService.getSessionId()
 
-        const { entity_type, entity_id } = resolveEntity(activity, detail)
-
-        const skipWarn = activity === 'add_product_start' || activity === 'add_product_ocr_start'; if (entity_type && !entity_id && !skipWarn) {
-            console.warn(
-                `[ActivityLogService] Missing entity_id for activity "${activity}"`,
-                detail
-            )
-        }
-
-        const activity_group = resolveActivityGroup(activity)
-
-        const payload = {
-            user_id: userId,
-            session_id,
-            activity_type: activity,
-            activity_group,
-            activity_detail: detail,
-            entity_type,
-            entity_id
-        }
+        const payload = buildRow(activity, detail, userId, session_id, guest)
 
         const { error } = await supabase
             .from('activity_log')
@@ -1133,11 +1170,48 @@ export class ActivityLogService {
             return
         }
 
-        if (payload.user_id && MISSION_ACTIVITY_TYPES.has(activity)) {
+        // Missions award points: members only
+        if (payload.user_id && !guest && MISSION_ACTIVITY_TYPES.has(activity)) {
             // Fire-and-forget: don't make every log() call across the app
             // wait on a full mission re-check + potential award/celebration
             // round-trip.
             useDailyMissions().fetchProgress()
+        }
+    }
+
+    /**
+     * Logs many events of the SAME activity in one INSERT (one HTTP request, one session lookup)
+     * instead of one request per event — e.g. a burst of explore_place_impression rows. Each row is
+     * built by exactly the same code as log(), so the stored fields are identical. Like log(), it is
+     * best-effort and never throws.
+     */
+    static async logMany(activity: string, details: any[]) {
+        try {
+            await ActivityLogService.writeMany(activity, details)
+        } catch (err) {
+            console.warn('[ActivityLogService] logMany skipped:', err)
+        }
+    }
+
+    private static async writeMany(activity: string, details: any[]) {
+        if (!ACTIVITY_LOG_ENABLED || !details.length) return
+
+        const { userId, guest } = await currentActor()
+        const session_id = SessionService.getSessionId()
+
+        const rows = details.map(detail => buildRow(activity, detail, userId, session_id, guest))
+
+        const { error } = await supabase
+            .from('activity_log')
+            .insert(rows)
+
+        if (error) {
+            console.error('[ActivityLogService] Batch insert error:', error)
+            return
+        }
+
+        if (userId && !guest && MISSION_ACTIVITY_TYPES.has(activity)) {
+            useDailyMissions().fetchProgress() // once per batch, not once per row
         }
     }
 }

@@ -10,7 +10,7 @@
       <!-- Logo -->
       <div class="store-logo-wrapper">
         <img
-            :src="store.logo_url || 'https://via.placeholder.com/60.webp'"
+            :src="store.logo_url || '/placeholders/image.svg'"
             :alt="store.name"
             class="store-logo"
         />

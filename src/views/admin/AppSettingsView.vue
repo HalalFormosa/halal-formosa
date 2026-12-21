@@ -56,6 +56,43 @@
           <p class="ap-small ap-muted">{{ updatedText('enforce_ocr_auth') }}</p>
         </div>
 
+        <!-- guest scan: one free scan a day without an account (server checks in admin_set_app_config) -->
+        <p class="ap-section">{{ $t('adminPages.settings.guestScan') }}</p>
+        <div v-if="!row('guest_scan_enabled')" class="ap-card ap-small ap-muted" data-testid="guest-scan-missing">
+          {{ $t('adminPages.settings.guestMissing') }}
+        </div>
+        <template v-else>
+          <div class="ap-card" data-testid="setting-guest_scan_enabled">
+            <div class="ap-row">
+              <div>
+                <h3>{{ $t('adminPages.settings.guestEnabledTitle') }}</h3>
+                <p class="ap-small ap-muted">{{ $t('adminPages.settings.guestEnabledHelp') }}</p>
+              </div>
+              <ion-toggle :key="guestToggleKey" :checked="guestOn" :disabled="saving === 'guest_scan_enabled'" aria-label="Guest scan"
+                          data-testid="toggle-guest_scan_enabled" @ionChange="onGuestEnabled($event.detail.checked)" />
+            </div>
+            <p class="ap-small ap-muted">{{ $t('adminPages.settings.default', { v: $t('adminPages.settings.off') }) }} · {{ updatedText('guest_scan_enabled') }}</p>
+          </div>
+          <div v-for="g in GUEST_NUMBERS" :key="g.key" class="ap-card" :data-testid="`setting-${g.key}`">
+            <template v-if="row(g.key)">
+              <h3>{{ $t(g.title) }}</h3>
+              <p class="ap-small ap-muted">{{ $t(g.help) }}</p>
+              <div class="ap-row">
+                <ion-input
+                  class="field" fill="outline" inputmode="numeric" :value="drafts[g.key]" :aria-label="$t(g.title)"
+                  :data-testid="`input-${g.key}`" @ionInput="drafts[g.key] = String($event.detail.value ?? '')"
+                />
+                <ion-button :disabled="!canSave(g.key) || saving === g.key" :data-testid="`save-${g.key}`" @click="saveGuestNumber(g.key, $t(g.title))">
+                  {{ $t('adminPages.common.save') }}
+                </ion-button>
+              </div>
+              <p v-if="!guestNumberValid(g.key, drafts[g.key])" class="ap-small ap-error">{{ $t(g.invalid) }}</p>
+              <p class="ap-small ap-muted">{{ $t('adminPages.settings.default', { v: g.default }) }} · {{ updatedText(g.key) }}</p>
+            </template>
+            <p v-else class="ap-small ap-muted">{{ g.key }}: {{ $t('adminPages.settings.guestMissing') }}</p>
+          </div>
+        </template>
+
         <!-- store links -->
         <p class="ap-section">{{ $t('adminPages.settings.storeLinks') }}</p>
         <div v-for="s in STORES" :key="s.key" class="ap-card" :data-testid="`setting-${s.key}`">
@@ -72,7 +109,7 @@
 
         <!-- read-only -->
         <p class="ap-section">{{ $t('adminPages.settings.readOnly') }}</p>
-        <div v-for="r in readOnlyRows" :key="r.key" class="ap-card">
+        <div v-for="r in readOnlyRows" :key="r.key" class="ap-card" :data-testid="`readonly-${r.key}`">
           <h3>{{ r.key }}</h3>
           <p class="ap-small ap-muted">{{ $t('adminPages.settings.readOnlyHelp') }}</p>
           <pre class="ap-pre">{{ prettyJson(parse(r.value), 3000) }}</pre>
@@ -106,7 +143,19 @@ const STORES = [
   { key: 'android_store_url', label: 'Google Play' },
   { key: 'ios_store_url', label: 'App Store' },
 ]
-const EDITABLE = new Set([...PLATFORMS.map((p) => p.key), ...STORES.map((s) => s.key), 'enforce_ocr_auth'])
+// Guest scan limits. The patterns are the server's own checks (admin_set_app_config), so Save is only
+// offered for a value the server will accept. Defaults are the values the migration inserts.
+const WHOLE_NUMBER_RE = /^[0-9]{1,6}$/
+const ONE_TO_FIVE_RE = /^[1-5]$/
+const GUEST_NUMBERS = [
+  { key: 'guest_scan_daily_cap', re: WHOLE_NUMBER_RE, default: '0', title: 'adminPages.settings.guestCapTitle', help: 'adminPages.settings.guestCapHelp', invalid: 'adminPages.settings.wholeNumberInvalid' },
+  { key: 'guest_scan_per_day', re: ONE_TO_FIVE_RE, default: '1', title: 'adminPages.settings.guestPerDayTitle', help: 'adminPages.settings.guestPerDayHelp', invalid: 'adminPages.settings.perDayInvalid' },
+  { key: 'guest_scan_ip_per_day', re: WHOLE_NUMBER_RE, default: '3', title: 'adminPages.settings.guestIpTitle', help: 'adminPages.settings.guestIpHelp', invalid: 'adminPages.settings.wholeNumberInvalid' },
+]
+const EDITABLE = new Set([
+  ...PLATFORMS.map((p) => p.key), ...STORES.map((s) => s.key), 'enforce_ocr_auth',
+  'guest_scan_enabled', ...GUEST_NUMBERS.map((g) => g.key),
+])
 const VERSION_RE = /^[0-9]+(\.[0-9]+){1,3}$/
 
 const config = ref<AppConfigRow[]>([])
@@ -116,10 +165,12 @@ const loading = ref(false)
 const failed = ref(false)
 const saving = ref<string | null>(null)
 const toggleKey = ref(0)
+const guestToggleKey = ref(0)
 
 const row = (key: string) => config.value.find((c) => c.key === key)
 const saved = (key: string) => row(key)?.value ?? ''
 const ocrOn = computed(() => saved('enforce_ocr_auth') === 'true')
+const guestOn = computed(() => saved('guest_scan_enabled') === 'true')
 const readOnlyRows = computed(() => config.value.filter((c) => !EDITABLE.has(c.key)))
 
 async function load() {
@@ -148,7 +199,13 @@ const isChanged = (key: string) => (drafts[key] ?? '').trim() !== saved(key)
 function canSave(key: string) {
   const d = (drafts[key] ?? '').trim()
   if (d === '' || d === saved(key)) return false
-  return key.startsWith('min_') ? versionValid(d) : true
+  if (key.startsWith('min_')) return versionValid(d)
+  return guestNumberValid(key, d)
+}
+
+function guestNumberValid(key: string, v: string | undefined) {
+  const g = GUEST_NUMBERS.find((n) => n.key === key)
+  return !g || g.re.test((v ?? '').trim())
 }
 
 // How many of the people seen in the last 14 days would be asked to update with this minimum.
@@ -204,6 +261,11 @@ async function saveSimple(key: string, label: string) {
   if (await confirm(t('adminPages.settings.confirmTitle'), t('adminPages.settings.confirmLink', { label, value }))) await apply(key, value)
 }
 
+async function saveGuestNumber(key: string, label: string) {
+  const value = (drafts[key] ?? '').trim()
+  if (await confirm(t('adminPages.settings.confirmTitle'), t('adminPages.settings.confirmNumber', { label, value }))) await apply(key, value)
+}
+
 async function onOcr(checked: boolean) {
   if (checked === ocrOn.value) return
   const ok = await confirm(
@@ -213,6 +275,18 @@ async function onOcr(checked: boolean) {
   )
   if (ok) await apply('enforce_ocr_auth', checked ? 'true' : 'false')
   else toggleKey.value += 1 // put the switch back where the saved value says it is
+}
+
+// Every guest scan is a paid text-reading call, so turning it on asks first and says so.
+async function onGuestEnabled(checked: boolean) {
+  if (checked === guestOn.value) return
+  const ok = await confirm(
+    t('adminPages.settings.confirmTitle'),
+    checked ? t('adminPages.settings.guestOn') : t('adminPages.settings.guestOff'),
+    checked
+  )
+  if (ok) await apply('guest_scan_enabled', checked ? 'true' : 'false')
+  else guestToggleKey.value += 1 // put the switch back where the saved value says it is
 }
 
 function parse(v: string): unknown {

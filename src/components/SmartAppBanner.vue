@@ -43,7 +43,7 @@ const isDark = computed(() => document.documentElement.classList.contains('ion-p
 const storeUrl = computed(() => {
   const userAgent = navigator.userAgent.toLowerCase();
   if (userAgent.includes('iphone') || userAgent.includes('ipad')) {
-    return 'https://apps.apple.com/app/halal-formosa/idYOUR_APP_ID';
+    return 'https://apps.apple.com/app/halal-formosa/id6771660859';
   }
   return 'https://play.google.com/store/apps/details?id=com.rcreative.halalformosa';
 });

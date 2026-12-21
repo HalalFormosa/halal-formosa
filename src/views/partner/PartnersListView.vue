@@ -113,7 +113,7 @@
             <!-- Logo Container -->
             <div class="logo-wrapper">
               <img
-                  :src="body.logo || `https://placehold.co/300x300?text=${encodeURIComponent(body.name)}`"
+                  :src="body.logo || '/placeholders/image.svg'"
                   :alt="body.name"
                   class="partner-logo"
               />

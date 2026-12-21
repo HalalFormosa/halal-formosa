@@ -5,6 +5,7 @@ import { recordAppVersion } from "@/services/AppVersionService";
 import { ActivityLogService } from "@/services/ActivityLogService";
 import { isDonor, resolveIsDonor, clearRcProActive } from "./useSubscriptionStatus";
 import { urlHostMatches } from "@/utils/urlHost"
+import { isMemberUser } from "@/utils/guestAwareness"
 
 export const profileLoaded = ref(false)
 
@@ -101,7 +102,8 @@ export async function setShowLastSeen(value: boolean) {
 }
 
 export async function updateLastSeen() {
-    if (!currentUser.value?.id) return
+    // Members only: a guest has no profile to stamp and record_app_version refuses guests
+    if (!isMemberUser(currentUser.value)) return
     // Fire-and-forget; throttled inside (new version/user, else every 12h).
     void recordAppVersion(currentUser.value.id)
     await supabase
@@ -323,11 +325,39 @@ export async function updateUserProfile(userId: string) {
     return error;
 }
 
+/**
+ * The current guest (anonymous scan session), or null. A guest is NOT put in currentUser: every
+ * screen that reads currentUser means "the signed-in member", so a guest sees the app as a visitor.
+ */
+export const guestUser = ref<any | null>(null)
+
+/**
+ * A guest has no member profile: nothing is loaded from the server, the member fields are cleared,
+ * currentUser stays null, and the profile counts as loaded so nothing waits on it.
+ */
+export function applyGuestProfileState(user: any) {
+    resetUserProfileState()
+    guestUser.value = user
+    profileLoaded.value = true
+}
+
+/** A guest just became a member (linked Google/email, or signed in): load their real profile. */
+export async function reloadMemberProfile(user: any) {
+    resetUserProfileState()
+    currentUser.value = user
+    profileLoaded.value = false
+    await loadUserProfile(user.id)
+}
+
 export function resetUserProfileState() {
+    // Nobody's profile is loaded after a reset: a later member sign-in must load before the wizard
+    // redirect decides on (empty) fields. applyGuestProfileState sets it back to true for a guest.
+    profileLoaded.value = false
     userRole.value = null
     donorType.value = "Free"
     isPublicProfile.value = false
     currentUser.value = null
+    guestUser.value = null
 
     // Reset donor status and clear cached pro entitlement
     isDonor.value = false

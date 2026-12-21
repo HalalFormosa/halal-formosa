@@ -6,7 +6,8 @@ import { supabase } from '@/plugins/supabaseClient'
 vi.mock('@/services/SessionService', () => {
     return {
         default: {
-            getSessionId: vi.fn().mockReturnValue('mock-session-id')
+            getSessionId: vi.fn().mockReturnValue('mock-session-id'),
+            getInstallId: vi.fn().mockReturnValue('mock-install-id')
         }
     }
 })
@@ -87,6 +88,8 @@ describe('ActivityLogService', () => {
         ['store_pay_now_click', { order_id: 'o5' }, 'store', 'store_order', 'o5'],
         ['report_reply_sent', { kind: 'product', report_id: 'r3' }, 'reports', 'report', 'r3'],
         ['onboarding_step_view', { step: 2 }, 'onboarding', 'onboarding_step', '2'],
+        ['onboarding_skip', { step: 'quick_setup' }, 'onboarding', 'onboarding_step', 'quick_setup'],
+        ['auth_gate_view', { screen: 'login', reason: 'scan' }, 'auth', null, null],
         ['app_review_prompt_response', { choice: 'later' }, 'app', 'review_choice', 'later'],
         ['app_open', { platform: 'android' }, 'app', null, null],
         ['screen_view', { screen: '/item/:barcode', from: '/home' }, 'navigation', 'screen', '/item/:barcode'],
@@ -146,6 +149,32 @@ describe('ActivityLogService', () => {
         }))
     })
 
+    it('adds the install id to guest events, so pre-signup activity can be joined to the account', async () => {
+        vi.mocked(supabase.auth.getSession).mockResolvedValueOnce({ data: { session: null }, error: null } as any)
+        const insertMock = vi.fn().mockResolvedValue({ data: null, error: null })
+        vi.mocked(supabase.from).mockReturnValue({ insert: insertMock } as any)
+
+        await ActivityLogService.log('home_scan_ingredient', {})
+
+        expect(insertMock).toHaveBeenCalledWith(expect.objectContaining({
+            user_id: null,
+            activity_detail: { install_id: 'mock-install-id' }
+        }))
+    })
+
+    it('adds the install id to signed-in auth, onboarding and app_open events only', async () => {
+        const insertMock = vi.fn().mockResolvedValue({ data: null, error: null })
+        vi.mocked(supabase.from).mockReturnValue({ insert: insertMock } as any)
+
+        await ActivityLogService.log('auth_login_success', { method: 'google' })
+        await ActivityLogService.log('onboarding_step_view', { step: 'quick_setup' })
+        await ActivityLogService.log('barcode_scan_success', { barcode: '471' })
+
+        expect(insertMock.mock.calls[0][0].activity_detail).toEqual({ method: 'google', install_id: 'mock-install-id' })
+        expect(insertMock.mock.calls[1][0].activity_detail).toEqual({ step: 'quick_setup', install_id: 'mock-install-id' })
+        expect(insertMock.mock.calls[2][0].activity_detail).toEqual({ barcode: '471' })
+    })
+
     it('should not insert if the activity_log table returns an error', async () => {
         const insertMock = vi.fn().mockResolvedValue({ data: null, error: { message: 'insert failed' } })
         vi.mocked(supabase.from).mockReturnValue({ insert: insertMock } as any)
@@ -156,6 +185,80 @@ describe('ActivityLogService', () => {
         expect(insertMock).toHaveBeenCalled()
         expect(consoleErrorSpy).toHaveBeenCalledWith('[ActivityLogService] Insert error:', { message: 'insert failed' })
         consoleErrorSpy.mockRestore()
+    })
+
+    describe('logMany (batched inserts)', () => {
+        const details = [{ id: 1, q: 'tofu' }, { id: 2, q: 'tofu' }, { id: 3, q: null }]
+
+        it('sends one insert and one session lookup for the whole batch', async () => {
+            const insertMock = vi.fn().mockResolvedValue({ data: null, error: null })
+            vi.mocked(supabase.from).mockReturnValue({ insert: insertMock } as any)
+
+            await ActivityLogService.logMany('explore_place_impression', details)
+
+            expect(supabase.from).toHaveBeenCalledTimes(1)
+            expect(insertMock).toHaveBeenCalledTimes(1)
+            expect(supabase.auth.getSession).toHaveBeenCalledTimes(1)
+            expect(insertMock.mock.calls[0][0]).toHaveLength(3)
+        })
+
+        it('stores rows identical to what single log() produces for each detail', async () => {
+            const singleMock = vi.fn().mockResolvedValue({ data: null, error: null })
+            vi.mocked(supabase.from).mockReturnValue({ insert: singleMock } as any)
+            for (const d of details) await ActivityLogService.log('explore_place_impression', d)
+            const singleRows = singleMock.mock.calls.map(c => c[0])
+
+            const batchMock = vi.fn().mockResolvedValue({ data: null, error: null })
+            vi.mocked(supabase.from).mockReturnValue({ insert: batchMock } as any)
+            await ActivityLogService.logMany('explore_place_impression', details)
+
+            expect(batchMock.mock.calls[0][0]).toEqual(singleRows)
+            expect(batchMock.mock.calls[0][0][0]).toEqual({
+                user_id: 'mock-user-id',
+                session_id: 'mock-session-id',
+                activity_type: 'explore_place_impression',
+                activity_group: 'explore',
+                activity_detail: { id: 1, q: 'tofu' },
+                entity_type: 'place',
+                entity_id: '1'
+            })
+        })
+
+        it('does nothing for an empty batch', async () => {
+            const insertMock = vi.fn()
+            vi.mocked(supabase.from).mockReturnValue({ insert: insertMock } as any)
+
+            await ActivityLogService.logMany('explore_place_impression', [])
+
+            expect(insertMock).not.toHaveBeenCalled()
+            expect(supabase.auth.getSession).not.toHaveBeenCalled()
+        })
+
+        it('logs as anonymous (null user_id) for every row when there is no session', async () => {
+            vi.mocked(supabase.auth.getSession).mockResolvedValueOnce({ data: { session: null }, error: null } as any)
+            const insertMock = vi.fn().mockResolvedValue({ data: null, error: null })
+            vi.mocked(supabase.from).mockReturnValue({ insert: insertMock } as any)
+
+            await ActivityLogService.logMany('explore_place_impression', details)
+
+            expect(insertMock.mock.calls[0][0].every((r: any) => r.user_id === null)).toBe(true)
+        })
+
+        it('never throws into the caller, whether the call rejects or returns an error', async () => {
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+            const err = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+            vi.mocked(supabase.from).mockReturnValue({ insert: vi.fn().mockRejectedValue(new Error('down')) } as any)
+            await expect(ActivityLogService.logMany('explore_place_impression', details)).resolves.toBeUndefined()
+            expect(warn).toHaveBeenCalled()
+
+            vi.mocked(supabase.from).mockReturnValue({ insert: vi.fn().mockResolvedValue({ data: null, error: { message: 'x' } }) } as any)
+            await expect(ActivityLogService.logMany('explore_place_impression', details)).resolves.toBeUndefined()
+            expect(err).toHaveBeenCalled()
+
+            warn.mockRestore()
+            err.mockRestore()
+        })
     })
 
     describe('business claim funnel events', () => {

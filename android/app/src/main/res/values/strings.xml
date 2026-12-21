@@ -6,23 +6,30 @@
     <string name="custom_url_scheme">com.rcreative.halalformosa</string>
 
     <string name="widget_quick_actions_light_label">Halal Formosa (Light, compact)</string>
-    <string name="widget_quick_actions_light_description">Scan food, scan a barcode, or explore the map.</string>
+    <string name="widget_quick_actions_light_description">All five prayer times, scan food, barcode, explore and Qibla.</string>
     <string name="widget_quick_actions_dark_label">Halal Formosa (Dark, compact)</string>
-    <string name="widget_quick_actions_dark_description">Scan food, scan a barcode, or explore the map.</string>
+    <string name="widget_quick_actions_dark_description">All five prayer times, scan food, barcode, explore and Qibla.</string>
 
     <string name="widget_quick_actions_light_2x_label">Halal Formosa (Light, medium)</string>
-    <string name="widget_quick_actions_light_2x_description">Scan food, scan a barcode, explore the map, and see how many scans you have left today.</string>
+    <string name="widget_quick_actions_light_2x_description">Next prayer with a live countdown, plus scan, barcode, explore and Qibla.</string>
     <string name="widget_quick_actions_dark_2x_label">Halal Formosa (Dark, medium)</string>
-    <string name="widget_quick_actions_dark_2x_description">Scan food, scan a barcode, explore the map, and see how many scans you have left today.</string>
+    <string name="widget_quick_actions_dark_2x_description">Next prayer with a live countdown, plus scan, barcode, explore and Qibla.</string>
 
     <string name="widget_quick_actions_light_3x_label">Halal Formosa (Light, large)</string>
-    <string name="widget_quick_actions_light_3x_description">A bigger version with scan, barcode, explore, and your remaining daily scans.</string>
+    <string name="widget_quick_actions_light_3x_description">All five prayer times, a live countdown, Qibla direction and quick actions.</string>
     <string name="widget_quick_actions_dark_3x_label">Halal Formosa (Dark, large)</string>
-    <string name="widget_quick_actions_dark_3x_description">A bigger version with scan, barcode, explore, and your remaining daily scans.</string>
+    <string name="widget_quick_actions_dark_3x_description">All five prayer times, a live countdown, Qibla direction and quick actions.</string>
 
     <string name="widget_action_scan">Scan food</string>
     <string name="widget_action_barcode">Barcode</string>
     <string name="widget_action_explore">Explore</string>
+    <string name="widget_action_qibla">Qibla</string>
+    <string name="widget_action_scan_auto">Auto Capture</string>
+    <string name="widget_action_scan_live">Live Scan</string>
+    <string name="widget_action_scan_gallery">Gallery</string>
+    <string name="widget_next_prayer">Next prayer</string>
+    <string name="widget_countdown_format">in %s</string>
+    <string name="widget_qibla_bearing">Qibla %1$s° %2$s</string>
 
     <string name="widget_quota_logged_out">Log in to start scanning</string>
     <string name="widget_quota_unlimited">Unlimited scans</string>

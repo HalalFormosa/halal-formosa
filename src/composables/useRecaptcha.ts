@@ -34,7 +34,13 @@ const NATIVE_SITE_KEY = PLATFORM === 'android'
     ? RECAPTCHA_IOS_SITE_KEY
     : '';
 
-export function useRecaptcha() {
+/**
+ * @param opts.preload Load the web script as soon as the component mounts
+ *   (default). Screens that only need a token later (Explore's search) pass
+ *   false and call loadScript() themselves, so ~400 KB of reCAPTCHA doesn't
+ *   compete with the screen's own data while it opens.
+ */
+export function useRecaptcha(opts: { preload?: boolean } = {}) {
   const isScriptLoaded = ref(false);
   const isExecuting = ref(false);
   const error = ref<string | null>(null);
@@ -93,6 +99,9 @@ export function useRecaptcha() {
       };
 
       script.onerror = () => {
+        // Drop the dead tag, otherwise the next loadScript() finds it via the
+        // "already injected" check and polls for grecaptcha forever.
+        script.remove();
         error.value = 'Failed to load reCAPTCHA Enterprise script';
         reject(new Error('Failed to load reCAPTCHA Enterprise script'));
       };
@@ -154,8 +163,10 @@ export function useRecaptcha() {
     });
   };
 
-  onMounted(() => {
-    loadScript();
+  if (opts.preload !== false) onMounted(() => {
+    // Preload only. A blocked or offline script is already reported via `error`, and
+    // execute() rejects with a clear message when the user actually submits.
+    loadScript().catch(() => {});
   });
 
   return {

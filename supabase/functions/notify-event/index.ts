@@ -12,6 +12,7 @@
 //   * Discord: mentions are disabled, an explicit webhook override must be a real Discord webhook URL.
 import { serve } from "https://deno.land/std@0.182.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { bearerToken, tokenClaimsAnonymous, GUEST_NOT_ALLOWED } from "../_shared/guestScan.ts";
 
 /* ---------------------------------------------------
    Environment
@@ -55,6 +56,8 @@ const COOLDOWN_MINUTES = 60;
 const BROADCAST_TYPES = new Set([
   "new_product", "update_product", "new_place", "update_place", "new_article", "update_article",
 ]);
+// Of those, product pushes are queued for the once-a-day digest (send-product-digest) instead.
+const DIGEST_TYPES = new Set(["new_product", "update_product"]);
 // Review requests: pushed to admins' devices only (see verifyReviewSubmission / sendAdminPush).
 const ADMIN_REVIEW_TYPES = new Set([
   "product_needs_review", "location_needs_review", "contributor_application_needs_review",
@@ -114,6 +117,7 @@ async function resolveCaller(req: Request): Promise<{ userId: string | null; isA
   try {
     const { data, error } = await supabase.auth.getUser(token); // fails for the public anon key
     if (error || !data?.user) return { userId: null, isAdmin: false };
+    if (data.user.is_anonymous === true) return { userId: null, isAdmin: false }; // a guest is never a submitter
     const { data: role } = await supabase
       .from("user_roles").select("role").eq("user_id", data.user.id).eq("role", "admin").maybeSingle();
     return { userId: data.user.id, isAdmin: !!role };
@@ -222,6 +226,15 @@ serve(async (req) => {
 
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  // Guests (anonymous users) may not post notices at all. Their token carries is_anonymous = true; the claim is
+  // read without a lookup because it can only refuse (DB triggers send the anon key, which has no such claim).
+  if (tokenClaimsAnonymous(bearerToken(req.headers))) {
+    return new Response(JSON.stringify(GUEST_NOT_ALLOWED), {
+      status: 403,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   try {
@@ -352,6 +365,28 @@ serve(async (req) => {
     }
 
     /* ---------------------------------------------------
+       1️⃣b Product pushes go to the daily digest, not straight to everyone
+    --------------------------------------------------- */
+    // send-product-digest (pg_cron, 20:30 Taipei) turns the queue into one push a day.
+    let pushQueued = false;
+    if (sendOneSignal && DIGEST_TYPES.has(type)) {
+      sendOneSignal = false;
+      const barcode = data?.barcode != null ? String(data.barcode) : "";
+      if (!/^[0-9A-Za-z_-]{1,40}$/.test(barcode)) {
+        await opsLog("warn", "digest_queue_bad_barcode", { type });
+      } else {
+        const { error: queueError } = await supabase.from("product_push_queue").insert({ type, barcode });
+        if (queueError) {
+          console.error(`❌ [${requestId}] digest queue insert failed`, queueError);
+          await opsLog("error", "digest_queue_failed", { type, barcode, error: queueError.message });
+        } else {
+          pushQueued = true;
+          console.log(`🗓️ [${requestId}] queued ${type} ${barcode} for the daily digest`);
+        }
+      }
+    }
+
+    /* ---------------------------------------------------
        2️⃣ OneSignal cooldown (only if used)
     --------------------------------------------------- */
     if (sendOneSignal) {
@@ -419,6 +454,7 @@ serve(async (req) => {
       ...(sendDiscord ? ["discord"] : []),
       ...(sendOneSignal ? ["onesignal"] : []),
       ...(adminPushSent ? ["onesignal_admin"] : []),
+      ...(pushQueued ? ["onesignal_queued"] : []),
     ];
 
     console.log(`📝 [${requestId}] Attempting insert into notifications_log`);

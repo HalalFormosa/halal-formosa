@@ -53,4 +53,12 @@ describe('useDisclaimer', () => {
         incrementDisclaimerCount()
         expect(mockStorage['disclaimerScanCount']).toBe('1')
     })
+
+    it('does not show again after it was accepted, however many scans pass', () => {
+        mockStorage['disclaimerAccepted'] = 'true'
+        mockStorage['disclaimerScanCount'] = '25'
+        const { maybeShowDisclaimer, showSimpleDisclaimer } = useDisclaimer()
+        expect(maybeShowDisclaimer()).toBe(false)
+        expect(showSimpleDisclaimer.value).toBe(false)
+    })
 })

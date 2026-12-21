@@ -3,6 +3,9 @@ import { notifyFetchError } from '@/utils/offlineFeedback';
 // Global state for caching (persists across navigations within the session)
 const cache: Record<string, { data: any, timestamp: number }> = {};
 const DEFAULT_TTL = 1000 * 60 * 5; // 5 minutes
+// Fetches already on their way, by key. Home's onMounted and onIonViewWillEnter both call
+// refreshAllData() on launch; without this, every query went out twice on a slow network.
+const inFlight: Record<string, Promise<any>> = {};
 
 export function useHomeData() {
 
@@ -15,6 +18,17 @@ export function useHomeData() {
       return cachedItem.data;
     }
 
+    if (key in inFlight) return inFlight[key];
+    const pending = fetchFresh(key, fetcher, now, cachedItem);
+    inFlight[key] = pending;
+    try {
+      return await pending;
+    } finally {
+      delete inFlight[key];
+    }
+  }
+
+  async function fetchFresh(key: string, fetcher: () => Promise<any>, now: number, cachedItem?: { data: any, timestamp: number }) {
     console.log(`[HomeCache] Fetching fresh data for: ${key}`);
     try {
       const data = await fetcher();

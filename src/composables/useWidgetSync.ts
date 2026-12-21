@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { Preferences } from '@capacitor/preferences'
+import { compassPoint, qiblaFrom } from '@/utils/qibla/geodesy'
 
 interface WidgetSyncPlugin {
   refresh(): Promise<void>
@@ -54,23 +55,53 @@ interface PrayerWidgetTimes {
   isha: string
 }
 
-// Pushes today's prayer times ("HH:mm", 24h) to the widgets' prayer strip.
-export async function syncPrayerWidget(times: PrayerWidgetTimes) {
+// Pushes today's prayer times ("HH:mm", 24h) to the widgets. With the user's position it also
+// stores the Qibla bearing the widgets show next to the Qibla button.
+export async function syncPrayerWidget(times: PrayerWidgetTimes, position?: { lat: number; lng: number } | null) {
+  const platform = Capacitor.getPlatform()
+  if (platform !== 'android' && platform !== 'ios') return
+
+  try {
+    const { fajr, dhuhr, asr, maghrib, isha } = times
+    const values: Record<string, string> = { fajr, dhuhr, asr, maghrib, isha }
+    if (position && Number.isFinite(position.lat) && Number.isFinite(position.lng)) {
+      const bearing = qiblaFrom(position.lat, position.lng).azimuth
+      values.qibla = bearing.toFixed(1)
+      values.qiblaPoint = compassPoint(bearing)
+    }
+
+    if (platform === 'ios') {
+      await WidgetSync.update(values)
+      return
+    }
+
+    for (const key of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
+      await Preferences.set({ key: `widget_prayer_${key}`, value: values[key] })
+    }
+    if (values.qibla) {
+      await Preferences.set({ key: 'widget_qibla', value: values.qibla })
+      await Preferences.set({ key: 'widget_qibla_point', value: values.qiblaPoint })
+    }
+    await WidgetSync.refresh()
+  } catch (err) {
+    console.warn('[WidgetSync] Failed to sync prayer times:', err)
+  }
+}
+
+// Tells the widgets which scan method the user remembered ('ask' | 'camera' | 'gallery' | 'auto' |
+// 'live'), so the Scan button is labelled with what it will actually open.
+export async function syncScanMethodWidget(method: string) {
   const platform = Capacitor.getPlatform()
   if (platform !== 'android' && platform !== 'ios') return
 
   try {
     if (platform === 'ios') {
-      const { fajr, dhuhr, asr, maghrib, isha } = times
-      await WidgetSync.update({ fajr, dhuhr, asr, maghrib, isha })
+      await WidgetSync.update({ scanMethod: method })
       return
     }
-
-    for (const key of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
-      await Preferences.set({ key: `widget_prayer_${key}`, value: times[key] })
-    }
+    await Preferences.set({ key: 'widget_scan_method', value: method })
     await WidgetSync.refresh()
   } catch (err) {
-    console.warn('[WidgetSync] Failed to sync prayer times:', err)
+    console.warn('[WidgetSync] Failed to sync scan method:', err)
   }
 }

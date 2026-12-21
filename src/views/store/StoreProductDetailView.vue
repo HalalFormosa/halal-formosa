@@ -3,6 +3,7 @@
     <ion-header class="ion-no-border immersive-header" :class="{ 'is-scrolled': isScrolled, 'has-ads': isNative && showAds, 'house-ad-top': adSlotCollapsed }">
       <!-- Native (mobile) AdMob banner -->
       <div v-if="isNative && showAds" id="ad-space-store-detail" :style="adSpaceStyle(adSlotCollapsed)"></div>
+      <ad-remove-line space-id="ad-space-store-detail" />
       <app-header 
           :title="product?.name || $t('store.title')" 
           :showBack="true" 
@@ -11,6 +12,10 @@
           :contrast="!isScrolled"
       >
         <template #actions>
+          <ion-item v-if="product" button :detail="false" lines="none" @click="shareProductLink">
+            <ion-icon :icon="shareOutline" slot="start" />
+            <ion-label>{{ $t('search.details.share') }}</ion-label>
+          </ion-item>
           <ion-item button :detail="false" lines="none" @click="handleChat">
             <ion-icon :icon="chatbubbleOutline" slot="start" />
             <ion-label>{{ $t('common.chat') || 'Chat' }}</ion-label>
@@ -151,6 +156,7 @@
             <HouseAdNativeCard
                 v-if="showAds"
                 mode="trip"
+                compact
                 :only-kinds="['partner', 'trip']"
                 :only-tiers="['gold', 'silver']"
                 :slot="0"
@@ -212,6 +218,8 @@
                 <p>{{ isOwner ? $t('store.noReviewsYet') : $t('store.noReviews') }}</p>
               </div>
             </div>
+
+            <related-products :key="product.id" :product-id="product.id" :store-id="product.store_id" :category-id="product.category_id ?? null" />
             </div><!-- .detail-body -->
           </div><!-- .details-container -->
         </div><!-- .detail-page-container -->
@@ -383,6 +391,7 @@
 </template>
 
 <script setup lang="ts">
+import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -400,9 +409,12 @@ import {
   imageOutline, cartOutline, bagHandleOutline, removeOutline, addOutline,
   checkmarkCircleOutline, closeCircleOutline, chatbubbleOutline, constructOutline,
   storefrontOutline, createOutline, closeOutline, removeCircleOutline, addCircleOutline,
-  chevronBackOutline, chevronForwardOutline, warningOutline
+  chevronBackOutline, chevronForwardOutline, warningOutline, shareOutline
 } from 'ionicons/icons'
+import { shareStoreProduct } from '@/utils/shareStoreLink'
 import AppHeader from '@/components/AppHeader.vue'
+import { pushOrBack } from '@/utils/pushOrBack'
+import RelatedProducts from '@/components/store/RelatedProducts.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { useStoreCart } from '@/composables/useStoreCart'
 import { useStoreChat } from '@/composables/useStoreChat'
@@ -489,6 +501,20 @@ const isOwner = computed(() => {
   if (!product.value || !currentUserId.value) return false
   return product.value.user_id === currentUserId.value
 })
+
+async function shareProductLink() {
+  const p = product.value
+  if (!p) return
+  const storeName = p.merchant_stores?.name
+  ActivityLogService.log('store_product_share', { product_id: p.id, name: p.name })
+  await shareStoreProduct({
+    id: p.id,
+    title: localized(p.name_zh, p.name) || p.name,
+    detail: `NT$${formatPrice(p.price)}${storeName ? ` · ${storeName}` : ''}`,
+    photoUrl: p.images?.[0] ?? null,
+    dialogTitle: t('search.details.share'),
+  })
+}
 
 function formatPrice(price: number) {
   return Number(price).toLocaleString()
@@ -688,7 +714,7 @@ function navigateToEdit() {
 function navigateToMerchant(id: string) {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
   ActivityLogService.log('store_visit_merchant', { store_id: id })
-  router.push(`/store/merchant/${id}`)
+  pushOrBack(router, `/store/merchant/${id}`)
 }
 
 async function handleChat() {
@@ -697,7 +723,7 @@ async function handleChat() {
   ActivityLogService.log('store_chat_open', { product_id: product.value.id, merchant_id: product.value.user_id })
   const convId = await getOrCreateConversation(product.value.user_id, product.value.id)
   if (convId) {
-    router.push(`/store/chat/${convId}`)
+    pushOrBack(router, `/store/chat/${convId}`)
   }
 }
 

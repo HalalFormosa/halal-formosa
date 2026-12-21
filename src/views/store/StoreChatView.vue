@@ -67,7 +67,15 @@
             <span>{{ formatDateSep(msg.created_at) }}</span>
           </div>
           
-          <div :class="['message-content-row', { 'mine': msg.sender_id === currentUserId }, { 'grouped': isGrouped(i) }]">
+          <!-- Order, meeting-place and status messages come from the server and show as cards. -->
+          <OrderChatCard
+            v-if="msg.kind && msg.kind !== 'text'"
+            :msg="msg"
+            :order="msg.order_id ? orders[msg.order_id] : null"
+            :is-seller="isSeller"
+            @changed="loadOrders"
+          />
+          <div v-else :class="['message-content-row', { 'mine': msg.sender_id === currentUserId }, { 'grouped': isGrouped(i) }]">
             <ion-avatar v-if="msg.sender_id !== currentUserId" class="msg-avatar" :style="{ opacity: isGrouped(i) ? 0 : 1 }">
               <img :src="otherUser?.avatar_url || '/favicon-32x32.png'" />
             </ion-avatar>
@@ -119,9 +127,12 @@ import {
 } from '@ionic/vue'
 import { sendOutline, chatbubblesOutline, constructOutline, ellipsisVertical } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
+import { pushOrBack } from '@/utils/pushOrBack'
+import { visibleHeader } from '@/utils/toastAnchor'
 import { supabase } from '@/plugins/supabaseClient'
 import { MERCHANT_STORE_PUBLIC_COLUMNS } from '@/utils/merchantStore'
 import { useStoreChat } from '@/composables/useStoreChat'
+import OrderChatCard from '@/components/store/OrderChatCard.vue'
 import { useI18n } from 'vue-i18n'
 import dayjs from 'dayjs'
 
@@ -142,6 +153,18 @@ const headerTitle = ref(t('store.chat.title'))
 const productContext = ref<any>(null)
 const conversationId = ref('')
 const otherUser = ref<any>(null)
+const isSeller = ref(false)
+// Live status of the orders this chat's cards point at.
+const orders = ref<Record<string, any>>({})
+
+async function loadOrders() {
+  const ids = [...new Set(messages.value.map(m => m.order_id).filter(Boolean))] as string[]
+  if (!ids.length) return
+  const { data } = await supabase.from('store_orders').select('id, status, delivery_method, payment_method, handed_over_at').in('id', ids)
+  const map: Record<string, any> = {}
+  for (const o of data || []) map[(o as any).id] = o
+  orders.value = map
+}
 
 function localized(zh: string | null | undefined, en: string | null | undefined): string {
   if (locale.value === 'zh') return zh || en || ''
@@ -169,6 +192,7 @@ async function init() {
     // Set header: show other party's name context
     // Set header: show other party's name context
     const isBuyer = session.user.id === conv.buyer_id
+    isSeller.value = !isBuyer
     headerTitle.value = isBuyer ? t('store.chat.title') : t('store.chat.customerChat')
     
     // Fetch other party info
@@ -205,6 +229,7 @@ async function init() {
   }
 
   await fetchMessages(conversationId.value)
+  await loadOrders()
   subscribeToMessages(conversationId.value)
   await markAsRead(conversationId.value)
   scrollToBottom()
@@ -256,13 +281,13 @@ function handleHeaderClick() {
   if (!otherUser.value) return
   // If it's a store (it has a name but maybe no display_name)
   if (otherUser.value.id && (otherUser.value.name || otherUser.value.logo_url)) {
-    router.push(`/store/merchant/${otherUser.value.id}`)
+    pushOrBack(router, `/store/merchant/${otherUser.value.id}`)
   }
 }
 
 function goToProductDetail() {
   if (productContext.value?.id) {
-    router.push(`/store/product/${productContext.value.id}`)
+    pushOrBack(router, `/store/product/${productContext.value.id}`)
   }
 }
 
@@ -282,7 +307,8 @@ async function handleSend() {
       message: result?.error || 'Failed to send message',
       duration: 3000,
       color: 'danger',
-      position: 'top'
+      position: 'top',
+      positionAnchor: visibleHeader()
     })
     await toast.present()
   }
@@ -297,6 +323,9 @@ function scrollToBottom() {
 // Auto-scroll when new messages arrive
 watch(() => messages.value.length, () => {
   nextTick(scrollToBottom)
+  // A new order or status card arrived: refresh the order statuses the cards show.
+  const last = messages.value[messages.value.length - 1]
+  if (last?.kind && last.kind !== 'text') loadOrders()
 })
 
 onMounted(init)
@@ -510,7 +539,7 @@ onUnmounted(unsubscribe)
 
 /* Input bar */
 .chat-footer {
-  --background: var(--ion-background-color);
+  background: var(--ion-background-color);
   border-top: 1px solid var(--ion-color-step-150, rgba(0, 0, 0, 0.08));
   padding-bottom: var(--ion-safe-area-bottom, 0);
 }
@@ -532,6 +561,13 @@ onUnmounted(unsubscribe)
   --border-radius: 24px;
   --placeholder-color: var(--ion-color-medium);
   --placeholder-opacity: 0.7;
+  /* Typed text was white on the light box (it took a dark-theme colour); pin it to the page text colour. */
+  --color: var(--ion-text-color, #111);
+  color: var(--ion-text-color, #111);
+  /* Hide Android's blue focus underline; the orange border already shows focus. */
+  --highlight-color-focused: transparent;
+  --highlight-color-valid: transparent;
+  --highlight-color-invalid: transparent;
   border-radius: 24px;
   border: 1px solid var(--ion-color-step-200, #e0e0e0);
   font-size: 0.95rem;
@@ -580,6 +616,7 @@ onUnmounted(unsubscribe)
 .ion-palette-dark .chat-input {
   --background: var(--ion-color-step-200, #2c2c2e);
   border-color: var(--ion-color-step-350, #48484a);
+  --color: #fff;
   color: #fff;
 }
 

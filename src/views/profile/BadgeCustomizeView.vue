@@ -34,7 +34,7 @@
             <div class="mock-popover-card" :style="getPopoverContentStyle()" :class="{ 'is-light-bg': isBackgroundLight(getCosmeticByCategory('nameplate')) }">
               <div class="popover-cosmetic-wrapper" :style="getPopoverGlowStyle()">
                 <ion-avatar style="width:72px;height:72px;margin:0;" :style="getPopoverFrameStyle()">
-                  <img :src="userAvatar || 'https://placehold.co/72px?text=U'" />
+                  <img :src="userAvatar || '/placeholders/person.svg'" />
                 </ion-avatar>
               </div>
 
@@ -110,7 +110,7 @@
               <div class="owned-item-preview" :style="getItemPreviewStyle(owned.cosmetic)">
                 <CosmeticBadge
                   :cosmetics="[{ category: owned.cosmetic!.category, css_value: owned.cosmetic!.css_value, tier: owned.cosmetic!.tier }]"
-                  :avatar-url="userAvatar || 'https://placehold.co/40x40'"
+                  :avatar-url="userAvatar || '/placeholders/person.svg'"
                   :show-avatar="['frame', 'glow', 'aura'].includes(owned.cosmetic!.category)"
                   :show-badge="['outline', 'background'].includes(owned.cosmetic!.category)"
                   :badge-text="owned.cosmetic!.name"

@@ -88,6 +88,7 @@
 </template>
 
 <script setup lang="ts">
+import { ECPAY_ENABLED } from '@/services/MarketplaceService'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -111,7 +112,7 @@ const orderId = ref('')
 const paymentStatus = ref<'checking' | 'paid' | 'failed'>('checking')
 const checking = ref(true)
 const retrying = ref(false)
-const purchasesDisabled = computed(() => import.meta.env.VITE_STORE_UNDER_CONSTRUCTION === 'true')
+const purchasesDisabled = computed(() => import.meta.env.VITE_STORE_UNDER_CONSTRUCTION === 'true' || !ECPAY_ENABLED)
 const orderAmount = ref('')
 const pollAttempts = ref(0)
 const maxPollAttempts = 20 // 40 seconds total

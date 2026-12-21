@@ -10,11 +10,15 @@
     </div>
 
     <div v-else class="app-main-wrapper">
+      <OfflineBanner />
       <SmartAppBanner />
       <div class="app-content-wrapper">
         <ion-router-outlet />
       </div>
     </div>
+
+    <SignInOverlay />
+    <MfaGateModal />
 
     <!-- 🎁 Global Subtle Reward Toast -->
     <Transition name="reward-toast" :duration="{ enter: 0, leave: 500 }">
@@ -148,9 +152,11 @@
 </template>
 
 <script setup lang="ts">
+import SignInOverlay from '@/components/SignInOverlay.vue';
+import MfaGateModal from '@/components/auth/MfaGateModal.vue';
 import { IonApp, IonRouterOutlet, IonAlert, IonButton, IonProgressBar, IonAvatar, IonSpinner, IonModal, IonContent, IonIcon, alertController } from '@ionic/vue';
 import { navigateOutline } from 'ionicons/icons';
-import { onMounted, ref, computed } from 'vue';
+import { onMounted, ref, computed, defineAsyncComponent } from 'vue';
 import { performBotChecks, isBotDetected } from '@/utils/botShield';
 import { initInteractionMonitor } from '@/utils/interactionShield';
 import { useNotifications } from '@/composables/useNotifications';
@@ -177,8 +183,11 @@ import { useAppUpdate } from '@/composables/useAppUpdate';
 import ForceUpdateModal from '@/components/ForceUpdateModal.vue';
 import { shouldShowUpdatePrompt, readUpdatePromptLastShown, markUpdatePromptShown } from '@/utils/updatePromptThrottle';
 import SmartAppBanner from '@/components/SmartAppBanner.vue';
+import OfflineBanner from '@/components/OfflineBanner.vue';
 import { useProximityPrompt } from '@/composables/useProximityPrompt';
-import FacilityReviewModal from '@/components/FacilityReviewModal.vue';
+// Async: only rendered once a proximity prompt exists, so it (and ion-textarea)
+// stays out of the startup bundle.
+const FacilityReviewModal = defineAsyncComponent(() => import('@/components/FacilityReviewModal.vue'));
 
 dayjs.extend(relativeTime);
 dayjs.extend(utc);
@@ -249,8 +258,9 @@ const toastStyle = computed(() => {
     transition: isSwiping.value ? 'none' : 'transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s ease',
   };
 });
-import { updateLastSeen, currentUser, hasReviewedApp, setHasReviewedApp, profileLoaded, isProfileComplete, profileSkipped } from '@/composables/userProfile';
+import { updateLastSeen, currentUser, guestUser, hasReviewedApp, setHasReviewedApp, profileLoaded, isProfileComplete, profileSkipped } from '@/composables/userProfile';
 import { supabase } from '@/plugins/supabaseClient';
+import { authSetupFor, isMemberUser, needsProfileSetup } from '@/utils/guestAwareness';
 import { usePoints } from '@/composables/usePoints';
 const { initTheme } = useTheme();
 const { t } = useI18n();
@@ -321,7 +331,7 @@ const openAppStore = async () => {
   let url = 'https://play.google.com/store/apps/details?id=com.rcreative.halalformosa'; // fallback default
   
   if (platform === 'ios') {
-    url = 'https://apps.apple.com/app/id123456789';
+    url = 'https://apps.apple.com/app/id6771660859';
   }
   
   try {
@@ -442,7 +452,8 @@ const router = useRouter();
 watch(
   [profileLoaded, isProfileComplete, profileSkipped, currentUser],
   ([loaded, complete, skipped, user]) => {
-    if (loaded && user && !complete && !skipped) {
+    // Members only: a guest (anonymous scan session) has no profile to complete
+    if (needsProfileSetup({ user, profileLoaded: loaded, profileComplete: complete, profileSkipped: skipped })) {
       const currentPath = router.currentRoute.value.path;
       const allowedWithoutCompletion = ['/profile/edit', '/logout'];
       if (!allowedWithoutCompletion.includes(currentPath)) {
@@ -476,7 +487,7 @@ onMounted(async () => {
 
   const { initNotifications, refreshAll: refreshNotifications } = useNotifications();
   const { fetchCurrentPoints } = usePoints();
-  if (currentUser.value?.id) {
+  if (isMemberUser(currentUser.value)) {
     initNotifications();
     // Populate currentPoints proactively — it otherwise stays null until the
     // user visits Profile, and an award earned before that (e.g. straight
@@ -495,7 +506,7 @@ onMounted(async () => {
   startProximityTracking();
 
   // ✅ Track Activity
-  if (currentUser.value?.id) await updateLastSeen();
+  if (isMemberUser(currentUser.value)) await updateLastSeen();
   
   // Update last seen when app becomes active again
   CapApp.addListener('appStateChange', ({ isActive }) => {
@@ -505,11 +516,11 @@ onMounted(async () => {
         lastResumeLoggedAt = Date.now();
         ActivityLogService.log('app_resume', { platform: Capacitor.getPlatform() });
       }
-      if (currentUser.value?.id) {
+      if (isMemberUser(currentUser.value)) {
         updateLastSeen();
       }
       startProximityTracking();
-      if (currentUser.value?.id) refreshNotifications();
+      if (isMemberUser(currentUser.value)) refreshNotifications();
     } else {
       // Foreground-only by design: the app holds no background location
       // permission, so Android suspends the watcher anyway. Stopping here also
@@ -521,18 +532,24 @@ onMounted(async () => {
 
   // Periodically update if the user is active (every 5 mins)
   setInterval(() => {
-    if (currentUser.value?.id) updateLastSeen();
+    if (isMemberUser(currentUser.value)) updateLastSeen();
   }, 1000 * 60 * 5);
 
   // 🔐 Listen for Auth events (Recovery, Invite, etc)
-  supabase.auth.onAuthStateChange((event: string) => {
+  // Tracked here (main.ts may already have updated currentUser/guestUser for this event) so a guest
+  // who links Google/email is recognised as a new member sign-in.
+  let previousAuthUser: { is_anonymous?: boolean } | null = currentUser.value ?? guestUser.value;
+  supabase.auth.onAuthStateChange((event: string, session) => {
+    const setup = authSetupFor(event, previousAuthUser, session?.user);
+    previousAuthUser = session?.user ?? null;
     if (event === 'PASSWORD_RECOVERY') {
       console.log('🔄 Password recovery event detected. Redirecting...');
       router.push('/update-password');
     }
-    if (event === 'SIGNED_IN') {
+    // Members only (a guest sign-in is skipped; a guest who upgrades counts as a member sign-in)
+    if (setup === 'member' && session?.user) {
       initNotifications();
-      if (currentUser.value?.id) fetchCurrentPoints(currentUser.value.id);
+      fetchCurrentPoints(session.user.id);
     }
   });
 });
