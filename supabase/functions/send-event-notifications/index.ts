@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { chunk, planNotifications, USERS_PER_REQUEST, userFilters, type NotificationRow } from './messages.ts'
+import { chunk, deliveryLogRows, planNotifications, USERS_PER_REQUEST, userFilters, type DeliveryLogRow, type NotificationRow } from './messages.ts'
 
 // Event pushes: day-before and 2-hour reminders, cancellations, and new events from followed communities.
 // pg_cron calls this every 15 minutes (see the event_notifications migrations). The database function
@@ -23,6 +23,14 @@ const CRON_SECRET = Deno.env.get('CRON_SECRET') ?? ''
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+
+// The log is a record, not part of sending: if writing it fails the pushes have still gone out.
+async function writeLog(supabase: ReturnType<typeof createClient>, rows: DeliveryLogRow[]) {
+  for (const part of chunk(rows, 500)) {
+    const { error } = await supabase.from('push_delivery_log').insert(part)
+    if (error) console.error('[events] could not write the delivery log:', error.message)
+  }
+}
 
 Deno.serve(async (req: Request) => {
   const secret = req.headers.get('x-cron-secret') ?? ''
@@ -49,11 +57,13 @@ Deno.serve(async (req: Request) => {
   if (!ONESIGNAL_API_KEY || !ONESIGNAL_APP_ID) {
     // The rows are already stamped; say so loudly instead of pretending they were sent.
     console.error('[events] OneSignal keys missing, dropped', rows.length, 'notifications')
+    await writeLog(supabase, pushes.flatMap((p) => deliveryLogRows(p, p.userIds, { status: 'skipped', error: 'OneSignal keys not set' })))
     return json({ skipped: true, reason: 'ONESIGNAL keys not set', dropped_rows: rows.length })
   }
 
   let sent = 0
   let failed = 0
+  const log: DeliveryLogRow[] = []
   for (const push of pushes) {
     for (const users of chunk(push.userIds, USERS_PER_REQUEST)) {
       try {
@@ -68,16 +78,23 @@ Deno.serve(async (req: Request) => {
             data: { link: push.link },
           }),
         })
-        if (res.ok) sent += users.length
-        else {
+        if (res.ok) {
+          sent += users.length
+          const body = await res.json().catch(() => ({}))
+          log.push(...deliveryLogRows(push, users, { status: 'sent', providerId: typeof body?.id === 'string' ? body.id : null }))
+        } else {
           failed += users.length
-          console.error(`[OneSignal] ${push.kind} push failed:`, await res.text())
+          const text = await res.text()
+          console.error(`[OneSignal] ${push.kind} push failed:`, text)
+          log.push(...deliveryLogRows(push, users, { status: 'failed', error: `HTTP ${res.status}: ${text}` }))
         }
       } catch (e) {
         failed += users.length
         console.error(`[OneSignal] ${push.kind} push exception:`, e)
+        log.push(...deliveryLogRows(push, users, { status: 'failed', error: String(e) }))
       }
     }
   }
+  await writeLog(supabase, log)
   return json({ sent, failed, rows: rows.length, pushes: pushes.length })
 })

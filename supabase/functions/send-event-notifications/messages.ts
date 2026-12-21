@@ -135,3 +135,31 @@ export function chunk<T>(list: T[], size: number): T[][] {
   for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size))
   return out
 }
+
+export interface DeliveryLogRow {
+  source: 'event'
+  kind: NotificationKind
+  event_id: string | null
+  user_id: string
+  status: 'sent' | 'failed' | 'skipped'
+  provider_id: string | null
+  error: string | null
+}
+
+/** One log row per person for a push request: who, what kind, which event, and whether OneSignal took it. */
+export function deliveryLogRows(
+  push: Pick<PlannedPush, 'kind' | 'link'>,
+  userIds: string[],
+  result: { status: DeliveryLogRow['status']; providerId?: string | null; error?: string | null },
+): DeliveryLogRow[] {
+  const eventId = /^myapp:\/\/event\/([0-9a-f-]{36})$/i.exec(push.link)?.[1] ?? null
+  return userIds.map((user_id) => ({
+    source: 'event' as const,
+    kind: push.kind,
+    event_id: eventId,
+    user_id,
+    status: result.status,
+    provider_id: result.providerId ?? null,
+    error: result.error ? result.error.slice(0, 300) : null,
+  }))
+}

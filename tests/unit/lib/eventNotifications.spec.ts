@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  chunk, formatTime, planNotifications, userFilters, USERS_PER_REQUEST, type NotificationRow,
+  chunk, deliveryLogRows, formatTime, planNotifications, userFilters, USERS_PER_REQUEST, type NotificationRow,
 } from '../../../supabase/functions/send-event-notifications/messages'
 
 const row = (kind: NotificationRow['kind'], eventId: string, userId: string, extra: Partial<NotificationRow> = {}): NotificationRow => ({
@@ -65,5 +65,22 @@ describe('userFilters and chunk', () => {
   it('stays under OneSignal\'s 200 filters per request', () => {
     expect(userFilters(Array.from({ length: USERS_PER_REQUEST }, (_, i) => String(i))).length).toBeLessThanOrEqual(200)
     expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]])
+  })
+})
+
+describe('deliveryLogRows', () => {
+  const id = '3f2b8c1e-9d4a-4e7b-8a21-5c6d7e8f9a0b'
+  it('writes one row per person with the event, kind and result', () => {
+    const rows = deliveryLogRows({ kind: 'day', link: `myapp://event/${id}` }, ['u1', 'u2'], { status: 'sent', providerId: 'os-1' })
+    expect(rows).toEqual([
+      { source: 'event', kind: 'day', event_id: id, user_id: 'u1', status: 'sent', provider_id: 'os-1', error: null },
+      { source: 'event', kind: 'day', event_id: id, user_id: 'u2', status: 'sent', provider_id: 'os-1', error: null },
+    ])
+  })
+  it('has no event id for the several-events digest link, and keeps errors short', () => {
+    const [r] = deliveryLogRows({ kind: 'new', link: 'myapp://events' }, ['u1'], { status: 'failed', error: 'x'.repeat(1000) })
+    expect(r.event_id).toBeNull()
+    expect(r.error).toHaveLength(300)
+    expect(r.status).toBe('failed')
   })
 })
