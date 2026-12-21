@@ -529,21 +529,21 @@
               <div class="reviews-filter-bar">
                 <ion-item lines="none" class="filter-item">
                   <ion-select v-model="reviewsFilter" interface="popover" :label="$t('common.filter') || 'Filter'" label-placement="fixed" class="carrot-select">
-                    <ion-select-option value="all">All Reviews</ion-select-option>
-                    <ion-select-option value="unreplied">Unreplied Only</ion-select-option>
+                    <ion-select-option value="all">{{ $t('business.reviews.filterAll') }}</ion-select-option>
+                    <ion-select-option value="unreplied">{{ $t('business.reviews.filterUnreplied') }}</ion-select-option>
                   </ion-select>
                 </ion-item>
                 <ion-item lines="none" class="filter-item">
                   <ion-select v-model="reviewsSort" interface="popover" :label="$t('common.sort') || 'Sort'" label-placement="fixed" class="carrot-select">
-                    <ion-select-option value="recent">Recent Reviews</ion-select-option>
-                    <ion-select-option value="unreplied_first">Not Replied First</ion-select-option>
+                    <ion-select-option value="recent">{{ $t('business.reviews.sortRecent') }}</ion-select-option>
+                    <ion-select-option value="unreplied_first">{{ $t('business.reviews.sortUnrepliedFirst') }}</ion-select-option>
                   </ion-select>
                 </ion-item>
               </div>
 
               <div v-if="processedReviews.length === 0" class="empty-inline">
                 <ion-icon :icon="chatbubbleOutline" color="medium" />
-                <p>No matching reviews found.</p>
+                <p>{{ $t('business.reviews.noMatch') }}</p>
               </div>
               <div v-else class="review-manager-list">
                 <div v-for="rev in processedReviews" :key="rev.id" class="review-manage-card">

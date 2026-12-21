@@ -3131,7 +3131,12 @@
       "yourResponse": "您的回覆",
       "replyPlaceholder": "寫下您對這位顧客的回覆…",
       "ownerReplyBadge": "店家回覆",
-      "ownerCannotReview": "店家不得評論自己的商家"
+      "ownerCannotReview": "店家不得評論自己的商家",
+      "filterAll": "所有評論",
+      "filterUnreplied": "僅顯示未回覆",
+      "sortRecent": "最新評論",
+      "sortUnrepliedFirst": "未回覆優先",
+      "noMatch": "找不到符合的評論。"
     },
     "locked": {
       "title": "已鎖定"

@@ -548,9 +548,18 @@
       "failed": "Failed"
     },
     "scanProgress": {
-      "s1": { "title": "Uploading photo", "sub": "Sending your cropped label for analysis" },
-      "s2": { "title": "Reading the label", "sub": "Scanning the image and extracting the text" },
-      "s3": { "title": "Understanding the text", "sub": "Cleaning and translating the ingredients" },
+      "s1": {
+        "title": "Uploading photo",
+        "sub": "Sending your cropped label for analysis"
+      },
+      "s2": {
+        "title": "Reading the label",
+        "sub": "Scanning the image and extracting the text"
+      },
+      "s3": {
+        "title": "Understanding the text",
+        "sub": "Cleaning and translating the ingredients"
+      },
       "s4": {
         "title": "Checking ingredients",
         "sub": "Comparing the text with known ingredients",
@@ -1087,7 +1096,14 @@
     "statusSignedUp": "Signed up"
   },
   "profile": {
-    "hub": { "orders": "Orders", "saved": "Saved", "myStuff": "My stuff", "manage": "Manage", "more": "More", "badges": "Badges" },
+    "hub": {
+      "orders": "Orders",
+      "saved": "Saved",
+      "myStuff": "My stuff",
+      "manage": "Manage",
+      "more": "More",
+      "badges": "Badges"
+    },
     "sections": {
       "account": "Account & Preferences",
       "activity": "Activity",
@@ -1129,7 +1145,10 @@
       "complimentaryNote": "This plan was assigned by our team — there's nothing to pay or cancel."
     },
     "noBio": "No bio added yet",
-    "previewPublic": {"title": "Preview my public page", "subtitle": "See your page the way others see it"},
+    "previewPublic": {
+      "title": "Preview my public page",
+      "subtitle": "See your page the way others see it"
+    },
     "level": "Level {level}",
     "levelShort": "Lv. {level}",
     "savedItems": "Saved Items",
@@ -1711,7 +1730,9 @@
     "goldPartner": "GOLD PARTNER",
     "producedProducts": "Produced Products",
     "productsBy": "Products by {name}",
-    "community": { "title": "Community" },
+    "community": {
+      "title": "Community"
+    },
     "ourStores": "Our Stores",
     "availableAt": "Available At"
   },
@@ -2189,7 +2210,12 @@
       "yourResponse": "Your Response",
       "replyPlaceholder": "Write your response to this customer...",
       "ownerReplyBadge": "Owner Response",
-      "ownerCannotReview": "Owners are not allowed to review their own business"
+      "ownerCannotReview": "Owners are not allowed to review their own business",
+      "filterAll": "All Reviews",
+      "filterUnreplied": "Unreplied Only",
+      "sortRecent": "Recent Reviews",
+      "sortUnrepliedFirst": "Not Replied First",
+      "noMatch": "No matching reviews found."
     },
     "locked": {
       "title": "Locked"
@@ -3190,7 +3216,13 @@
       "pageViews": "Page views",
       "linkClicks30": "Link taps, last 30 days",
       "anonymous": "Counts only. We never show who viewed or tapped.",
-      "link": { "instagram": "Instagram", "facebook": "Facebook", "line": "LINE", "website": "Website", "post": "Posts" }
+      "link": {
+        "instagram": "Instagram",
+        "facebook": "Facebook",
+        "line": "LINE",
+        "website": "Website",
+        "post": "Posts"
+      }
     },
     "terms": {
       "title": "Before you organize events",
@@ -3319,7 +3351,11 @@
       "cancelled": "Cancelled",
       "hidden": "Hidden"
     },
-    "plan": { "free": "Free plan", "plus": "Plus plan", "campus": "Campus plan" },
+    "plan": {
+      "free": "Free plan",
+      "plus": "Plus plan",
+      "campus": "Campus plan"
+    },
     "category": {
       "prayer": "Prayer and dhikr",
       "study": "Study circle",
@@ -3331,16 +3367,43 @@
       "charity": "Charity",
       "other": "Other"
     },
-    "audience": { "mixed": "Mixed", "brothers": "Brothers", "sisters": "Sisters", "family": "Family" },
+    "audience": {
+      "mixed": "Mixed",
+      "brothers": "Brothers",
+      "sisters": "Sisters",
+      "family": "Family"
+    },
     "audienceHelp": {
       "mixed": "Open to everyone, with separate seating.",
       "brothers": "Brothers only.",
       "sisters": "Sisters only. Needs a female contact in your community. The exact room is shown only to people who RSVP, and only your female contact sees names.",
       "family": "Open to families."
     },
-    "food": { "halal_certified": "Halal-certified food", "muslim_owned": "Muslim-owned food", "byo": "Bring your own food", "none": "No food" },
-    "language": { "en": "English", "zh": "Chinese", "id": "Bahasa Indonesia", "ms": "Bahasa Melayu", "ar": "Arabic", "ur": "Urdu", "bn": "Bengali", "th": "Thai", "vi": "Vietnamese", "tr": "Turkish" },
-    "prayer": { "fajr": "Fajr", "dhuhr": "Dhuhr", "asr": "Asr", "maghrib": "Maghrib", "isha": "Isha" },
+    "food": {
+      "halal_certified": "Halal-certified food",
+      "muslim_owned": "Muslim-owned food",
+      "byo": "Bring your own food",
+      "none": "No food"
+    },
+    "language": {
+      "en": "English",
+      "zh": "Chinese",
+      "id": "Bahasa Indonesia",
+      "ms": "Bahasa Melayu",
+      "ar": "Arabic",
+      "ur": "Urdu",
+      "bn": "Bengali",
+      "th": "Thai",
+      "vi": "Vietnamese",
+      "tr": "Turkish"
+    },
+    "prayer": {
+      "fajr": "Fajr",
+      "dhuhr": "Dhuhr",
+      "asr": "Asr",
+      "maghrib": "Maghrib",
+      "isha": "Isha"
+    },
     "flags": {
       "first_event": "First event from this community",
       "lucky_draw_text": "Wording mentions a lucky draw or raffle",
@@ -3960,7 +4023,10 @@
       },
       "onlyStatus": "Show only {status}"
     },
-    "store": { "website": "Visit website", "notFound": "Store not found." },
+    "store": {
+      "website": "Visit website",
+      "notFound": "Store not found."
+    },
     "contributor": {
       "noReviews": "This person has not written any reviews yet.",
       "viewProfile": "View profile",
