@@ -531,7 +531,7 @@ async function signUpWithApple() {
 
     const r = route.query.redirect;
     const safeRedirect = typeof r === 'string' ? r : '/';
-    holdSignInUntil(router.push(safeRedirect));
+    holdSignInUntil(router.replace(safeRedirect));
     release();
   } catch (err: any) {
     failSignIn();
@@ -558,7 +558,7 @@ function goToLogin(method?: 'email') {
   const query: Record<string, string> = {};
   if (typeof r === 'string') query.redirect = r;
   if (method) query.method = method;
-  router.push({ path: '/login', query });
+  router.replace({ path: '/login', query });
 }
 
 function goHome() {

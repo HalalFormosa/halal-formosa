@@ -709,6 +709,7 @@
 </template>
 
 <script setup lang="ts">
+import { pushOrBack } from '@/utils/pushOrBack'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import {
@@ -1296,7 +1297,7 @@ function openCertifiedProduct(p: any) {
     product_name: p.name
   })
 
-  router.push(`/item/${p.barcode}`)
+  pushOrBack(router, `/item/${p.barcode}`)
 }
 
 function openProducedProduct(p: any) {
@@ -1309,7 +1310,7 @@ function openProducedProduct(p: any) {
     product_name: p.name
   })
 
-  router.push(`/item/${p.barcode}`)
+  pushOrBack(router, `/item/${p.barcode}`)
 }
 
 function openCertifiedLocation(loc: any) {
@@ -1321,7 +1322,7 @@ function openCertifiedLocation(loc: any) {
     location_name: loc.name
   })
 
-  router.push(`/place/${loc.id}`)
+  pushOrBack(router, `/place/${loc.id}`)
 }
 
 function openNearbyLocation(loc: any) {
@@ -1333,7 +1334,7 @@ function openNearbyLocation(loc: any) {
     location_name: loc.name
   })
 
-  router.push(`/place/${loc.id}`)
+  pushOrBack(router, `/place/${loc.id}`)
 }
 
 function viewAllNearbyLocations() {

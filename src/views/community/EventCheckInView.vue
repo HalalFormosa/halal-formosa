@@ -11,7 +11,7 @@
         <div v-if="result" class="result" :class="result.ok ? 'good' : 'bad'" role="status" data-testid="checkin-result">
           <strong>{{ result.title }}</strong>
           <span v-if="result.detail">{{ result.detail }}</span>
-          <ion-button v-if="result.ok" fill="outline" color="carrot" mode="md" @click="router.replace(`/event/${eventId}`)">{{ $t('events.checkin.backToEvent') }}</ion-button>
+          <ion-button v-if="result.ok" fill="outline" color="carrot" mode="md" @click="pushOrBack(router, `/event/${eventId}`)">{{ $t('events.checkin.backToEvent') }}</ion-button>
         </div>
 
         <template v-if="!result?.ok">
@@ -42,6 +42,7 @@
 </template>
 
 <script setup lang="ts">
+import { pushOrBack } from '@/utils/pushOrBack'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'

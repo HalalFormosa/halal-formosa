@@ -13,7 +13,7 @@
         <p>{{ $t('events.claim.sentBody') }}</p>
         <div class="code" data-testid="claim-code">{{ code }}</div>
         <p class="hint">{{ $t('events.claim.codeHelp') }}</p>
-        <ion-button expand="block" color="carrot" mode="md" @click="router.replace(`/community/${slug}`)">{{ $t('events.claim.done') }}</ion-button>
+        <ion-button expand="block" color="carrot" mode="md" @click="pushOrBack(router, `/community/${slug}`)">{{ $t('events.claim.done') }}</ion-button>
       </div>
 
       <div v-else class="wrap">
@@ -42,6 +42,7 @@
 </template>
 
 <script setup lang="ts">
+import { pushOrBack } from '@/utils/pushOrBack'
 import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { IonPage, IonHeader, IonContent, IonButton, IonInput, IonTextarea, IonSpinner, onIonViewWillEnter } from '@ionic/vue'

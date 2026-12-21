@@ -20,8 +20,8 @@ vi.mock('@capacitor/core', () => ({
     registerPlugin: () => ({}),
 }))
 vi.mock('@capacitor/browser', () => ({ Browser: { open: vi.fn(async () => {}) } }))
-const push = vi.fn(async () => {})
-vi.mock('vue-router', () => ({ useRouter: () => ({ push }), useRoute: () => ({ query: {} }) }))
+const replace = vi.fn(async () => {})
+vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn(), replace }), useRoute: () => ({ query: {} }) }))
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key, locale: { value: 'en' } }) }))
 vi.mock('@/services/ActivityLogService', () => ({ ActivityLogService: { log: vi.fn() } }))
 vi.mock('@/composables/useRecaptcha', () => ({
@@ -88,7 +88,7 @@ describe('LoginView sign-in progress', () => {
 
         exchange.resolve({ error: null })
         await flushPromises()
-        expect(push).toHaveBeenCalledWith('/')
+        expect(replace).toHaveBeenCalledWith('/')
         expect(signingIn.value).toBe(false)
         expect(apple.attributes('disabled')).toBeUndefined()
     })

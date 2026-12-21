@@ -580,7 +580,7 @@ async function loginWithApple() {
 
     const r = route.query.redirect;
     const safeRedirect = typeof r === 'string' ? r : '/';
-    holdSignInUntil(router.push(safeRedirect));
+    holdSignInUntil(router.replace(safeRedirect));
     release();
   } catch (err: any) {
     failSignIn();
@@ -602,7 +602,7 @@ function goHome() {
 function goToSignUp() {
   // keep the return address so a new customer lands back where they started
   const r = route.query.redirect;
-  router.push(typeof r === 'string' ? { path: '/signup', query: { redirect: r } } : '/signup');
+  router.replace(typeof r === 'string' ? { path: '/signup', query: { redirect: r } } : '/signup');
 }
 </script>
 

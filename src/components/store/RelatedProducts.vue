@@ -3,7 +3,7 @@
     <section v-if="sameShop.length">
       <div class="related-head">
         <h3>{{ $t('store.fromSameShop') }}</h3>
-        <button type="button" class="see-all" @click="router.push('/store/merchant/' + storeId)">
+        <button type="button" class="see-all" @click="pushOrBack(router, '/store/merchant/' + storeId)">
           {{ $t('store.seeAll') }} <ion-icon :icon="chevronForwardOutline" />
         </button>
       </div>
@@ -40,6 +40,7 @@
 </template>
 
 <script setup lang="ts">
+import { pushOrBack } from '@/utils/pushOrBack'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { IonIcon } from '@ionic/vue'

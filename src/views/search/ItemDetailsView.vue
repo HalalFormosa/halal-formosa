@@ -601,6 +601,7 @@
 </template>
 
 <script setup lang="ts">
+import { pushOrBack } from '@/utils/pushOrBack'
 import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import {
   IonPage,
@@ -1086,7 +1087,7 @@ function goToPartner(id: string) {
     source: "product_detail"
   })
 
-  router.push(`/partner/${id}`)
+  pushOrBack(router, `/partner/${id}`)
 }
 
 async function handleProductUpdated() {

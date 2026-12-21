@@ -18,7 +18,7 @@
         </div>
 
         <div class="drop-card">
-          <div class="drop-store" v-if="drop.merchant_stores" @click="router.push('/store/merchant/' + drop.store_id)">
+          <div class="drop-store" v-if="drop.merchant_stores" @click="pushOrBack(router, '/store/merchant/' + drop.store_id)">
             <img v-if="drop.merchant_stores.logo_url" :src="drop.merchant_stores.logo_url" alt="" class="store-logo" />
             <ion-icon v-else :icon="storefrontOutline" class="store-logo-icon" />
             <span>{{ localized(drop.merchant_stores.name_zh, drop.merchant_stores.name) }}</span>
@@ -119,6 +119,7 @@
 </template>
 
 <script setup lang="ts">
+import { pushOrBack } from '@/utils/pushOrBack'
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {

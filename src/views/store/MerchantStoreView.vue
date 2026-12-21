@@ -55,7 +55,7 @@
         <div v-if="storeDrops.length" class="store-drops">
           <h3 class="drops-title">{{ $t('marketplace.drop.storeSection') }}</h3>
           <div class="drops-scroll">
-            <button v-for="d in storeDrops" :key="d.id" type="button" class="drop-chip" @click="router.push('/store/drop/' + d.id)">
+            <button v-for="d in storeDrops" :key="d.id" type="button" class="drop-chip" @click="pushOrBack(router, '/store/drop/' + d.id)">
               <img v-if="d.cover_images?.[0]" :src="d.cover_images[0]" alt="" />
               <span class="drop-chip-text">
                 <strong>{{ (locale === 'zh' ? d.title_zh || d.title : d.title) }}</strong>

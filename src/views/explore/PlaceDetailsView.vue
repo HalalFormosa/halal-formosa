@@ -955,6 +955,7 @@
 </template>
 
 <script setup lang="ts">
+import { pushOrBack } from '@/utils/pushOrBack'
 import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import {
   IonPage,
@@ -1941,7 +1942,7 @@ function goToPartner(id: string) {
     source: "location_detail"
   })
 
-  router.push(`/partner/${id}`)
+  pushOrBack(router, `/partner/${id}`)
 }
 
 

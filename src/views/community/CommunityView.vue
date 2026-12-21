@@ -50,7 +50,7 @@
           <span v-for="l in community.languages" :key="l" class="chip">{{ $t(`events.language.${l}`, l) }}</span>
         </div>
 
-        <button v-if="community.partner" type="button" class="partner" data-testid="community-partner" @click="router.push(`/partner/${community.partner.id}`)">
+        <button v-if="community.partner" type="button" class="partner" data-testid="community-partner" @click="pushOrBack(router, `/partner/${community.partner.id}`)">
           <img v-if="community.partner.logo_url" :src="community.partner.logo_url" class="partner-logo" alt="" />
           <span class="partner-text"><small>{{ $t('events.community.officialPartner') }}</small><b>{{ community.partner.name }}</b></span>
           <ion-icon :icon="chevronForward" class="partner-chev" aria-hidden="true" />
@@ -108,6 +108,7 @@
 </template>
 
 <script setup lang="ts">
+import { pushOrBack } from '@/utils/pushOrBack'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'

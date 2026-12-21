@@ -1,5 +1,5 @@
 <template>
-  <button type="button" class="item" :class="{ tile }" :data-testid="`home-community-${community.slug}`" @click="router.push(`/community/${community.slug}`)">
+  <button type="button" class="item" :class="{ tile }" :data-testid="`home-community-${community.slug}`" @click="pushOrBack(router, `/community/${community.slug}`)">
     <img v-if="community.logo_url" :src="community.logo_url" class="logo" alt="" loading="lazy" />
     <span v-else class="logo initial" aria-hidden="true">{{ community.name.slice(0, 1).toUpperCase() }}</span>
     <span class="text">
@@ -11,6 +11,7 @@
 </template>
 
 <script setup lang="ts">
+import { pushOrBack } from '@/utils/pushOrBack'
 import { useRouter } from 'vue-router'
 import type { PublicCommunity } from '@/types/Events'
 
