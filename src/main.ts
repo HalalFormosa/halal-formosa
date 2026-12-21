@@ -16,7 +16,7 @@ import { isDeviceOnline, onConnectivityRestored } from '@/utils/connectivity'
 import { completeAuthCallback } from '@/services/authCallback'
 import { holdSignInUntil } from '@/composables/useSignInProgress'
 import { initLevelPlay } from '@/lib/levelplay'
-import { i18n, initialLocaleReady } from '@/i18n'
+import { i18n, initialLocaleReady, savedLocale } from '@/i18n'
 import '@ionic/vue/css/core.css'
 import '@ionic/vue/css/normalize.css'
 import '@ionic/vue/css/structure.css'
@@ -99,7 +99,7 @@ if (Capacitor.isNativePlatform()) {
 }
 
 // Set initial RTL direction
-const initialLang = localStorage.getItem('lang') || 'en'
+const initialLang = savedLocale()
 document.documentElement.dir = ['ar', 'ur'].includes(initialLang) ? 'rtl' : 'ltr'
 
 /* Create app */

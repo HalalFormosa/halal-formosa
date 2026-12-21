@@ -1,5 +1,6 @@
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
+import { detectPhoneLocale } from '@/utils/detectLocale'
 
 // Only English (the fallback) is in the startup bundle. Every other language is
 // its own chunk, loaded with a dynamic import when it is needed: the saved one
@@ -41,7 +42,7 @@ let latestRequest = 0
  * English, then sets the locale, remembers it and sets the text direction.
  * If several switches overlap, the last one asked for wins.
  */
-export async function setAppLocale(code: string): Promise<void> {
+export async function setAppLocale(code: string, persist = true): Promise<void> {
     const request = ++latestRequest
     try {
         await loadLocaleMessages(code)
@@ -51,24 +52,29 @@ export async function setAppLocale(code: string): Promise<void> {
     }
     if (request !== latestRequest) return
     i18n.global.locale.value = code
-    try {
-        localStorage.setItem('lang', code)
-    } catch {
-        // storage unavailable: the choice lasts until the app closes
+    if (persist) {
+        try {
+            localStorage.setItem('lang', code)
+        } catch {
+            // storage unavailable: the choice lasts until the app closes
+        }
     }
     document.documentElement.dir = RTL_LOCALES.includes(code) ? 'rtl' : 'ltr'
 }
 
-function savedLocale(): string {
+/** The user's saved language, else the phone's language (not saved, so it keeps following the phone), else English. */
+export function savedLocale(): string {
     try {
-        return localStorage.getItem('lang') || 'en'
+        const saved = localStorage.getItem('lang')
+        if (saved) return saved
     } catch {
-        return 'en'
+        // storage unavailable: fall through to the phone language
     }
+    return detectPhoneLocale(typeof navigator !== 'undefined' ? navigator.languages ?? [navigator.language] : [])
 }
 
 // Start loading the saved language as soon as this module runs (during the main
 // chunk's evaluation); main.ts waits for it before mounting the app.
 export const initialLocaleReady: Promise<void> = savedLocale() === 'en'
     ? Promise.resolve()
-    : setAppLocale(savedLocale())
+    : setAppLocale(savedLocale(), false)
