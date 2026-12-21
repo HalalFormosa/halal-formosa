@@ -3591,6 +3591,8 @@
       "insightsRule": "僅提供總數。人數少於 5 的群組不會顯示。"
     },
     "member": {
+      "addEvent": "新增活動",
+      "addEventFor": "為哪個社群新增活動？",
       "homeTitle": "本週活動",
       "communitiesTitle": "社群",
       "communitiesIntro": "Halal Formosa 上的清真寺、學生社團與組織。點選即可查看他們的活動。",

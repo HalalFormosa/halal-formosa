@@ -3547,6 +3547,8 @@
       "insightsRule": "Hanya total. Kelompok yang kurang dari 5 orang disembunyikan."
     },
     "member": {
+      "addEvent": "Tambah acara",
+      "addEventFor": "Tambah acara untuk komunitas mana?",
       "homeTitle": "Acara minggu ini",
       "communitiesTitle": "Komunitas",
       "communitiesIntro": "Masjid, kelompok mahasiswa, dan organisasi di Halal Formosa. Ketuk untuk melihat acaranya.",

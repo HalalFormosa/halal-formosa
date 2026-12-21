@@ -151,6 +151,7 @@
         <!-- Discover | Browse switch, between the search button and the filter button. Discover (the social-style
              feed) is the default; typing a query or picking a filter flips to Browse, the classic results grid. -->
         <div v-if="!searchExpanded" class="search-mode-switch" role="tablist" :aria-label="$t('discover.mode.label')">
+          <span class="mode-pill" :class="{ right: searchMode === 'browse' }" aria-hidden="true"></span>
           <button role="tab" type="button" :aria-selected="searchMode === 'discover'" :class="{ active: searchMode === 'discover' }" @click="setSearchMode('discover', 'tap')">
             {{ $t('discover.mode.discover') }}
           </button>
@@ -165,7 +166,7 @@
               v-if="searchMode === 'browse'"
               fill="clear"
               @click="toggleViewMode"
-              class="classic-action-btn"
+              class="classic-action-btn swap-pop"
           >
             <ion-icon :icon="viewMode === 'grid' ? listOutline : gridOutline" />
           </ion-button>
@@ -174,6 +175,7 @@
           <ion-button
               v-if="searchMode === 'discover' && isAuthenticated"
               fill="clear"
+              ref="topAddEl"
               class="classic-action-btn add-top-btn"
               :aria-label="$t('common.add') || 'Add'"
               @click="goToAddProduct"
@@ -191,11 +193,14 @@
         </div>
       </div>
 
-      <div :class="{ 'discover-shell': searchMode === 'discover' }">
+      <div class="mode-stage" :class="{ 'discover-shell': searchMode === 'discover' }">
+        <Transition name="mode-left">
         <div v-if="searchMode === 'discover'" class="discover-wrap">
           <discover-feed ref="discoverFeedRef" immersive :is-donor="isDonor" :stores="stores" :filters="discoverFilters" @store="filterToStore" @status="filterToStatus" @at-top="discoverAtTop = $event" />
         </div>
+        </Transition>
 
+        <Transition name="mode-right">
         <div v-show="searchMode === 'browse'" class="ion-padding search-results-wrap">
 
           <!-- Skeleton loader -->
@@ -597,6 +602,7 @@
             </div>
           </template>
         </div>
+        </Transition>
       </div>
 
       <!-- When there are results but we’ve loaded them all -->
@@ -622,7 +628,7 @@
            Built as our own fixed column rather than nested <ion-fab>s, since
            ion-fab only auto-positions a single direct button per anchor. -->
       <div class="stacked-fabs" :class="{ 'on-discover': searchMode !== 'browse' }" slot="fixed">
-        <ion-fab-button v-if="isAuthenticated && searchMode === 'browse'" color="carrot" @click="goToAddProduct">
+        <ion-fab-button v-if="isAuthenticated && searchMode === 'browse'" ref="fabAddEl" color="carrot" @click="goToAddProduct">
           <ion-icon :icon="addOutline"/>
         </ion-fab-button>
         <ion-fab-button v-show="searchMode === 'browse'" color="carrot" @click="goToBarcodeScan" data-tour="search-barcode">
@@ -1071,6 +1077,30 @@ const discoverFilters = computed<DiscoverFilters>(() => ({
   sort: sortBy.value,
 }))
 const { searchMode, setSearchMode } = useSearchMode(hasSearchQuery, searchQuery)
+// The Add (+) flies between its two homes: the top right in Discover, the round button above Scan in Browse.
+const topAddEl = ref<any>(null)
+const fabAddEl = ref<any>(null)
+let flyFrom: DOMRect | null = null
+watch(searchMode, (_now, before) => {
+  const src = before === 'browse' ? fabAddEl.value : topAddEl.value
+  flyFrom = src?.$el?.getBoundingClientRect?.() ?? null
+}, { flush: 'pre' })
+watch(searchMode, (now) => requestAnimationFrame(() => { // a frame later: the new button has its size by then
+  const from = flyFrom
+  flyFrom = null
+  const el: HTMLElement | undefined = (now === 'browse' ? fabAddEl.value : topAddEl.value)?.$el
+  if (!from || !el || typeof el.animate !== 'function') return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  const to = el.getBoundingClientRect()
+  if (to.width < 10) return
+  const dx = from.left + from.width / 2 - (to.left + to.width / 2)
+  const dy = from.top + from.height / 2 - (to.top + to.height / 2)
+  const k = from.width / (to.width || 1)
+  el.animate(
+    [{ translate: `${dx}px ${dy}px`, scale: String(k) }, { translate: '0px 0px', scale: '1' }],
+    { duration: 420, easing: 'cubic-bezier(0.34, 1.2, 0.64, 1)' },
+  )
+}), { flush: 'post' })
 watch(searchMode, () => { discoverAtTop.value = true }) // a feed that is shown again starts at the top
 
 // Discover is a full-attention feed: while it is on screen the bottom bar docks flat to the screen edge (MainView styles body.discover-immersive).
@@ -2226,6 +2256,16 @@ ion-searchbar.rounded {
   flex-shrink: 0;
 }
 .add-top-btn { flex-shrink: 0; }
+/* Discover and Browse dress the same buttons differently (bare white icons, or round frosted buttons): the change eases instead of snapping.
+   --mode-bg and --mode-radius are registered so the browser can animate them (ion-button's own --background can not be). */
+@property --mode-bg { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --mode-radius { syntax: '<length-percentage>'; inherits: true; initial-value: 12px; }
+.classic-action-btn { transition: --mode-bg 0.28s ease, --mode-radius 0.28s ease, width 0.28s ease, height 0.28s ease, min-width 0.28s ease, max-width 0.28s ease, min-height 0.28s ease, max-height 0.28s ease, border-color 0.28s ease, border-width 0.28s ease, box-shadow 0.28s ease; }
+.classic-action-btn ion-icon { transition: font-size 0.28s ease, width 0.28s ease, height 0.28s ease, min-width 0.28s ease, color 0.28s ease, filter 0.28s ease; }
+/* Add (Discover) and the grid/list toggle (Browse) trade places: the one that arrives pops in. */
+@keyframes swap-pop { from { opacity: 0; scale: 0.6; } to { opacity: 1; scale: 1; } }
+.swap-pop { animation: swap-pop 0.28s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+@media (prefers-reduced-motion: reduce) { .classic-action-btn, .classic-action-btn ion-icon { transition: none; } .swap-pop { animation: none; } }
 
 .searchbar-wrap {
   position: relative;
@@ -2294,8 +2334,10 @@ ion-searchbar.rounded {
      transparent via its own .button-clear class at higher specificity
      than a plain class selector here. Frosted-glass tint (not the
      opaque --card-bg) to match the see-through searchbar next to it. */
-  --background: rgba(255, 255, 255, 0.65) !important;
-  --border-radius: var(--radius-md);
+  --mode-bg: rgba(255, 255, 255, 0.65);
+  --mode-radius: var(--radius-md);
+  --background: var(--mode-bg) !important;
+  --border-radius: var(--mode-radius);
   --background-hover: rgba(var(--ion-color-carrot-rgb), 0.1);
   --background-activated: rgba(var(--ion-color-carrot-rgb), 0.14);
   --transition: background-color 0.2s ease;
@@ -2315,7 +2357,7 @@ ion-searchbar.rounded {
 }
 
 .ion-palette-dark .classic-action-btn {
-  --background: rgba(20, 20, 22, 0.65) !important;
+  --mode-bg: rgba(20, 20, 22, 0.65);
 }
 
 .right-actions-group {
@@ -2838,9 +2880,26 @@ ion-header {
 .discover-wrap { padding-top: 66px; }
 .search-mode-switch { flex: 1; min-width: 0; display: flex; height: 44px; padding: 4px; box-sizing: border-box; border-radius: 22px; background: var(--ion-card-background, #fff); border: 1px solid rgba(0, 0, 0, 0.07); }
 .search-mode-switch button { flex: 1; min-width: 0; border: 0; border-radius: 18px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.search-mode-switch button.active { background: var(--ion-color-carrot); color: #000; font-weight: 700; }
+.search-mode-switch { position: relative; }
+.search-mode-switch button { position: relative; z-index: 1; }
+.search-mode-switch button.active { background: transparent; color: #000; font-weight: 700; }
+/* The orange highlight is its own element, so it glides between the two halves instead of jumping. */
+.mode-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 18px; background: var(--ion-color-carrot); transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease; will-change: transform; }
+.mode-pill.right { transform: translateX(100%); }
+.browse-page .header-main-actions .mode-pill { top: 0; bottom: 0; left: 0; width: 50%; border-radius: 999px; }
+/* Discover shows underlined labels, not a pill: the pill waits there, invisible, and fades in sliding across when Browse opens. */
+.discover-page .mode-pill { opacity: 0; }
+/* Discover and Browse slide a little sideways while they cross-fade; the leaving one sits on top so nothing jumps. */
+.mode-stage { position: relative; }
+.mode-left-enter-active, .mode-left-leave-active, .mode-right-enter-active, .mode-right-leave-active { transition: opacity 0.26s ease, transform 0.26s cubic-bezier(0.4, 0, 0.2, 1); }
+.mode-left-leave-active, .mode-right-leave-active { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
+.mode-left-enter-from, .mode-left-leave-to { opacity: 0; transform: translateX(-24px); }
+.mode-right-enter-from, .mode-right-leave-to { opacity: 0; transform: translateX(24px); }
+@media (prefers-reduced-motion: reduce) {
+  .mode-pill, .mode-left-enter-active, .mode-left-leave-active, .mode-right-enter-active, .mode-right-leave-active { transition: none; }
+}
 /* Browse matches the Store header: round buttons and a pill of the same height. */
-.browse-page .header-main-actions .classic-action-btn { height: 46px !important; min-height: 46px !important; max-height: 46px !important; width: 46px !important; min-width: 46px !important; max-width: 46px !important; --border-radius: 50% !important; --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); --padding-start: 0 !important; --padding-end: 0 !important; border-radius: 50%; }
+.browse-page .header-main-actions .classic-action-btn { height: 46px !important; min-height: 46px !important; max-height: 46px !important; width: 46px !important; min-width: 46px !important; max-width: 46px !important; --mode-radius: 50%; --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); --padding-start: 0 !important; --padding-end: 0 !important; border-radius: 50%; }
 .browse-page .header-main-actions .classic-action-btn ion-icon { font-size: 22px; color: var(--ion-color-dark); }
 .browse-page .header-main-actions .search-mode-switch { height: 46px; padding: 0; border: 0; border-radius: 999px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
 /* Same see-through background and blur as the round buttons beside it. */
@@ -2871,7 +2930,7 @@ ion-header {
 .discover-page .search-mode-switch { flex: 1; min-width: 0; margin: 0; height: 44px; padding: 4px; background: transparent; border: 0; border-radius: 0; }
 .discover-page .search-mode-switch button { flex: 1; padding: 0; border-radius: 0; background: transparent; color: rgba(255, 255, 255, 0.68); font-size: 17px; font-weight: 700; text-decoration: underline transparent 2px; text-underline-offset: 9px; }
 .discover-page .search-mode-switch button.active { background: transparent; color: #fff; text-decoration-color: #fff; }
-.discover-page .header-main-actions .classic-action-btn { --background: transparent !important; --background-hover: transparent; --background-activated: transparent; --color: #fff; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.discover-page .header-main-actions .classic-action-btn { --mode-bg: transparent; --background-hover: transparent; --background-activated: transparent; --color: #fff; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .discover-page .header-main-actions .classic-action-btn ion-icon { color: #fff; font-size: 30px; width: 30px; height: 30px; min-width: 30px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.7)); }
 </style>
 

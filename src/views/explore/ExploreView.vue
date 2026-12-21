@@ -80,6 +80,7 @@
           </div>
 
           <div v-if="!navActive && (navSearchCollapsed || !isSmallScreen)" class="explore-switch" role="tablist" :aria-label="$t('events.member.viewLabel')">
+            <span class="mode-pill" :class="{ right: eventsMode }" aria-hidden="true"></span>
             <button type="button" role="tab" data-testid="switch-places" :aria-selected="!eventsMode" :class="{ active: !eventsMode }" @click="setEventsMode(false)">{{ $t('events.member.placesTab') }}</button>
             <button type="button" role="tab" data-testid="switch-events" :aria-selected="eventsMode" :class="{ active: eventsMode }" @click="setEventsMode(true)">{{ $t('events.member.chip') }}</button>
           </div>
@@ -154,14 +155,14 @@
           </Teleport>
         </div>
 
-        <div v-if="eventsMode" class="event-ranges">
+        <div v-if="eventsMode" class="event-ranges mode-enter">
           <button v-for="r in eventRanges" :key="r.id" type="button" :data-testid="'range-' + r.id" :aria-pressed="eventRange === r.id" :class="{ active: eventRange === r.id }" @click="eventRange = r.id">{{ $t(r.label) }}</button>
         </div>
 
         <!-- Quick Filters Bar (Mobile Only) -->
         <div
           v-if="isSmallScreen && !eventsMode && !loadingCategories && visibleCategories.length > 0"
-          class="quick-filters-bar"
+          class="quick-filters-bar mode-enter"
           :class="{ 'nav-collapsed': navActive }"
           :style="{ transformOrigin: quickBarOrigin }"
         >
@@ -205,7 +206,7 @@
         <!-- Desktop Filters (Inline) -->
         <template v-if="!isSmallScreen && !eventsMode">
           <!-- Category bar row -->
-          <div class="category-bar-row">
+          <div class="category-bar-row mode-enter">
             <div v-show="!loadingCategories" class="category-bar scrollable" ref="desktopCategoryBar">
               
               <ion-chip
@@ -684,6 +685,10 @@
       <ion-button v-if="isLoggedIn && !eventsMode" class="floating-action-btn add-place-btn" color="carrot" @click="goToAddPlace">
         <ion-icon :icon="addOutline" />
       </ion-button>
+      <!-- Events: managers of a verified community add an event from here -->
+      <ion-button v-if="eventsMode && viewMode === 'map' && eventCommunities.length" class="floating-action-btn add-place-btn" color="carrot" data-testid="explore-add-event" :aria-label="$t('events.member.addEvent')" @click="addEvent">
+        <ion-icon :icon="addOutline" />
+      </ion-button>
       
       <!-- Navigation mode: pick the map icon -->
       <transition name="nav-avatar-pop">
@@ -719,6 +724,16 @@
       </transition>
 
       <ion-button
+        v-if="viewMode === 'map' && eventsMode"
+        class="floating-action-btn locate-me-btn"
+        data-testid="explore-events-locate"
+        color="carrot"
+        :aria-label="$t('explore.userLocationTitle')"
+        @click="locateInEvents"
+      >
+        <ion-icon :icon="navigateCircleOutline" />
+      </ion-button>
+      <ion-button
         v-if="viewMode === 'map' && !eventsMode"
         class="floating-action-btn locate-me-btn"
         data-tour="explore-locate"
@@ -739,8 +754,10 @@
     </transition>
 
     <!-- Events mode: day-grouped list over the map (pins are drawn by useExploreEvents) -->
+    <Transition name="events-sheet">
     <ExploreEventsSheet
       v-if="eventsMode && !navActive"
+      :key="viewMode"
       :events="exploreEvents"
       :loading="eventsLoading"
       :failed="eventsFailed"
@@ -749,6 +766,7 @@
       :style="viewMode === 'list' ? { paddingTop: listPaddingTop } : undefined"
       @all="resetEvents"
     />
+    </Transition>
     <EventFiltersModal
       :is-open="eventFiltersOpen" :filters="eventFilters" :count="exploreEvents.length" :categories="eventCategories"
       @change="eventFilters = $event" @reset="eventFilters = noEventFilters()" @dismiss="eventFiltersOpen = false"
@@ -1143,6 +1161,8 @@
 import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import { vReveal } from '@/directives/reveal';
 import { animateClusterChanges } from '@/utils/clusterBurst';
+import { popIn } from '@/utils/popIn';
+import { EventsService } from '@/services/EventsService';
 
 import {
   IonPage, IonContent, IonToolbar, IonSearchbar, IonIcon, IonFab, IonFabButton,
@@ -1150,7 +1170,7 @@ import {
   IonHeader, IonLabel, IonChip, IonSkeletonText, IonCard, IonThumbnail, IonFabList,
   IonSpinner, IonCardContent,
   onIonViewWillEnter, onIonViewDidEnter, onIonViewWillLeave, IonButton,
-  toastController
+  toastController, actionSheetController
 } from '@ionic/vue'
 import type { InfiniteScrollCustomEvent } from '@ionic/vue'
 import { useI18n } from 'vue-i18n'
@@ -1610,6 +1630,9 @@ function setEventsMode(on: boolean) {
 }
 // Events view shows event pins only: take the place pins off, and put them back afterwards.
 watch(eventsMode, () => {
+  // A short flag so the place pins pop in when they come back (see .map-swap in the styles)
+  document.body.classList.add('map-swap')
+  setTimeout(() => document.body.classList.remove('map-swap'), 1200)
   navSearchOpen.value = false // each view has its own search text
   initMarkers()
 })
@@ -2690,6 +2713,9 @@ const carrotRippleClusterRenderer: Renderer = {
     div.style.boxShadow = "0 3px 6px rgba(0,0,0,0.2)"
     div.style.transition = "transform 0.3s ease"
     div.textContent = String(count)
+
+    // After a Places / Events switch the number bubbles pop in too
+    if (document.body.classList.contains('map-swap')) popIn(div)
 
     return new google.maps.marker.AdvancedMarkerElement({
       position,
@@ -4601,6 +4627,49 @@ const observer = new MutationObserver(applyInfoWindowDarkClass)
 observer.observe(document.documentElement, {attributes: true, attributeFilter: ['class']})
 
 /* ---------------- Navigation ---------------- */
+/** Events view: a plain pan to the person (no following, no navigation mode: those belong to Places). */
+let locateWhenFound = false
+const panToMe = () => {
+  if (!userLocation.value || !mapInstance) return
+  mapInstance.panTo(userLocation.value)
+  if ((mapInstance.getZoom() ?? 14) < 14) mapInstance.setZoom(14)
+}
+const locateInEvents = () => {
+  if (userLocation.value) { panToMe(); return }
+  // No position yet (the first fix is still coming, or permission was not asked): ask again, then pan when it arrives
+  locateWhenFound = true
+  void startWatching()
+}
+watch(userLocation, (loc) => { if (loc && locateWhenFound) { locateWhenFound = false; panToMe() } })
+
+/** Verified communities the person manages; filled when they first open Events. */
+const eventCommunities = ref<{ slug: string; name: string }[]>([])
+let eventCommunitiesLoaded = false
+const loadEventCommunities = async () => {
+  if (eventCommunitiesLoaded || !isLoggedIn.value) return
+  eventCommunitiesLoaded = true
+  try {
+    eventCommunities.value = (await EventsService.myCommunities()).filter(c => c.status === 'verified').map(c => ({ slug: c.slug, name: c.name }))
+  } catch (e) {
+    eventCommunitiesLoaded = false
+    console.warn('[events] my communities', e)
+  }
+}
+watch(eventsMode, (on) => { if (on) void loadEventCommunities() })
+
+const addEvent = async () => {
+  const list = eventCommunities.value
+  if (list.length === 1) { router.push(`/community/${list[0].slug}/events/new`); return }
+  const sheet = await actionSheetController.create({
+    header: t('events.member.addEventFor'),
+    buttons: [
+      ...list.map(c => ({ text: c.name, handler: () => { router.push(`/community/${c.slug}/events/new`) } })),
+      { text: t('common.cancel'), role: 'cancel' },
+    ],
+  })
+  await sheet.present()
+}
+
 const goToAddPlace = async () => {
   router.push('/explore/add')
 }
@@ -5304,7 +5373,23 @@ button.gm-ui-hover-effect > span {
 
 .explore-switch { display: flex; flex: 1; min-width: 0; height: 46px; padding: 4px; border-radius: 999px; background: var(--ion-background-color, #fff); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); pointer-events: auto; }
 .explore-switch button { flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 0 10px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
-.explore-switch button.active { background: var(--ion-color-carrot); color: #000; }
+.explore-switch { position: relative; }
+.explore-switch button { position: relative; z-index: 1; }
+.explore-switch button.active { background: transparent; color: #000; }
+/* The orange highlight glides between Places and Events instead of jumping. */
+.mode-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--ion-color-carrot); transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); will-change: transform; }
+.mode-pill.right { transform: translateX(100%); }
+/* The filter rows (categories for Places, Today / This week for Events) ease in when the switch changes. */
+@keyframes mode-enter-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.mode-enter { animation: mode-enter-in 0.28s cubic-bezier(0.4, 0, 0.2, 1) both; }
+/* Place pins pop in when they return after Events. */
+@keyframes pin-swap-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+body.map-swap .pin-wrapper { animation: pin-swap-in 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.search-row-container .explore-switch .mode-pill { top: 0; bottom: 0; left: 0; width: 50%; }
+/* The events list rises in (and sinks out) as the switch changes. */
+.events-sheet-enter-active, .events-sheet-leave-active { transition: opacity 0.26s ease, transform 0.26s cubic-bezier(0.4, 0, 0.2, 1); }
+.events-sheet-enter-from, .events-sheet-leave-to { opacity: 0; transform: translateY(24px); }
+@media (prefers-reduced-motion: reduce) { .mode-enter, body.map-swap .pin-wrapper { animation: none; } .mode-pill, .events-sheet-enter-active, .events-sheet-leave-active { transition: none; } }
 /* Same size, place and look as the Places quick filters (.quick-filter-chip) */
 .event-ranges { display: flex; gap: 8px; padding: 10px 16px 12px; pointer-events: auto; }
 .event-ranges button {

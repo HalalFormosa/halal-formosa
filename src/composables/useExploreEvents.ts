@@ -1,4 +1,5 @@
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { popIn } from '@/utils/popIn'
 import { useRouter } from 'vue-router'
 import { EventsService } from '@/services/EventsService'
 import { EVENT_CATEGORY_ICONS } from '@/utils/eventCategories'
@@ -239,8 +240,10 @@ export function useExploreEvents(
     for (const e of shown.value) {
       if (e.lat == null || e.lng == null || taken.has(`${e.lat},${e.lng}`)) continue
       taken.add(`${e.lat},${e.lng}`)
+      const pin = pinElement(e)
+      popIn(pin)
       const m = new lib.AdvancedMarkerElement({
-        position: { lat: e.lat, lng: e.lng }, map, content: pinElement(e), title: e.title,
+        position: { lat: e.lat, lng: e.lng }, map, content: pin, title: e.title,
         zIndex: { live: 920, today: 910, later: 900 }[eventTiming(e)],
       })
       m.addListener('click', () => tapPin(e, m))
@@ -276,26 +279,42 @@ export function useExploreEvents(
     map.fitBounds(bounds, { top, bottom, left: 40, right: 40 })
   }
 
+  const signature = (list: EventListItem[]) => list.map(e => `${e.id}@${e.starts_at}`).join()
+
+  /**
+   * Fetch the next 60 days. When a list from an earlier visit is already there it stays on screen (and its pins are
+   * already drawn) while this runs, and the pins are only redrawn if the list changed: so the second switch to
+   * Events is instant instead of waiting for the network.
+   */
   async function load() {
-    loading.value = true
+    const before = signature(events.value)
+    const hadList = events.value.length > 0
+    loading.value = !hadList
     failed.value = false
+    let changed = true
     try {
       events.value = await EventsService.listEvents({ to: new Date(Date.now() + 60 * 86400000).toISOString() })
+      changed = !hadList || signature(events.value) !== before
     } catch (err) {
       console.warn('[events] explore', err)
-      failed.value = true
-      events.value = []
+      failed.value = !hadList // a refresh that fails keeps the list the person already sees
+      if (!hadList) events.value = []
+      changed = !hadList
     } finally {
       loading.value = false
-      drawMarkers()
-      frame()
+      if (changed) {
+        drawMarkers()
+        frame()
+      }
     }
   }
 
 
   watch(eventsMode, (on) => {
-    if (on) load()
-    else clearMarkers()
+    if (on) {
+      if (events.value.length) { drawMarkers(); frame() } // the last list, straight away; load() refreshes it quietly
+      load()
+    } else clearMarkers()
   })
 
   watch([range, query, filters], () => {

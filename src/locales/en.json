@@ -3268,6 +3268,8 @@
       "insightsRule": "Totals only. Groups smaller than 5 are hidden."
     },
     "member": {
+      "addEvent": "Add an event",
+      "addEventFor": "Add an event for which community?",
       "homeTitle": "Events this week",
       "communitiesTitle": "Communities",
       "communitiesIntro": "Mosques, student groups and organizations on Halal Formosa. Tap one to see its events.",
