@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.1
+
+### Everyday
+- **The app now follows your phone's language** the first time you open it, until you pick a language in Settings. Simplified Chinese phones start in Traditional Chinese.
+- **Security updates** to the translation engine, the content sanitizer and the realtime connection.
+
 ## 2.2.0
 
 ### Discover
