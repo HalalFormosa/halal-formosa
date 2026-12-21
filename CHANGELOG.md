@@ -19,11 +19,13 @@
 - **Organizers.** Weekly events show as one card, there are no event limits on any community plan, and there are insights for past events and community totals. Organizers agree to the organizer terms before they can see attendee names.
 - **Community pages.** A Facebook link, latest posts, page views and link taps, an official partner row and a public 30-day viewer count (shown from 50). Communities can be claimed, and the Verified badge shows only when a real account manages it.
 - **Reports and sponsors.** Anyone can report an event. Sponsored slots are labelled.
+- **Event notifications, with a bell.** After you follow a community, a bell beside Following turns its notifications on or off, and a prompt asks you right after you follow. Turning it on asks your phone for notification permission if needed. With the bell on you get a push for new events, a reminder the day before and 2 hours before events you joined, and a notice if one is cancelled. Following alone sends nothing.
 - **Home** has a compact events row and a Communities section.
 
 ### Marketplace
 - **Pay the seller directly.** Orders are placed in chat, with meeting places and receipts. Sellers can run pre-order drops and post Reels.
-- **Free plan limits** per month, with a usage card for sellers and a Received step and receipt for buyers.
+- **Free plan limits** per month, with a usage card for sellers and a Received step and receipt for buyers. Until 31 March 2027 the free plan is a launch trial of 4 pre-orders and 50 items a month. From 1 April it is 2 pre-orders and 20 items a month.
+- **Seller types and verification.** Choose Business, Home seller or Community store when you register. Our team contacts you within 48 hours to verify, outside the app. A community store must be linked to a verified community you manage.
 - **Full-screen Reels.** One post per swipe, with the price and order button always on screen, plus Share and Report.
 - **New order alerts.** The seller gets a push notification for each new order, so they can accept it.
 - **Share links** for products, stores and pre-orders, which open in the app.
@@ -63,11 +65,10 @@
 - **Remove ads** on every sponsored card and under the ad banners opens Pro. Pro members see no ads.
 - **Pro invitations** appear in Discover, Browse, Explore, Trips, the Marketplace and Reels, mostly taking a turn in the sponsor spots.
 - **Branded placeholders** replace missing photos. Shared app.halalformosa.com links open in the app on iPhone.
-- **Fixes.** Status and navigation bar icons are readable on Android 14 and older. The back button goes back one page. Login and Sign-up follow your theme. Barcode scans show in Scan History again. Compact prayer widget shows all prayer times. Better contrast across the profile and Pro card. Adding a place no longer saves it twice. The audit log shows the approver and an Admin pill. The hidden reCAPTCHA badge no longer shifts the page.
+- **Fixes.** Status and navigation bar icons are readable on Android 14 and older. The back button goes back one page, and no longer loops between receipt, chat, product, partner, store and community pages or returns to the sign-in screen after you sign in. Adding a product clears the last photo for the next one. Login and Sign-up follow your theme. Barcode scans show in Scan History again. Compact prayer widget shows all prayer times. Better contrast across the profile and Pro card. Adding a place no longer saves it twice. The audit log shows the approver and an Admin pill. The hidden reCAPTCHA badge no longer shifts the page.
 
 ### Not active yet
 - **Guest scanning** (one free ingredient scan a day without an account) is built but switched off, so signed-out users still go to sign-in when they tap Scan.
-- **Event notifications** (reminders, cancellations and new events) are built but not scheduled.
 
 ## 2.1.1
 
