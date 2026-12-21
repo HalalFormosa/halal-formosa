@@ -681,7 +681,7 @@
     </transition>
 
     <!-- 5. Floating UI (Locate Me & Add) -->
-    <div class="map-floating-actions" :class="{ 'list-mode': viewMode === 'list' }">
+    <div class="map-floating-actions" :class="{ 'list-mode': viewMode === 'list', 'events-strip': eventsMode && viewMode === 'map' }">
       <ion-button v-if="isLoggedIn && !eventsMode" class="floating-action-btn add-place-btn" color="carrot" @click="goToAddPlace">
         <ion-icon :icon="addOutline" />
       </ion-button>
@@ -6344,6 +6344,11 @@ body.map-swap .pin-wrapper { animation: pin-swap-in 0.32s cubic-bezier(0.34, 1.4
   flex-direction: column;
   gap: 12px;
   transition: bottom 0.3s ease;
+}
+
+/* Events: the card strip is shorter than a place card, so the buttons sit just above it */
+.map-floating-actions.events-strip {
+  bottom: calc(76px + 82px + 12px + env(safe-area-inset-bottom));
 }
 
 .map-floating-actions.list-mode {
