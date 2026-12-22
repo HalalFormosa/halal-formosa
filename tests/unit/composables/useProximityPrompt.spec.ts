@@ -57,14 +57,16 @@ describe('useProximityPrompt', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.useFakeTimers()
+    localStorage.clear()
     nearbyPromptsEnabled.value = true
     currentUser.value = { id: 'user-123' }
     mockUserLocation.value = null
     
     // Reset singleton state
-    const { stopProximityTracking, currentPrompt } = useProximityPrompt()
+    const { stopProximityTracking, currentPrompt, nearbyLocations } = useProximityPrompt()
     stopProximityTracking()
     currentPrompt.value = null
+    nearbyLocations.value = []
   })
 
   afterEach(() => {
@@ -212,6 +214,32 @@ describe('useProximityPrompt', () => {
     expect(currentPrompt.value).toBeNull()
   })
 
+  it('shows at most one nudge a day, but still records the visit', async () => {
+    const rpcMock = vi.spyOn(supabase, 'rpc').mockResolvedValue({
+      data: [
+        { id: 456, name: 'Main Mosque', lat: 25.0330, lng: 121.5654, type_id: 4, distance_m: 20 }
+      ],
+      error: null
+    } as any)
+    // A nudge was already shown an hour ago
+    localStorage.setItem('visit_nudge_last_shown', String(Date.now() - 60 * 60 * 1000))
+
+    const { startProximityTracking, currentPrompt } = useProximityPrompt()
+    await startProximityTracking()
+
+    // Start far away so the module's last-query memory from earlier tests forces a fresh query
+    mockUserLocation.value = { lat: 30.0, lng: 125.0 }
+    await vi.runAllTimersAsync()
+    mockUserLocation.value = { lat: 25.0331, lng: 121.5655 }
+    await vi.runAllTimersAsync()
+    await vi.advanceTimersByTimeAsync(3.5 * 60 * 1000)
+    mockUserLocation.value = { lat: 25.03311, lng: 121.56551 }
+    await vi.runAllTimersAsync()
+
+    expect(currentPrompt.value).toBeNull()
+    expect(rpcMock).toHaveBeenCalledWith('record_visit', { p_location_id: 456 })
+  })
+
   // Kept last: it overrides the shared `supabase.from` mock for the whole file.
   it('should never prompt for a location the user owns', async () => {
     // User owns location 456
@@ -236,6 +264,8 @@ describe('useProximityPrompt', () => {
     const { startProximityTracking, currentPrompt } = useProximityPrompt()
     await startProximityTracking()
 
+    mockUserLocation.value = { lat: 30.0, lng: 125.0 }
+    await vi.runAllTimersAsync()
     mockUserLocation.value = { lat: 25.0331, lng: 121.5655 }
     await vi.runAllTimersAsync()
 

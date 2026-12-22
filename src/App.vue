@@ -79,62 +79,21 @@
       :min-version="minVersion"
     />
 
-    <ion-modal 
-      :is-open="!!currentPrompt" 
-      @didDismiss="dismissPrompt" 
-      class="two-step-gate-modal"
-      :initial-breakpoint="0.6"
-      :breakpoints="[0, 0.6, 0.95]"
-      :handle="true"
-    >
-      <ion-content class="ion-no-padding">
-        <!-- Place Image Banner -->
-        <div class="place-banner">
-          <img v-if="currentPrompt?.image" :src="currentPrompt.image" class="place-img" />
-          <div v-else class="place-placeholder-banner">
-            <span class="placeholder-icon">🕌</span>
-          </div>
-          <div class="category-badge-wrapper">
-            <span class="category-badge">{{ currentPrompt?.category_name || 'Location' }}</span>
-          </div>
-        </div>
-
-        <div class="ion-padding content-wrapper ion-text-center">
-          <h2 class="place-title">{{ currentPrompt?.name }}</h2>
-          <p v-if="currentPrompt?.address" class="place-address">
-            <ion-icon :icon="navigateOutline" class="address-icon" /> {{ currentPrompt.address }}
-          </p>
-
-          <div class="gate-divider"></div>
-
-          <template v-if="inAppGateStep === 1">
-            <h3 class="gate-heading">{{ $t('facilityReview.gate.didYouVisitPrompt') || 'Did you visit here?' }}</h3>
-            <p class="gate-desc">{{ $t('facilityReview.gate.didYouVisitDesc') }}</p>
-            <div class="gate-buttons">
-              <ion-button expand="block" color="carrot" class="action-btn" @click="answerVisitPrompt(true)">
-                {{ $t('facilityReview.gate.yes') }}
-              </ion-button>
-              <ion-button expand="block" fill="clear" color="medium" class="cancel-btn" @click="answerVisitPrompt(false)">
-                {{ $t('facilityReview.gate.no') }}
-              </ion-button>
-            </div>
-          </template>
-
-          <template v-else-if="inAppGateStep === 2">
-            <h3 class="gate-heading">{{ $t('facilityReview.gate.leaveReview') }}</h3>
-            <p class="gate-desc">{{ $t('facilityReview.gate.leaveReviewDesc') }}</p>
-            <div class="gate-buttons">
-              <ion-button expand="block" color="carrot" class="action-btn" @click="openReviewFromInAppGate">
-                {{ $t('facilityReview.gate.writeReview') }}
-              </ion-button>
-              <ion-button expand="block" fill="clear" color="medium" class="cancel-btn" @click="dismissPrompt">
-                {{ $t('facilityReview.gate.maybeLater') }}
-              </ion-button>
-            </div>
-          </template>
-        </div>
-      </ion-content>
-    </ion-modal>
+    <!-- Visit review nudge: a slim banner, no backdrop, never blocks the screen. Fades away on its own. -->
+    <transition name="visit-nudge">
+      <div v-if="currentPrompt && !facilityReviewModalOpen" class="visit-nudge" role="status">
+        <button type="button" class="visit-nudge-main" @click="openReviewFromNudge">
+          <img v-if="currentPrompt.image" :src="currentPrompt.image" class="visit-nudge-img" alt="" />
+          <span v-else class="visit-nudge-img visit-nudge-emoji">🕌</span>
+          <span class="visit-nudge-text">
+            <span class="visit-nudge-title">{{ currentPrompt.name }}</span>
+            <span class="visit-nudge-sub">{{ $t('facilityReview.gate.leaveReview') }}</span>
+          </span>
+          <span class="visit-nudge-cta">{{ $t('facilityReview.gate.writeReview') }}</span>
+        </button>
+        <button type="button" class="visit-nudge-close" :aria-label="$t('facilityReview.gate.maybeLater')" @click="dismissPrompt">✕</button>
+      </div>
+    </transition>
 
     <!-- Facility Review Modal for In-App Prompts -->
     <FacilityReviewModal
@@ -154,8 +113,7 @@
 <script setup lang="ts">
 import SignInOverlay from '@/components/SignInOverlay.vue';
 import MfaGateModal from '@/components/auth/MfaGateModal.vue';
-import { IonApp, IonRouterOutlet, IonAlert, IonButton, IonProgressBar, IonAvatar, IonSpinner, IonModal, IonContent, IonIcon, alertController } from '@ionic/vue';
-import { navigateOutline } from 'ionicons/icons';
+import { IonApp, IonRouterOutlet, IonAlert, IonProgressBar, IonAvatar, IonSpinner, alertController } from '@ionic/vue';
 import { onMounted, ref, computed, defineAsyncComponent } from 'vue';
 import { performBotChecks, isBotDetected } from '@/utils/botShield';
 import { initInteractionMonitor } from '@/utils/interactionShield';
@@ -555,10 +513,19 @@ onMounted(async () => {
 });
 
 const { startProximityTracking, stopProximityTracking, currentPrompt, dismissPrompt } = useProximityPrompt()
-const inAppGateStep = ref(1)
 const facilityReviewModalOpen = ref(false)
 
-const openReviewFromInAppGate = () => {
+// The nudge fades away by itself after a few seconds, so it never sits on the screen.
+const NUDGE_VISIBLE_MS = 10000
+let nudgeTimer: ReturnType<typeof setTimeout> | null = null
+const clearNudgeTimer = () => { if (nudgeTimer) { clearTimeout(nudgeTimer); nudgeTimer = null } }
+
+// Only the place id and name are logged, never coordinates.
+const openReviewFromNudge = () => {
+  const prompt = currentPrompt.value
+  if (!prompt) return
+  clearNudgeTimer()
+  ActivityLogService.log('visit_prompt_yes', { id: prompt.id, name: prompt.name })
   facilityReviewModalOpen.value = true
 }
 
@@ -567,22 +534,11 @@ const closeInAppReviewModal = () => {
   dismissPrompt()
 }
 
-// Only the place id and name are logged, never coordinates.
-const answerVisitPrompt = (visited: boolean) => {
-  const prompt = currentPrompt.value
-  if (!prompt) return
-  ActivityLogService.log(visited ? 'visit_prompt_yes' : 'visit_prompt_no', { id: prompt.id, name: prompt.name })
-  if (visited) {
-    inAppGateStep.value = 2
-  } else {
-    dismissPrompt()
-  }
-}
-
 watch(() => currentPrompt.value, (newVal) => {
+  clearNudgeTimer()
   if (newVal) {
-    inAppGateStep.value = 1
     ActivityLogService.log('visit_prompt_shown', { id: newVal.id, name: newVal.name })
+    nudgeTimer = setTimeout(() => { if (!facilityReviewModalOpen.value) dismissPrompt() }, NUDGE_VISIBLE_MS)
   }
 })
 </script>
@@ -713,129 +669,71 @@ ion-toast.cart-toast-offset {
   color: #94a3b8;
 }
 
-.two-step-gate-modal {
-  --border-radius: 16px 16px 0 0;
-  --overflow: hidden;
-}
-
-.place-banner {
-  width: 100%;
-  height: 180px;
-  position: relative;
-  overflow: hidden;
-}
-
-.place-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.place-placeholder-banner {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, var(--ion-color-carrot, #ff9800), var(--ion-color-primary, #3880ff));
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.placeholder-icon {
-  font-size: 3rem;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
-}
-
-.category-badge-wrapper {
-  position: absolute;
-  bottom: 12px;
+.visit-nudge {
+  position: fixed;
   left: 12px;
-}
-
-.category-badge {
-  background: rgba(0, 0, 0, 0.6);
-  color: #fff;
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  backdrop-filter: blur(4px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.content-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.place-title {
-  font-size: 1.35rem;
-  font-weight: 800;
-  margin-top: 8px;
-  margin-bottom: 6px;
-  color: var(--ion-text-color);
-}
-
-.place-address {
-  font-size: 0.85rem;
-  color: var(--ion-color-medium);
-  margin: 0;
+  right: 12px;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  z-index: 20000;
   display: flex;
   align-items: center;
   gap: 4px;
-  max-width: 90%;
-  text-align: center;
+  max-width: 460px;
+  margin: 0 auto;
+  background: var(--ion-card-background, #fff);
+  color: var(--ion-text-color, #1e293b);
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(0, 0, 0, 0.06);
 }
-
-.address-icon {
-  font-size: 0.95rem;
-  color: var(--ion-color-carrot);
+.visit-nudge-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px 8px 8px;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: start;
+  font: inherit;
+}
+.visit-nudge-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
   flex-shrink: 0;
 }
-
-.gate-divider {
-  width: 40px;
-  height: 3px;
-  background: rgba(var(--ion-text-color-rgb), 0.1);
-  border-radius: 2px;
-  margin: 16px 0;
-}
-
-.gate-heading {
-  font-size: 1.15rem;
-  font-weight: 700;
-  margin: 0 0 8px 0;
-  color: var(--ion-color-carrot);
-}
-
-.gate-desc {
-  font-size: 0.88rem;
-  line-height: 1.45;
-  color: var(--ion-color-medium);
-  margin: 0 0 20px 0;
-}
-
-.gate-buttons {
-  width: 100%;
+.visit-nudge-emoji {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  background: var(--ion-color-carrot, #ff9800);
+  font-size: 1.3rem;
 }
-
-.action-btn {
-  margin: 0;
-  --border-radius: 12px;
-  --box-shadow: none;
+.visit-nudge-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.visit-nudge-title { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.visit-nudge-sub { font-size: 0.78rem; opacity: 0.7; }
+.visit-nudge-cta {
+  flex-shrink: 0;
+  font-size: 0.8rem;
   font-weight: 700;
-  height: 46px;
+  color: var(--ion-color-carrot, #ff9800);
+  padding: 0 6px;
 }
-
-.cancel-btn {
-  margin: 0;
-  --border-radius: 12px;
-  font-weight: 700;
-  font-size: 0.88rem;
+.visit-nudge-close {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  margin-inline-end: 4px;
+  background: none;
+  border: 0;
+  color: inherit;
+  opacity: 0.5;
+  font-size: 0.95rem;
 }
+.visit-nudge-enter-active, .visit-nudge-leave-active { transition: transform 0.25s ease, opacity 0.25s ease; }
+.visit-nudge-enter-from, .visit-nudge-leave-to { transform: translateY(-16px); opacity: 0; }
 </style>
