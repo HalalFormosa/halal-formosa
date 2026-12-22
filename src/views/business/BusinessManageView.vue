@@ -722,6 +722,7 @@ import { Share } from '@capacitor/share'
 import AppHeader from '@/components/AppHeader.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { countryName as intlCountryName } from '@/lib/countryName'
 import { supabase } from '@/plugins/supabaseClient'
 import { useBusinessListings } from '@/composables/useBusinessListings'
 import { useLocationEntitlements } from '@/composables/useLocationEntitlements'
@@ -742,7 +743,7 @@ import { MUSLIM_FACILITIES } from '@/constants/muslimFacilities'
 
 const route = useRoute()
 const router = useRouter()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const locationId = Number(route.params.locationId)
 
 const biz = useBusinessListings()
@@ -1365,18 +1366,11 @@ function sparkHeight(count: number): string {
 function formatDate(d: string) { return new Date(d).toLocaleDateString() }
 
 // ---- Analytics display helpers ----
-const COUNTRY_NAMES: Record<string, string> = {
-  ID: 'Indonesia', MY: 'Malaysia', TW: 'Taiwan', PK: 'Pakistan', SG: 'Singapore',
-  IN: 'India', BD: 'Bangladesh', BN: 'Brunei', TR: 'Türkiye', TH: 'Thailand',
-  PH: 'Philippines', VN: 'Vietnam', US: 'United States', JP: 'Japan', KR: 'South Korea',
-  SA: 'Saudi Arabia', EG: 'Egypt', FR: 'France', GB: 'United Kingdom', AU: 'Australia',
-  HK: 'Hong Kong', CN: 'China', AE: 'UAE', NG: 'Nigeria', DE: 'Germany',
-}
 function countryFlag(code: string): string {
   if (!code || code.length !== 2) return '🏳️'
   return code.toUpperCase().replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt(0)))
 }
-function countryName(code: string): string { return COUNTRY_NAMES[code?.toUpperCase()] ?? code }
+function countryName(code: string): string { return intlCountryName(code, locale.value) }
 
 const DOW_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const dowBars = computed(() => DOW_LABELS.map((label, i) => ({ label, count: analytics.value.peak_dow?.[String(i)] ?? 0 })))
