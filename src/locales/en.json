@@ -2017,7 +2017,14 @@
       "noCustomers": "No codes yet.",
       "statusRedeemed": "Redeemed",
       "statusExpired": "Expired",
-      "statusOpen": "Open"
+      "statusOpen": "Open",
+      "audienceClaimed": "Claimed, by nationality",
+      "audienceRedeemed": "Redeemed, by nationality",
+      "audienceOther": "Other",
+      "audienceNotStated": "Not stated",
+      "audienceNotEnough": "Not enough data yet.",
+      "audienceNote": "All time. A country is named only when at least 5 people share it.",
+      "audienceLocked": "Upgrade to Silver to see nationalities for your codes."
     },
     "followFirst": "Follow first to unlock your code",
     "followOn": "Follow on {platform}",

@@ -429,6 +429,12 @@
                   <div class="nat-bar-track"><div class="nat-bar" :style="{ width: barPct(n.count, audienceMax) }"></div></div>
                   <span class="nat-count">{{ n.count }}</span>
                 </div>
+                <div v-if="analytics.nationalities_other" class="nat-row">
+                  <span class="nat-flag">🌐</span>
+                  <span class="nat-name">{{ $t('offers.report.audienceOther') }}</span>
+                  <div class="nat-bar-track"><div class="nat-bar" :style="{ width: barPct(analytics.nationalities_other, audienceMax) }"></div></div>
+                  <span class="nat-count">{{ analytics.nationalities_other }}</span>
+                </div>
               </div>
               <p v-else class="an-empty">{{ $t('business.analytics.noAudience') }}</p>
 
@@ -1373,8 +1379,12 @@ function countryFlag(code: string): string {
 }
 function countryName(code: string): string { return intlCountryName(code, locale.value) }
 
-const DOW_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const dowBars = computed(() => DOW_LABELS.map((label, i) => ({ label, count: analytics.value.peak_dow?.[String(i)] ?? 0 })))
+// Weekday names in the app language, Sunday first. "zh" is Traditional Chinese, which Intl calls zh-TW.
+const dowLabels = computed(() => {
+  const format = new Intl.DateTimeFormat(locale.value === 'zh' ? 'zh-TW' : locale.value, { weekday: 'short', timeZone: 'UTC' })
+  return Array.from({ length: 7 }, (_, i) => format.format(new Date(Date.UTC(2024, 0, 7 + i))))
+})
+const dowBars = computed(() => dowLabels.value.map((label, i) => ({ label, count: analytics.value.peak_dow?.[String(i)] ?? 0 })))
 const hourBars = computed(() => Array.from({ length: 24 }, (_, h) => ({ h, count: analytics.value.peak_hour?.[String(h)] ?? 0 })))
 
 const intentRows = computed(() => {
@@ -1390,7 +1400,7 @@ const intentRows = computed(() => {
     { key: 'photo_views', label: t('business.analytics.photoViews'), value: it.photo_views },
   ]
 })
-const audienceMax = computed(() => Math.max(1, ...(analytics.value.nationalities ?? []).map(n => n.count)))
+const audienceMax = computed(() => Math.max(1, ...(analytics.value.nationalities ?? []).map(n => n.count), analytics.value.nationalities_other ?? 0))
 function barPct(count: number, max: number): string { return `${Math.round((count / max) * 100)}%` }
 const maxDow = computed(() => Math.max(1, ...dowBars.value.map(d => d.count)))
 const maxHour = computed(() => Math.max(1, ...hourBars.value.map(d => d.count)))
@@ -1412,6 +1422,7 @@ function buildCsv(): string {
     for (const [k, v] of Object.entries(a.intents)) rows.push(['Actions (30d)', k, v])
   }
   a.nationalities?.forEach(n => rows.push(['Audience nationality', countryName(n.code), n.count]))
+  if (a.nationalities_other) rows.push(['Audience nationality', 'Other', a.nationalities_other])
   a.gender?.forEach(g => rows.push(['Audience gender', g.gender, g.count]))
   a.timeseries?.forEach(d => rows.push(['Views by day', d.date, d.count]))
   if (a.funnel) {

@@ -3438,7 +3438,14 @@
       "noCustomers": "Belum ada kode.",
       "statusRedeemed": "Ditukar",
       "statusExpired": "Kedaluwarsa",
-      "statusOpen": "Aktif"
+      "statusOpen": "Aktif",
+      "audienceClaimed": "Diklaim, menurut kewarganegaraan",
+      "audienceRedeemed": "Ditukarkan, menurut kewarganegaraan",
+      "audienceOther": "Lainnya",
+      "audienceNotStated": "Tidak diisi",
+      "audienceNotEnough": "Data belum cukup.",
+      "audienceNote": "Sepanjang waktu. Negara disebut hanya jika sedikitnya 5 orang berasal dari sana.",
+      "audienceLocked": "Upgrade ke Silver untuk melihat kewarganegaraan pengguna kode Anda."
     },
     "followFirst": "Ikuti dulu untuk membuka kode Anda",
     "followOn": "Ikuti di {platform}",

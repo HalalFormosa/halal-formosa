@@ -32,6 +32,13 @@
         </div>
       </div>
 
+      <template v-if="r.audience">
+        <NationalityBreakdown :title="$t('offers.report.audienceClaimed')" :data="r.audience.claimed" />
+        <NationalityBreakdown :title="$t('offers.report.audienceRedeemed')" :data="r.audience.redeemed" />
+        <p class="or-note">{{ $t('offers.report.audienceNote') }}</p>
+      </template>
+      <p v-else-if="r.audience_locked" class="or-note">{{ $t('offers.report.audienceLocked') }}</p>
+
       <!-- Admin only: who claimed / redeemed -->
       <template v-if="isAdmin">
         <button type="button" class="or-people-btn" @click="toggle(r.offer_id)">
@@ -60,6 +67,7 @@ import { useI18n } from 'vue-i18n'
 import { IonSpinner } from '@ionic/vue'
 import { OfferService, type OfferReportRow, type AdminOfferCode } from '@/services/OfferService'
 import { isAdmin } from '@/composables/userProfile'
+import NationalityBreakdown from '@/components/offers/NationalityBreakdown.vue'
 
 const props = defineProps<{ locationId: number; refreshKey?: number }>()
 const { t, locale } = useI18n()
@@ -123,4 +131,5 @@ async function toggle(offerId: string) {
 .or-people li { display: flex; flex-direction: column; font-size: 13px; }
 .p-meta { font-size: 11px; opacity: 0.7; }
 .or-none { opacity: 0.7; }
+.or-note { margin: 8px 0 0; font-size: 11px; opacity: 0.6; }
 </style>

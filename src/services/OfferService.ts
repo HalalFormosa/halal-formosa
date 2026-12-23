@@ -88,7 +88,18 @@ export interface OfferWording {
 }
 
 /** Per-offer results for a store (no customer identity). */
+export interface NationalityGroups {
+  /** False when no country reaches the 5-person minimum. */
+  enough: boolean
+  groups: { code: string; count: number }[]
+  other: number
+  not_stated: number
+}
+
 export interface OfferReportRow {
+  /** Both are absent until the nationality migration is applied. */
+  audience_locked?: boolean
+  audience?: { claimed: NationalityGroups; redeemed: NationalityGroups } | null
   offer_id: string
   title: string
   code_prefix: string

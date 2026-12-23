@@ -3407,7 +3407,14 @@
       "noCustomers": "尚無折扣碼。",
       "statusRedeemed": "已兌換",
       "statusExpired": "已過期",
-      "statusOpen": "未使用"
+      "statusOpen": "未使用",
+      "audienceClaimed": "領取者國籍",
+      "audienceRedeemed": "兌換者國籍",
+      "audienceOther": "其他",
+      "audienceNotStated": "未填寫",
+      "audienceNotEnough": "資料尚不足。",
+      "audienceNote": "統計全部期間。同一國籍至少 5 人才會列出。",
+      "audienceLocked": "升級至 Silver 即可查看優惠碼使用者的國籍。"
     },
     "followFirst": "先追蹤即可解鎖您的折扣碼",
     "followOn": "在 {platform} 追蹤",
