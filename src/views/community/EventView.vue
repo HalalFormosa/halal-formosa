@@ -149,6 +149,7 @@ import { chevronForwardOutline, locationOutline } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import EventCover from '@/components/events/EventCover.vue'
 import { EventsService } from '@/services/EventsService'
+import { resolvedEventId } from '@/utils/eventLink'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
 import { useClock } from '@/composables/useClock'
 import { googleCalendarUrl } from '@/utils/eventCalendar'
@@ -188,7 +189,7 @@ const canRsvp = computed(() => !!event.value && event.value.status === 'approved
 
 async function load() {
   try {
-    event.value = await EventsService.getEvent(String(route.params.id))
+    event.value = await EventsService.getEvent(resolvedEventId(String(route.params.id)))
     funnel.value = null
     if (event.value) void EventsService.recordView(event.value.id).then((f) => { funnel.value = f })
     counts.value = event.value ? await EventsService.getCounts(event.value.id) : null

@@ -30,6 +30,7 @@
 </template>
 
 <script setup lang="ts">
+import { eventPath } from '@/utils/eventLink'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -56,7 +57,7 @@ const category = computed(() => (props.event.category === 'other' ? null : props
 const venueName = computed(() => props.event.venue_text?.split(',')[0])
 
 function open() {
-  router.push(`/event/${props.event.id}`)
+  router.push(eventPath(props.event))
 }
 </script>
 

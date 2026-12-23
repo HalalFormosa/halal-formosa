@@ -1,3 +1,4 @@
+import { parseEventRef } from '@/utils/eventLink'
 import { supabase } from '@/plugins/supabaseClient'
 import { useImageResizer } from '@/composables/useImageResizer'
 import type {
@@ -208,11 +209,21 @@ export const EventsService = {
   // ---- events (member) ----
   /** One approved event (named columns; RLS hides anything that is not public or not yours). */
   async getEvent(id: string): Promise<EventDetail | null> {
+    const ref = parseEventRef(id)
+    if (ref && 'prefix' in ref) return null // a slug the router could not match
     const { data, error } = await supabase.from('events')
       .select('id, community_id, title, description, starts_at, ends_at, location_id, venue_text, lat, lng, category, audience, languages, food, fee_text, prayer_break, teacher_name, cover_path, status, is_weekly, cancel_reason, community:communities(id, slug, name, type, logo_url)')
       .eq('id', id).maybeSingle()
     if (error) throw error
     return data as unknown as EventDetail | null
+  },
+
+  /** The full id of the one visible event whose id starts with these 8 characters, else null. */
+  async findEventId(prefix: string): Promise<string | null> {
+    const { data, error } = await supabase.from('events').select('id')
+      .gte('id', `${prefix}-0000-0000-0000-000000000000`).lte('id', `${prefix}-ffff-ffff-ffff-ffffffffffff`).limit(2)
+    if (error) throw error
+    return data?.length === 1 ? (data[0] as { id: string }).id : null
   },
 
   /** Counts a view of the event page. Returns the funnel for its organizers and admins, null for everyone else. Never throws. */
