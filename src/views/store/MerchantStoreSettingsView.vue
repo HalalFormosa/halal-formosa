@@ -29,6 +29,10 @@
       </div>
 
       <div v-else class="settings-wrapper">
+        <ion-select v-if="stores.length > 1" v-model="storeId" interface="popover" :label="$t('marketplace.sales.store')" class="ion-padding-horizontal" @ionChange="fetchStore">
+          <ion-select-option v-for="s in stores" :key="s.id" :value="s.id">{{ s.name }}</ion-select-option>
+        </ion-select>
+
         <!-- Identity Section: Banner & Logo -->
         <section class="identity-card material-card">
           <div class="banner-box" :style="store.banner_url ? { backgroundImage: `url(${store.banner_url})` } : {}">
@@ -310,29 +314,32 @@
               </ion-content>
             </ion-modal>
 
-            <!-- Sender Name (For Logistics) -->
-            <div class="field-group" style="border-top: 1px solid rgba(0,0,0,0.05);">
-              <label>{{ $t('store.settings.senderName') }}</label>
-              <ion-input v-model="store.sender_name" :placeholder="$t('store.settings.senderNamePlaceholder')" class="premium-input" />
-            </div>
+            <!-- Sender details are private to the store's own account -->
+            <template v-if="isOwner">
+              <!-- Sender Name (For Logistics) -->
+              <div class="field-group" style="border-top: 1px solid rgba(0,0,0,0.05);">
+                <label>{{ $t('store.settings.senderName') }}</label>
+                <ion-input v-model="store.sender_name" :placeholder="$t('store.settings.senderNamePlaceholder')" class="premium-input" />
+              </div>
 
-            <!-- Sender Phone (For Logistics) -->
-            <div class="field-group" style="border-top: 1px solid rgba(0,0,0,0.05);">
-              <label>{{ $t('store.settings.senderPhone') }}</label>
-              <ion-input v-model="store.sender_phone" type="tel" placeholder="09xx-xxx-xxx" class="premium-input" />
-            </div>
+              <!-- Sender Phone (For Logistics) -->
+              <div class="field-group" style="border-top: 1px solid rgba(0,0,0,0.05);">
+                <label>{{ $t('store.settings.senderPhone') }}</label>
+                <ion-input v-model="store.sender_phone" type="tel" placeholder="09xx-xxx-xxx" class="premium-input" />
+              </div>
 
-            <!-- Sender Zipcode (For Logistics) -->
-            <div class="field-group" style="border-top: 1px solid rgba(0,0,0,0.05);">
-              <label>{{ $t('store.settings.senderZipcode') }}</label>
-              <ion-input v-model="store.sender_zipcode" placeholder="106" class="premium-input" />
-            </div>
+              <!-- Sender Zipcode (For Logistics) -->
+              <div class="field-group" style="border-top: 1px solid rgba(0,0,0,0.05);">
+                <label>{{ $t('store.settings.senderZipcode') }}</label>
+                <ion-input v-model="store.sender_zipcode" placeholder="106" class="premium-input" />
+              </div>
 
-            <!-- Sender Address (For Logistics) -->
-            <div class="field-group" style="border-top: 1px solid rgba(0,0,0,0.05);">
-              <label>{{ $t('store.settings.senderAddress') }}</label>
-              <ion-input v-model="store.sender_address" :placeholder="$t('store.settings.senderAddressPlaceholder')" class="premium-input" />
-            </div>
+              <!-- Sender Address (For Logistics) -->
+              <div class="field-group" style="border-top: 1px solid rgba(0,0,0,0.05);">
+                <label>{{ $t('store.settings.senderAddress') }}</label>
+                <ion-input v-model="store.sender_address" :placeholder="$t('store.settings.senderAddressPlaceholder')" class="premium-input" />
+              </div>
+            </template>
           </div>
         </section>
         
@@ -367,6 +374,7 @@ import { supabase } from '@/plugins/supabaseClient'
 import { MERCHANT_STORE_PUBLIC_COLUMNS, getMyMerchantSender } from '@/utils/merchantStore'
 import { getMyPrivateProfile } from '@/services/PrivateProfileService'
 import { useI18n } from 'vue-i18n'
+import { useSellerStores } from '@/composables/useSellerStores'
 import { useEcpayLogistics } from '@/composables/useEcpayLogistics'
 
 // Direct-pay methods (2.2) first; the ECPay ones only work once ECPay is approved.
@@ -414,6 +422,8 @@ const isCityModalOpen = ref(false)
 const citySearchQuery = ref('')
 const loading = ref(true)
 const saving = ref(false)
+const { stores, storeId, loadStores } = useSellerStores()
+const isOwner = computed(() => !!store.value && store.value.user_id === user.value?.id)
 
 const { openCvsMapPicker, logisticsLoading } = useEcpayLogistics()
 
@@ -474,14 +484,20 @@ async function fetchStore() {
   
   loading.value = true
   try {
+    if (!storeId.value) await loadStores()
+    if (!storeId.value) {
+      loading.value = false
+      return
+    }
+    const owner = stores.value.find(s => s.id === storeId.value)?.user_id === user.value.id
     const [{ data: storeRow }, senderInfo] = await Promise.all([
       supabase
         .from('merchant_stores')
         .select(MERCHANT_STORE_PUBLIC_COLUMNS)
-        .eq('user_id', user.value.id)
+        .eq('id', storeId.value)
         .maybeSingle(),
       // The merchant's own sender details come from an owner-only server function.
-      getMyMerchantSender(),
+      owner ? getMyMerchantSender() : null,
     ])
     // (a dynamic column list loses the generated row type, hence the cast)
     const storeData: any = storeRow ? { ...(storeRow as any), ...(senderInfo ?? {}) } : null
@@ -499,10 +515,10 @@ async function fetchStore() {
       if (!store.value.delivery_options) store.value.delivery_options = ['home_delivery']
       
       // Auto-fill sender info if not already set
-      if (!store.value.sender_name && profileData?.display_name) {
+      if (owner && !store.value.sender_name && profileData?.display_name) {
         store.value.sender_name = profileData.display_name
       }
-      if (!store.value.sender_phone && profileData?.phone) {
+      if (owner && !store.value.sender_phone && profileData?.phone) {
         store.value.sender_phone = profileData.phone
       }
     }
@@ -638,10 +654,12 @@ async function saveSettings() {
       cod_mode: store.value.cod_mode === 'fixed' ? 'fixed' : 'flexible',
       cod_places: places,
       order_template: (store.value.order_template || '').trim().slice(0, 500) || null,
-      sender_name: store.value.sender_name || null,
-      sender_phone: store.value.sender_phone || null,
-      sender_zipcode: store.value.sender_zipcode || null,
-      sender_address: store.value.sender_address || null,
+      ...(isOwner.value ? {
+        sender_name: store.value.sender_name || null,
+        sender_phone: store.value.sender_phone || null,
+        sender_zipcode: store.value.sender_zipcode || null,
+        sender_address: store.value.sender_address || null,
+      } : {}),
       city_id: store.value.city_id || null,
       ecpay_7eleven_store_id: store.value.ecpay_7eleven_store_id || null,
       ecpay_7eleven_store_name: store.value.ecpay_7eleven_store_name || null,

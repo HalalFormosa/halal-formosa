@@ -225,6 +225,7 @@ import {
 import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { useI18n } from 'vue-i18n'
+import { useSellerStores } from '@/composables/useSellerStores'
 import { useImageResizer } from '@/composables/useImageResizer'
 import { useBackgroundRemoval } from '@/composables/useBackgroundRemoval'
 import { Capacitor } from '@capacitor/core'
@@ -242,7 +243,7 @@ const isEdit = computed(() => !!route.params.id)
 const categories = ref<any[]>([])
 const submitting = ref(false)
 const tagsInput = ref('')
-const storeId = ref<string | null>(null)
+const { stores, storeId, loadStores } = useSellerStores()
 const cleaningIndex = ref<number | null>(null)
 
 const imageInput = ref<HTMLInputElement | null>(null)
@@ -308,21 +309,6 @@ async function fetchProduct() {
     form.is_active = data.is_active ?? true
     tagsInput.value = (data.tags || []).join(', ')
     if (data.store_id) storeId.value = data.store_id
-  }
-}
-
-async function ensureStoreExists() {
-  const { data: { session } } = await supabase.auth.getSession()
-  if (!session) return
-
-  const { data: store } = await supabase
-    .from('merchant_stores')
-    .select('id')
-    .eq('user_id', session.user.id)
-    .single()
-
-  if (store) {
-    storeId.value = store.id
   }
 }
 
@@ -572,8 +558,6 @@ async function saveProduct() {
       .filter(Boolean)
 
     const payload = {
-      user_id: session.user.id,
-      store_id: storeId.value,
       name: form.name.trim(),
       name_zh: form.name_zh.trim() || null,
       category_id: form.category_id,
@@ -599,7 +583,8 @@ async function saveProduct() {
     } else {
       const { error } = await supabase
         .from('store_products')
-        .insert(payload)
+        // A product belongs to the store's account, also when a community manager adds it.
+        .insert({ ...payload, store_id: storeId.value, user_id: stores.value.find(s => s.id === storeId.value)?.user_id ?? session.user.id })
 
       if (error) throw error
     }
@@ -625,7 +610,7 @@ async function showToast(message: string, color: string) {
 onMounted(async () => {
   preloadAIModel() // Non-blocking async preload
   await fetchCategories()
-  await ensureStoreExists()
+  await loadStores()
   await fetchProduct()
 
   // Coming back from a camera session that Android killed? Put the form back.

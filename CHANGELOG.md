@@ -3,6 +3,8 @@
 ## 2.2.1
 
 ### Everyday
+- **The whole app is in Traditional Chinese and Indonesian,** apart from legal and admin screens.
+- **A quieter review prompt.** Asking about a visit is now a small banner at the top instead of a sheet from the bottom.
 - **The app now follows your phone's language** the first time you open it, until you pick a language in Settings. Simplified Chinese phones start in Traditional Chinese.
 - **The marketplace is translated into 13 more languages:** Malay, Brunei Malay, Vietnamese, Thai, Filipino, Turkish, Japanese, Korean, Simplified Chinese, Arabic, Urdu, Bengali and Hindi.
 - **Smoother switching.** Moving between Discover and Browse, and between Places and Events, now animates.
@@ -10,6 +12,11 @@
 - **Quicker Discover missions.** A product now counts after 1.5 seconds instead of 3.
 - **Events map buttons.** The locate-me and add buttons no longer sit on top of the event cards.
 - **Security updates** to the translation engine, the content sanitizer, the realtime connection and the build tools.
+
+### Businesses and sellers
+- **See who uses your offers.** Offer results and Insights now show claimers and redeemers by nationality, as totals only, once there are enough of them.
+- **Country names follow your language** in business Insights.
+- **Community managers can run their community store:** its settings, products and new listings, not only orders, drops and posts.
 
 ## 2.2.0
 

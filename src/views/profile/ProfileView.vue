@@ -758,8 +758,8 @@
         </ion-card>
 
         <!-- Become a Merchant Section -->
-        <h3 class="menu-section-label" v-if="userEmail && !merchantStore">{{ $t('merchant.register.sectionTitle') }}</h3>
-        <ion-card class="menu-card" v-if="userEmail && !merchantStore">
+        <h3 class="menu-section-label" v-if="userEmail && (!merchantStore || managesOnly)">{{ $t('merchant.register.sectionTitle') }}</h3>
+        <ion-card class="menu-card" v-if="userEmail && (!merchantStore || managesOnly)">
           <div v-if="isStoreUnderConstruction" class="xp-section vendor-onboarding construction">
             <div class="pending-status-box">
               <div class="icon-pulse">
@@ -1026,7 +1026,7 @@ import {supabase, signOutExplicitly} from "@/plugins/supabaseClient";
 import { isMemberUser } from "@/utils/guestAwareness";
 import {MERCHANT_STORE_PUBLIC_COLUMNS} from "@/utils/merchantStore";
 import SellerPlanUsage from "@/components/store/SellerPlanUsage.vue";
-import { getStorePlanUsage, type StorePlanUsage } from "@/services/MarketplaceService";
+import { getManagedStores, getStorePlanUsage, type StorePlanUsage } from "@/services/MarketplaceService";
 
 // ✅ Ionic components
 import {
@@ -1220,6 +1220,8 @@ const showBusinessSubModal = ref(false);
 function openBusinessSubModal() { showBusinessSubModal.value = true; }
 const merchantStore = ref<any | null>(null);
 const sellerPlan = ref<StorePlanUsage | null>(null);
+// A community manager sees the community store, and can still apply for a store of their own.
+const managesOnly = ref(false);
 const merchantApplication = ref<MerchantApplication | null>(null);
 const myProductsCount = ref<number | null>(null);
 const myLocationsCount = ref<number | null>(null);
@@ -1413,11 +1415,15 @@ async function fetchMerchantStore(ownerId: string) {
     .eq("user_id", ownerId)
     .maybeSingle();
 
-  if (!error && data) {
+  // No store of their own: show the store of a community they manage.
+  const found: any = error ? null : data ?? (await getManagedStores())[0] ?? null;
+  managesOnly.value = !!found && found.user_id !== ownerId;
+
+  if (found) {
     // A failed refresh keeps the last numbers; another store's numbers are never kept.
-    if (merchantStore.value?.id !== (data as any).id) sellerPlan.value = null;
-    merchantStore.value = data;
-    getStorePlanUsage((data as any).id).then(u => { sellerPlan.value = u }).catch(() => {});
+    if (merchantStore.value?.id !== found.id) sellerPlan.value = null;
+    merchantStore.value = found;
+    getStorePlanUsage(found.id).then(u => { sellerPlan.value = u }).catch(() => {});
   } else {
     merchantStore.value = null;
   }
