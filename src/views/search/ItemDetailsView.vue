@@ -774,7 +774,7 @@ const shown = computed<ShownProduct | null>(() => {
   }
 })
 const categoryName = computed(() => item.value ? item.value.product_categories?.name : preview.value?.category)
-// A product counts as discovered once its details stay open 3 s; the product may load after the page is already showing.
+// A product counts as discovered once its details stay open for DISCOVERY_DWELL_MS; the product may load after the page is already showing.
 watch(() => item.value?.id, (id) => { if (id && viewActive) startDwell(id) })
 const showImageModal = ref(false)
 const activeImageIndex = ref(0)

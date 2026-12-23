@@ -7,6 +7,7 @@
 - **The marketplace is translated into 13 more languages:** Malay, Brunei Malay, Vietnamese, Thai, Filipino, Turkish, Japanese, Korean, Simplified Chinese, Arabic, Urdu, Bengali and Hindi.
 - **Smoother switching.** Moving between Discover and Browse, and between Places and Events, now animates.
 - **See the halal certificate.** Places marked Halal Certified now have a View certificate button when the business has uploaded one.
+- **Quicker Discover missions.** A product now counts after 1.5 seconds instead of 3.
 - **Events map buttons.** The locate-me and add buttons no longer sit on top of the event cards.
 - **Security updates** to the translation engine, the content sanitizer, the realtime connection and the build tools.
 
