@@ -12,7 +12,7 @@
       "barBody": "Ketik nama produk atau nomor barcode untuk memeriksa status Halal-nya.",
       "filterTitle": "Persempit hasil",
       "filterBody": "Saring menurut toko, kategori atau status Halal, lalu urutkan daftar.",
-      "barcodeTitle": "Pindai barcode",
+      "barcodeTitle": "Scan barcode",
       "barcodeBody": "Periksa produk kemasan seketika."
     },
     "explore": {
@@ -46,7 +46,7 @@
     "next": "Lanjut",
     "skip": "Lewati panduan",
     "gotIt": "Mengerti",
-    "homeTitle": "Pindai label pertamamu",
+    "homeTitle": "Scan label pertamamu",
     "homeBody": "Ketuk di sini untuk memeriksa bahan dalam hitungan detik.",
     "photoTitle": "Ambil foto",
     "photoBody": "Arahkan kamera ke daftar bahan di kemasan, lalu ketuk tombol rana.",
@@ -477,7 +477,7 @@
     "missions": {
       "open_app": "Buka Aplikasi",
       "scan_ingredients": "Scan Komposisi",
-      "scan_barcode": "Pindai Barcode",
+      "scan_barcode": "Scan Barcode",
       "find_muslim_friendly": "Cari produk ramah Muslim",
       "view_place_details": "Cek detail lokasi",
       "discover_products": "Jelajahi produk",
@@ -589,18 +589,18 @@
   "home": {
     "title": "Halal Formosa",
     "scanMilestone": {
-      "title": "Anda sudah memindai {count} produk",
+      "title": "Anda sudah scan {count} produk",
       "body": "Awal yang bagus. Ini yang ditambahkan Pro.",
-      "benefitScans": "Pemindaian tanpa batas dan Live Scan",
+      "benefitScans": "Scan tanpa batas dan Live Scan",
       "benefitAi": "Penjelasan AI untuk setiap hasil",
-      "benefitHistory": "Riwayat pemindaian dan tanpa iklan",
+      "benefitHistory": "Riwayat scan dan tanpa iklan",
       "upgrade": "Lihat isi Pro",
       "later": "Nanti saja"
     },
     "scan": "Scan Bahan",
     "scanDesc": "Analisis komposisi untuk status Halal secara instan",
-    "scanBarcode": "Pindai Barcode",
-    "scanBarcodeDesc": "Cari produk cepat dengan barkod",
+    "scanBarcode": "Scan Barcode",
+    "scanBarcodeDesc": "Cari produk cepat dengan barcode",
     "productStatus": "Status Produk",
     "productsCount": "Produk",
     "halalLocationsCount": "Lokasi Halal",
@@ -660,10 +660,10 @@
     "leaderboard": "Papan Peringkat",
     "leaderboardEmptyDailyTitle": "Belum ada peringkat hari ini!",
     "leaderboardEmptyWeeklyTitle": "Belum ada peringkat minggu ini!",
-    "leaderboardEmptyDailyDesc": "Jadilah yang pertama memindai bahan, barcode, atau menambahkan lokasi untuk mendapatkan poin dan puncaki papan peringkat!",
-    "leaderboardEmptyWeeklyDesc": "Jadilah yang pertama memindai bahan, barcode, atau menambahkan lokasi untuk mendapatkan poin dan puncaki papan peringkat!",
-    "leaderboardCtaScan": "Mulai Memindai Sekarang",
-    "leaderboardCtaScanShort": "Mulai Memindai",
+    "leaderboardEmptyDailyDesc": "Jadilah yang pertama scan bahan, barcode, atau menambahkan lokasi untuk mendapatkan poin dan puncaki papan peringkat!",
+    "leaderboardEmptyWeeklyDesc": "Jadilah yang pertama scan bahan, barcode, atau menambahkan lokasi untuk mendapatkan poin dan puncaki papan peringkat!",
+    "leaderboardCtaScan": "Mulai Scan Sekarang",
+    "leaderboardCtaScanShort": "Mulai Scan",
     "leaderboardHomeEmptyDaily": "Belum ada peringkat hari ini. Jadilah yang pertama!",
     "leaderboardHomeEmptyWeekly": "Belum ada peringkat minggu ini. Jadilah yang pertama!",
     "prayerNotification": "Shalat {label} dalam {time}",
@@ -782,25 +782,25 @@
       "gotIt": "Mengerti"
     },
     "liveVerdict": {
-      "label": "Pindai Langsung",
+      "label": "Live Scan",
       "help": "Apa itu Live Scan?",
       "helpIntro": "Arahkan kamera ke daftar bahan dan dapatkan hasilnya sambil bergerak, tanpa perlu memotret.",
-      "helpImgAlt": "Pindai Langsung membaca daftar bahan di dalam kotak pindai",
+      "helpImgAlt": "Live Scan membaca daftar bahan di dalam kotak scan",
       "helpStep0": "Temukan judul komposisi pada kemasan (成分 atau 原料) lalu masukkan ke dalam kotak. Pembacaan dimulai setelah judul ditemukan.",
       "helpStep1": "Jaga daftar bahan tetap di dalam kotak. Hanya isi kotak yang dibaca.",
       "helpStep2": "Kotak berwarna biru untuk ramah Muslim, kuning untuk Syubhat, dan merah untuk Haram, dengan label keterangannya.",
       "helpStep3": "Bahan yang ditandai diberi garis pada label. Gerakkan kamera ke seluruh daftar untuk memastikan.",
       "helpNote": "Label dibaca di ponsel Anda dan tidak ada yang disimpan. Ini hanya panduan, bukan sertifikasi halal.",
-      "unlock": "Buka Pindai Langsung dengan Pro"
+      "unlock": "Buka Live Scan dengan Pro"
     },
     "autoScan": {
-      "title": "Pindai Otomatis",
+      "title": "Scan Otomatis",
       "hint": "Posisikan komposisi di dalam bingkai",
       "status": {
         "init": "Menginisialisasi Kamera HD...",
         "connecting": "Menghubungkan Kamera HD...",
         "searching": "Mencari komposisi...",
-        "scanning": "Pemindaian AI...",
+        "scanning": "Scan AI...",
         "found": "Komposisi Ditemukan! Memfokuskan...",
         "notFound": "Komposisi tidak ditemukan, tahan posisi...",
         "analyzing": "Oke! Membaca bahan..."
@@ -808,14 +808,14 @@
       "label": "Potret Otomatis",
       "analyzingHint": "Foto diambil — kamu bisa menurunkan kamera sekarang",
       "highlightsFound": "{count} bahan ditemukan",
-      "autoDismiss": "Pindai berikutnya dalam {s} dtk — ketuk untuk jeda",
-      "dismissPaused": "Dijeda — ketuk \"Pindai Lagi\" untuk melanjutkan",
-      "scanAgain": "Pindai Lagi",
+      "autoDismiss": "Scan berikutnya dalam {s} dtk — ketuk untuk jeda",
+      "dismissPaused": "Dijeda — ketuk \"Scan Lagi\" untuk melanjutkan",
+      "scanAgain": "Scan Lagi",
       "viewDetails": "Lihat Detail"
     },
     "scan": {
       "takePhoto": "Ambil foto",
-      "otherWays": "Cara lain memindai",
+      "otherWays": "Cara lain scan",
       "galleryHint": "Pilih foto",
       "autoHint": "Foto otomatis",
       "liveHint": "Langsung",
@@ -825,12 +825,12 @@
         "skip": "Lewati",
         "check": "Cek lagi",
         "thanks": "Terima kasih, tercatat",
-        "info": "Jawaban Anda disimpan bersama pemindaian ini untuk membantu kami memperbaiki aplikasi, dan tidak pernah ditampilkan kepada pengguna lain. Dalam bentuk anonim, jawaban ini juga dapat digunakan dalam penelitian akademik. Anda dapat menolak kapan saja di Pengaturan > Privasi.",
+        "info": "Jawaban Anda disimpan bersama scan ini untuk membantu kami memperbaiki aplikasi, dan tidak pernah ditampilkan kepada pengguna lain. Dalam bentuk anonim, jawaban ini juga dapat digunakan dalam penelitian akademik. Anda dapat menolak kapan saja di Pengaturan > Privasi.",
         "infoLabel": "Bagaimana jawaban saya digunakan?"
       },
       "camera": "Kamera",
       "gallery": "Galeri",
-      "auto": "Pindai Otomatis (BETA)",
+      "auto": "Scan Otomatis (BETA)",
       "reCrop": "Crop Ulang",
       "productName": "Nama Produk Terdeteksi",
       "ingredientsZh": "Komposisi Terdeteksi (Mandarin)",
@@ -866,7 +866,7 @@
       "ingredientDetails": "Detail Bahan",
       "verifiedListing": "Listing terverifikasi: {name}",
       "rememberChoice": "Ingat pilihan saya",
-      "rememberChoiceNote": "Lain kali, Pindai Bahan langsung membuka metode terakhir Anda. Bisa diubah kapan saja di Pengaturan."
+      "rememberChoiceNote": "Lain kali, Scan Bahan langsung membuka metode terakhir Anda. Bisa diubah kapan saja di Pengaturan."
     },
     "toast": {
       "error": "Terjadi kesalahan.",
@@ -888,18 +888,18 @@
       }
     },
     "limit": {
-      "reached": "Batas pemindaian harian tercapai. Tonton iklan atau kontribusikan produk/lokasi yang belum terdaftar untuk mendapatkan lebih banyak pemindaian!",
-      "reachedContribute": "Batas pemindaian harian tercapai. Kontribusikan produk/lokasi yang belum terdaftar untuk mendapatkan lebih banyak pemindaian!",
+      "reached": "Batas scan harian tercapai. Tonton iklan atau kontribusikan produk/lokasi yang belum terdaftar untuk mendapatkan lebih banyak scan!",
+      "reachedContribute": "Batas scan harian tercapai. Kontribusikan produk/lokasi yang belum terdaftar untuk mendapatkan lebih banyak scan!",
       "upgrade": "Upgrade ke Pro",
-      "bonus": "Tonton Iklan +1 Pindaian",
+      "bonus": "Tonton Iklan +1 Scan",
       "adLimit": "Anda hanya bisa menonton {count} iklan per hari.",
-      "contributeTip": "Dapatkan +1 pemindaian harian untuk setiap produk atau lokasi yang Anda kontribusikan (maks 3/hari).",
+      "contributeTip": "Dapatkan +1 scan harian untuk setiap produk atau lokasi yang Anda kontribusikan (maks 3/hari).",
       "sheet": {
-        "title": "Jatah {limit} pemindaian hari ini sudah habis",
-        "body": "Pemindaian diatur ulang besok. Lanjutkan sekarang dengan Pro, atau tambahkan produk atau lokasi yang belum terdaftar untuk mendapat pemindaian bonus.",
-        "bodyNoEarn": "Pemindaian diatur ulang besok. Beralih ke Pro untuk terus memindai sekarang.",
-        "upgrade": "Upgrade ke Pro untuk pemindaian tanpa batas",
-        "earn": "Dapatkan pemindaian bonus",
+        "title": "Jatah {limit} scan hari ini sudah habis",
+        "body": "Scan diatur ulang besok. Lanjutkan sekarang dengan Pro, atau tambahkan produk atau lokasi yang belum terdaftar untuk mendapat scan bonus.",
+        "bodyNoEarn": "Scan diatur ulang besok. Beralih ke Pro untuk terus scan sekarang.",
+        "upgrade": "Upgrade ke Pro untuk scan tanpa batas",
+        "earn": "Dapatkan scan bonus",
         "notNow": "Nanti saja"
       }
     },
@@ -922,7 +922,7 @@
       },
       "s2": {
         "title": "Membaca label",
-        "sub": "Memindai gambar dan mengambil teksnya"
+        "sub": "Scan gambar dan ambil teksnya"
       },
       "s3": {
         "title": "Memahami teks",
@@ -954,10 +954,10 @@
       "adFailed": "Tidak dapat memuat iklan hadiah. Silakan coba lagi."
     },
     "steps": {
-      "scan": "Pindai"
+      "scan": "Scan"
     },
     "modeSwitcher": {
-      "label": "Mode pindai"
+      "label": "Mode scan"
     }
   },
   "search": {
@@ -1087,9 +1087,9 @@
     "endOfList": "🙏 Maaf, Anda telah mencapai akhir",
     "scanInstructions": "Sejajarkan barcode di dalam bingkai",
     "barcodeScan": {
-      "title": "Pindai Barcode",
+      "title": "Scan Barcode",
       "hint": "Posisikan barcode di dalam bingkai",
-      "scanAgain": "Pindai Lagi",
+      "scanAgain": "Scan Lagi",
       "viewDetails": "Lihat Detail",
       "notFound": {
         "title": "Belum ada di database kami",
@@ -1103,10 +1103,10 @@
       },
       "close": "Tutup",
       "cameraError": "Tidak dapat mengakses kamera. Silakan periksa izin.",
-      "unsupportedError": "Pemindaian barcode tidak didukung di perangkat ini.",
-      "moduleUnavailableError": "Sedang menyiapkan pemindai barcode untuk pertama kali — silakan coba lagi sebentar lagi.",
-      "permissionError": "Izin kamera diperlukan untuk memindai barcode.",
-      "scanError": "Terjadi kesalahan saat memindai. Silakan coba lagi."
+      "unsupportedError": "Scan barcode tidak didukung di perangkat ini.",
+      "moduleUnavailableError": "Sedang menyiapkan scanner barcode untuk pertama kali — silakan coba lagi sebentar lagi.",
+      "permissionError": "Izin kamera diperlukan untuk scan barcode.",
+      "scanError": "Terjadi kesalahan saat scan. Silakan coba lagi."
     },
     "noResults": "Tidak ada hasil ditemukan"
   },
@@ -1303,14 +1303,14 @@
     "researchParticipationError": "Pilihan tidak dapat disimpan. Silakan coba lagi.",
     "adminTools": "Alat uji admin",
     "adminResetTutorial": "Atur ulang tutorial",
-    "adminResetTutorialNote": "Mengembalikan tur pindai pertama ke langkah 1. Tetap di layar ini.",
+    "adminResetTutorialNote": "Mengembalikan tur scan pertama ke langkah 1. Tetap di layar ini.",
     "adminResetTutorialDone": "Tutorial diatur ulang. Buka Beranda untuk melihat langkah 1.",
     "adminResetNewInstall": "Atur ulang ke kondisi pemasangan baru",
     "adminResetNewInstallNote": "Perangkat ini dianggap pemasangan baru: tur dari langkah 1, pengumuman lama dilewati. Membuka Beranda.",
     "adminResetNewInstallDone": "Sudah diatur ulang ke kondisi pemasangan baru.",
-    "scanning": "Pemindaian",
-    "scanMethod": "Metode pindai bawaan",
-    "scanMethodNote": "Pindai Bahan langsung membuka metode ini. Pilih \"Tanya setiap kali\" untuk melihat semua opsi.",
+    "scanning": "Scan",
+    "scanMethod": "Metode scan bawaan",
+    "scanMethodNote": "Scan Bahan langsung membuka metode ini. Pilih \"Tanya setiap kali\" untuk melihat semua opsi.",
     "scanMethodAsk": "Tanya setiap kali"
   },
   "profile": {
@@ -1378,7 +1378,7 @@
     },
     "pro": {
       "keepTitle": "Pro sudah aktif",
-      "keepBody": "Masuk agar Pro tetap ada di ponsel lain dan bisa memindai tanpa batas.",
+      "keepBody": "Masuk agar Pro tetap ada di ponsel lain dan bisa scan tanpa batas.",
       "keepSignIn": "Masuk",
       "keepNotNow": "Nanti saja",
       "title": "Halal Formosa Pro ⭐",
@@ -1503,7 +1503,7 @@
       "levelLabel": "LEVEL",
       "toNextLevel": "XP Naik Level",
       "infoTitle": "Tentang Poin Pengalaman (XP)",
-      "infoMessage": "Poin XP mewakili kredit yang diberikan kepada Anda oleh Halal Formosa atas tindakan dan kontribusi Anda (seperti memindai produk, mengirimkan item, dan melaporkan), yang juga akan menentukan peringkat Anda di papan peringkat. Di masa depan, poin ini dapat ditukar dengan berbagai kemudahan, seperti diskon mitra, promo eksklusif, dan opsi kustomisasi lainnya!",
+      "infoMessage": "Poin XP mewakili kredit yang diberikan kepada Anda oleh Halal Formosa atas tindakan dan kontribusi Anda (seperti scan produk, mengirimkan item, dan melaporkan), yang juga akan menentukan peringkat Anda di papan peringkat. Di masa depan, poin ini dapat ditukar dengan berbagai kemudahan, seperti diskon mitra, promo eksklusif, dan opsi kustomisasi lainnya!",
       "spendable": "Tersedia",
       "spent": "Dipakai"
     },
@@ -1587,7 +1587,7 @@
       "title": "Laporan Produk Saya",
       "noReports": "Kamu belum mengirim laporan produk."
     },
-    "scanHistory": "Riwayat Pindai",
+    "scanHistory": "Riwayat Scan",
     "reportsCount": "Laporan",
     "businessSub": {
       "cancelsSoon": "Berhenti di akhir periode",
@@ -1625,7 +1625,7 @@
       "declinedTitle": "❌ Pengajuan Sebelumnya Ditolak",
       "declinedBody": "Pengajuan Anda sebelumnya tidak disetujui. Anda bisa mengajukan lagi di bawah jika keadaan Anda sudah berubah.",
       "reasonLabel": "Mengapa Anda ingin berkontribusi lebih banyak untuk Halal Formosa?",
-      "reasonPlaceholder": "Ceritakan bagaimana Anda ingin membantu (misalnya 'Saya ingin menerjemahkan bahan di toko lokal' atau 'Saya sering membeli produk impor dan memindai setiap hari').",
+      "reasonPlaceholder": "Ceritakan bagaimana Anda ingin membantu (misalnya 'Saya ingin menerjemahkan bahan di toko lokal' atau 'Saya sering membeli produk impor dan scan setiap hari').",
       "submit": "Kirim Pengajuan",
       "submitted": "✅ Pengajuan berhasil dikirim!"
     }
@@ -1640,20 +1640,20 @@
     "chooseTrophyCta": "Pilih trofi untuk dipamerkan",
     "categories": {
       "scanner": {
-        "title": "Master Pindai",
-        "description": "Pindai barcode untuk menambah jumlah pemindaian Anda.",
+        "title": "Master Scan",
+        "description": "Scan barcode untuk menambah jumlah scan Anda.",
         "tiers": {
-          "1": "Pemindai Penasaran",
-          "2": "Penggemar Pindai",
-          "3": "Pemindai Pro",
-          "4": "Master Pindai",
-          "5": "Legenda Pindai",
-          "6": "Penguasa Pindai"
+          "1": "Scanner Penasaran",
+          "2": "Penggemar Scan",
+          "3": "Scanner Pro",
+          "4": "Master Scan",
+          "5": "Legenda Scan",
+          "6": "Penguasa Scan"
         }
       },
       "halal_hunter": {
         "title": "Pemburu Halal",
-        "description": "Temukan produk ramah Muslim dengan memindainya.",
+        "description": "Temukan produk ramah Muslim dengan men-scan-nya.",
         "tiers": {
           "1": "Penasaran Halal",
           "2": "Pencari Halal",
@@ -1748,12 +1748,12 @@
       "photos": "Foto Produk"
     },
     "scanBarcodeTitle": "Cari Produk",
-    "scanBarcodeDesc": "Pindai barcode pada kemasan produk untuk memulai.",
-    "scanIngredientsTitle": "Pindai Bahan",
-    "scanIngredientsDesc": "Pindai daftar bahan untuk mengisi formulir secara otomatis dan mengambil foto belakang.",
+    "scanBarcodeDesc": "Scan barcode pada kemasan produk untuk memulai.",
+    "scanIngredientsTitle": "Scan Bahan",
+    "scanIngredientsDesc": "Scan daftar bahan untuk mengisi formulir secara otomatis dan mengambil foto belakang.",
     "camera": "Kamera",
     "gallery": "Galeri",
-    "enterIngredientsManually": "Tidak bisa dipindai? Masukkan bahan secara manual",
+    "enterIngredientsManually": "Tidak bisa di-scan? Masukkan bahan secara manual",
     "noIngredientsDetected": "Tidak dapat mendeteksi daftar bahan pada foto tersebut. Coba lagi atau masukkan bahan secara manual di bawah.",
     "analyzingIngredients": "Menganalisis bahan…",
     "skip": "Lewati dulu",
@@ -1846,7 +1846,7 @@
     "offProductFound": "Info Produk Ditemukan!",
     "useThisInfo": "Gunakan Info Ini",
     "skipInfo": "Lewati",
-    "highlightedIngredients": "Bahan Terpindai"
+    "highlightedIngredients": "Bahan Hasil Scan"
   },
   "addPlace": {
     "title": "Tambah Tempat Baru",
@@ -2063,7 +2063,7 @@
     "deleteSuccess": "Folder berhasil dihapus"
   },
   "admin": {
-    "scanDetails": "Detail Pemindaian",
+    "scanDetails": "Detail Scan",
     "close": "Tutup",
     "status": "Status",
     "source": "Sumber",
@@ -2181,7 +2181,7 @@
     "accountCreated": "Akun Dibuat",
     "memberSince": "Anggota Sejak",
     "lastSignInAuth": "Login Terakhir (Auth)",
-    "lastScanActivity": "Aktivitas Pemindaian Terakhir",
+    "lastScanActivity": "Aktivitas Scan Terakhir",
     "recentProducts": "Produk Terbaru",
     "recentPlaces": "Lokasi Terbaru",
     "activityTimeline": "Timeline Aktivitas",
@@ -2375,7 +2375,7 @@
       "system": "Sistem & Log"
     },
     "pointsLogs": "Lihat Log Poin",
-    "scanLogs": "Log Pindai Bahan",
+    "scanLogs": "Log Scan Bahan",
     "analytics": "Dasbor Analitik",
     "locationsReview": "Tinjauan Lokasi",
     "users": "Pengguna",
@@ -2983,7 +2983,7 @@
   },
   "referral": {
     "yourCode": "Kode referralmu",
-    "qrHint": "Pindai untuk mendaftar dengan kodemu",
+    "qrHint": "Scan untuk mendaftar dengan kodemu",
     "share": "Bagikan",
     "shareQr": "Bagikan kode QR",
     "campaignActive": "Promosi sedang berlangsung",
@@ -3103,7 +3103,7 @@
       },
       "barcodes": {
         "name": "Barcode tidak dikenal",
-        "desc": "Produk yang dipindai tetapi belum ada di database"
+        "desc": "Produk yang di-scan tetapi belum ada di database"
       },
       "reviews": {
         "name": "Moderasi ulasan",
@@ -3128,7 +3128,7 @@
     },
     "versions": {
       "title": "Versi aplikasi",
-      "note": "{live} dari {total} pengguna melapor langsung dari aplikasi. Sisanya berasal dari pemindaian terakhir masing-masing, jadi hanya mencakup yang pernah memindai. Laporan langsung dimulai pada rilis aplikasi berikutnya.",
+      "note": "{live} dari {total} pengguna melapor langsung dari aplikasi. Sisanya berasal dari scan terakhir masing-masing, jadi hanya mencakup yang pernah scan. Laporan langsung dimulai pada rilis aplikasi berikutnya.",
       "empty": "Belum ada pengguna pada periode ini.",
       "minimum": "Minimum {v}",
       "belowMinimum": "Di bawah minimum",
@@ -3188,12 +3188,12 @@
       "flagged": "{n} hal perlu dicek",
       "generated": "Diperiksa {d}",
       "level": "Level",
-      "tileScanGap": "Pemindaian tak tercatat",
+      "tileScanGap": "Scan tak tercatat",
       "tileProMismatch": "Pro tidak sesuai",
       "tileJobErrors": "Error job",
       "tileChanges": "Perubahan diaudit",
-      "scanLog": "Pemindaian",
-      "scanLogLine": "{events} pemindaian berhasil, {rows} tersimpan, {missing} hilang.",
+      "scanLog": "Scan",
+      "scanLogLine": "{events} scan berhasil, {rows} tersimpan, {missing} hilang.",
       "purchases": "Pembelian belum sinkron",
       "purchasesHelp": "Dibeli di aplikasi tetapi server belum menandainya sebagai Pro.",
       "logins": "Login gagal",
@@ -3209,7 +3209,7 @@
       "securityNote": "Perubahan pada data terlindungi seperti poin dan status Pro, beserta pelakunya.",
       "by": "oleh",
       "flag": {
-        "scan_log_gap": "Pemindaian tak tersimpan",
+        "scan_log_gap": "Scan tak tersimpan",
         "purchase_not_synced": "Pembelian belum sinkron",
         "pro_flag_mismatch": "Tanda Pro tidak sesuai",
         "login_failure_spike": "Lonjakan login gagal",
@@ -3280,15 +3280,15 @@
     },
     "barcodes": {
       "title": "Barcode tidak dikenal",
-      "note": "Barcode yang dipindai pengguna tetapi belum ada di database. {added} yang sudah ditambahkan tidak ditampilkan.",
+      "note": "Barcode yang di-scan pengguna tetapi belum ada di database. {added} yang sudah ditambahkan tidak ditampilkan.",
       "empty": "Tidak ada yang kurang pada periode ini.",
-      "scans": "{n} pemindaian",
+      "scans": "{n} scan",
       "people": "{n} orang",
       "last": "terakhir {d}",
       "lookup": "Cari",
       "tileMissing": "Masih kurang",
-      "tileScans": "Pemindaian",
-      "tileRepeated": "Dipindai 3 kali atau lebih",
+      "tileScans": "Scan",
+      "tileRepeated": "Di-scan 3 kali atau lebih",
       "tileAdded": "Sudah ditambahkan"
     },
     "errors": {
@@ -3461,14 +3461,14 @@
     "redeem": {
       "title": "Tukarkan kode",
       "action": "Tukarkan kode",
-      "hint": "Ketik atau pindai kode pelanggan. Periksa detailnya, lalu tandai telah dipakai.",
+      "hint": "Ketik atau scan kode pelanggan. Periksa detailnya, lalu tandai telah dipakai.",
       "placeholder": "mis. MRMO-7K4Q-X9MP",
       "check": "Periksa",
       "checkFailed": "Kode tidak dapat diperiksa. Coba lagi.",
       "valid": "Kode berlaku dan belum dipakai.",
       "confirm": "Tandai telah dipakai",
-      "scan": "Pindai QR",
-      "stopScan": "Berhenti memindai",
+      "scan": "Scan QR",
+      "stopScan": "Berhenti scan",
       "success": "Kode diterima",
       "successDetail": "{offer} — berikan diskonnya sekarang.",
       "invalid_code": "Kode ini tidak valid untuk toko Anda.",
@@ -3529,15 +3529,15 @@
       "title": "Check-in",
       "button": "Check-in",
       "backToEvent": "Kembali ke acara",
-      "scanHint": "Pindai kode QR yang ditunjukkan penyelenggara di pintu. Kode berganti setiap 30 detik.",
-      "scanDoor": "Pindai QR pintu",
+      "scanHint": "Scan kode QR yang ditunjukkan penyelenggara di pintu. Kode berganti setiap 30 detik.",
+      "scanDoor": "Scan QR pintu",
       "stopScan": "Matikan kamera",
       "cameraDenied": "Kamera tidak tersedia. Tunjukkan pasmu, atau gunakan lokasimu.",
       "otherWays": "Cara check-in lain",
       "showPass": "Tunjukkan pasku ke penyelenggara",
       "hidePass": "Sembunyikan pasku",
       "passAlt": "Pas pribadimu untuk acara ini",
-      "passHint": "Penyelenggara memindai kode ini. Hanya berlaku untuk acara ini.",
+      "passHint": "Penyelenggara scan kode ini. Hanya berlaku untuk acara ini.",
       "useLocation": "Saya di sini (gunakan lokasiku)",
       "locationHint": "Hanya memeriksa bahwa kamu berada dalam jarak 300 m dari tempat acara. Lokasimu tidak disimpan.",
       "locationDenied": "Lokasi dimatikan untuk aplikasi. Aktifkan, atau tunjukkan pasmu.",
@@ -3550,7 +3550,7 @@
       "over": "Check-in untuk acara ini sudah ditutup.",
       "tooFar": "Sepertinya kamu terlalu jauh dari tempat acara.",
       "noVenueLocation": "Acara ini tidak punya posisi di peta, jadi check-in dengan lokasi tidak tersedia.",
-      "invalidCode": "Kode itu tidak berhasil. Pindai layar sekali lagi.",
+      "invalidCode": "Kode itu tidak berhasil. Scan layar sekali lagi.",
       "notAnEventCode": "Itu bukan kode QR acara.",
       "wrongEvent": "Kode itu untuk acara lain.",
       "shareTitle": "Bagikan namamu kepada {name}?",
@@ -3607,7 +3607,7 @@
     },
     "door": {
       "title": "Pintu acara",
-      "hint": "Peserta memindai kode ini dengan aplikasi. Kode berganti setiap 30 detik, jadi foto kode ini tidak akan berfungsi nanti.",
+      "hint": "Peserta scan kode ini dengan aplikasi. Kode berganti setiap 30 detik, jadi foto kode ini tidak akan berfungsi nanti.",
       "refreshing": "Kode baru dalam {n} dtk",
       "qrAlt": "Kode QR check-in untuk acara ini",
       "closed": "Pintu tertutup. Dibuka 30 menit sebelum acara mulai dan ditutup satu jam setelah selesai.",
@@ -3621,8 +3621,8 @@
       "walkin": "peserta langsung",
       "walkinHint": "Peserta langsung hanya berupa angka. Kami tidak pernah menyimpan siapa mereka.",
       "split": "Laki-laki {b} · Perempuan {s} · Belum diisi {o}",
-      "scanPass": "Pindai pas pribadi",
-      "scanPassBtn": "Pindai pas",
+      "scanPass": "Scan pas pribadi",
+      "scanPassBtn": "Scan pas",
       "passOk": "Sudah check-in",
       "passAlready": "Sudah check-in sebelumnya",
       "passAudience": "Acara ini tidak terbuka untuk profil itu",
@@ -4779,15 +4779,15 @@
       "turnTorchOff": "Matikan senter",
       "turnTorchOn": "Nyalakan senter",
       "notAvailableHere": "Tidak tersedia di sini",
-      "liveScanNeedsTheHalalFormosa": "Pindai Langsung memerlukan aplikasi Halal Formosa di ponsel. Gunakan Pindai Bahan di perangkat ini.",
+      "liveScanNeedsTheHalalFormosa": "Live Scan memerlukan aplikasi Halal Formosa di ponsel. Gunakan Scan Bahan di perangkat ini.",
       "canTStart": "Tidak bisa dimulai",
       "tryAgain": "Coba lagi",
       "product": "Produk",
       "lookingForTheProductName": "Mencari nama produk…",
       "translating": "Menerjemahkan…",
       "newToHalalFormosa": "Belum ada di Halal Formosa?",
-      "weDonTHaveThisProduct": "Produk ini belum ada di data kami. Tambahkan agar orang lain juga bisa memindainya.",
-      "addThisProductSoOthersCan": "Tambahkan produk ini agar orang lain juga bisa memindainya.",
+      "weDonTHaveThisProduct": "Produk ini belum ada di data kami. Tambahkan agar orang lain juga bisa men-scan-nya.",
+      "addThisProductSoOthersCan": "Tambahkan produk ini agar orang lain juga bisa men-scan-nya.",
       "helpTheCommunity": "Bantu komunitas.",
       "addThisProduct": "Tambahkan produk ini",
       "notNow": "Nanti saja",
@@ -4840,13 +4840,13 @@
       "wantToContributeMoreProductsTo": "Ingin menambah lebih banyak produk untuk membantu komunitas? Ajukan diri menjadi Kontributor Khusus!",
       "applyToBeADedicatedContributor": "Ajukan sebagai Kontributor Khusus",
       "whyDoYouWantToContribute": "Mengapa Anda ingin menambah lebih banyak produk?",
-      "tellUsWhyYouWantTo": "Ceritakan mengapa Anda ingin membantu komunitas (mis. 'Saya ingin menambah barang yang belum ada dari supermarket dekat rumah' atau 'Saya sering memindai barang baru setiap hari').",
+      "tellUsWhyYouWantTo": "Ceritakan mengapa Anda ingin membantu komunitas (mis. 'Saya ingin menambah barang yang belum ada dari supermarket dekat rumah' atau 'Saya sering scan barang baru setiap hari').",
       "submit": "Kirim",
       "cancel": "Batal",
       "applicationSubmitted": "✅ Pengajuan Terkirim!",
       "thankYouWeWillReviewYour": "Terima kasih! Kami akan meninjau pengajuan Kontributor Khusus Anda dan segera memperbarui statusnya.",
       "findProduct": "Cari Produk",
-      "scanTheBarcodeOnTheProduct": "Pindai barcode pada kemasan produk untuk memulai.",
+      "scanTheBarcodeOnTheProduct": "Scan barcode pada kemasan produk untuk memulai.",
       "tapToStopCamera": "Ketuk untuk Menghentikan Kamera",
       "gallery": "Galeri",
       "reading": "Membaca...",
@@ -4855,15 +4855,15 @@
       "view": "Lihat",
       "verifyingBarcode": "Memverifikasi barcode...",
       "next": "Lanjut",
-      "scanIngredients": "Pindai Bahan",
-      "scanTheIngredientsListToAutomatically": "Pindai daftar bahan untuk mengisi formulir secara otomatis dan mengambil foto belakang.",
+      "scanIngredients": "Scan Bahan",
+      "scanTheIngredientsListToAutomatically": "Scan daftar bahan untuk mengisi formulir secara otomatis dan mengambil foto belakang.",
       "camera": "Kamera",
       "capturedBackPhoto": "Foto Belakang Diambil",
       "originalPhoto": "Foto Asli",
       "rotate": "Putar",
       "aiCleanBg": "AI Bersih BG",
       "remove": "Hapus",
-      "scannedIngredients": "Bahan Terpindai",
+      "scannedIngredients": "Bahan Hasil Scan",
       "halalStatusLockedSubmitToReveal": "🔒 Status Halal Terkunci (Kirim untuk melihat)",
       "ingredientsAnalysis": "Bahan & Analisis",
       "titleCaseEachIngredient": "Huruf besar di awal tiap bahan",
@@ -5052,7 +5052,7 @@
       "me": "Saya",
       "private": "Privat",
       "pts": "pts",
-      "scan": "Pindai",
+      "scan": "Scan",
       "addProduct": "Tambah Produk",
       "addPlace": "Tambah Tempat",
       "announcementImage": "gambar pengumuman",
@@ -5077,7 +5077,7 @@
       "me": "Saya",
       "private": "Privat",
       "pts": "pts",
-      "scan": "Pindai",
+      "scan": "Scan",
       "addProduct": "Tambah Produk",
       "addPlace": "Tambah Tempat",
       "noUsersFound": "Pengguna tidak ditemukan.",
@@ -5157,7 +5157,7 @@
     "invite": {
       "yourReferralCode": "Kode referralmu",
       "referralQrCode": "Kode QR referral",
-      "scanToSignUpWithYour": "Pindai untuk mendaftar dengan kodemu",
+      "scanToSignUpWithYour": "Scan untuk mendaftar dengan kodemu",
       "share": "Bagikan",
       "shareQrCode": "Bagikan kode QR",
       "shareOnWhatsapp": "Bagikan ke WhatsApp",
@@ -5223,16 +5223,16 @@
       "unknownLocation": "Lokasi Tidak Diketahui"
     },
     "scanHistory": {
-      "scanHistoryIsAPremiumFeature": "Riwayat Pindaian adalah fitur premium di Halal Formosa Pro. Lihat kembali semua barang dan bahan yang pernah Anda pindai.",
+      "scanHistoryIsAPremiumFeature": "Riwayat Scan adalah fitur premium di Halal Formosa Pro. Lihat kembali semua barang dan bahan yang pernah Anda scan.",
       "upgradeToPro": "Upgrade ke Pro",
-      "noScansYet": "Belum ada pindaian",
-      "productsAndIngredientsYouScanWill": "Produk dan bahan yang Anda pindai akan muncul di sini.",
+      "noScansYet": "Belum ada scan",
+      "productsAndIngredientsYouScanWill": "Produk dan bahan yang Anda scan akan muncul di sini.",
       "productImage": "Gambar Produk",
       "barcode": "Barcode",
       "ingredients": "Komposisi",
-      "ingredientScanDetail": "Detail Pindaian Bahan",
-      "ingredientScan": "Pindaian Bahan",
-      "scanned": "Dipindai:",
+      "ingredientScanDetail": "Detail Scan Bahan",
+      "ingredientScan": "Scan Bahan",
+      "scanned": "Di-scan:",
       "status": "Status:",
       "ingredientsChinese": "Komposisi (Mandarin)",
       "noChineseTextExtracted": "Teks Mandarin tidak terbaca",
@@ -5249,7 +5249,7 @@
       "loadingAd": "Memuat Iklan...",
       "captureTheIngredientsListToSee": "Potret daftar bahan untuk melihat status halalnya dalam hitungan detik.",
       "detectedIngredients": "Bahan Terdeteksi",
-      "scanAgain": "Pindai Lagi",
+      "scanAgain": "Scan Lagi",
       "couldNotLoadRewardedAdPlease": "Tidak dapat memuat iklan hadiah. Silakan coba lagi.",
       "autoOcrFailed": "OCR otomatis gagal",
       "tutorialHint": "Petunjuk tutorial {n}"
@@ -5424,16 +5424,16 @@
     "daily_mission_bonus": "Misi Harian Selesai",
     "mission_open_app": "Buka Aplikasi",
     "mission_find_muslim_friendly": "Cari produk ramah Muslim",
-    "mission_scan_barcode": "Pindai Barcode",
-    "mission_scan_ingredients": "Pindai Bahan",
+    "mission_scan_barcode": "Scan Barcode",
+    "mission_scan_ingredients": "Scan Bahan",
     "mission_view_place_details": "Cek detail lokasi",
     "location_review": "Mengulas Tempat",
     "mission_review_place": "Misi Harian Ulas Tempat"
   },
   "missionNames": {
     "open_app": "Buka Aplikasi",
-    "scan_ingredients": "Pindai Bahan",
-    "scan_barcode": "Pindai Barcode",
+    "scan_ingredients": "Scan Bahan",
+    "scan_barcode": "Scan Barcode",
     "find_muslim_friendly": "Cari produk ramah Muslim",
     "view_place_details": "Cek detail lokasi",
     "discover_products": "Jelajahi produk",
