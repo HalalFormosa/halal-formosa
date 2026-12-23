@@ -44,32 +44,32 @@
             </div>
 
             <h3 class="mock-popover-name">
-              {{ userDisplayName || 'You' }}
+              {{ userDisplayName || $t('ui.badges.you') }}
             </h3>
 
             <p class="mock-popover-stats">
-              Level {{ level }} • 
+              {{ $t('ui.badges.level') }} {{ level }} • 
               <ion-badge
                 class="leaderboard-points-badge"
                 style="margin-left: 4px; border-radius: 8px; font-weight: bold; font-size: 0.75rem; padding: 4px 8px; display: inline-block; vertical-align: middle;"
               >
-                {{ points }} pts
+                {{ points }} {{ $t('ui.badges.pts') }}
               </ion-badge>
             </p>
 
             <div class="mock-popover-grid">
               <div class="grid-col">
-                <div class="grid-label">PRODUCTS</div>
+                <div class="grid-label">{{ $t('ui.badges.products') }}</div>
                 <div class="grid-val">{{ productCount }}</div>
               </div>
               <div class="grid-col">
-                <div class="grid-label">LOCATIONS</div>
+                <div class="grid-label">{{ $t('ui.badges.locations') }}</div>
                 <div class="grid-val">{{ locationCount }}</div>
               </div>
             </div>
 
             <p class="mock-popover-bio">
-              "{{ userBio || 'Please support Halal Formosa 😋' }}"
+              "{{ userBio || $t('ui.badges.pleaseSupportHalalFormosa') }}"
             </p>
           </div>
         </div>
@@ -126,7 +126,7 @@
               <div
                 v-if="owned.cosmetic?.tier !== 'free' && !owned.equipped"
                 class="refund-btn"
-                title="Refund Item"
+                :title="$t('ui.badges.refundItem')"
                 @click.stop="confirmRefund(owned)"
               >
                 <ion-icon :icon="arrowUndoOutline" />
@@ -379,7 +379,7 @@ async function handleEquip(owned: OwnedCosmetic) {
   await equipCosmetic(owned.cosmetic_id, owned.cosmetic!.category)
   ActivityLogService.log('badge_equip', { cosmetic_id: owned.cosmetic_id, category: owned.cosmetic!.category, source: 'customize' })
   const toast = await toastController.create({
-    message: `✅ ${owned.cosmetic?.name} equipped!`,
+    message: t('ui.badges.equipped', { name: owned.cosmetic?.name }),
     duration: 2000,
     color: 'success',
     position: 'top'
@@ -391,7 +391,7 @@ async function handleUnequip(cosmetic: BadgeCosmetic) {
   await unequipCosmetic(cosmetic.id)
   ActivityLogService.log('badge_unequip', { cosmetic_id: cosmetic.id, category: cosmetic.category, source: 'customize' })
   const toast = await toastController.create({
-    message: `${cosmetic.name} unequipped`,
+    message: t('ui.badges.unequipped', { name: cosmetic.name }),
     duration: 2000,
     color: 'medium',
     position: 'top'
@@ -405,8 +405,8 @@ async function confirmRefund(owned: OwnedCosmetic) {
 
   if (cosmetic.tier === 'free') {
     const alert = await alertController.create({
-      header: t('common.error') || 'Error',
-      message: 'Free cosmetics cannot be refunded.',
+      header: t('common.error') || t('ui.badges.error'),
+      message: t('ui.badges.freeCosmeticsCannotBeRefunded'),
       buttons: ['OK']
     })
     await alert.present()
@@ -414,22 +414,22 @@ async function confirmRefund(owned: OwnedCosmetic) {
   }
 
   const alert = await alertController.create({
-    header: 'Refund Cosmetic?',
-    message: `Are you sure you want to return "${cosmetic.name}"? You will be refunded ${cosmetic.xp_cost} XP.`,
+    header: t('ui.badges.refundCosmetic'),
+    message: t('ui.badges.areYouSureYouWantTo', { name: cosmetic.name, xp_cost: cosmetic.xp_cost }),
     buttons: [
       {
-        text: t('common.cancel') || 'Cancel',
+        text: t('common.cancel') || t('ui.badges.cancel'),
         role: 'cancel'
       },
       {
-        text: 'Refund',
+        text: t('ui.badges.refund'),
         role: 'destructive',
         handler: async () => {
           const res = await refundCosmetic(cosmetic.id)
           ActivityLogService.log(res.success ? 'badge_refund_success' : 'badge_refund_failed', { cosmetic_id: cosmetic.id, xp_cost: cosmetic.xp_cost, ...(res.success ? {} : { error_message: res.error }) })
           if (res.success) {
             const toast = await toastController.create({
-              message: `💸 Refunded ${cosmetic.xp_cost} XP for "${cosmetic.name}"!`,
+              message: t('ui.badges.refundedXpFor', { xp_cost: cosmetic.xp_cost, name: cosmetic.name }),
               duration: 3000,
               color: 'success',
               position: 'top'
@@ -437,7 +437,7 @@ async function confirmRefund(owned: OwnedCosmetic) {
             await toast.present()
           } else {
             const toast = await toastController.create({
-              message: `❌ Refund failed: ${res.error}`,
+              message: t('ui.badges.refundFailed2', { error: res.error }),
               duration: 3000,
               color: 'danger',
               position: 'top'

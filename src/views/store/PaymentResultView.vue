@@ -12,8 +12,8 @@
           <div class="icon-ring checking-ring">
             <ion-spinner name="crescent" class="checking-spinner" />
           </div>
-          <h1 class="result-title">{{ $t('store.verifyingPayment') || 'Verifying Payment...' }}</h1>
-          <p class="result-desc">{{ $t('store.verifyingPaymentDesc') || 'Please wait while we confirm your payment with ECPay' }}</p>
+          <h1 class="result-title">{{ $t('store.verifyingPayment') || $t('ui.payment.verifyingPayment') }}</h1>
+          <p class="result-desc">{{ $t('store.verifyingPaymentDesc') || $t('ui.payment.pleaseWaitWhileWeConfirmYour') }}</p>
           <div class="progress-bar">
             <div class="progress-fill" :style="{ width: progressPercent + '%' }" />
           </div>
@@ -24,16 +24,16 @@
           <div class="icon-ring success-ring">
             <ion-icon :icon="checkmarkCircle" class="result-icon success-icon" />
           </div>
-          <h1 class="result-title success-text">{{ $t('store.paymentSuccess') || 'Payment Successful!' }}</h1>
-          <p class="result-desc">{{ $t('store.paymentSuccessDesc') || 'Your payment has been confirmed. Thank you for your purchase!' }}</p>
+          <h1 class="result-title success-text">{{ $t('store.paymentSuccess') || $t('ui.payment.paymentSuccessful') }}</h1>
+          <p class="result-desc">{{ $t('store.paymentSuccessDesc') || $t('ui.payment.yourPaymentHasBeenConfirmedThank') }}</p>
 
           <div class="info-card" v-if="orderId">
             <div class="info-row">
-              <span class="info-label">{{ $t('store.orderId') || 'Order ID' }}</span>
+              <span class="info-label">{{ $t('store.orderId') || $t('ui.payment.orderId') }}</span>
               <span class="info-value">#{{ orderId.slice(0, 8).toUpperCase() }}</span>
             </div>
             <div class="info-row" v-if="orderAmount">
-              <span class="info-label">{{ $t('store.cartTotal') || 'Total' }}</span>
+              <span class="info-label">{{ $t('store.cartTotal') || $t('ui.payment.total') }}</span>
               <span class="info-value amount-value">NT${{ orderAmount }}</span>
             </div>
           </div>
@@ -44,11 +44,11 @@
 
           <ion-button expand="block" color="carrot" class="action-btn primary-btn" @click="goToOrders">
             <ion-icon :icon="receiptOutline" slot="start" />
-            {{ $t('store.myOrders') || 'My Orders' }}
+            {{ $t('store.myOrders') || $t('ui.payment.myOrders') }}
           </ion-button>
           <ion-button expand="block" fill="outline" color="medium" class="action-btn" @click="goToStore">
             <ion-icon :icon="storefrontOutline" slot="start" />
-            {{ $t('store.backToStore') || 'Back to Store' }}
+            {{ $t('store.backToStore') || $t('ui.payment.backToStore') }}
           </ion-button>
         </div>
 
@@ -57,28 +57,28 @@
           <div class="icon-ring failed-ring">
             <ion-icon :icon="closeCircle" class="result-icon failed-icon" />
           </div>
-          <h1 class="result-title failed-text">{{ $t('store.paymentFailed') || 'Payment Not Confirmed' }}</h1>
-          <p class="result-desc">{{ $t('store.paymentFailedDesc') || 'We could not confirm your payment. It may still be processing, or the payment was cancelled.' }}</p>
+          <h1 class="result-title failed-text">{{ $t('store.paymentFailed') || $t('ui.payment.paymentNotConfirmed') }}</h1>
+          <p class="result-desc">{{ $t('store.paymentFailedDesc') || $t('ui.payment.weCouldNotConfirmYourPayment') }}</p>
 
           <div class="info-card" v-if="orderId">
             <div class="info-row">
-              <span class="info-label">{{ $t('store.orderId') || 'Order ID' }}</span>
+              <span class="info-label">{{ $t('store.orderId') || $t('ui.payment.orderId') }}</span>
               <span class="info-value">#{{ orderId.slice(0, 8).toUpperCase() }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">{{ $t('store.status') || 'Status' }}</span>
-              <span class="info-value status-pending">{{ $t('store.orderPending') || 'Pending' }}</span>
+              <span class="info-label">{{ $t('store.status') || $t('ui.payment.status') }}</span>
+              <span class="info-value status-pending">{{ $t('store.orderPending') || $t('ui.payment.pending') }}</span>
             </div>
           </div>
 
           <ion-button expand="block" color="carrot" class="action-btn primary-btn" @click="tryAgain" :disabled="purchasesDisabled || retrying">
             <ion-spinner v-if="retrying" name="crescent" slot="start" />
             <ion-icon v-else :icon="refreshOutline" slot="start" />
-            {{ purchasesDisabled ? $t('store.purchasesDisabled') : ($t('store.tryAgain') || 'Try Again') }}
+            {{ purchasesDisabled ? $t('store.purchasesDisabled') : ($t('store.tryAgain') || $t('ui.payment.tryAgain')) }}
           </ion-button>
           <ion-button expand="block" fill="outline" color="medium" class="action-btn" @click="goToOrders">
             <ion-icon :icon="receiptOutline" slot="start" />
-            {{ $t('store.myOrders') || 'My Orders' }}
+            {{ $t('store.myOrders') || $t('ui.payment.myOrders') }}
           </ion-button>
         </div>
 
@@ -122,7 +122,7 @@ const progressPercent = computed(() => Math.min((pollAttempts.value / maxPollAtt
 const pageTitle = computed(() => {
   if (checking.value) return t('store.verifyingPayment') || 'Verifying...'
   if (paymentStatus.value === 'paid') return t('store.paymentSuccess') || 'Payment Success'
-  return t('store.paymentFailed') || 'Payment Failed'
+  return t('store.paymentFailed') || t('ui.payment.paymentFailed')
 })
 
 let stopPoll: (() => void) | null = null

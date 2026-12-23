@@ -72,7 +72,7 @@ import { checkmarkOutline } from 'ionicons/icons';
 import { useI18n } from 'vue-i18n';
 import { setAppLocale } from '@/i18n';
 
-const { locale } = useI18n();
+const { t, locale } = useI18n();
 
 const isOpen = ref(false);
 const searchQuery = ref('');
@@ -90,22 +90,22 @@ const props = defineProps({
 const currentLocale = computed(() => props.modelValue || locale.value);
 
 const languages = [
-  { code: 'en', name: 'English', flag: 'https://flagcdn.com/w80/us.png' },
-  { code: 'zh', name: 'Chinese (Traditional)', flag: 'https://flagcdn.com/w80/tw.png' },
-  { code: 'zh-CN', name: 'Chinese (Simplified)', flag: 'https://flagcdn.com/w80/cn.png' },
-  { code: 'ja', name: 'Japanese', flag: 'https://flagcdn.com/w80/jp.png' },
-  { code: 'ko', name: 'Korean', flag: 'https://flagcdn.com/w80/kr.png' },
-  { code: 'th', name: 'Thai', flag: 'https://flagcdn.com/w80/th.png' },
-  { code: 'vi', name: 'Vietnamese', flag: 'https://flagcdn.com/w80/vn.png' },
-  { code: 'tl', name: 'Filipino', flag: 'https://flagcdn.com/w80/ph.png' },
-  { code: 'id', name: 'Indonesian', flag: 'https://flagcdn.com/w80/id.png' },
-  { code: 'ms', name: 'Malay', flag: 'https://flagcdn.com/w80/my.png' },
-  { code: 'ms-bn', name: 'Malay (Brunei)', flag: 'https://flagcdn.com/w80/bn.png' },
-  { code: 'hi', name: 'Hindi', flag: 'https://flagcdn.com/w80/in.png' },
-  { code: 'ur', name: 'Urdu', flag: 'https://flagcdn.com/w80/pk.png' },
-  { code: 'bn', name: 'Bengali', flag: 'https://flagcdn.com/w80/bd.png' },
-  { code: 'ar', name: 'Arabic', flag: 'https://flagcdn.com/w80/sa.png' },
-  { code: 'tr', name: 'Turkish', flag: 'https://flagcdn.com/w80/tr.png' }
+  { code: 'en', get name() { return t('languageNames.en') }, english: 'English', flag: 'https://flagcdn.com/w80/us.png' },
+  { code: 'zh', get name() { return t('languageNames.zh') }, english: 'Chinese (Traditional)', flag: 'https://flagcdn.com/w80/tw.png' },
+  { code: 'zh-CN', get name() { return t('languageNames.zh-CN') }, english: 'Chinese (Simplified)', flag: 'https://flagcdn.com/w80/cn.png' },
+  { code: 'ja', get name() { return t('languageNames.ja') }, english: 'Japanese', flag: 'https://flagcdn.com/w80/jp.png' },
+  { code: 'ko', get name() { return t('languageNames.ko') }, english: 'Korean', flag: 'https://flagcdn.com/w80/kr.png' },
+  { code: 'th', get name() { return t('languageNames.th') }, english: 'Thai', flag: 'https://flagcdn.com/w80/th.png' },
+  { code: 'vi', get name() { return t('languageNames.vi') }, english: 'Vietnamese', flag: 'https://flagcdn.com/w80/vn.png' },
+  { code: 'tl', get name() { return t('languageNames.tl') }, english: 'Filipino', flag: 'https://flagcdn.com/w80/ph.png' },
+  { code: 'id', get name() { return t('languageNames.id') }, english: 'Indonesian', flag: 'https://flagcdn.com/w80/id.png' },
+  { code: 'ms', get name() { return t('languageNames.ms') }, english: 'Malay', flag: 'https://flagcdn.com/w80/my.png' },
+  { code: 'ms-bn', get name() { return t('languageNames.ms-bn') }, english: 'Malay (Brunei)', flag: 'https://flagcdn.com/w80/bn.png' },
+  { code: 'hi', get name() { return t('languageNames.hi') }, english: 'Hindi', flag: 'https://flagcdn.com/w80/in.png' },
+  { code: 'ur', get name() { return t('languageNames.ur') }, english: 'Urdu', flag: 'https://flagcdn.com/w80/pk.png' },
+  { code: 'bn', get name() { return t('languageNames.bn') }, english: 'Bengali', flag: 'https://flagcdn.com/w80/bd.png' },
+  { code: 'ar', get name() { return t('languageNames.ar') }, english: 'Arabic', flag: 'https://flagcdn.com/w80/sa.png' },
+  { code: 'tr', get name() { return t('languageNames.tr') }, english: 'Turkish', flag: 'https://flagcdn.com/w80/tr.png' }
 ];
 
 const currentLang = computed(() => {
@@ -118,6 +118,7 @@ const filteredLanguages = computed(() => {
   const q = searchQuery.value.toLowerCase();
   return sorted.filter(l => 
     l.name.toLowerCase().includes(q) || 
+    l.english.toLowerCase().includes(q) || 
     l.code.toLowerCase().includes(q)
   );
 });

@@ -73,7 +73,7 @@
       </div>
 
       <p v-else class="ion-text-center ion-margin-top">
-        ❌ News not found.
+        {{ $t('ui.news.newsNotFound') }}
       </p>
 
       <ion-fab

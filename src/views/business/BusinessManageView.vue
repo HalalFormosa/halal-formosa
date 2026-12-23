@@ -51,7 +51,7 @@
             <ion-segment-button v-if="ownerOffers.length || isAdmin" value="codes"><ion-label>{{ $t('offers.owner.tab') }}</ion-label></ion-segment-button>
             <ion-segment-button value="analytics"><ion-label>{{ $t('business.tabs.analytics') }}</ion-label></ion-segment-button>
             <ion-segment-button value="reports"><ion-label>{{ $t('business.tabs.reports') }}</ion-label></ion-segment-button>
-            <ion-segment-button value="reviews"><ion-label>{{ $t('business.tabs.reviews') || 'Reviews' }}</ion-label></ion-segment-button>
+            <ion-segment-button value="reviews"><ion-label>{{ $t('business.tabs.reviews') || $t('ui.business.reviews') }}</ion-label></ion-segment-button>
           </ion-segment>
         </div>
 
@@ -381,28 +381,28 @@
 
             <!-- Gold/Premium Stats (Visits & Reviews) -->
             <template v-if="analytics.level === 'pro'">
-              <p class="an-section-title">✨ {{ $t('business.analytics.premiumInsights') || 'Visitor & Review Insights (Gold Plan)' }}</p>
+              <p class="an-section-title">✨ {{ $t('business.analytics.premiumInsights') || $t('ui.business.visitorReviewInsightsGoldPlan') }}</p>
               <div class="stat-grid gold-grid">
                 <div class="stat-card gold-card">
                   <span class="stat-num">{{ analytics.total_visits_30d ?? 0 }}</span>
-                  <span class="stat-label">👥 {{ $t('business.analytics.visits30d') || 'Visits (Last 30 Days)' }}</span>
+                  <span class="stat-label">👥 {{ $t('business.analytics.visits30d') || $t('ui.business.visitsLast30Days') }}</span>
                 </div>
                 <div class="stat-card gold-card">
                   <span class="stat-num">{{ analytics.total_reviews_30d ?? 0 }}</span>
-                  <span class="stat-label">✍️ {{ $t('business.analytics.reviews30d') || 'Reviews (Last 30 Days)' }}</span>
+                  <span class="stat-label">✍️ {{ $t('business.analytics.reviews30d') || $t('ui.business.reviewsLast30Days') }}</span>
                 </div>
               </div>
             </template>
             <template v-else>
-              <p class="an-section-title locked-title">✨ {{ $t('business.analytics.premiumInsights') || 'Visitor & Review Insights' }}</p>
+              <p class="an-section-title locked-title">✨ {{ $t('business.analytics.premiumInsights') || $t('ui.business.visitorReviewInsights') }}</p>
               <div class="stat-grid locked-grid" @click="openUpgrade(true)">
                 <div class="stat-card locked-card">
                   <span class="stat-num"><ion-icon :icon="lockClosedOutline" size="small" /></span>
-                  <span class="stat-label">{{ $t('business.analytics.visits30d') || 'Visits (Last 30 Days)' }}</span>
+                  <span class="stat-label">{{ $t('business.analytics.visits30d') || $t('ui.business.visitsLast30Days') }}</span>
                 </div>
                 <div class="stat-card locked-card">
                   <span class="stat-num"><ion-icon :icon="lockClosedOutline" size="small" /></span>
-                  <span class="stat-label">{{ $t('business.analytics.reviews30d') || 'Reviews (Last 30 Days)' }}</span>
+                  <span class="stat-label">{{ $t('business.analytics.reviews30d') || $t('ui.business.reviewsLast30Days') }}</span>
                 </div>
               </div>
             </template>
@@ -528,13 +528,13 @@
               <!-- Filter & Sort controls -->
               <div class="reviews-filter-bar">
                 <ion-item lines="none" class="filter-item">
-                  <ion-select v-model="reviewsFilter" interface="popover" :label="$t('common.filter') || 'Filter'" label-placement="fixed" class="carrot-select">
+                  <ion-select v-model="reviewsFilter" interface="popover" :label="$t('common.filter') || $t('ui.business.filter')" label-placement="fixed" class="carrot-select">
                     <ion-select-option value="all">{{ $t('business.reviews.filterAll') }}</ion-select-option>
                     <ion-select-option value="unreplied">{{ $t('business.reviews.filterUnreplied') }}</ion-select-option>
                   </ion-select>
                 </ion-item>
                 <ion-item lines="none" class="filter-item">
-                  <ion-select v-model="reviewsSort" interface="popover" :label="$t('common.sort') || 'Sort'" label-placement="fixed" class="carrot-select">
+                  <ion-select v-model="reviewsSort" interface="popover" :label="$t('common.sort') || $t('ui.business.sort')" label-placement="fixed" class="carrot-select">
                     <ion-select-option value="recent">{{ $t('business.reviews.sortRecent') }}</ion-select-option>
                     <ion-select-option value="unreplied_first">{{ $t('business.reviews.sortUnrepliedFirst') }}</ion-select-option>
                   </ion-select>
@@ -552,7 +552,7 @@
                       <img :src="rev.user_profiles?.public_profile ? rev.user_profiles?.avatar_url || '/favicon-32x32.png' : '/favicon-32x32.png'" />
                     </ion-avatar>
                     <div class="rev-info">
-                      <h4 class="rev-username">{{ rev.user_profiles?.public_profile ? rev.user_profiles?.display_name || 'User' : ($t('profile.anonymous') || 'Anonymous') }}</h4>
+                      <h4 class="rev-username">{{ rev.user_profiles?.public_profile ? rev.user_profiles?.display_name || $t('ui.business.user') : ($t('profile.anonymous') || $t('ui.business.anonymous')) }}</h4>
                       <span class="rev-date">{{ formatDate(rev.created_at) }}</span>
                     </div>
                     <div class="rev-stars" v-if="rev.rating">
@@ -564,7 +564,7 @@
 
                   <div class="rev-facilities-checked" v-if="hasFacilities(rev.facilities)">
                     <span v-for="fac in getReviewFacilities(rev.facilities)" :key="fac.code" class="rev-fac-badge" :class="fac.val">
-                      {{ fac.icon }} {{ getShortLabel(fac.code) }}: {{ fac.val.toUpperCase() }}
+                      {{ fac.icon }} {{ getShortLabel(fac.code) }}: {{ t(`facilityReview.triState.${fac.val}`) }}
                     </span>
                   </div>
 
@@ -573,7 +573,7 @@
                     <div v-if="replyingToId === rev.id" class="reply-editor-box">
                       <ion-textarea 
                         v-model="activeReplyText" 
-                        :placeholder="$t('business.reviews.replyPlaceholder') || 'Write your response to this customer...'"
+                        :placeholder="$t('business.reviews.replyPlaceholder') || $t('ui.business.writeYourResponseToThisCustomer')"
                         class="reply-textarea"
                         :rows="3"
                         :maxlength="500"
@@ -590,7 +590,7 @@
                     </div>
                     <div v-else-if="rev.owner_response" class="existing-reply-box">
                       <div class="reply-box-header">
-                        <span class="reply-by-label">🏪 {{ $t('business.reviews.yourResponse') || 'Your Response' }}</span>
+                        <span class="reply-by-label">🏪 {{ $t('business.reviews.yourResponse') || $t('ui.business.yourResponse') }}</span>
                         <span class="reply-date-label" v-if="rev.owner_responded_at">{{ formatDate(rev.owner_responded_at) }}</span>
                       </div>
                       <p class="reply-content-text">{{ rev.owner_response }}</p>
@@ -604,7 +604,7 @@
                     <div v-else class="no-reply-yet">
                       <ion-button fill="outline" color="carrot" size="small" @click="startReply(rev)">
                         <ion-icon :icon="chatbubbleEllipsesOutline" slot="start" />
-                        {{ $t('business.reviews.replyAction') || 'Reply to Review' }}
+                        {{ $t('business.reviews.replyAction') || $t('ui.business.replyToReview') }}
                       </ion-button>
                     </div>
                   </div>
@@ -651,7 +651,7 @@
         <div class="pv-body">
           <h1 class="pv-name">{{ info.name || '—' }}</h1>
           <div class="pv-chips">
-            <span class="pv-type">{{ typeName }}</span>
+            <span class="pv-type">{{ placeTypeLabel(typeName) }}</span>
             <span v-if="halal.halal_status" class="pv-halal" :class="halal.halal_status">{{ halalLabel }}</span>
           </div>
           <!-- Same order as the public page: quick buttons, then the discount code card -->
@@ -698,6 +698,7 @@
 </template>
 
 <script setup lang="ts">
+import { placeTypeLabel } from '@/utils/dbLabels'
 import OpeningHoursEditor from '@/components/OpeningHoursEditor.vue'
 import { weekFromDb, weekToDb, type WeekShifts } from '@/utils/openingHours'
 import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
@@ -824,10 +825,10 @@ const mapReady = ref(false)
 
 // Price range as actual NT$ tiers (value stays the $ symbol for compatibility)
 const priceRanges = [
-  { value: '$', label: '$ · Under NT$150' },
+  { value: '$', get label() { return t('ui.business.underNt150') } },
   { value: '$$', label: '$$ · NT$150–350' },
   { value: '$$$', label: '$$$ · NT$350–650' },
-  { value: '$$$$', label: '$$$$ · Over NT$650' },
+  { value: '$$$$', get label() { return t('ui.business.overNt650') } },
 ]
 const halal = ref({
   halal_status: '' as string,
@@ -1521,7 +1522,7 @@ async function submitReply(reviewId: number) {
     if (error) throw error
 
     const toastInstance = await toastController.create({
-      message: '✅ Response submitted successfully',
+      message: t('ui.business.responseSubmittedSuccessfully'),
       duration: 2000,
       color: 'success'
     })
@@ -1532,7 +1533,7 @@ async function submitReply(reviewId: number) {
   } catch (err: any) {
     console.error('Failed to submit response:', err)
     const toastInstance = await toastController.create({
-      message: `❌ Failed to submit reply: ${err.message}`,
+      message: t('ui.business.failedToSubmitReply', { message: err.message }),
       duration: 3000,
       color: 'danger'
     })
@@ -1556,25 +1557,7 @@ const getReviewFacilities = (facilities: any) => {
   }).filter((f: any) => f !== null)
 }
 
-const getShortLabel = (code: string): string => {
-  const labels: Record<string, string> = {
-    halal_certified: 'HALAL CERTIFIED',
-    prayer_room: 'PRAYER ROOM',
-    wudu: 'WUDU FACILITIES',
-    bidet: 'BIDET',
-    space_to_pray: 'PRAY SPACE',
-    pork_free: 'PORK FREE',
-    cash_only: 'CASH ONLY',
-    halal_food: 'HALAL FOOD',
-    vegan_option: 'VEGAN OPTION',
-    muslim_owned: 'MUSLIM OWNED',
-    muslim_staff: 'MUSLIM STAFF',
-    alcohol_free: 'ALCOHOL FREE',
-    free_wifi: 'FREE WIFI',
-    qibla_direction: 'QIBLA'
-  }
-  return labels[code] || code.replace('_', ' ').toUpperCase()
-}
+const getShortLabel = (code: string): string => t(`facilityReview.short.${code}`)
 </script>
 
 <style scoped>

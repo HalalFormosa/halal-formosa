@@ -522,13 +522,13 @@ const { notifyEvent } = useNotifier()
 // Country Selection State (OTP is disabled, but we keep code for formatting)
 const selectedCountryCode = ref('+886')
 const countryCodes = [
-  { name: 'Taiwan', code: '+886' },
-  { name: 'Indonesia', code: '+62' },
-  { name: 'Malaysia', code: '+60' },
-  { name: 'Vietnam', code: '+84' },
-  { name: 'Philippines', code: '+63' },
-  { name: 'Thailand', code: '+66' },
-  { name: 'US', code: '+1' },
+  { get name() { return t('ui.merchantRegistration.taiwan') }, code: '+886' },
+  { get name() { return t('ui.merchantRegistration.indonesia') }, code: '+62' },
+  { get name() { return t('ui.merchantRegistration.malaysia') }, code: '+60' },
+  { get name() { return t('ui.merchantRegistration.vietnam') }, code: '+84' },
+  { get name() { return t('ui.merchantRegistration.philippines') }, code: '+63' },
+  { get name() { return t('ui.merchantRegistration.thailand') }, code: '+66' },
+  { get name() { return t('ui.merchantRegistration.us') }, code: '+1' },
 ]
 
 const form = ref({
@@ -629,7 +629,7 @@ async function submitApplication() {
     ActivityLogService.log('merchant_registration_success')
   } catch (error: any) {
     const toast = await toastController.create({
-      message: error.message || 'Error submitting application.',
+      message: error.message || t('ui.merchantRegistration.errorSubmittingApplication'),
       duration: 3000,
       color: 'danger',
       position: 'bottom'

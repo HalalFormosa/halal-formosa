@@ -39,32 +39,32 @@
               </div>
 
               <h3 class="mock-popover-name">
-                {{ userDisplayName || 'You' }}
+                {{ userDisplayName || $t('ui.badges.you') }}
               </h3>
 
               <p class="mock-popover-stats">
-                Level {{ level }} • 
+                {{ $t('ui.badges.level') }} {{ level }} • 
                 <ion-badge
                   class="leaderboard-points-badge"
                   style="margin-left: 4px; border-radius: 8px; font-weight: bold; font-size: 0.75rem; padding: 4px 8px; display: inline-block; vertical-align: middle;"
                 >
-                  {{ points }} pts
+                  {{ points }} {{ $t('ui.badges.pts') }}
                 </ion-badge>
               </p>
 
               <div class="mock-popover-grid">
                 <div class="grid-col">
-                  <div class="grid-label">PRODUCTS</div>
+                  <div class="grid-label">{{ $t('ui.badges.products') }}</div>
                   <div class="grid-val">{{ productCount }}</div>
                 </div>
                 <div class="grid-col">
-                  <div class="grid-label">LOCATIONS</div>
+                  <div class="grid-label">{{ $t('ui.badges.locations') }}</div>
                   <div class="grid-val">{{ locationCount }}</div>
                 </div>
               </div>
 
               <p class="mock-popover-bio">
-                "{{ userBio || 'Please support Halal Formosa 😋' }}"
+                "{{ userBio || $t('ui.badges.pleaseSupportHalalFormosa') }}"
               </p>
             </div>
           </div>
@@ -74,7 +74,7 @@
             <div class="showcase-meta">
               <div class="hero-balance">
                 <ion-icon :icon="sparkles" />
-                <span>{{ spendablePoints }} XP available</span>
+                <span>{{ spendablePoints }} {{ $t('ui.badges.xpAvailable') }}</span>
               </div>
               <button v-if="hasPreviewChanges" class="reset-preview-btn" @click="syncPreviewWithEquipped">
                 <ion-icon :icon="refreshOutline" style="margin-right: 4px;" />
@@ -119,7 +119,7 @@
           <!-- Preview Overlay Badge -->
           <div v-if="isPreviewed(item)" class="preview-card-badge">
             <span class="preview-pulse-dot"></span>
-            <span>PREVIEW</span>
+            <span>{{ $t('ui.badges.preview') }}</span>
           </div>
 
           <!-- Pro Lock Overlay -->
@@ -148,7 +148,7 @@
 
               <!-- Simulated Name -->
               <div v-if="item.category === 'background'" style="font-weight: bold; font-size: 0.85rem; color: inherit;">
-                {{ userDisplayName || 'You' }}
+                {{ userDisplayName || $t('ui.badges.you') }}
               </div>
             </div>
           </div>
@@ -232,7 +232,7 @@
 
       <!-- Empty State -->
       <div v-if="!loadingCatalog && filteredItems.length === 0" class="shop-empty">
-        <p>No items in this category yet.</p>
+        <p>{{ $t('ui.badges.noItemsInThisCategoryYet') }}</p>
       </div>
     </ion-content>
   </ion-page>
@@ -590,7 +590,7 @@ async function handlePurchase(item: BadgeCosmetic) {
             await toast.present()
           } else {
             const toast = await toastController.create({
-              message: result.error || 'Purchase failed',
+              message: result.error || t('ui.badges.purchaseFailed'),
               duration: 3000,
               color: 'danger',
               position: 'top'
@@ -609,7 +609,7 @@ async function handleEquip(item: BadgeCosmetic) {
   ActivityLogService.log('badge_equip', { cosmetic_id: item.id, category: item.category, source: 'shop' })
   syncPreviewWithEquipped()
   const toast = await toastController.create({
-    message: `✅ ${item.name} equipped!`,
+    message: t('ui.badges.equipped', { name: item.name }),
     duration: 2000,
     color: 'success',
     position: 'top'
@@ -622,7 +622,7 @@ async function handleUnequip(item: BadgeCosmetic) {
   ActivityLogService.log('badge_unequip', { cosmetic_id: item.id, category: item.category, source: 'shop' })
   syncPreviewWithEquipped()
   const toast = await toastController.create({
-    message: `${item.name} unequipped`,
+    message: t('ui.badges.unequipped', { name: item.name }),
     duration: 2000,
     color: 'medium',
     position: 'top'

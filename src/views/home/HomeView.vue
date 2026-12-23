@@ -508,7 +508,7 @@
                 </div>
                 <div v-if="loc.type" class="status-row">
                   <ion-chip class="chip-medium location-type-chip">
-                    {{ loc.type }}
+                    {{ placeTypeLabel(loc.type) }}
                   </ion-chip>
                 </div>
                 <p class="added-time">{{ $t('home.added') }} {{ fromNowToTaipei(loc.created_at) }}</p>
@@ -742,7 +742,7 @@
                 style="width: 100%; min-width: 100%; box-sizing: border-box;"
             >
               <div class="phrase-header">
-                <span class="phrase-tag">Phrase {{ index + 1 }}</span>
+                <span class="phrase-tag">{{ $t('ui.home.phrase') }} {{ index + 1 }}</span>
                 <div class="phrase-actions">
                   <ion-button
                       fill="clear"
@@ -770,7 +770,7 @@
                 <template v-if="isPhrasePremium(p) && !isDonor">
                   <div class="locked-content-placeholder" @click="presentRcPaywall">
                     <ion-icon :icon="lockClosed" class="lock-placeholder-icon" />
-                    <span class="lock-placeholder-text">Unlock Pro to see translation & pronunciation</span>
+                    <span class="lock-placeholder-text">{{ $t('ui.home.unlockProToSeeTranslationPronunciation') }}</span>
                   </div>
                 </template>
                 <template v-else>
@@ -805,7 +805,7 @@
                     </ion-button>
                   </div>
                   <p class="phrase-pinyin">
-                    <span class="label">Pinyin:</span>
+                    <span class="label">{{ $t('ui.home.pinyin') }}</span>
                     <span
                         v-for="(word, wordIdx) in p.pinyin.split(' ')"
                         :key="wordIdx"
@@ -814,7 +814,7 @@
                     >{{ word.replace(/-/g, '') }}</span>
                   </p>
                   <p class="phrase-pronunciation">
-                    <span class="label">Pronounce:</span> "{{ p.pronunciation }}"
+                    <span class="label">{{ $t('ui.home.pronounce') }}</span> "{{ p.pronunciation }}"
                   </p>
                 </template>
               </div>
@@ -893,7 +893,7 @@
           <div v-if="!isPublicProfile" class="leaderboard-hint-banner" @click="router.push('/settings')">
             <ion-icon :icon="sparkles" class="hint-icon" />
             <div class="hint-text">
-              {{ $t('home.leaderboard_privacy_hint') || 'Want your name to be shown in the leaderboard? Go to settings and make your profile public.' }}
+              {{ $t('home.leaderboard_privacy_hint') || $t('ui.home.wantYourNameToBeShown') }}
             </div>
             <ion-icon :icon="chevronForwardOutline" class="hint-arrow" />
           </div>
@@ -942,9 +942,9 @@
               <ion-label style="min-width: 0; flex: 1; overflow: hidden; width: 0; margin-right: 6px;">
                 <h2 style="margin: 0; font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 4px; color: inherit; min-width: 0; overflow: hidden; width: 100%;">
                   <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; color: inherit;">
-                    {{ formatDisplayName(currentUser?.id === user.id && !user.public_profile ? (currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.display_name || 'Me') : user.display_name) }}
+                    {{ formatDisplayName(currentUser?.id === user.id && !user.public_profile ? (currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.display_name || $t('ui.home.me')) : user.display_name) }}
                   </span>
-                  <ion-badge v-if="currentUser?.id === user.id && !user.public_profile" color="medium" style="font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; flex-shrink: 0;" @click="showPrivateInfoAlert($event)">Private</ion-badge>
+                  <ion-badge v-if="currentUser?.id === user.id && !user.public_profile" color="medium" style="font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; flex-shrink: 0;" @click="showPrivateInfoAlert($event)">{{ $t('ui.home.private') }}</ion-badge>
                 </h2>
                 <p style="margin: 0; font-size: 0.8rem; color: var(--sub-color, var(--ion-color-medium));">
                   {{ $t('profile.levelShort', { level: getLevelFromPoints(user.total_points || user.points) }) }}
@@ -957,7 +957,7 @@
                   class="leaderboard-points-badge"
                   :style="{ '--pts-rgb': getLevelAccentRgb(user.points) }"
               >
-                {{ formatCompactPoints(user.points) }} pts
+                {{ formatCompactPoints(user.points) }} {{ $t('ui.home.pts') }}
               </ion-badge>
             </ion-item>
             </ion-list>
@@ -971,15 +971,15 @@
             <div class="empty-actions-grid">
               <ion-button size="small" fill="outline" color="carrot" @click="router.push('/scan')">
                 <ion-icon :icon="scanOutline" slot="start" />
-                {{ locale.startsWith('zh') ? '掃描' : 'Scan' }}
+                {{ locale.startsWith('zh') ? '掃描' : $t('ui.home.scan') }}
               </ion-button>
               <ion-button size="small" fill="outline" color="carrot" @click="router.push('/add')">
                 <ion-icon :icon="addOutline" slot="start" />
-                {{ locale.startsWith('zh') ? '新增產品' : 'Add Product' }}
+                {{ locale.startsWith('zh') ? '新增產品' : $t('ui.home.addProduct') }}
               </ion-button>
               <ion-button size="small" fill="outline" color="carrot" @click="router.push('/explore/add')">
                 <ion-icon :icon="locationOutline" slot="start" />
-                {{ locale.startsWith('zh') ? '新增地點' : 'Add Place' }}
+                {{ locale.startsWith('zh') ? '新增地點' : $t('ui.home.addPlace') }}
               </ion-button>
             </div>
           </div>
@@ -1017,13 +1017,13 @@
 
             <div v-if="currentUser?.id === selectedUser.id && !selectedUser.public_profile" style="margin-bottom: 8px;">
               <ion-badge color="medium" style="font-size: 0.7rem; padding: 4px 8px; border-radius: 12px;" @click="showPrivateInfoAlert($event)">
-                Private
+                {{ $t('ui.home.private') }}
               </ion-badge>
             </div>
 
             <h3 class="mock-popover-name">
               <span>
-                {{ selectedUser.public_profile ? selectedUser.display_name : (currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.display_name || 'Me') }}
+                {{ selectedUser.public_profile ? selectedUser.display_name : (currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.display_name || $t('ui.home.me')) }}
               </span>
             </h3>
 
@@ -1038,7 +1038,7 @@
                 class="leaderboard-points-badge"
                 style="margin-left: 6px; border-radius: 8px; font-weight: bold; font-size: 0.75rem; padding: 4px 8px; display: inline-block; vertical-align: middle;"
               >
-                {{ selectedUser.points }} pts
+                {{ selectedUser.points }} {{ $t('ui.home.pts') }}
               </ion-badge>
             </p>
 
@@ -1077,7 +1077,7 @@
                 class="leaderboard-points-badge"
                 style="margin-left: 6px; border-radius: 8px; font-weight: bold; font-size: 0.75rem; padding: 4px 8px; display: inline-block; vertical-align: middle;"
               >
-                {{ selectedUser.points }} pts
+                {{ selectedUser.points }} {{ $t('ui.home.pts') }}
               </ion-badge>
             </p>
 
@@ -1127,15 +1127,15 @@
       </ion-header>
       <ion-content class="ion-padding">
         <div v-if="announcement && announcement.image_url" class="announcement-hero-wrapper">
-          <img :src="announcement.image_url" class="announcement-hero-img" alt="announcement image" />
+          <img :src="announcement.image_url" class="announcement-hero-img" :alt="$t('ui.home.announcementImage')" />
         </div>
         <div v-if="announcement" class="announcement-html-body" v-html="announcement.content"></div>
         <div class="announcement-actions">
           <ion-button v-if="announcement && announcement.link_url" expand="block" fill="outline" color="carrot" @click="handleBannerClick" class="learn-more-btn ion-margin-bottom">
-            {{ $t('home.viewMore') || 'Learn More' }}
+            {{ $t('home.viewMore') || $t('ui.home.learnMore') }}
           </ion-button>
           <ion-button expand="block" color="carrot" @click="dismissAnnouncement" class="got-it-btn">
-            {{ $t('scanIngredients.details.gotIt') || 'Got It' }}
+            {{ $t('scanIngredients.details.gotIt') || $t('ui.home.gotIt') }}
           </ion-button>
         </div>
       </ion-content>
@@ -1158,6 +1158,7 @@
 </template>
 
 <script setup lang="ts">
+import { placeTypeLabel } from '@/utils/dbLabels'
 /* ---------------- Imports ---------------- */
 import {ref, nextTick, computed, onBeforeUnmount, watch, onMounted} from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -1360,13 +1361,13 @@ const displayedHomePhrases = computed(() => {
 function getFriendlyVoiceName(voice: SpeechSynthesisVoice): string {
   const nameLower = voice.name.toLowerCase()
   if (nameLower.includes('meijia') || nameLower.includes('mei-jia')) {
-    return 'Meijia (Taiwan Female)'
+    return t('ui.home.meijiaTaiwanFemale')
   }
   if (nameLower.includes('tingting') || nameLower.includes('ting-ting')) {
-    return 'Tingting (Mainland Female)'
+    return t('ui.home.tingtingMainlandFemale')
   }
   if (voice.default) {
-    return 'Latest Voice (System Default)'
+    return t('ui.home.latestVoiceSystemDefault')
   }
   return voice.name.split('(')[0].replace('Microsoft', '').replace('Google', '').trim() + ' (' + voice.lang + ')'
 }
@@ -1489,7 +1490,7 @@ async function playPhraseNative(text: string) {
   const lang = await pickChineseTtsLang()
   if (!lang) {
     const toast = await toastController.create({
-      message: 'Chinese text-to-speech is not installed on this device. Enable it in Settings → System → Languages & input → Text-to-speech output.',
+      message: t('ui.home.chineseTextToSpeechIsNot'),
       duration: 4000,
       position: 'bottom',
       color: 'warning'
@@ -1603,9 +1604,9 @@ async function presentRcPaywall() {
         header: 'DEV Bypass',
         message: 'Unlock Pro features for local testing?',
         buttons: [
-          { text: 'Cancel', role: 'cancel' },
+          { text: t('ui.home.cancel'), role: 'cancel' },
           {
-            text: 'Unlock',
+            text: t('ui.home.unlock'),
             handler: () => {
               isDonor.value = true
               localStorage.setItem("user_pro_status", "true")
@@ -1616,7 +1617,7 @@ async function presentRcPaywall() {
       await alert.present()
     } else {
       const isZh = (locale.value || '').startsWith('zh')
-      const headerText = isZh ? 'Halalify Pro 功能' : 'Halalify Pro Feature'
+      const headerText = isZh ? 'Halalify Pro 功能' : t('ui.home.halalifyProFeature')
       const messageText = isZh 
         ? '單字翻譯、拼音發音拆解及語音播放功能僅在行動應用程式中提供。請在 iOS 或 Android 下載 Halal Formosa 以解鎖 Pro 專業版。' 
         : 'Word-by-word translations, pronunciation breakdowns, and audio playback are only available in our mobile app. Please download Halal Formosa on iOS or Android to unlock Pro.'
@@ -1639,7 +1640,7 @@ async function copyPhrase(text: string) {
     await navigator.clipboard.writeText(text)
     ActivityLogService.log('halalify_phrase_copy', { phrase: text.slice(0, 80) })
     const toast = await toastController.create({
-      message: 'Copied Chinese phrase to clipboard!',
+      message: t('ui.home.copiedChinesePhraseToClipboard'),
       duration: 2000,
       position: 'bottom',
       color: 'success'
@@ -2349,11 +2350,11 @@ async function showPrivateInfoAlert(ev?: Event) {
   }
   const isZh = locale.value === 'zh' || locale.value?.startsWith('zh');
   const alert = await alertController.create({
-    header: isZh ? '個人檔案已設為不公開' : 'Profile is Private',
+    header: isZh ? '個人檔案已設為不公開' : t('ui.home.profileIsPrivate'),
     message: isZh 
       ? '您的個人檔案目前設定為不公開。您的姓名與頭像僅對您自己顯示，其他使用者將會看到您顯示為「匿名」。' 
-      : 'Your profile is set to private. Your name and details are only visible to you. Other users will see you as Anonymous.',
-    buttons: [isZh ? '我知道了' : 'Got It']
+      : t('ui.home.yourProfileIsSetToPrivate'),
+    buttons: [isZh ? '我知道了' : t('ui.home.gotIt')]
   });
   await alert.present();
 }

@@ -12,7 +12,7 @@
       <div class="controls-row ion-padding-horizontal">
         <ion-searchbar
           v-model="searchQuery"
-          placeholder="Search phrases..."
+          :placeholder="$t('ui.halalify.searchPhrases')"
           class="phrase-searchbar"
           mode="ios"
         />
@@ -24,7 +24,7 @@
             v-model="selectedVoiceName"
             interface="popover"
             class="voice-select"
-            selected-text="Change Voice"
+            :selected-text="$t('ui.halalify.changeVoice')"
           >
             <ion-select-option
               v-for="voice in availableVoices"
@@ -57,9 +57,9 @@
     <ion-content class="ion-padding">
       <div v-if="filteredPhrases.length === 0" class="empty-state">
         <ion-icon :icon="bookOutline" class="empty-icon" />
-        <h3>No Phrases Found</h3>
-        <p v-if="selectedCategory === 'favorites'">You haven't favorited any phrases yet (maximum of 10).</p>
-        <p v-else>Try adjusting your search term.</p>
+        <h3>{{ $t('ui.halalify.noPhrasesFound') }}</h3>
+        <p v-if="selectedCategory === 'favorites'">{{ $t('ui.halalify.youHavenTFavoritedAnyPhrases') }}</p>
+        <p v-else>{{ $t('ui.halalify.tryAdjustingYourSearchTerm') }}</p>
       </div>
 
       <div v-else class="phrases-list">
@@ -69,7 +69,7 @@
           :class="['phrase-card', { 'locked-card': isPhrasePremium(p) && !isDonor }]"
         >
           <div class="phrase-header">
-            <span class="phrase-tag">{{ p.category }}</span>
+            <span class="phrase-tag">{{ categoryName(p.category) }}</span>
             <div class="phrase-actions">
               <ion-button
                 fill="clear"
@@ -107,7 +107,7 @@
             <template v-if="isPhrasePremium(p) && !isDonor">
               <div class="locked-content-placeholder" @click="presentRcPaywall">
                 <ion-icon :icon="lockClosed" class="lock-placeholder-icon" />
-                <span class="lock-placeholder-text">Unlock Pro to see translation & pronunciation</span>
+                <span class="lock-placeholder-text">{{ $t('ui.halalify.unlockProToSeeTranslationPronunciation') }}</span>
               </div>
             </template>
             <template v-else>
@@ -142,7 +142,7 @@
                 </ion-button>
               </div>
               <p class="phrase-pinyin">
-                <span class="label">Pinyin:</span>
+                <span class="label">{{ $t('ui.halalify.pinyin') }}</span>
                 <span
                   v-for="(word, wordIdx) in p.pinyin.split(' ')"
                   :key="wordIdx"
@@ -151,7 +151,7 @@
                 >{{ word.replace(/-/g, '') }}</span>
               </p>
               <p class="phrase-pronunciation">
-                <span class="label">Pronounce:</span> "{{ p.pronunciation }}"
+                <span class="label">{{ $t('ui.halalify.pronounce') }}</span> "{{ p.pronunciation }}"
               </p>
             </template>
           </div>
@@ -185,17 +185,25 @@ import { TextToSpeech } from '@capacitor-community/text-to-speech'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { supabase } from '@/plugins/supabaseClient'
 
+const { t, locale } = useI18n()
+
 // Categories list
 const categories = [
-  { id: 'all', name: 'All', icon: appsOutline },
-  { id: 'favorites', name: 'Favorites', icon: starOutline },
-  { id: 'dining', name: 'Dietary & Dining', icon: restaurantOutline },
-  { id: 'shopping', name: 'Shopping & Ingredients', icon: cartOutline },
-  { id: 'travel', name: 'Hotel & Travel', icon: bedOutline },
-  { id: 'emergency', name: 'Emergency & Help', icon: alertCircleOutline }
+  { id: 'all', get name() { return t('ui.halalify.all') }, icon: appsOutline },
+  { id: 'favorites', get name() { return t('ui.halalify.favorites') }, icon: starOutline },
+  { id: 'dining', get name() { return t('ui.halalify.dietaryDining') }, icon: restaurantOutline },
+  { id: 'shopping', get name() { return t('ui.halalify.shoppingIngredients') }, icon: cartOutline },
+  { id: 'travel', get name() { return t('ui.halalify.hotelTravel') }, icon: bedOutline },
+  { id: 'emergency', get name() { return t('ui.halalify.emergencyHelp') }, icon: alertCircleOutline }
 ]
 
 const router = useRouter()
+
+// Phrases carry the English category name; show the chip's translated label.
+const CATEGORY_IDS: Record<string, string> = {
+  'Dietary & Dining': 'dining', 'Shopping & Ingredients': 'shopping', 'Hotel & Travel': 'travel', 'Emergency & Help': 'emergency'
+}
+const categoryName = (name: string) => categories.find(c => c.id === CATEGORY_IDS[name])?.name ?? name
 
 const selectedCategory = ref('all')
 const searchQuery = ref('')
@@ -207,7 +215,6 @@ const currentSpeechCharIndex = ref(-1)
 const currentSpeechCharLength = ref(0)
 
 const { phrases, initPhrases } = useHalalifyPhrases()
-const { locale } = useI18n()
 const { favorites, loadFavorites, toggleFavorite, isFavorite } = useHalalifyFavorites()
 
 function segmentPhrase(phrase: HalalifyPhrase): Array<{ text: string; gloss: string; start: number }> {
@@ -609,10 +616,10 @@ const filteredPhrases = computed(() => {
 function getFriendlyVoiceName(voice: SpeechSynthesisVoice): string {
   const nameLower = voice.name.toLowerCase()
   if (nameLower.includes('meijia') || nameLower.includes('mei-jia')) {
-    return 'Meijia (Taiwan Female)'
+    return t('ui.halalify.meijiaTaiwanFemale')
   }
   if (nameLower.includes('tingting') || nameLower.includes('ting-ting')) {
-    return 'Tingting (Mainland Female)'
+    return t('ui.halalify.tingtingMainlandFemale')
   }
   return voice.name.split('(')[0].replace('Microsoft', '').replace('Google', '').trim() + ' (' + voice.lang + ')'
 }
@@ -732,7 +739,7 @@ async function playPhraseNative(text: string) {
   const lang = await pickChineseTtsLang()
   if (!lang) {
     const toast = await toastController.create({
-      message: 'Chinese text-to-speech is not installed on this device. Enable it in Settings → System → Languages & input → Text-to-speech output.',
+      message: t('ui.halalify.chineseTextToSpeechIsNot'),
       duration: 4000,
       position: 'bottom',
       color: 'warning'
@@ -834,7 +841,7 @@ async function copyPhrase(text: string) {
     await navigator.clipboard.writeText(text)
     ActivityLogService.log('halalify_phrase_copy', { phrase: text.slice(0, 80) })
     const toast = await toastController.create({
-      message: 'Copied Chinese phrase to clipboard!',
+      message: t('ui.halalify.copiedChinesePhraseToClipboard'),
       duration: 2000,
       position: 'bottom',
       color: 'success'
@@ -866,9 +873,9 @@ async function presentRcPaywall() {
         header: 'DEV Bypass',
         message: 'Unlock Pro features for local testing?',
         buttons: [
-          { text: 'Cancel', role: 'cancel' },
+          { text: t('ui.halalify.cancel'), role: 'cancel' },
           {
-            text: 'Unlock',
+            text: t('ui.halalify.unlock'),
             handler: () => {
               isDonor.value = true
               localStorage.setItem("user_pro_status", "true")
@@ -879,7 +886,7 @@ async function presentRcPaywall() {
       await alert.present()
     } else {
       const isZh = (locale.value || '').startsWith('zh')
-      const headerText = isZh ? 'Halalify Pro 功能' : 'Halalify Pro Feature'
+      const headerText = isZh ? 'Halalify Pro 功能' : t('ui.halalify.halalifyProFeature')
       const messageText = isZh 
         ? '單字翻譯、拼音發音拆解及語音播放功能僅在行動應用程式中提供。請在 iOS 或 Android 下載 Halal Formosa 以解鎖 Pro 專業版。' 
         : 'Word-by-word translations, pronunciation breakdowns, and audio playback are only available in our mobile app. Please download Halal Formosa on iOS or Android to unlock Pro.'

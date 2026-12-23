@@ -25,8 +25,8 @@
       <template v-else>
         <div v-if="reports.length === 0" class="empty-state">
           <ion-icon :icon="viewMode === 'active' ? icons.flagOutline : icons.checkmarkDoneOutline" class="empty-icon" />
-          <h3>{{ viewMode === 'active' ? $t('profile.myProductReports.noReports') : 'No report history' }}</h3>
-          <p v-if="viewMode === 'active'">Thank you for helping us keep the database accurate!</p>
+          <h3>{{ viewMode === 'active' ? $t('profile.myProductReports.noReports') : $t('ui.myReports.noReportHistory') }}</h3>
+          <p v-if="viewMode === 'active'">{{ $t('ui.myReports.thankYouForHelpingUsKeep2') }}</p>
         </div>
 
         <template v-else>
@@ -39,12 +39,12 @@
               class="contribution-item"
             >
               <ion-thumbnail slot="start" v-if="report.image_url || report.products?.photo_front_url">
-                <img :src="report.image_url || report.products?.photo_front_url" alt="Product" />
+                <img :src="report.image_url || report.products?.photo_front_url" :alt="$t('ui.myReports.product')" />
               </ion-thumbnail>
               <ion-icon v-else slot="start" :icon="icons.cubeOutline" class="item-icon-placeholder" />
               
               <ion-label>
-                <h3 class="product-name">{{ report.products?.name || 'Unknown Product' }}</h3>
+                <h3 class="product-name">{{ report.products?.name || $t('ui.myReports.unknownProduct') }}</h3>
                 <p class="description-preview">{{ truncate(report.description, 60) }}</p>
                 <div class="status-row">
                   <ion-chip 
@@ -86,13 +86,13 @@
             <!-- Product summary card -->
             <div class="summary-card">
               <ion-thumbnail v-if="selectedReport.products?.photo_front_url" class="summary-thumb">
-                <img :src="selectedReport.products.photo_front_url" alt="Product" />
+                <img :src="selectedReport.products.photo_front_url" :alt="$t('ui.myReports.product')" />
               </ion-thumbnail>
               <ion-icon v-else :icon="icons.cubeOutline" class="summary-icon-fallback" />
 
               <div class="summary-info">
-                <h2 class="summary-name">{{ selectedReport.products?.name || 'Unknown Product' }}</h2>
-                <p v-if="selectedReport.barcode" class="summary-barcode">Barcode: {{ selectedReport.barcode }}</p>
+                <h2 class="summary-name">{{ selectedReport.products?.name || $t('ui.myReports.unknownProduct') }}</h2>
+                <p v-if="selectedReport.barcode" class="summary-barcode">{{ $t('ui.myReports.barcode') }} {{ selectedReport.barcode }}</p>
                 <div class="summary-meta-row">
                   <ion-chip size="small" :color="getStatusColor(selectedReport.status)" class="summary-status-chip">
                     {{ $t(`admin.reportStatus.${selectedReport.status}`) }}
@@ -106,9 +106,9 @@
             <div class="section-block">
               <label class="section-label">
                 <ion-icon :icon="icons.documentTextOutline" />
-                Report reason
+                {{ $t('ui.myReports.reportReason') }}
               </label>
-              <p class="report-desc">{{ selectedReport.description || 'No description provided' }}</p>
+              <p class="report-desc">{{ selectedReport.description || $t('ui.myReports.noDescriptionProvided') }}</p>
               <div v-if="selectedReport.image_url" class="report-image-container">
                 <img :src="selectedReport.image_url" class="report-image" />
               </div>
@@ -118,7 +118,7 @@
             <div class="section-block conversation-section">
               <label class="section-label">
                 <ion-icon :icon="icons.chatbubblesOutline" />
-                Conversation
+                {{ $t('ui.myReports.conversation') }}
               </label>
               <div class="conversation-wrapper">
                 <report-conversation :product-report-id="selectedReport.id" :status="selectedReport.status" />

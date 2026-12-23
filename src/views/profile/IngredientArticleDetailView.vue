@@ -1,7 +1,7 @@
 <template>
   <ion-page>
     <ion-header>
-      <app-header :title="article?.title || 'Ingredient'" show-back back-route="/profile/ingredient-encyclopedia" />
+      <app-header :title="article?.title || $t('ui.encyclopedia.ingredient')" show-back back-route="/profile/ingredient-encyclopedia" />
     </ion-header>
 
     <ion-content class="ion-padding">
@@ -28,14 +28,14 @@
         <div class="article-body" v-html="renderedBody" @click="onBodyClick"></div>
 
         <template v-if="article.products.length">
-          <h3 class="section-title">Commonly found in</h3>
+          <h3 class="section-title">{{ $t('ui.encyclopedia.commonlyFoundIn') }}</h3>
           <ul class="product-list">
             <li v-for="p in article.products" :key="p.id">{{ p.example }}</li>
           </ul>
         </template>
 
         <template v-if="article.sources.length">
-          <h3 class="section-title">Sources &amp; opinions</h3>
+          <h3 class="section-title">{{ $t('ui.encyclopedia.sourcesOpinions') }}</h3>
           <div
             v-for="s in article.sources"
             :key="s.id"
@@ -48,13 +48,13 @@
               <span :class="['stance-badge', s.stance]">{{ s.stance }}</span>
             </div>
             <p v-if="s.note" class="source-note">{{ s.note }}</p>
-            <a v-if="s.url" :href="s.url" target="_blank" rel="noopener noreferrer" class="source-link">View source</a>
+            <a v-if="s.url" :href="s.url" target="_blank" rel="noopener noreferrer" class="source-link">{{ $t('ui.encyclopedia.viewSource') }}</a>
           </div>
         </template>
       </template>
 
       <div v-else class="empty-state">
-        <p>Article not found.</p>
+        <p>{{ $t('ui.encyclopedia.articleNotFound') }}</p>
       </div>
     </ion-content>
   </ion-page>

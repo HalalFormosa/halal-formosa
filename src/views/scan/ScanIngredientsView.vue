@@ -245,7 +245,7 @@
               @click="watchAdForExtraScans"
           >
             <ion-spinner v-if="loadingAd" name="crescent" style="zoom: 0.6; margin-right: 8px;"></ion-spinner>
-            <span>🎁 {{ loadingAd ? 'Loading Ad...' : $t('scanIngredients.limit.bonus') }}</span>
+            <span>🎁 {{ loadingAd ? $t('ui.scanIngredients.loadingAd') : $t('scanIngredients.limit.bonus') }}</span>
           </ion-button>
 
           <!-- Contribution quota tip -->
@@ -257,7 +257,7 @@
         <!-- Hero Header -->
         <div class="ion-text-center">
           <p class="hero-desc">
-            {{ $t('scanIngredients.tips.content') || 'Capture the ingredients list to see their halal status in seconds.' }}
+            {{ $t('scanIngredients.tips.content') || $t('ui.scanIngredients.captureTheIngredientsListToSee') }}
           </p>
         </div>
 
@@ -275,7 +275,7 @@
               <swiper-slide v-for="n in 5" :key="n" style="display:flex; align-items:center; justify-content:center; background:var(--ion-color-light);">
                 <img
                     :src="`/hints/hints${n}.png`"
-                    :alt="`Tutorial hint ${n}`"
+                    :alt="$t('ui.scanIngredients.tutorialHint', { n })"
                     style="max-width:100%; max-height:220px; object-fit:contain;"
                 />
               </swiper-slide>
@@ -546,7 +546,7 @@
 
                 <!-- Highlights -->
                 <div v-if="ingredientHighlights.length" class="highlights-preview ion-padding">
-                  <div class="highlights-title">{{ $t('scanIngredients.scan.highlights') || 'Detected Ingredients' }}</div>
+                  <div class="highlights-title">{{ $t('scanIngredients.scan.highlights') || $t('ui.scanIngredients.detectedIngredients') }}</div>
                   <div class="chip-group">
                     <ion-chip
                         v-for="(h, idx) in visibleFlagged"
@@ -598,7 +598,7 @@
             </ion-button>
             <ion-button fill="solid" color="carrot" style="flex: 1; height: 48px;" @click="clearAll">
               <ion-icon slot="start" :icon="refreshOutline" />
-              {{ $t('scanIngredients.scan.clear') || 'Scan Again' }}
+              {{ $t('scanIngredients.scan.clear') || $t('ui.scanIngredients.scanAgain') }}
             </ion-button>
           </div>
 
@@ -1717,7 +1717,7 @@ async function watchAdForExtraScans() {
     });
   } catch (error) {
     console.error("AdMob Error in watchAdForExtraScans:", error);
-    setError(t('scanIngredients.errors.adFailed') || 'Could not load rewarded ad. Please try again.');
+    setError(t('scanIngredients.errors.adFailed') || t('ui.scanIngredients.couldNotLoadRewardedAdPlease'));
   } finally {
     loadingAd.value = false;
   }
@@ -2093,14 +2093,14 @@ async function handleAutoDetected(result: any) {
       showScanFailure(isNetworkError(err) ? 'offline' : 'error')
 
       await ActivityLogService.log("scan_ingredients_error", {
-        error: err.message || "Auto OCR failed",
+        error: err.message || t('ui.scanIngredients.autoOcrFailed'),
         source: "auto_scan",
         offline: isNetworkError(err)
       });
 
       await logIngredientScan({
         source: "camera",
-        errorMessage: err.message || 'Auto OCR failed',
+        errorMessage: err.message || t('ui.scanIngredients.autoOcrFailed'),
         startTime: ocrStartTime.value
       })
 

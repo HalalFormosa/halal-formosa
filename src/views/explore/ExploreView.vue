@@ -183,7 +183,7 @@
                 {{ categoryIconMap[cat.name] }}
               </span>
               <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
-              <ion-label>{{ cat.name }}</ion-label>
+              <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
             </ion-chip>
             <ion-chip
               class="quick-filter-chip"
@@ -236,7 +236,7 @@
                   {{ categoryIconMap[cat.name] }}
                 </span>
                 <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
-                <ion-label>{{ cat.name }}</ion-label>
+                <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
               </ion-chip>
 
               <ion-chip
@@ -323,7 +323,7 @@
                     {{ categoryIconMap[cat.name] }}
                   </span>
                   <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
-                  <ion-label>{{ cat.name }}</ion-label>
+                  <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
                 </ion-chip>
               </div>
             </div>
@@ -444,9 +444,9 @@
                   <div>
                     <strong>{{ $t('explore.forYou.title') }}</strong>
                     <p class="for-you-desc">
-                      Because you love to find
+                      {{ $t('ui.explore.becauseYouLoveToFind') }}
                       <span v-if="forYouCategories.length > 0" class="factor-values">{{ forYouCategories.join(', ') }}</span>
-                      <span v-else>places based on your activity</span>
+                      <span v-else>{{ $t('ui.explore.placesBasedOnYourActivity') }}</span>
                     </p>
 
                     <!-- Learning message when no factors yet -->
@@ -521,7 +521,7 @@
                     <!-- Floating Open/Closed Status Pill -->
                     <div v-if="listLocations[0].opening_hours" :class="['floating-status-pill', 'bottom-left', isOpenNow(listLocations[0]) ? 'open' : 'closed']">
                       <ion-icon :icon="timeOutline" style="font-size: 14px;" />
-                      <span>{{ isOpenNow(listLocations[0]) ? 'Open' : 'Closed' }}</span>
+                      <span>{{ isOpenNow(listLocations[0]) ? $t('ui.explore.open') : $t('ui.explore.closed') }}</span>
                     </div>
                     <div v-if="listLocations[0].partner_tier" class="floating-tier-badge">
                       <div :class="['tier-pill', listLocations[0].partner_tier.toLowerCase()]">
@@ -550,7 +550,7 @@
                         </span>
 
                         <span v-if="userLocation && (listLocations[0] as any).distance !== undefined" class="distance">
-                        <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((listLocations[0] as any).distance) }} km
+                        <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((listLocations[0] as any).distance) }} {{ $t('ui.explore.km') }}
                         </span>
                       </div>
 
@@ -597,7 +597,7 @@
                   <!-- Floating Open/Closed Status Pill -->
                   <div v-if="place.opening_hours" :class="['floating-status-pill', 'bottom-left', isOpenNow(place) ? 'open' : 'closed']">
                     <ion-icon :icon="timeOutline" style="font-size: 14px;" />
-                    <span>{{ isOpenNow(place) ? 'Open' : 'Closed' }}</span>
+                    <span>{{ isOpenNow(place) ? $t('ui.explore.open') : $t('ui.explore.closed') }}</span>
                   </div>
                   <div v-if="place.partner_tier" class="floating-tier-badge">
                     <div :class="['tier-pill', place.partner_tier.toLowerCase()]">
@@ -616,7 +616,7 @@
                       <ion-icon v-else-if="place.is_claimed" :icon="checkmarkCircle" class="claimed-badge" />
                     </h5>
                     <div class="metas">
-                      <span class="meta type-badge">{{ place.type }}</span>
+                      <span class="meta type-badge">{{ placeTypeLabel(place.type) }}</span>
 
                       <span class="meta"><ion-icon :icon="eyeOutline" style="font-size: 14px; vertical-align: middle;" /> {{ place.view_count || 0 }}</span>
 
@@ -626,7 +626,7 @@
                       </span>
 
                       <span v-if="userLocation && (place as any).distance !== undefined" class="distance">
-                      <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((place as any).distance) }} km
+                      <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((place as any).distance) }} {{ $t('ui.explore.km') }}
                       </span>
                     </div>
 
@@ -673,7 +673,7 @@
               class="infinite-scroll-sentinel"
             >
               <ion-spinner name="bubbles" color="carrot" />
-              <span class="loading-text">{{ $t('explore.loadingMoreLocations') || 'Loading more locations...' }}</span>
+              <span class="loading-text">{{ $t('explore.loadingMoreLocations') || $t('ui.explore.loadingMoreLocations') }}</span>
             </div>
           </div>
         </div>
@@ -876,7 +876,7 @@
                     <!-- Floating Open/Closed Status Pill -->
                     <div v-if="visibleMapLocations[0].opening_hours" :class="['floating-status-pill', 'bottom-left', isOpenNow(visibleMapLocations[0]) ? 'open' : 'closed']">
                       <ion-icon :icon="timeOutline" style="font-size: 14px;" />
-                      <span>{{ isOpenNow(visibleMapLocations[0]) ? 'Open' : 'Closed' }}</span>
+                      <span>{{ isOpenNow(visibleMapLocations[0]) ? $t('ui.explore.open') : $t('ui.explore.closed') }}</span>
                     </div>
                     <!-- Floating Tier Badge -->
                     <div v-if="visibleMapLocations[0].partner_tier" class="floating-tier-badge">
@@ -905,7 +905,7 @@
                         </span>
 
                         <span v-if="userLocation && (visibleMapLocations[0] as any).distance !== undefined" class="distance">
-                        <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((visibleMapLocations[0] as any).distance) }} km
+                        <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((visibleMapLocations[0] as any).distance) }} {{ $t('ui.explore.km') }}
                         </span>
                       </div>
 
@@ -979,7 +979,7 @@
                   <!-- Floating Open/Closed Status Pill -->
                   <div v-if="place.opening_hours" :class="['floating-status-pill', 'bottom-left', isOpenNow(place) ? 'open' : 'closed']">
                     <ion-icon :icon="isOpenNow(place) ? timeOutline : timeOutline" style="font-size: 14px;" />
-                    <span>{{ isOpenNow(place) ? 'Open' : 'Closed' }}</span>
+                    <span>{{ isOpenNow(place) ? $t('ui.explore.open') : $t('ui.explore.closed') }}</span>
                   </div>
                   <!-- Floating Tier Badge -->
                   <div v-if="place.partner_tier" class="floating-tier-badge">
@@ -1008,7 +1008,7 @@
                       </span>
 
                       <span v-if="userLocation && (place as any).distance !== undefined" class="distance">
-                      <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((place as any).distance) }} km
+                      <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((place as any).distance) }} {{ $t('ui.explore.km') }}
                       </span>
                     </div>
                     
@@ -1095,10 +1095,10 @@
     >
       <ion-header class="ion-no-border filter-modal-header">
         <ion-toolbar>
-          <ion-title>{{ $t('common.filter') || 'Filter' }}</ion-title>
+          <ion-title>{{ $t('common.filter') || $t('ui.explore.filter') }}</ion-title>
           <ion-buttons slot="end">
             <ion-button v-if="activeFiltersCount > 0" @click="() => { activeCategoryIds = []; activeTag = null; hasDeliveryFilter = false; hasOfferFilter = false; focusedPlaceId = null; }" color="carrot" class="modal-reset-btn">
-              {{ $t('common.reset') || 'Reset' }}
+              {{ $t('common.reset') || $t('ui.explore.reset') }}
             </ion-button>
           </ion-buttons>
         </ion-toolbar>
@@ -1158,6 +1158,7 @@
 
 
 <script setup lang="ts">
+import { placeTypeLabel } from '@/utils/dbLabels'
 import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import { vReveal } from '@/directives/reveal';
 import { animateClusterChanges } from '@/utils/clusterBurst';
@@ -3491,7 +3492,7 @@ const initMarkers = (places: Place[] = sortedLocations.value) => {
       marker = new advancedMarkerLib!.AdvancedMarkerElement({
         position: loc.position,
         content: iconHTML,
-        title: `${loc.type}: ${loc.name}`
+        title: `${placeTypeLabel(loc.type)}: ${loc.name}`
       })
 
       marker.addListener('click', () => {

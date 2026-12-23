@@ -2,6 +2,9 @@ import { ref, readonly } from 'vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { Preferences } from '@capacitor/preferences'
 import { masterPhrases as staticPhrases, type HalalifyPhrase } from '@/data/halalifyPhrases'
+import { i18n } from '@/i18n'
+
+const t = (key: string, params: Record<string, unknown> = {}) => i18n.global.t(key, params)
 
 const CACHE_KEY = 'halalify_phrases_cache'
 
@@ -62,7 +65,7 @@ async function refreshPhrases() {
     }
   } catch (err: any) {
     console.error('Failed to fetch halalify phrases from Supabase:', err)
-    errorRef.value = err.message || 'Failed to fetch phrases'
+    errorRef.value = err.message || t('ui.halalify.failedToFetchPhrases')
   } finally {
     loadingRef.value = false
   }

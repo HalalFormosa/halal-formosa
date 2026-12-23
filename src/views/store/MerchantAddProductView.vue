@@ -101,7 +101,7 @@
               
               <div class="proof-grid">
                 <div v-for="(img, i) in form.halal_proof" :key="i" class="image-thumb">
-                  <img :src="img" :alt="`Proof ${i + 1}`" />
+                  <img :src="img" :alt="$t('ui.merchantProduct.proof', { i: i + 1 })" />
                   <ion-button fill="clear" size="small" class="remove-img" @click="form.halal_proof.splice(i, 1)">
                     <ion-icon :icon="closeCircleOutline" />
                   </ion-button>
@@ -126,8 +126,8 @@
         <div class="form-card media-card">
           <div class="images-grid">
             <div v-for="(img, i) in form.images" :key="i" class="image-thumb">
-              <img :src="img" :alt="`Image ${i + 1}`" />
-              <ion-button fill="clear" size="small" class="clean-img" @click="cleanImageIndex(i)" :disabled="cleaningIndex === i" title="Remove Background">
+              <img :src="img" :alt="$t('ui.merchantProduct.image', { i: i + 1 })" />
+              <ion-button fill="clear" size="small" class="clean-img" @click="cleanImageIndex(i)" :disabled="cleaningIndex === i" :title="$t('ui.merchantProduct.removeBackground')">
                 <ion-spinner v-if="cleaningIndex === i" name="crescent"></ion-spinner>
                 <ion-icon v-else :icon="colorWandOutline" />
               </ion-button>
@@ -187,7 +187,7 @@
             <ion-icon :icon="pricetagOutline" class="field-icon" />
             <ion-item class="form-item" lines="none">
               <ion-input v-model="tagsInput" :label="$t('store.tags')" label-placement="stacked"
-                placeholder="e.g. halal, snack" />
+                :placeholder="$t('ui.merchantProduct.eGHalalSnack')" />
             </ion-item>
           </div>
         </div>
@@ -328,7 +328,7 @@ async function ensureStoreExists() {
 
 async function addImageUrl() {
   const alert = await alertController.create({
-    header: t('common.add') + ' Image URL',
+    header: t('common.add') + t('ui.merchantProduct.imageUrl'),
     inputs: [{ name: 'url', type: 'url', placeholder: 'https://...' }],
     buttons: [
       { text: t('common.cancel'), role: 'cancel' },
@@ -349,7 +349,7 @@ async function addHalalProof() {
   const alert = await alertController.create({
     header: t('merchant.products.halalProof'),
     message: t('merchant.products.halalProofPlaceholder'),
-    inputs: [{ name: 'url', type: 'url', placeholder: 'Image URL or Document link' }],
+    inputs: [{ name: 'url', type: 'url', placeholder: t('ui.merchantProduct.imageUrlOrDocumentLink') }],
     buttons: [
       { text: t('common.cancel'), role: 'cancel' },
       {
@@ -372,7 +372,7 @@ async function cleanImageIndex(index: number) {
 
   cleaningIndex.value = index;
   const loadingToast = await toastController.create({
-    message: 'Removing background...',
+    message: t('ui.merchantProduct.removingBackground'),
     duration: 0,
     position: 'bottom'
   });
@@ -383,11 +383,11 @@ async function cleanImageIndex(index: number) {
     const newUrl = await uploadFileToSupabase(file);
     if (newUrl) {
       form.images[index] = newUrl;
-      showToast('✅ Background removed successfully', 'success');
+      showToast(t('ui.merchantProduct.backgroundRemovedSuccessfully'), 'success');
     }
   } catch (err: any) {
     console.error('❌ Failed to clean image:', err);
-    showToast('❌ Failed to remove background', 'danger');
+    showToast(t('ui.merchantProduct.failedToRemoveBackground'), 'danger');
   } finally {
     loadingToast.dismiss();
     cleaningIndex.value = null;

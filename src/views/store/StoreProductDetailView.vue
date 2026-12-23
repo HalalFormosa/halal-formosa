@@ -18,12 +18,12 @@
           </ion-item>
           <ion-item button :detail="false" lines="none" @click="handleChat">
             <ion-icon :icon="chatbubbleOutline" slot="start" />
-            <ion-label>{{ $t('common.chat') || 'Chat' }}</ion-label>
+            <ion-label>{{ $t('common.chat') || $t('ui.storeProduct.chat') }}</ion-label>
             <ion-badge v-if="totalUnreadCount > 0" color="danger" slot="end">{{ totalUnreadCount }}</ion-badge>
           </ion-item>
           <ion-item button :detail="false" lines="none" @click="openCart">
             <ion-icon :icon="cartOutline" slot="start" />
-            <ion-label>{{ $t('store.cart') || 'Cart' }}</ion-label>
+            <ion-label>{{ $t('store.cart') || $t('ui.storeProduct.cart') }}</ion-label>
             <ion-badge v-if="cartCount > 0" color="danger" slot="end">{{ cartCount }}</ion-badge>
           </ion-item>
         </template>
@@ -135,10 +135,10 @@
                 </ion-avatar>
                 <div class="store-text">
                   <h3 class="store-name">{{ product.merchant_stores.name }}</h3>
-                  <p class="store-tagline">{{ $t('store.verifiedSeller') || 'Verified Store' }}</p>
+                  <p class="store-tagline">{{ $t('store.verifiedSeller') || $t('ui.storeProduct.verifiedStore') }}</p>
                 </div>
                 <ion-button fill="outline" size="small" class="visit-store-btn" @click="navigateToMerchant(product.store_id)">
-                  {{ $t('store.visitShop') || 'Visit Shop' }}
+                  {{ $t('store.visitShop') || $t('ui.storeProduct.visitShop') }}
                 </ion-button>
               </div>
               <div v-if="product.merchant_stores?.cities" class="store-location-info">
@@ -205,7 +205,7 @@
                       <img :src="review.user_profiles?.avatar_url || '/favicon-32x32.png'" />
                     </ion-avatar>
                     <div class="reviewer-info">
-                      <span class="reviewer-name">{{ review.user_profiles?.display_name || 'User' }}</span>
+                      <span class="reviewer-name">{{ review.user_profiles?.display_name || $t('ui.storeProduct.user') }}</span>
                       <span v-if="review.updated_at" class="review-date">{{ $t('common.edited') }} {{ formatDateTime(review.updated_at) }}</span>
                       <span v-else class="review-date">{{ formatDateTime(review.created_at) }}</span>
                     </div>
@@ -381,7 +381,7 @@
         >
           <SwiperSlide v-for="(img, i) in product.images" :key="i">
             <div class="swiper-zoom-container">
-              <img :src="img" :alt="`Product Image ${Number(i) + 1}`" />
+              <img :src="img" :alt="$t('ui.storeProduct.productImage', { Number: Number(i) + 1 })" />
             </div>
           </SwiperSlide>
         </Swiper>

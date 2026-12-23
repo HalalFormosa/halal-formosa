@@ -30,7 +30,7 @@
           @click="addShift(key)"
         >
           <ion-icon slot="start" :icon="addOutline" />
-          {{ $t('addPlace.addShift', 'Add shift') }}
+          {{ $t('addPlace.addShift') }}
         </ion-button>
       </div>
       </div>

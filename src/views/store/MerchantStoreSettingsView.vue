@@ -211,7 +211,7 @@
                class="settings-item card-item cvs-store-group"
           >
             <div class="cvs-header">
-              <label class="premium-label">{{ $t('store.settings.deliveryMethods.' + method.key) }} {{ $t('store.settings.shippingStoreTitle') || 'Shipping Store' }}</label>
+              <label class="premium-label">{{ $t('store.settings.deliveryMethods.' + method.key) }} {{ $t('store.settings.shippingStoreTitle') || $t('ui.storeSettings.shippingStore') }}</label>
               
               <ion-button 
                 fill="outline" 
@@ -223,7 +223,7 @@
               >
                 <ion-spinner v-if="logisticsLoading" name="crescent" slot="start" />
                 <ion-icon :icon="storefrontOutline" slot="start" />
-                {{ store[`ecpay_${method.key}_store_id`] ? $t('store.settings.changeStore') || 'Change Store' : $t('store.settings.selectStore') || 'Select Store' }}
+                {{ store[`ecpay_${method.key}_store_id`] ? $t('store.settings.changeStore') || $t('ui.storeSettings.changeStore') : $t('store.settings.selectStore') || $t('ui.storeSettings.selectStore') }}
               </ion-button>
             </div>
             
@@ -238,15 +238,15 @@
 
           <!-- Consistently shown hint if any CVS enabled -->
           <p v-if="hasCvsEnabled" class="field-hint ion-padding-horizontal" style="margin-top: -8px; margin-bottom: 24px;">
-            {{ $t('store.settings.shippingHint') || 'Select the branch where you will drop off packages. This is required for shipping.' }}
+            {{ $t('store.settings.shippingHint') || $t('ui.storeSettings.selectTheBranchWhereYouWill') }}
           </p>
         </section>
 
         <!-- Store Location & Logistics Section -->
         <section class="settings-group">
           <div class="group-header">
-            <h3 class="group-title">📍 {{ $t('store.settings.locationAndLogistics') || 'Location & Logistics' }}</h3>
-            <p class="group-subtitle">{{ $t('store.settings.locationHint') || 'Specify where your products are shipped from' }}</p>
+            <h3 class="group-title">📍 {{ $t('store.settings.locationAndLogistics') || $t('ui.storeSettings.locationLogistics') }}</h3>
+            <p class="group-subtitle">{{ $t('store.settings.locationHint') || $t('ui.storeSettings.specifyWhereYourProductsAreShipped') }}</p>
           </div>
 
           <div class="card-item">
@@ -435,7 +435,7 @@ async function openCvsPicker(method: string) {
     }
   } catch (err: any) {
     const toast = await toastController.create({
-      message: 'Failed to open store map: ' + err.message,
+      message: t('ui.storeSettings.failedToOpenStoreMap') + err.message,
       duration: 3000,
       color: 'danger'
     })

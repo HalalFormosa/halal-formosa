@@ -8,8 +8,8 @@
       <div v-if="isUnderConstruction" slot="fixed" class="under-construction-overlay">
         <div class="construction-card">
           <ion-icon :icon="constructOutline" class="construction-icon" />
-          <h2>{{ $t('common.underConstruction') || 'Under Construction' }}</h2>
-          <p>Order processing is currently undergoing maintenance. Check back later!</p>
+          <h2>{{ $t('common.underConstruction') || $t('ui.storeChat.underConstruction') }}</h2>
+          <p>{{ $t('ui.storeChat.orderProcessingIsCurrentlyUndergoingMaintenance') }}</p>
         </div>
       </div>
 

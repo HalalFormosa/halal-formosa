@@ -14,6 +14,9 @@ import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { useImageResizer } from '@/composables/useImageResizer';
 import { useNotifier } from '@/composables/useNotifier';
 import AppHeader from '@/components/AppHeader.vue';
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   barcode: string
@@ -84,7 +87,7 @@ async function fetchProduct() {
       .single();
 
   if (error) {
-    toastMessage.value = '❌ Product not found.';
+    toastMessage.value = t('ui.reportProduct.productNotFound');
     toastColor.value = 'danger';
     showToast.value = true;
     setTimeout(() => router.back(), 1500);
@@ -101,7 +104,7 @@ async function submitReport() {
   // Guard: only logged-in users can submit reports
   const { data: { user: freshUser } } = await supabase.auth.getUser();
   if (!freshUser) {
-    toastMessage.value = '⚠️ You must be logged in to submit a report.';
+    toastMessage.value = t('ui.reportProduct.youMustBeLoggedInTo');
     toastColor.value = 'danger';
     showToast.value = true;
     return;
@@ -153,13 +156,13 @@ async function submitReport() {
       ['discord']
     )
 
-    toastMessage.value = '✅ Report submitted!';
+    toastMessage.value = t('ui.reportProduct.reportSubmitted');
     toastColor.value = 'success';
     setTimeout(() => router.back(), 1000);
   } catch (error: any) {
     console.error('Error submitting report:', error);
     ActivityLogService.log('product_report_failed', { barcode: product.value?.barcode, error_message: error?.message });
-    toastMessage.value = error.message || 'Failed to submit report.';
+    toastMessage.value = error.message || t('ui.reportProduct.failedToSubmitReport');
     toastColor.value = 'danger';
   } finally {
     loading.value = false;
@@ -183,7 +186,7 @@ onIonViewWillEnter(() => {
 <template>
   <ion-page>
     <ion-header>
-      <app-header title="Report Product" show-back :icon="alertCircleOutline" />
+      <app-header :title="$t('ui.reportProduct.reportProduct')" show-back :icon="alertCircleOutline" />
     </ion-header>
     <ion-content class="ion-padding">
       <ion-card v-if="product">
@@ -192,24 +195,24 @@ onIonViewWillEnter(() => {
         </ion-card-header>
         <ion-card-content>
           <ion-item>
-            <ion-label position="stacked">Barcode</ion-label>
+            <ion-label position="stacked">{{ $t('ui.reportProduct.barcode') }}</ion-label>
             <ion-input :value="product.barcode" readonly />
           </ion-item>
 
           <!-- Product Images Display -->
           <div v-if="product.photo_front_url || product.photo_back_url" class="product-images-row">
             <div v-if="product.photo_front_url" class="product-image-container">
-              <small class="image-label">Front</small>
+              <small class="image-label">{{ $t('ui.reportProduct.front') }}</small>
               <img :src="product.photo_front_url" class="product-image-thumb" />
             </div>
             <div v-if="product.photo_back_url" class="product-image-container">
-              <small class="image-label">Back</small>
+              <small class="image-label">{{ $t('ui.reportProduct.back') }}</small>
               <img :src="product.photo_back_url" class="product-image-thumb" />
             </div>
           </div>
 
           <ion-item lines="none" class="ion-margin-top">
-            <ion-label>Evidence Image (Optional)</ion-label>
+            <ion-label>{{ $t('ui.reportProduct.evidenceImageOptional') }}</ion-label>
             <ion-buttons slot="end">
               <ion-button @click="takePicture">
                 <ion-icon :icon="cameraOutline" slot="icon-only" />
@@ -231,11 +234,11 @@ onIonViewWillEnter(() => {
 
           <ion-item style="margin-top: 10px;">
             <ion-textarea
-                label="Reason"
+                :label="$t('ui.reportProduct.reason')"
                 label-placement="floating"
                 v-model="reportDescription"
                 auto-grow
-                placeholder="Explain the issue"
+                :placeholder="$t('ui.reportProduct.explainTheIssue')"
             />
           </ion-item>
 
@@ -245,12 +248,12 @@ onIonViewWillEnter(() => {
               @click="submitReport"
               :disabled="!reportDescription.trim() || loading"
           >
-            Submit Report
+            {{ $t('ui.reportProduct.submitReport') }}
           </ion-button>
 
 
           <ion-button expand="block" fill="clear" @click="router.back()">
-            Cancel
+            {{ $t('ui.reportProduct.cancel') }}
           </ion-button>
         </ion-card-content>
       </ion-card>

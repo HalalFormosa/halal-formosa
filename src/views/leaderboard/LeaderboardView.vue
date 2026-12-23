@@ -9,7 +9,7 @@
       <div v-if="!isPublicProfile" class="leaderboard-hint-banner" @click="router.push('/settings')">
         <ion-icon :icon="sparkles" class="hint-icon" />
         <div class="hint-text">
-          {{ $t('home.leaderboard_privacy_hint') || 'Want your name to be shown in the leaderboard? Go to settings and make your profile public.' }}
+          {{ $t('home.leaderboard_privacy_hint') || $t('ui.leaderboard.wantYourNameToBeShown') }}
         </div>
         <ion-icon :icon="chevronForwardOutline" class="hint-arrow" />
       </div>
@@ -17,7 +17,7 @@
       <!-- 🔍 Search Bar -->
       <ion-searchbar
         :value="searchQuery"
-        :placeholder="$t('search.placeholder') || 'Search users...'"
+        :placeholder="$t('search.placeholder') || $t('ui.leaderboard.searchUsers')"
         @ionInput="onSearchInput"
         @ionClear="onSearchClear"
         show-clear-button="always"
@@ -52,7 +52,7 @@
         >
           <ion-spinner v-if="rankingLoading" name="crescent" class="btn-spinner" />
           <ion-icon v-else :icon="personOutline" style="margin-right: 4px; font-size: 0.9rem;" />
-          <span>{{ rankingLoading ? (locale.startsWith('zh') ? '載入中...' : 'Loading...') : (locale.startsWith('zh') ? '我的排名' : 'My Rank') }}</span>
+          <span>{{ rankingLoading ? (locale.startsWith('zh') ? '載入中...' : $t('ui.leaderboard.loading')) : (locale.startsWith('zh') ? '我的排名' : $t('ui.leaderboard.myRank')) }}</span>
         </button>
       </div>
 
@@ -96,13 +96,13 @@
           <ion-label style="min-width: 0; flex: 1; overflow: hidden; width: 0; margin-right: 6px;">
             <h2 style="margin: 0; font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 4px; color: inherit; min-width: 0; overflow: hidden; width: 100%;">
               <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; color: inherit;">
-                {{ user.public_profile ? user.display_name : formatDisplayName(currentUser?.id === user.id ? (currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.display_name || 'Me') : user.display_name) }}
+                {{ user.public_profile ? user.display_name : formatDisplayName(currentUser?.id === user.id ? (currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.display_name || $t('ui.leaderboard.me')) : user.display_name) }}
               </span>
               <span v-if="user.donor_type && user.donor_type.toLowerCase() === 'contributor'" class="list-contributor-badge">
                 <ion-icon :icon="star" style="font-size: 0.6rem; margin-right: 2px;" />
                 {{ $t('profile.donors.Contributor') }}
               </span>
-              <ion-badge v-if="currentUser?.id === user.id && !user.public_profile" color="medium" style="font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; flex-shrink: 0;" @click="showPrivateInfoAlert($event)">Private</ion-badge>
+              <ion-badge v-if="currentUser?.id === user.id && !user.public_profile" color="medium" style="font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; flex-shrink: 0;" @click="showPrivateInfoAlert($event)">{{ $t('ui.leaderboard.private') }}</ion-badge>
             </h2>
             <p style="margin: 0; font-size: 0.8rem; color: var(--sub-color, var(--ion-color-medium));">
               {{ $t('profile.levelShort', { level: getLevelFromPoints(user.total_points || user.points) }) }}
@@ -115,7 +115,7 @@
             class="leaderboard-points-badge"
             :style="{ '--pts-rgb': getLevelAccentRgb(user.points) }"
           >
-            {{ formatCompactPoints(user.points) }} pts
+            {{ formatCompactPoints(user.points) }} {{ $t('ui.leaderboard.pts') }}
           </ion-badge>
         </ion-item>
       </ion-list>
@@ -164,26 +164,26 @@
           <div class="empty-actions-grid">
             <ion-button color="carrot" class="cta-button" @click="router.push('/scan')">
               <ion-icon :icon="scanOutline" slot="start" />
-              {{ locale.startsWith('zh') ? '掃描' : 'Scan' }}
+              {{ locale.startsWith('zh') ? '掃描' : $t('ui.leaderboard.scan') }}
             </ion-button>
             <ion-button color="carrot" class="cta-button" @click="router.push('/add')">
               <ion-icon :icon="addOutline" slot="start" />
-              {{ locale.startsWith('zh') ? '新增產品' : 'Add Product' }}
+              {{ locale.startsWith('zh') ? '新增產品' : $t('ui.leaderboard.addProduct') }}
             </ion-button>
             <ion-button color="carrot" class="cta-button" @click="router.push('/explore/add')">
               <ion-icon :icon="locationOutline" slot="start" />
-              {{ locale.startsWith('zh') ? '新增地點' : 'Add Place' }}
+              {{ locale.startsWith('zh') ? '新增地點' : $t('ui.leaderboard.addPlace') }}
             </ion-button>
           </div>
         </div>
         <div v-else class="empty-state">
-          <p>{{ $t('search.noResults') || 'No users found.' }}</p>
+          <p>{{ $t('search.noResults') || $t('ui.leaderboard.noUsersFound') }}</p>
         </div>
       </div>
 
       <!-- 🔄 Infinite Scroll -->
       <ion-infinite-scroll :key="infiniteScrollKey" @ionInfinite="loadNextPage" :disabled="isInfiniteScrollDisabled">
-        <ion-infinite-scroll-content loading-spinner="bubbles" :loading-text="$t('common.loading') || 'Loading more players...'" />
+        <ion-infinite-scroll-content loading-spinner="bubbles" :loading-text="$t('common.loading') || $t('ui.leaderboard.loadingMorePlayers')" />
       </ion-infinite-scroll>
     </ion-content>
 
@@ -220,13 +220,13 @@
 
               <div v-if="currentUser?.id === selectedUser.id && !selectedUser.public_profile" style="margin-bottom: 8px;">
                 <ion-badge color="medium" style="font-size: 0.7rem; padding: 4px 8px; border-radius: 12px;" @click="showPrivateInfoAlert($event)">
-                  Private
+                  {{ $t('ui.leaderboard.private') }}
                 </ion-badge>
               </div>
 
               <h3 class="mock-popover-name">
                 <span>
-                  {{ selectedUser.public_profile ? selectedUser.display_name : (currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.display_name || 'Me') }}
+                  {{ selectedUser.public_profile ? selectedUser.display_name : (currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.display_name || $t('ui.leaderboard.me')) }}
                 </span>
               </h3>
 
@@ -241,7 +241,7 @@
                   class="leaderboard-points-badge"
                   style="margin-left: 6px; border-radius: 8px; font-weight: bold; font-size: 0.75rem; padding: 4px 8px; display: inline-block; vertical-align: middle;"
                 >
-                  {{ selectedUser.points }} pts
+                  {{ selectedUser.points }} {{ $t('ui.leaderboard.pts') }}
                 </ion-badge>
               </p>
 
@@ -280,7 +280,7 @@
                   class="leaderboard-points-badge"
                   style="margin-left: 6px; border-radius: 8px; font-weight: bold; font-size: 0.75rem; padding: 4px 8px; display: inline-block; vertical-align: middle;"
                 >
-                  {{ selectedUser.points }} pts
+                  {{ selectedUser.points }} {{ $t('ui.leaderboard.pts') }}
                 </ion-badge>
               </p>
 
@@ -614,10 +614,10 @@ async function scrollToMyRank() {
   } else {
     const isZh = locale.value === 'zh' || locale.value?.startsWith('zh')
     const alert = await alertController.create({
-      header: isZh ? '個人排名' : 'My Rank',
+      header: isZh ? '個人排名' : t('ui.leaderboard.myRank'),
       message: isZh 
         ? '在此排行榜中未找到您的紀錄。開始進行貢獻以獲得積分吧！' 
-        : 'No points record found for you on this leaderboard. Start contributing to earn points!',
+        : t('ui.leaderboard.noPointsRecordFoundForYou'),
       buttons: [isZh ? '確定' : 'OK']
     })
     await alert.present()
@@ -689,11 +689,11 @@ async function showPrivateInfoAlert(ev?: Event) {
   }
   const isZh = locale.value === 'zh' || locale.value?.startsWith('zh')
   const alert = await alertController.create({
-    header: isZh ? '個人檔案已設為不公開' : 'Profile is Private',
+    header: isZh ? '個人檔案已設為不公開' : t('ui.leaderboard.profileIsPrivate'),
     message: isZh 
       ? '您的個人檔案目前設定為不公開。您的姓名與頭像僅對您自己顯示，其他使用者將會看到您顯示為「匿名」。' 
-      : 'Your profile is set to private. Your name and details are only visible to you. Other users will see you as Anonymous.',
-    buttons: [isZh ? '我知道了' : 'Got It']
+      : t('ui.leaderboard.yourProfileIsSetToPrivate'),
+    buttons: [isZh ? '我知道了' : t('ui.leaderboard.gotIt')]
   })
   await alert.present()
 }

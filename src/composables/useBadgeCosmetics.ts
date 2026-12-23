@@ -1,6 +1,9 @@
 // composables/useBadgeCosmetics.ts
 import { ref, computed } from 'vue'
 import { supabase } from '@/plugins/supabaseClient'
+import { i18n } from '@/i18n'
+
+const t = (key: string, params: Record<string, unknown> = {}) => i18n.global.t(key, params)
 
 export interface BadgeCosmetic {
   id: string
@@ -79,7 +82,7 @@ export function useBadgeCosmetics() {
   async function purchaseCosmetic(cosmeticId: string): Promise<{ success: boolean; error?: string; newBalance?: number }> {
     try {
       const session = (await supabase.auth.getSession()).data.session
-      if (!session) return { success: false, error: 'Not logged in' }
+      if (!session) return { success: false, error: t('ui.badges.notLoggedIn') }
 
       const res = await fetch(`${EDGE_BASE_URL}/purchase-cosmetic`, {
         method: 'POST',
@@ -92,7 +95,7 @@ export function useBadgeCosmetics() {
 
       const json = await res.json()
       if (!res.ok || !json.success) {
-        return { success: false, error: json.error || 'Purchase failed' }
+        return { success: false, error: json.error || t('ui.badges.purchaseFailed') }
       }
 
       // Update local state
@@ -157,7 +160,7 @@ export function useBadgeCosmetics() {
       const result = data as any
       const row = Array.isArray(result) ? result[0] : result
       if (!row || !row.success) {
-        return { success: false, error: row?.error_msg || 'Refund failed' }
+        return { success: false, error: row?.error_msg || t('ui.badges.refundFailed') }
       }
 
       // Update local state

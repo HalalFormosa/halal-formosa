@@ -19,7 +19,7 @@
             <ion-icon :icon="barcodeOutline" v-if="currentStep <= 0" />
             <ion-icon :icon="checkmarkCircle" v-else />
           </div>
-          <span class="step-label">Barcode</span>
+          <span class="step-label">{{ $t('ui.addProduct.barcode') }}</span>
         </div>
         <div class="step-line" :class="{ active: currentStep >= 1 }"></div>
         <div class="step-item" :class="{ active: currentStep >= 1 }">
@@ -27,14 +27,14 @@
             <ion-icon :icon="sparklesOutline" v-if="currentStep <= 1" />
             <ion-icon :icon="checkmarkCircle" v-else />
           </div>
-          <span class="step-label">Ingredients</span>
+          <span class="step-label">{{ $t('ui.addProduct.ingredients') }}</span>
         </div>
         <div class="step-line" :class="{ active: currentStep >= 2 }"></div>
         <div class="step-item" :class="{ active: currentStep >= 2 }">
           <div class="step-dot">
             <ion-icon :icon="checkmarkCircleOutline" />
           </div>
-          <span class="step-label">Details</span>
+          <span class="step-label">{{ $t('ui.addProduct.details') }}</span>
         </div>
       </div>
     </ion-header>
@@ -51,7 +51,7 @@
       <div v-if="props.editProduct?.is_rejected" class="rejection-banner">
         <ion-icon :icon="closeCircleOutline" class="rejection-banner-icon" />
         <div class="rejection-banner-text">
-          <strong>This submission was rejected</strong>
+          <strong>{{ $t('ui.addProduct.thisSubmissionWasRejected') }}</strong>
           <p>{{ props.editProduct.rejection_reason }}</p>
         </div>
       </div>
@@ -62,37 +62,37 @@
           <div class="lock-icon-wrapper" style="margin: 16px auto;">
             <ion-icon :icon="lockClosedOutline" style="font-size: 56px; color: var(--ion-color-carrot);" />
           </div>
-          <h2 style="font-weight: 700; font-size: 1.35rem; margin-top: 0; margin-bottom: 12px;">Daily Limit Reached</h2>
+          <h2 style="font-weight: 700; font-size: 1.35rem; margin-top: 0; margin-bottom: 12px;">{{ $t('ui.addProduct.dailyLimitReached') }}</h2>
           <p style="color: var(--ion-color-medium); line-height: 1.5; font-size: 0.95rem; margin-bottom: 24px; padding: 0 8px;">
-            You have reached your daily limit of 3 contributed products.
+            {{ $t('ui.addProduct.youHaveReachedYourDailyLimit') }}
           </p>
 
           <div v-if="pendingApplicationExists">
             <div style="background: var(--ion-color-light); border-radius: 8px; padding: 12px; margin-bottom: 24px; text-align: left;">
               <span style="font-size: 13px; color: var(--ion-color-dark); font-weight: 600; display: flex; align-items: center; gap: 6px;">
-                ⏳ Application Pending Review
+                {{ $t('ui.addProduct.applicationPendingReview') }}
               </span>
               <p style="font-size: 12px; color: var(--ion-color-medium); margin-top: 4px; margin-bottom: 0; line-height: 1.4;">
-                We are currently reviewing your application to become a Dedicated Contributor. We will notify you once approved!
+                {{ $t('ui.addProduct.weAreCurrentlyReviewingYourApplication') }}
               </p>
             </div>
             <ion-button expand="block" color="carrot" @click="router.back()">
-              Go Back
+              {{ $t('ui.addProduct.goBack') }}
             </ion-button>
           </div>
 
           <div v-else-if="!applicationSubmitted">
             <div v-if="!applying">
               <p style="color: var(--ion-color-medium); line-height: 1.4; font-size: 0.85rem; margin-bottom: 20px; padding: 0 8px; font-style: italic;">
-                Want to contribute more products to help the community? Apply to become a Dedicated Contributor!
+                {{ $t('ui.addProduct.wantToContributeMoreProductsTo') }}
               </p>
               
               <div style="display: flex; flex-direction: column; gap: 8px;">
                 <ion-button expand="block" color="carrot" @click="applying = true">
-                  Apply to be a Dedicated Contributor
+                  {{ $t('ui.addProduct.applyToBeADedicatedContributor') }}
                 </ion-button>
                 <ion-button expand="block" fill="clear" color="medium" @click="router.back()">
-                  Go Back
+                  {{ $t('ui.addProduct.goBack') }}
                 </ion-button>
               </div>
             </div>
@@ -101,9 +101,9 @@
               <ion-item lines="none" style="--background: transparent; margin-bottom: 12px;">
                 <ion-textarea
                   v-model="applicationReason"
-                  label="Why do you want to contribute more products?"
+                  :label="$t('ui.addProduct.whyDoYouWantToContribute')"
                   label-placement="stacked"
-                  placeholder="Tell us why you want to help the community (e.g. 'I want to add missing items from my local supermarket' or 'I scan many new items daily')."
+                  :placeholder="$t('ui.addProduct.tellUsWhyYouWantTo')"
                   :rows="4"
                   required
                   style="border: 1px solid var(--ion-color-light); border-radius: 8px; padding: 8px; font-size: 14px;"
@@ -113,10 +113,10 @@
               <div style="display: flex; gap: 8px; padding: 0 8px;">
                 <ion-button style="flex: 1;" color="carrot" :disabled="applicationLoading || !applicationReason.trim()" @click="submitApplication">
                   <ion-spinner v-if="applicationLoading" name="crescent" style="zoom: 0.6; margin-right: 8px;" />
-                  Submit
+                  {{ $t('ui.addProduct.submit') }}
                 </ion-button>
                 <ion-button style="flex: 1;" fill="outline" color="medium" @click="applying = false">
-                  Cancel
+                  {{ $t('ui.addProduct.cancel') }}
                 </ion-button>
               </div>
             </div>
@@ -124,13 +124,13 @@
           
           <div v-else>
             <p style="color: var(--ion-color-success); font-weight: 600; font-size: 1rem; margin-bottom: 12px;">
-              ✅ Application Submitted!
+              {{ $t('ui.addProduct.applicationSubmitted') }}
             </p>
             <p style="color: var(--ion-color-medium); line-height: 1.5; font-size: 0.90rem; margin-bottom: 24px; padding: 0 8px;">
-              Thank you! We will review your application to become a Dedicated Contributor and update your status soon.
+              {{ $t('ui.addProduct.thankYouWeWillReviewYour') }}
             </p>
             <ion-button expand="block" color="carrot" @click="router.back()">
-              Go Back
+              {{ $t('ui.addProduct.goBack') }}
             </ion-button>
           </div>
         </ion-card>
@@ -233,9 +233,9 @@
               <!-- Hero Header -->
               <div class="ion-padding-vertical ion-text-center">
                 <div style="font-size: 48px; margin-bottom: 12px;">🔍</div>
-                <h2 style="font-weight: 700; margin-bottom: 8px;">{{ $t('addProduct.scanBarcodeTitle') || 'Find Product' }}</h2>
+                <h2 style="font-weight: 700; margin-bottom: 8px;">{{ $t('addProduct.scanBarcodeTitle') || $t('ui.addProduct.findProduct') }}</h2>
                 <p style="color: var(--ion-color-medium); font-size: 14px; margin-bottom: 24px;">
-                  {{ $t('addProduct.scanBarcodeDesc') || 'Scan the barcode on the product packaging to get started.' }}
+                  {{ $t('addProduct.scanBarcodeDesc') || $t('ui.addProduct.scanTheBarcodeOnTheProduct') }}
                 </p>
 
                 <div style="display: flex; gap: 10px;">
@@ -248,7 +248,7 @@
                     :disabled="scanningFromGallery"
                   >
                     <ion-icon slot="start" :icon="scanning ? stopCircle : barcodeOutline" />
-                    {{ scanning ? (($t('addProduct.tapToStop')) || 'Tap to Stop Camera') : $t('addProduct.camera') }}
+                    {{ scanning ? (($t('addProduct.tapToStop')) || $t('ui.addProduct.tapToStopCamera')) : $t('addProduct.camera') }}
                   </ion-button>
 
                   <ion-button
@@ -261,7 +261,7 @@
                   >
                     <ion-spinner v-if="scanningFromGallery" name="crescent" slot="start" style="zoom: 0.7;" />
                     <ion-icon v-else slot="start" :icon="cloudUploadOutline" />
-                    {{ scanningFromGallery ? 'Reading...' : ($t('addProduct.galleryShort') || 'Gallery') }}
+                    {{ scanningFromGallery ? $t('ui.addProduct.reading') : ($t('addProduct.galleryShort') || $t('ui.addProduct.gallery')) }}
                   </ion-button>
                 </div>
               </div>
@@ -269,7 +269,7 @@
               <!-- Manual Entry Card -->
               <div class="form-section ion-margin-top">
                 <ion-list-header>
-                  <ion-label>Manual Entry</ion-label>
+                  <ion-label>{{ $t('ui.addProduct.manualEntry') }}</ion-label>
                 </ion-list-header>
 
                 <ion-card class="input-card">
@@ -320,7 +320,7 @@
               <!-- 🟣 Detected Product Preview (If exists) -->
               <div v-if="detectedProduct" class="form-section ion-margin-top">
                 <ion-list-header>
-                   <ion-label>Existing Product Found</ion-label>
+                   <ion-label>{{ $t('ui.addProduct.existingProductFound') }}</ion-label>
                 </ion-list-header>
                 <ion-card class="input-card">
                    <ion-item lines="none" class="detected-product">
@@ -340,7 +340,7 @@
                     </ion-label>
 
                     <ion-button slot="end" fill="clear" color="primary" @click="router.push(`/item/${form.barcode}`)">
-                      View
+                      {{ $t('ui.addProduct.view') }}
                     </ion-button>
                   </ion-item>
                 </ion-card>
@@ -350,7 +350,7 @@
               <div v-if="barcodeLoading" class="ion-text-center ion-padding">
                 <ion-spinner name="crescent" color="carrot" />
                 <p style="font-size: 13px; color: var(--ion-color-medium); margin-top: 8px;">
-                  {{ $t('addProduct.verifyingBarcode') || 'Verifying barcode...' }}
+                  {{ $t('addProduct.verifyingBarcode') || $t('ui.addProduct.verifyingBarcode') }}
                 </p>
               </div>
 
@@ -358,7 +358,7 @@
               <!-- Manual Next Button (If needed) -->
               <div class="ion-padding-top">
                 <ion-button expand="block" @click="nextStep" :disabled="!barcodeValid || !!detectedProduct || autoAdvancePending" fill="outline" color="carrot">
-                  {{ $t('addProduct.next') || 'Next' }}
+                  {{ $t('addProduct.next') || $t('ui.addProduct.next') }}
                   <ion-icon slot="end" :icon="arrowForwardOutline" />
                 </ion-button>
               </div>
@@ -408,19 +408,19 @@
 
               <div v-if="!immersiveResults" class="ion-padding-vertical ion-text-center">
                 <div style="font-size: 48px; margin-bottom: 12px;">🥬</div>
-                <h2 style="font-weight: 700; margin-bottom: 8px;">{{ $t('addProduct.scanIngredientsTitle') || 'Scan Ingredients' }}</h2>
+                <h2 style="font-weight: 700; margin-bottom: 8px;">{{ $t('addProduct.scanIngredientsTitle') || $t('ui.addProduct.scanIngredients') }}</h2>
                 <p style="color: var(--ion-color-medium); font-size: 14px; margin-bottom: 24px;">
-                  {{ $t('addProduct.scanIngredientsDesc') || 'Scan the ingredients list to automatically fill the form and capture the back photo.' }}
+                  {{ $t('addProduct.scanIngredientsDesc') || $t('ui.addProduct.scanTheIngredientsListToAutomatically') }}
                 </p>
 
                 <div style="display: flex; gap: 10px; margin-bottom: 16px;">
                   <ion-button fill="solid" color="carrot" style="flex: 1; height: 56px; font-weight: 700; margin: 0;" @click="scanIngredientsWithCamera">
                     <ion-icon slot="start" :icon="cameraOutline" />
-                    {{ $t('addProduct.camera') || 'Camera' }}
+                    {{ $t('addProduct.camera') || $t('ui.addProduct.camera') }}
                   </ion-button>
                   <ion-button fill="outline" color="carrot" style="flex: 1; height: 56px; margin: 0;" @click="scanIngredientsFromGallery">
                     <ion-icon slot="start" :icon="cloudUploadOutline" />
-                    {{ $t('addProduct.gallery') || 'Gallery' }}
+                    {{ $t('addProduct.gallery') || $t('ui.addProduct.gallery') }}
                   </ion-button>
                 </div>
 
@@ -439,22 +439,22 @@
               </div>
 
               <div v-if="backPreview && !immersiveResults" class="ion-padding-top ion-text-center">
-                <ion-label class="preview-label">{{ $t('addProduct.capturedBackPhoto') || 'Captured Back Photo' }}</ion-label>
+                <ion-label class="preview-label">{{ $t('addProduct.capturedBackPhoto') || $t('ui.addProduct.capturedBackPhoto') }}</ion-label>
                 <div class="preview-container">
                    <img :src="backPreview" class="large-preview-img" @load="scrollToBottom" @click="openFullscreenImage(1)" style="cursor: pointer;" />
                    <div class="preview-actions-overlay">
-                     <ion-button v-if="isBackCleaned" type="button" size="small" color="warning" fill="solid" @click="restoreOriginalImage('back')" class="preview-action-btn" :title="$t('addProduct.photoActions.restoreOriginal') || 'Original Photo'">
+                     <ion-button v-if="isBackCleaned" type="button" size="small" color="warning" fill="solid" @click="restoreOriginalImage('back')" class="preview-action-btn" :title="$t('addProduct.photoActions.restoreOriginal') || $t('ui.addProduct.originalPhoto')">
                        <ion-icon :icon="refreshOutline" />
                      </ion-button>
-                     <ion-button type="button" size="small" color="primary" fill="solid" @click="rotateImage('back')" :disabled="rotatingBack" class="preview-action-btn" :title="$t('addProduct.photoActions.rotate') || 'Rotate'">
+                     <ion-button type="button" size="small" color="primary" fill="solid" @click="rotateImage('back')" :disabled="rotatingBack" class="preview-action-btn" :title="$t('addProduct.photoActions.rotate') || $t('ui.addProduct.rotate')">
                        <ion-spinner v-if="rotatingBack" name="crescent"></ion-spinner>
                        <ion-icon v-else :icon="syncOutline" />
                      </ion-button>
-                     <ion-button type="button" size="small" color="primary" fill="solid" @click="cleanBackgroundImage('back')" :disabled="cleaningBack" class="preview-action-btn" :title="$t('addProduct.photoActions.cleanBg') || 'AI Clean BG'">
+                     <ion-button type="button" size="small" color="primary" fill="solid" @click="cleanBackgroundImage('back')" :disabled="cleaningBack" class="preview-action-btn" :title="$t('addProduct.photoActions.cleanBg') || $t('ui.addProduct.aiCleanBg')">
                        <ion-spinner v-if="cleaningBack" name="crescent"></ion-spinner>
                        <ion-icon v-else :icon="colorWandOutline" />
                      </ion-button>
-                     <ion-button type="button" size="small" color="danger" fill="solid" @click="removeBackPhoto" class="preview-action-btn" :title="$t('addProduct.photoActions.remove') || 'Remove'">
+                     <ion-button type="button" size="small" color="danger" fill="solid" @click="removeBackPhoto" class="preview-action-btn" :title="$t('addProduct.photoActions.remove') || $t('ui.addProduct.remove')">
                        <ion-icon :icon="closeCircle" />
                      </ion-button>
                    </div>
@@ -464,7 +464,7 @@
                      Boxes live in the cropped OCR image's pixel space, so they sit on that crop,
                      not the full back photo. Hidden while analysis is locked. -->
                 <div v-if="showHighlightImage && !immersiveResults" class="ion-padding-top">
-                  <ion-label class="preview-label">{{ $t('addProduct.highlightedIngredients') || 'Scanned Ingredients' }}</ion-label>
+                  <ion-label class="preview-label">{{ $t('addProduct.highlightedIngredients') || $t('ui.addProduct.scannedIngredients') }}</ion-label>
                   <IngredientHighlightImage
                       :src="croppedPreviewUrl!"
                       :ocr-image-width="ocrImageWidth"
@@ -512,7 +512,7 @@
                 <ion-card class="input-card">
                   <ion-card-content class="ion-padding ion-text-center">
                     <span style="font-size: 13px; color: var(--ion-color-medium); display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 500;">
-                      🔒 Halal Status Locked (Submit to reveal)
+                      {{ $t('ui.addProduct.halalStatusLockedSubmitToReveal') }}
                     </span>
                   </ion-card-content>
                 </ion-card>
@@ -521,7 +521,7 @@
               <!-- 🥬 Section 3: Ingredients & Analysis -->
               <div v-if="backPreview || form.ingredients || manualIngredientsMode" class="form-section">
                 <ion-list-header>
-                  <ion-label>{{ $t('addProduct.sections.ingredients') || 'Ingredients & Analysis' }}</ion-label>
+                  <ion-label>{{ $t('addProduct.sections.ingredients') || $t('ui.addProduct.ingredientsAnalysis') }}</ion-label>
                 </ion-list-header>
 
                 <ion-card class="input-card">
@@ -541,9 +541,9 @@
                         </div>
                       </ion-textarea>
                     </ion-item>
-                    <button type="button" class="fix-case-under" title="Title-case each ingredient" @click="fixIngredientsCasing">
+                    <button type="button" class="fix-case-under" :title="$t('ui.addProduct.titleCaseEachIngredient')" @click="fixIngredientsCasing">
                       <ion-icon :icon="sparklesOutline" />
-                      Fix capitalization
+                      {{ $t('ui.addProduct.fixCapitalization') }}
                     </button>
 
                     <!-- Analysis Progress -->
@@ -553,7 +553,7 @@
                          <ion-progress-bar type="indeterminate" color="primary" class="mini-progress" />
                          <p class="analyzing-label">
                            <ion-spinner name="dots" color="primary" style="zoom: 0.6;"></ion-spinner>
-                           {{ $t('addProduct.analyzingIngredients') || 'Analyzing ingredients…' }}
+                           {{ $t('addProduct.analyzingIngredients') || $t('ui.addProduct.analyzingIngredients') }}
                          </p>
                        </template>
                     </div>
@@ -571,7 +571,7 @@
                        
                        <div v-if="hasFriendlyHighlights" class="ion-margin-top">
                          <ion-button fill="clear" size="small" @click="showMuslimFriendly = !showMuslimFriendly" class="toggle-friendly-btn">
-                           {{ showMuslimFriendly ? 'Hide Friendly' : 'Show Friendly' }}
+                           {{ showMuslimFriendly ? $t('ui.addProduct.hideFriendly') : $t('ui.addProduct.showFriendly') }}
                          </ion-button>
                          <div v-if="showMuslimFriendly" class="friendly-chips">
                             <ion-chip
@@ -588,7 +588,7 @@
                     <!-- Locked Analysis when scan limit is reached -->
                     <div v-if="ingredientHighlights.length && !canScan" class="highlights-preview ion-padding ion-text-center" style="border-top: 1px solid var(--ion-color-light);">
                       <span style="font-size: 12px; color: var(--ion-color-carrot); display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 500;">
-                        🔒 Ingredient Analysis Locked (Submit to reveal)
+                        {{ $t('ui.addProduct.ingredientAnalysisLockedSubmitToReveal') }}
                       </span>
                     </div>
 
@@ -615,7 +615,7 @@
               <!-- 🏷️ Section 1: Basic Information -->
               <div class="form-section">
                 <ion-list-header>
-                  <ion-label>{{ $t('addProduct.sections.identity') || 'Basic Information' }}</ion-label>
+                  <ion-label>{{ $t('addProduct.sections.identity') || $t('ui.addProduct.basicInformation') }}</ion-label>
                 </ion-list-header>
                 
                 <ion-card class="input-card">
@@ -636,9 +636,9 @@
                         </div>
                       </ion-input>
                     </ion-item>
-                    <button type="button" class="fix-case-under" title="Title-case the product name" @click="fixNameCasing">
+                    <button type="button" class="fix-case-under" :title="$t('ui.addProduct.titleCaseTheProductName')" @click="fixNameCasing">
                       <ion-icon :icon="sparklesOutline" />
-                      Fix capitalization
+                      {{ $t('ui.addProduct.fixCapitalization') }}
                     </button>
 
                     <ion-item lines="none" button @click="categoryModalOpen = true">
@@ -647,7 +647,7 @@
                           {{ $t('addProduct.category') }} <ion-text color="danger">*</ion-text>
                         </div>
                         <div style="font-size: 16px; color: var(--ion-color-dark); font-weight: 500;">
-                          {{ selectedCategoryName || 'Select a Category...' }}
+                          {{ categoryLabel(selectedCategoryName) || $t('ui.addProduct.selectACategory') }}
                         </div>
                       </ion-label>
                       <ion-icon :icon="chevronForwardOutline" slot="end" style="color: var(--ion-color-medium); font-size: 18px;" />
@@ -663,7 +663,7 @@
               <!-- 🏪 Section 4: Retail & Details -->
               <div class="form-section">
                 <ion-list-header>
-                  <ion-label>{{ $t('addProduct.sections.market') || 'Market & Description' }}</ion-label>
+                  <ion-label>{{ $t('addProduct.sections.market') || $t('ui.addProduct.marketDescription') }}</ion-label>
                 </ion-list-header>
 
                 <ion-card class="input-card">
@@ -704,10 +704,10 @@
                     
                     <!-- Quick Insert Buttons -->
                     <div class="quick-scroll-container ion-padding-horizontal ion-padding-bottom">
-                      <ion-button size="small" fill="outline" color="success" @click="applyQuickDescription(quickDescriptions.halal)" class="quick-btn">Halal by</ion-button>
-                      <ion-button size="small" fill="outline" color="primary" @click="applyQuickDescription(quickDescriptions.muslimFriendly)" class="quick-btn">Friendly OK</ion-button>
-                      <ion-button size="small" fill="outline" color="warning" @click="applyQuickDescription(quickDescriptions.syubhah)" class="quick-btn">Syubhah found</ion-button>
-                      <ion-button size="small" fill="outline" color="danger" @click="applyQuickDescription(quickDescriptions.haram)" class="quick-btn">Haram found</ion-button>
+                      <ion-button size="small" fill="outline" color="success" @click="applyQuickDescription(quickDescriptions.halal)" class="quick-btn">{{ $t('ui.addProduct.halalBy') }}</ion-button>
+                      <ion-button size="small" fill="outline" color="primary" @click="applyQuickDescription(quickDescriptions.muslimFriendly)" class="quick-btn">{{ $t('ui.addProduct.friendlyOk') }}</ion-button>
+                      <ion-button size="small" fill="outline" color="warning" @click="applyQuickDescription(quickDescriptions.syubhah)" class="quick-btn">{{ $t('ui.addProduct.syubhahFound') }}</ion-button>
+                      <ion-button size="small" fill="outline" color="danger" @click="applyQuickDescription(quickDescriptions.haram)" class="quick-btn">{{ $t('ui.addProduct.haramFound') }}</ion-button>
                     </div>
 
                     <!-- Status/description consistency: flags a contradiction
@@ -717,10 +717,10 @@
                     <div v-if="descriptionStatusConflicts.length" class="ocr-check-banner ocr-check-banner--mismatch ion-margin-horizontal">
                       <div class="ocr-check-banner-header">
                         <ion-icon :icon="alertCircleOutline" />
-                        <span>Description mentions "{{ descriptionStatusConflicts.join('", "') }}" but status is set to "{{ form.status }}"</span>
+                        <span>{{ $t('ui.addProduct.statusMismatch', { words: descriptionStatusConflicts.join(', '), status: form.status }) }}</span>
                       </div>
                       <ion-button size="small" fill="outline" @click="fixDescriptionToMatchStatus">
-                        Fix description to match status
+                        {{ $t('ui.addProduct.fixDescriptionToMatchStatus') }}
                       </ion-button>
                     </div>
                   </ion-card-content>
@@ -756,7 +756,7 @@
               <!-- 📸 Section 5: Photos -->
               <div class="form-section">
                 <ion-list-header>
-                  <ion-label>{{ $t('addProduct.sections.photos') || 'Product Photos' }}</ion-label>
+                  <ion-label>{{ $t('addProduct.sections.photos') || $t('ui.addProduct.productPhotos') }}</ion-label>
                 </ion-list-header>
 
                 <div class="photo-grid">
@@ -771,26 +771,26 @@
                     <div v-if="frontPreview" class="photo-controls">
                       <button type="button" class="control-btn ai-btn" @click.stop="cleanBackgroundImage('front')" :disabled="cleaningFront">
                         <div v-if="cleaningFront" class="ai-progress-container">
-                          <span class="ai-progress-text">{{ progressStatus || 'Processing AI...' }}</span>
+                          <span class="ai-progress-text">{{ progressStatus || $t('ui.addProduct.processingAi') }}</span>
                           <ion-progress-bar :value="progressPercent / 100" class="ai-bar"></ion-progress-bar>
                         </div>
                         <template v-else>
                           <ion-icon :icon="colorWandOutline" />
-                          <span>{{ $t('addProduct.photoActions.cleanBg') || 'AI Clean BG' }}</span>
+                          <span>{{ $t('addProduct.photoActions.cleanBg') || $t('ui.addProduct.aiCleanBg') }}</span>
                         </template>
                       </button>
                       <div class="control-row">
-                        <button v-if="isFrontCleaned" type="button" class="control-sub-btn warning" @click.stop="restoreOriginalImage('front')" :title="$t('addProduct.photoActions.restoreOriginal') || 'Original Photo'">
+                        <button v-if="isFrontCleaned" type="button" class="control-sub-btn warning" @click.stop="restoreOriginalImage('front')" :title="$t('addProduct.photoActions.restoreOriginal') || $t('ui.addProduct.originalPhoto')">
                           <ion-icon :icon="refreshOutline" />
                         </button>
-                        <button type="button" class="control-sub-btn" @click.stop="takeFrontPicture" :title="$t('addProduct.photoActions.takePhoto') || 'Retake'">
+                        <button type="button" class="control-sub-btn" @click.stop="takeFrontPicture" :title="$t('addProduct.photoActions.takePhoto') || $t('ui.addProduct.retake')">
                           <ion-icon :icon="cameraOutline" />
                         </button>
-                        <button type="button" class="control-sub-btn" @click.stop="rotateImage('front')" :disabled="rotatingFront" :title="$t('addProduct.photoActions.rotate') || 'Rotate'">
+                        <button type="button" class="control-sub-btn" @click.stop="rotateImage('front')" :disabled="rotatingFront" :title="$t('addProduct.photoActions.rotate') || $t('ui.addProduct.rotate')">
                           <ion-spinner v-if="rotatingFront" name="crescent" class="btn-spinner"></ion-spinner>
                           <ion-icon v-else :icon="syncOutline" />
                         </button>
-                        <button type="button" class="control-sub-btn danger" @click.stop="frontPreview = null; frontFile = null; originalFrontPreview = null; originalFrontFile = null" :title="$t('addProduct.photoActions.remove') || 'Remove'">
+                        <button type="button" class="control-sub-btn danger" @click.stop="frontPreview = null; frontFile = null; originalFrontPreview = null; originalFrontFile = null" :title="$t('addProduct.photoActions.remove') || $t('ui.addProduct.remove')">
                           <ion-icon :icon="trashOutline" />
                         </button>
                       </div>
@@ -799,11 +799,11 @@
                       <div class="placeholder-actions">
                         <button type="button" class="placeholder-btn" @click="takeFrontPicture">
                           <ion-icon :icon="cameraOutline" />
-                          <span>{{ $t('addProduct.photoActions.takePhoto') || 'Camera' }}</span>
+                          <span>{{ $t('addProduct.photoActions.takePhoto') || $t('ui.addProduct.camera') }}</span>
                         </button>
                         <button type="button" class="placeholder-btn" @click="uploadFrontFromGallery">
                           <ion-icon :icon="cloudUploadOutline" />
-                          <span>{{ $t('addProduct.photoActions.uploadPhoto') || 'Upload' }}</span>
+                          <span>{{ $t('addProduct.photoActions.uploadPhoto') || $t('ui.addProduct.upload') }}</span>
                         </button>
                       </div>
                     </div>
@@ -820,26 +820,26 @@
                     <div v-if="backPreview" class="photo-controls">
                       <button type="button" class="control-btn ai-btn" @click.stop="cleanBackgroundImage('back')" :disabled="cleaningBack">
                         <div v-if="cleaningBack" class="ai-progress-container">
-                          <span class="ai-progress-text">{{ progressStatus || 'Processing AI...' }}</span>
+                          <span class="ai-progress-text">{{ progressStatus || $t('ui.addProduct.processingAi') }}</span>
                           <ion-progress-bar :value="progressPercent / 100" class="ai-bar"></ion-progress-bar>
                         </div>
                         <template v-else>
                           <ion-icon :icon="colorWandOutline" />
-                          <span>{{ $t('addProduct.photoActions.cleanBg') || 'AI Clean BG' }}</span>
+                          <span>{{ $t('addProduct.photoActions.cleanBg') || $t('ui.addProduct.aiCleanBg') }}</span>
                         </template>
                       </button>
                       <div class="control-row">
-                        <button v-if="isBackCleaned" type="button" class="control-sub-btn warning" @click.stop="restoreOriginalImage('back')" :title="$t('addProduct.photoActions.restoreOriginal') || 'Original Photo'">
+                        <button v-if="isBackCleaned" type="button" class="control-sub-btn warning" @click.stop="restoreOriginalImage('back')" :title="$t('addProduct.photoActions.restoreOriginal') || $t('ui.addProduct.originalPhoto')">
                           <ion-icon :icon="refreshOutline" />
                         </button>
-                        <button type="button" class="control-sub-btn" @click.stop="takeBackPicture" :title="$t('addProduct.photoActions.takePhoto') || 'Retake'">
+                        <button type="button" class="control-sub-btn" @click.stop="takeBackPicture" :title="$t('addProduct.photoActions.takePhoto') || $t('ui.addProduct.retake')">
                           <ion-icon :icon="cameraOutline" />
                         </button>
-                        <button type="button" class="control-sub-btn" @click.stop="rotateImage('back')" :disabled="rotatingBack" :title="$t('addProduct.photoActions.rotate') || 'Rotate'">
+                        <button type="button" class="control-sub-btn" @click.stop="rotateImage('back')" :disabled="rotatingBack" :title="$t('addProduct.photoActions.rotate') || $t('ui.addProduct.rotate')">
                           <ion-spinner v-if="rotatingBack" name="crescent" class="btn-spinner"></ion-spinner>
                           <ion-icon v-else :icon="syncOutline" />
                         </button>
-                        <button type="button" class="control-sub-btn danger" @click.stop="removeBackPhoto" :title="$t('addProduct.photoActions.remove') || 'Remove'">
+                        <button type="button" class="control-sub-btn danger" @click.stop="removeBackPhoto" :title="$t('addProduct.photoActions.remove') || $t('ui.addProduct.remove')">
                           <ion-icon :icon="trashOutline" />
                         </button>
                       </div>
@@ -848,11 +848,11 @@
                       <div class="placeholder-actions">
                         <button type="button" class="placeholder-btn" @click="takeBackPicture">
                           <ion-icon :icon="cameraOutline" />
-                          <span>{{ $t('addProduct.photoActions.takePhoto') || 'Camera' }}</span>
+                          <span>{{ $t('addProduct.photoActions.takePhoto') || $t('ui.addProduct.camera') }}</span>
                         </button>
                         <button type="button" class="placeholder-btn" @click="uploadBackFromGallery">
                           <ion-icon :icon="cloudUploadOutline" />
-                          <span>{{ $t('addProduct.photoActions.uploadPhoto') || 'Upload' }}</span>
+                          <span>{{ $t('addProduct.photoActions.uploadPhoto') || $t('ui.addProduct.upload') }}</span>
                         </button>
                       </div>
                     </div>
@@ -891,7 +891,7 @@
         <div v-if="currentStep > 0 && !loading && !immersiveResults" style="display: flex; gap: 8px; margin-top: 16px;">
            <ion-button fill="outline" color="medium" style="flex: 1;" @click="prevStep">
              <ion-icon slot="start" :icon="arrowBackOutline" />
-             {{ $t('addProduct.back') || 'Back' }}
+             {{ $t('addProduct.back') || $t('ui.addProduct.back') }}
            </ion-button>
            <ion-button 
              v-if="currentStep < STEP_DETAILS" 
@@ -901,7 +901,7 @@
              @click="nextStep"
              :disabled="currentStep === STEP_OCR && !backPreview && !(manualIngredientsMode && form.ingredients.trim())"
             >
-             {{ $t('addProduct.next') || 'Next' }}
+             {{ $t('addProduct.next') || $t('ui.addProduct.next') }}
              <ion-icon slot="end" :icon="arrowForwardOutline" />
            </ion-button>
         </div>
@@ -954,12 +954,12 @@
           >
             <SwiperSlide v-if="frontPreview">
               <div class="swiper-zoom-container">
-                <img :src="frontPreview" :alt="$t('review.frontImageAlt') || 'Front Image'" />
+                <img :src="frontPreview" :alt="$t('review.frontImageAlt') || $t('ui.addProduct.frontImage')" />
               </div>
             </SwiperSlide>
             <SwiperSlide v-if="backPreview">
               <div class="swiper-zoom-container">
-                <img :src="backPreview" :alt="$t('review.backImageAlt') || 'Back Image'" />
+                <img :src="backPreview" :alt="$t('review.backImageAlt') || $t('ui.addProduct.backImage')" />
               </div>
             </SwiperSlide>
           </Swiper>
@@ -971,15 +971,15 @@
       <ion-modal :is-open="categoryModalOpen" @didDismiss="categoryModalOpen = false">
         <ion-header>
           <ion-toolbar color="light">
-            <ion-title>{{ $t('addProduct.selectCategory') || 'Select Category' }}</ion-title>
+            <ion-title>{{ $t('addProduct.selectCategory') || $t('ui.addProduct.selectCategory') }}</ion-title>
             <ion-buttons slot="end">
-              <ion-button @click="categoryModalOpen = false">{{ $t('common.cancel') || 'Cancel' }}</ion-button>
+              <ion-button @click="categoryModalOpen = false">{{ $t('common.cancel') || $t('ui.addProduct.cancel') }}</ion-button>
             </ion-buttons>
           </ion-toolbar>
           <ion-toolbar color="light">
             <ion-searchbar
               v-model="categoryQuery"
-              :placeholder="$t('addProduct.searchCategoryPlaceholder') || 'Search categories...'"
+              :placeholder="$t('addProduct.searchCategoryPlaceholder') || $t('ui.addProduct.searchCategories')"
               animated
             />
           </ion-toolbar>
@@ -995,7 +995,7 @@
               :class="{ 'selected-category-item': form.product_category_id === cat.id }"
             >
               <ion-label style="font-weight: 600;">
-                {{ cat.name }}
+                {{ categoryLabel(cat.name) }}
               </ion-label>
               <ion-icon 
                 v-if="form.product_category_id === cat.id" 
@@ -1005,7 +1005,7 @@
               />
             </ion-item>
             <ion-item v-if="filteredCategories.length === 0" lines="none" class="ion-text-center">
-              <ion-label color="medium">No categories found</ion-label>
+              <ion-label color="medium">{{ $t('ui.addProduct.noCategoriesFound') }}</ion-label>
             </ion-item>
           </ion-list>
         </ion-content>
@@ -1058,7 +1058,7 @@
 
     <barcode-scan-overlay
       v-if="scanning"
-      :title="$t('addProduct.title') || 'Add Product'"
+      :title="$t('addProduct.title') || $t('ui.addProduct.addProduct')"
       show-fallback-actions
       @detected="onBarcodeOverlayDetected"
       @close="onBarcodeOverlayClose"
@@ -1070,6 +1070,7 @@
 </template>
 
 <script setup lang="ts">
+import { categoryLabel } from '@/utils/dbLabels'
 import {
   IonButton,
   IonButtons,
@@ -1397,7 +1398,7 @@ async function cleanBackgroundImage(type: 'front' | 'back') {
     previewRef.value = previewUrl;
   } catch (err) {
     console.error(`❌ Failed to remove background for ${type}:`, err);
-    alert(t('common.error') || 'Failed to remove background. Please try again.');
+    alert(t('common.error') || t('ui.addProduct.failedToRemoveBackgroundPleaseTry'));
   } finally {
     cleaningProp.value = false;
   }
@@ -1612,10 +1613,10 @@ function applyOtherStoreFallback() {
 const { resizeImage } = useImageResizer();
 const showMuslimFriendly = ref(false)
 const quickDescriptions = {
-  halal: "Halal certified by ",
+  halal: 'Halal certified by ',
   muslimFriendly: "Muslim-friendly ingredients, OK.",
-  syubhah: "Syubhah ingredients found.",
-  haram: "Haram ingredients found."
+  syubhah: 'Syubhah ingredients found.',
+  haram: 'Haram ingredients found.'
 }
 
 const fetchStores = async () => {
@@ -1917,10 +1918,10 @@ const removeTag = (t: string) => {
 
 // central mapping
 const statusDescriptions: Record<string, string> = {
-  'Halal': "Halal certified.",
+  'Halal': 'Halal certified.',
   'Muslim-friendly': "Muslim-friendly ingredients, OK.",
-  'Syubhah': "Syubhah ingredients found.",
-  'Haram': "Haram ingredients found."
+  'Syubhah': 'Syubhah ingredients found.',
+  'Haram': 'Haram ingredients found.'
 }
 
 // Track if user manually edits description
@@ -2157,7 +2158,7 @@ watch(() => form.value.barcode, async (newBarcode) => {
     // 1️⃣ Validate the barcode format/checksum offline first
     if (!isValidBarcodeFormat(newBarcode)) {
       barcodeValid.value = false;
-      barcodeMessage.value = "❌ Invalid barcode format";
+      barcodeMessage.value = t('ui.addProduct.invalidBarcodeFormat');
       detectedProduct.value = null;
       barcodeLoading.value = false;
       autoAdvancePending.value = false;
@@ -2172,7 +2173,7 @@ watch(() => form.value.barcode, async (newBarcode) => {
       if (existingProduct) {
         console.log("⚠️ Product already exists:", existingProduct.name);
         barcodeValid.value = false;
-        barcodeMessage.value = "⚠️ Product already exists";
+        barcodeMessage.value = t('ui.addProduct.productAlreadyExists');
         detectedProduct.value = {
           id: existingProduct.id,
           name: existingProduct.name,
@@ -2188,7 +2189,7 @@ watch(() => form.value.barcode, async (newBarcode) => {
 
     // 3️⃣ If format is valid and it doesn't exist in our DB, mark it as valid!
     barcodeValid.value = true;
-    barcodeMessage.value = "✅ Valid barcode";
+    barcodeMessage.value = t('ui.addProduct.validBarcode');
 
     // Auto-advance to next step
     if (currentStep.value === STEP_BARCODE) {
@@ -2204,10 +2205,10 @@ watch(() => form.value.barcode, async (newBarcode) => {
     // Fallback: check format offline
     if (isValidBarcodeFormat(newBarcode)) {
       barcodeValid.value = true;
-      barcodeMessage.value = "✅ Barcode accepted";
+      barcodeMessage.value = t('ui.addProduct.barcodeAccepted');
     } else {
       barcodeValid.value = false;
-      barcodeMessage.value = "❌ Validation failed";
+      barcodeMessage.value = t('ui.addProduct.validationFailed');
     }
   } finally {
     barcodeLoading.value = false;
@@ -2435,7 +2436,7 @@ async function restoreAfterCameraKill(restore: CameraRestore) {
     }
   } catch (err) {
     console.warn('Could not restore photo after camera session:', err)
-    setError(t('addProduct.cameraError') || 'Failed to capture image.')
+    setError(t('addProduct.cameraError') || t('ui.addProduct.failedToCaptureImage'))
   }
 }
 
@@ -2455,7 +2456,7 @@ async function scanIngredientsWithCamera() {
       return;
     }
     console.error('❌ Camera capture failed:', err);
-    setError(t('addProduct.cameraError') || 'Failed to capture image.');
+    setError(t('addProduct.cameraError') || t('ui.addProduct.failedToCaptureImage'));
   }
 }
 
@@ -2712,7 +2713,7 @@ function fixIngredientsCasing() {
    quick-insert chips above, but if the status is changed later without
    re-applying a chip (or a custom description is typed), the two can
    silently drift apart, e.g. status "Muslim-friendly" with a leftover
-   "Syubhah ingredients found." description. Flags only an explicit
+   'Syubhah ingredients found.' description. Flags only an explicit
    contradiction (a DIFFERENT status's keyword appearing in the text), never
    a bare absence of confirmation, to avoid nagging on legitimate custom text. */
 type StatusKey = 'Halal' | 'Muslim-friendly' | 'Syubhah' | 'Haram'
@@ -2819,7 +2820,7 @@ async function handleConfirmCrop() {
     if (!ingredientsText.value?.trim() && !ingredientsTextZh.value?.trim()) {
       ocrFailedOnce.value = true
       ActivityLogService.log('add_product_ocr_failed', { barcode: form.value.barcode, reason: 'no_ingredients_detected' })
-      setError(t('addProduct.noIngredientsDetected') || "Couldn't detect an ingredients list in that photo. Try again or enter the ingredients manually below.")
+      setError(t('addProduct.noIngredientsDetected') || t('ui.addProduct.couldnTDetectAnIngredientsList'))
       return
     }
 
@@ -2849,7 +2850,7 @@ async function handleSubmit() {
   try {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
-      setError('You must be logged in to submit a product.')
+      setError(t('ui.addProduct.youMustBeLoggedInTo'))
       loading.value = false
       return
     }
@@ -2868,19 +2869,19 @@ async function handleSubmit() {
     } = form.value
 
     if (!isValidBarcodeFormat(form.value.barcode)) {
-      setError('❌ Invalid barcode format');
+      setError(t('ui.addProduct.invalidBarcodeFormat'));
       loading.value = false;
       return;
     }
 
-    if (!form.value.name.trim()) return setError('Product name is required.')
-    if (!form.value.status) return setError('Product status is required.')
-    if (!form.value.ingredients.trim()) return setError('Ingredients are required.')
-    if (!form.value.product_category_id) return setError('Product category is required.')
-    if (!form.value.description.trim()) return setError('Description is required.')
+    if (!form.value.name.trim()) return setError(t('ui.addProduct.productNameIsRequired'))
+    if (!form.value.status) return setError(t('ui.addProduct.productStatusIsRequired'))
+    if (!form.value.ingredients.trim()) return setError(t('ui.addProduct.ingredientsAreRequired'))
+    if (!form.value.product_category_id) return setError(t('ui.addProduct.productCategoryIsRequired'))
+    if (!form.value.description.trim()) return setError(t('ui.addProduct.descriptionIsRequired'))
 
-    if (!props.editProduct && !frontFile.value) return setError('Front image is required.')
-    if (!props.editProduct && !manualIngredientsMode.value && !backFile.value) return setError('Back image is required.')
+    if (!props.editProduct && !frontFile.value) return setError(t('ui.addProduct.frontImageIsRequired'))
+    if (!props.editProduct && !manualIngredientsMode.value && !backFile.value) return setError(t('ui.addProduct.backImageIsRequired'))
 
     const { store_ids, ...productData } = form.value
     // Only keep the free-text store name when "Other Stores" is the selection
@@ -2916,7 +2917,7 @@ async function handleSubmit() {
           })
 
       if (error) {
-        setError('❌ Failed to upload front image.');
+        setError(t('ui.addProduct.failedToUploadFrontImage'));
         return;
       }
 
@@ -2941,7 +2942,7 @@ async function handleSubmit() {
           })
 
       if (error) {
-        setError('❌ Failed to upload back image.');
+        setError(t('ui.addProduct.failedToUploadBackImage'));
         return;
       }
 
@@ -2989,7 +2990,7 @@ async function handleSubmit() {
           user.id
       )
 
-      toastMessage.value = "✅ Product updated successfully!"
+      toastMessage.value = t('ui.addProduct.productUpdatedSuccessfully')
 
       await notifyEvent(
           "update_product",
@@ -3035,8 +3036,8 @@ async function handleSubmit() {
 
       // ✅ Toast logic (already correct)
       toastMessage.value = autoApprove
-          ? "✅ Product published successfully!"
-          : "✅ Product submitted and awaiting approval."
+          ? t('ui.addProduct.productPublishedSuccessfully')
+          : t('ui.addProduct.productSubmittedAndAwaitingApproval')
 
       // 🔔 Notify differently depending on role
       const userEmail = user?.email || 'Unknown'
@@ -3123,7 +3124,7 @@ async function handleSubmit() {
   } catch (err: any) {
     console.error('Submission error:', err)
     ActivityLogService.log('add_product_failed', { barcode: form.value.barcode, error_message: err?.message })
-    setError(err.message || 'An unexpected error occurred.')
+    setError(err.message || t('ui.addProduct.anUnexpectedErrorOccurred'))
   } finally {
     loading.value = false
   }

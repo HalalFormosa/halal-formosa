@@ -27,8 +27,8 @@
       <div v-if="isUnderConstruction" class="under-construction-overlay">
         <div class="construction-card">
           <ion-icon :icon="constructOutline" class="construction-icon" />
-          <h2>{{ $t('common.underConstruction') || 'Under Construction' }}</h2>
-          <p>Our chat system is being upgraded. We'll be back online shortly!</p>
+          <h2>{{ $t('common.underConstruction') || $t('ui.storeChat.underConstruction') }}</h2>
+          <p>{{ $t('ui.storeChat.ourChatSystemIsBeingUpgraded') }}</p>
         </div>
 
         <div class="chat-loading" style="padding-top: 20px;">
@@ -304,7 +304,7 @@ async function handleSend() {
   } else {
     // Show error toast
     const toast = await toastController.create({
-      message: result?.error || 'Failed to send message',
+      message: result?.error || t('ui.storeChat.failedToSendMessage'),
       duration: 3000,
       color: 'danger',
       position: 'top',

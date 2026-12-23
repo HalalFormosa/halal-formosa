@@ -19,7 +19,7 @@
           <div class="logo-wrapper">
             <img
                 src="/android-chrome-512x512.png"
-                alt="App logo"
+                :alt="$t('ui.auth.appLogo')"
                 class="app-logo"
             />
           </div>
@@ -169,7 +169,7 @@ onMounted(async () => {
 
 async function handleUpdatePassword() {
   if (password.value !== confirmPassword.value) {
-    errorMsg.value = t('updatePassword.mismatchError') || 'Passwords do not match';
+    errorMsg.value = t('updatePassword.mismatchError') || t('ui.auth.passwordsDoNotMatch');
     return;
   }
 
@@ -179,7 +179,7 @@ async function handleUpdatePassword() {
   // 🔐 Verify old password if in "change" mode for email users
   if (mode.value === 'change' && !isSocialLogin.value) {
     if (!oldPassword.value) {
-      errorMsg.value = 'Please enter your current password.';
+      errorMsg.value = t('ui.auth.pleaseEnterYourCurrentPassword');
       loading.value = false;
       return;
     }
@@ -190,7 +190,7 @@ async function handleUpdatePassword() {
     });
 
     if (authError) {
-      errorMsg.value = 'Incorrect current password.';
+      errorMsg.value = t('ui.auth.incorrectCurrentPassword');
       loading.value = false;
       return;
     }

@@ -271,7 +271,7 @@
               <div class="icon-box" slot="start">
                 <ion-icon :icon="icons.documentTextOutline" />
               </div>
-              <ion-label>Contributor Applications</ion-label>
+              <ion-label>{{ $t('admin.contributorApplications') }}</ion-label>
               <ion-badge v-if="pendingContributorAppsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingContributorAppsCount }}</ion-badge>
             </ion-item>
 
@@ -310,14 +310,14 @@
               <div class="icon-box" slot="start">
                 <ion-icon :icon="icons.copyOutline" />
               </div>
-              <ion-label>Merge Duplicate Products</ion-label>
+              <ion-label>{{ $t('admin.mergeDuplicates') }}</ion-label>
             </ion-item>
 
             <ion-item button @click="$router.push('/admin/referrals')">
               <div class="icon-box" slot="start">
                 <ion-icon :icon="icons.giftOutline" />
               </div>
-              <ion-label>Referrals</ion-label>
+              <ion-label>{{ $t('admin.referrals') }}</ion-label>
             </ion-item>
           </ion-list>
         </ion-card>
@@ -1349,7 +1349,7 @@ const progressPercent = computed(() => {
 
 async function showXpInfo() {
   const alert = await alertController.create({
-    header: t('profile.xp.infoTitle', 'About Experience (XP)'),
+    header: t('profile.xp.infoTitle'),
     message: t('profile.xp.infoMessage', 'XP points represent credits given to you by Halal Formosa for your actions and contributions (like scanning products, submitting items, and reporting), which will also grade you on the leaderboard. In the future, these points can be traded for various conveniences, such as partner discounts, exclusive promos, and other customization options!'),
     buttons: [t('common.ok', 'OK')]
   });
@@ -1931,7 +1931,7 @@ async function openProPaywall() {
       ).catch(console.error);
     } else if (paywallResult === PAYWALL_RESULT.RESTORED) {
       const toast = await toastController.create({
-        message: t('profile.pro.restoreSuccess', 'Subscription successfully restored'),
+        message: t('profile.pro.restoreSuccess'),
         duration: 2500,
         color: "success",
         position: "bottom",
@@ -1945,7 +1945,7 @@ async function openProPaywall() {
     console.error("[RC] Error opening paywall:", err);
     logPaywallFailed('profile_view', err);
     const toast = await toastController.create({
-      message: t('profile.pro.errorOpening', 'Failed to load subscription options. Please try again.'),
+      message: t('profile.pro.errorOpening'),
       duration: 3000,
       color: "danger",
       position: "bottom",

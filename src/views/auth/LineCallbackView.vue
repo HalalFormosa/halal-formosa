@@ -21,6 +21,9 @@ import { useRoute, useRouter } from 'vue-router';
 import { IonPage, IonContent, IonSpinner, IonButton } from '@ionic/vue';
 import { completeLineLogin } from '@/composables/useLineLogin';
 import { ActivityLogService } from '@/services/ActivityLogService';
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const route = useRoute();
 const router = useRouter();
@@ -32,11 +35,11 @@ onMounted(async () => {
   const lineError = route.query.error as string | undefined;
 
   if (lineError) {
-    errorMsg.value = 'LINE login was cancelled.';
+    errorMsg.value = t('ui.auth.lineLoginWasCancelled');
     return;
   }
   if (!code || !state) {
-    errorMsg.value = 'Invalid LINE login response.';
+    errorMsg.value = t('ui.auth.invalidLineLoginResponse');
     return;
   }
 
@@ -45,7 +48,7 @@ onMounted(async () => {
     ActivityLogService.log('auth_login_success', { method: 'line' });
     router.replace(redirectPath);
   } catch (e: any) {
-    errorMsg.value = e?.message ?? 'LINE login failed.';
+    errorMsg.value = e?.message ?? t('ui.auth.lineLoginFailed');
     ActivityLogService.log('auth_login_failed', { error_message: errorMsg.value, method: 'line' });
   }
 });

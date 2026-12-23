@@ -4,8 +4,8 @@
     <div v-if="isBotDetected" class="bot-maintenance-overlay">
       <div class="bot-maintenance-content">
         <ion-spinner name="crescent" class="bot-spinner"></ion-spinner>
-        <h2 class="bot-header">Checking security status...</h2>
-        <p class="bot-subheader">Establishing a secure connection to the database. Please wait...</p>
+        <h2 class="bot-header">{{ $t('ui.app.checkingSecurityStatus') }}</h2>
+        <p class="bot-subheader">{{ $t('ui.app.establishingASecureConnectionToThe') }}</p>
       </div>
     </div>
 
@@ -33,7 +33,7 @@
         >
           <div class="reward-toast-left">
             <ion-avatar class="reward-toast-avatar" v-if="rewardAvatar && !rewardIsAchievement">
-              <img :src="rewardAvatar" alt="Avatar" />
+              <img :src="rewardAvatar" :alt="$t('ui.app.avatar')" />
             </ion-avatar>
             <div v-else class="reward-toast-icon">{{ rewardIcon || '✨' }}</div>
           </div>
@@ -55,7 +55,7 @@
               ></ion-progress-bar>
             </div>
             <div class="reward-toast-level-info">
-              <span>Level {{ rewardLevel }}</span>
+              <span>{{ $t('ui.app.level') }} {{ rewardLevel }}</span>
               <span>{{ rewardDisplay }} / {{ rewardNextXp }} XP</span>
             </div>
           </div>
@@ -66,8 +66,8 @@
     <!-- Only UI responsibilities left -->
     <ion-alert
         :is-open="showUpdateAlert"
-        header="Update Available"
-        message="A new version is available. Update now?"
+        :header="$t('ui.app.updateAvailable')"
+        :message="$t('ui.app.aNewVersionIsAvailableUpdate')"
         :buttons="alertButtons"
         @didDismiss="showUpdateAlert = false"
     />
@@ -228,9 +228,9 @@ const askedKey = 'askedLocationPermission';
 const showUpdateAlert = ref(false);
 
 const alertButtons = [
-  { text: 'Later', role: 'cancel' },
+  { text: t('ui.app.later'), role: 'cancel' },
   {
-    text: 'Update Now',
+    text: t('ui.app.updateNow'),
     handler: async () => {
       ActivityLogService.log('app_update_prompt_accept', { platform: Capacitor.getPlatform() });
       const info = await AppUpdate.getAppUpdateInfo();

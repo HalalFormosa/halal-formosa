@@ -1,4 +1,7 @@
 import {supabase} from "@/plugins/supabaseClient";
+import { i18n } from '@/i18n'
+
+const t = (key: string, params: Record<string, unknown> = {}) => i18n.global.t(key, params)
 
 type NotifyChannel = 'discord' | 'onesignal'
 
@@ -62,7 +65,7 @@ export function useNotifier() {
             // 🧩 5️⃣ Payload for Edge Function
             const payload = {
                 type: type ?? "unknown",
-                title: title ?? "Notification",
+                title: title ?? t('ui.notify.notification'),
                 message: message ?? "",
                 image: image || null,
                 data: data || {},

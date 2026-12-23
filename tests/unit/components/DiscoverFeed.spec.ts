@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 
-vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (k: string) => k }) }))
+vi.mock('vue-i18n', async (original) => ({ ...(await original<typeof import('vue-i18n')>()), useI18n: () => ({ t: (k: string) => k }) }))
 const push = vi.fn()
 vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }))
 vi.mock('@ionic/vue', () => ({ IonButton: { template: '<button class="retry-btn"><slot/></button>' }, IonInfiniteScroll: { name: 'IonInfiniteScroll', emits: ['ionInfinite'], props: ['disabled'], template: '<div class="inf" :data-disabled="disabled"><slot/></div>' }, IonInfiniteScrollContent: { template: '<i/>' }, toastController: { create: vi.fn() }, actionSheetController: { create: vi.fn() } }))

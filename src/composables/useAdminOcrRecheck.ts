@@ -1,6 +1,9 @@
 import { ref } from 'vue'
 import useOcrPipeline from './useOcrPipeline'
 import { diffIngredientTokens, nameSimilarity, verdictForSimilarity, type IngredientTokenDiff, type SimilarityVerdict } from '@/utils/textDiff'
+import { i18n } from '@/i18n'
+
+const t = (key: string, params: Record<string, unknown> = {}) => i18n.global.t(key, params)
 
 export type OcrVerdict = SimilarityVerdict | 'unavailable'
 
@@ -92,7 +95,7 @@ export function useAdminOcrRecheck() {
       }
     } catch (e: any) {
       if (myToken !== token) return
-      error.value = e?.message || 'Could not check photo text right now.'
+      error.value = e?.message || t('ui.ocr.couldNotCheckPhotoTextRight')
     } finally {
       if (myToken === token) checking.value = false
     }
@@ -127,7 +130,7 @@ export function useAdminOcrRecheck() {
           : { ocrName: null, submittedName: params.submittedName, similarity: null, verdict: 'unavailable', source: null },
       }
     } catch (e: any) {
-      error.value = e?.message || 'Could not check front photo text right now.'
+      error.value = e?.message || t('ui.ocr.couldNotCheckFrontPhotoText')
     } finally {
       checkingFront.value = false
     }

@@ -1,3 +1,4 @@
+const t = (key: string) => i18n.global.t(key)
 import { supabase } from "@/plugins/supabaseClient";
 import { ref } from "vue";
 import { usePointRules } from "@/composables/usePointRules";
@@ -14,18 +15,18 @@ const EDGE_BASE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 export const currentPoints = ref<number | null>(null); // 👈 exported
 
 const fallbackRules: Record<string, { points: number; label: string }> = {
-    add_product: { points: 10, label: "Adding Product" },
-    add_place: { points: 10, label: "Adding Place" },
-    create_news: { points: 20, label: "Creating News" },
-    share_card: { points: 5, label: "Sharing Card" },
-    daily_mission_bonus: { points: 50, label: "Daily Missions Completion" },
-    mission_open_app: { points: 5, label: "Opening App" },
-    mission_find_muslim_friendly: { points: 5, label: "Find Muslim-friendly product" },
-    mission_scan_barcode: { points: 5, label: "Scan Barcode" },
-    mission_scan_ingredients: { points: 5, label: "Scan Ingredients" },
-    mission_view_place_details: { points: 5, label: "Check location details" },
-    location_review: { points: 10, label: "Reviewing Place" },
-    mission_review_place: { points: 10, label: "Review Place Daily Mission" },
+    add_product: { points: 10, get label() { return t("pointActions.add_product") } },
+    add_place: { points: 10, get label() { return t("pointActions.add_place") } },
+    create_news: { points: 20, get label() { return t("pointActions.create_news") } },
+    share_card: { points: 5, get label() { return t("pointActions.share_card") } },
+    daily_mission_bonus: { points: 50, get label() { return t("pointActions.daily_mission_bonus") } },
+    mission_open_app: { points: 5, get label() { return t("pointActions.mission_open_app") } },
+    mission_find_muslim_friendly: { points: 5, get label() { return t("pointActions.mission_find_muslim_friendly") } },
+    mission_scan_barcode: { points: 5, get label() { return t("pointActions.mission_scan_barcode") } },
+    mission_scan_ingredients: { points: 5, get label() { return t("pointActions.mission_scan_ingredients") } },
+    mission_view_place_details: { points: 5, get label() { return t("pointActions.mission_view_place_details") } },
+    location_review: { points: 10, get label() { return t("pointActions.location_review") } },
+    mission_review_place: { points: 10, get label() { return t("pointActions.mission_review_place") } },
 };
 
 // 🎉 Confetti helper

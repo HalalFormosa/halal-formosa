@@ -1,5 +1,8 @@
 import { ref, onMounted } from 'vue';
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { i18n } from '@/i18n'
+
+const t = (key: string, params: Record<string, unknown> = {}) => i18n.global.t(key, params)
 
 declare global {
   interface Window {
@@ -102,8 +105,8 @@ export function useRecaptcha(opts: { preload?: boolean } = {}) {
         // Drop the dead tag, otherwise the next loadScript() finds it via the
         // "already injected" check and polls for grecaptcha forever.
         script.remove();
-        error.value = 'Failed to load reCAPTCHA Enterprise script';
-        reject(new Error('Failed to load reCAPTCHA Enterprise script'));
+        error.value = t('ui.recaptcha.failedToLoadRecaptchaEnterpriseScript');
+        reject(new Error(t('ui.recaptcha.failedToLoadRecaptchaEnterpriseScript')));
       };
 
       document.head.appendChild(script);

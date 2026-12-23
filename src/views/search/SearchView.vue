@@ -64,10 +64,10 @@
       >
         <ion-header class="ion-no-border">
           <ion-toolbar>
-            <ion-title>{{ $t('common.filter') || 'Filter' }}</ion-title>
+            <ion-title>{{ $t('common.filter') || $t('ui.search.filter') }}</ion-title>
             <ion-buttons slot="end">
               <ion-button v-if="hasActiveFilters" @click="clearAllFilters" color="carrot" class="modal-reset-btn">
-                {{ $t('common.reset') || 'RESET' }}
+                {{ $t('common.reset') || $t('ui.search.reset') }}
               </ion-button>
               <ion-button @click="isFilterModalOpen = false">
                 <ion-icon :icon="closeOutline" />
@@ -143,7 +143,7 @@
           <button
               class="searchbar-icon-hit"
               type="button"
-              :aria-label="$t('common.close') || 'Close'"
+              :aria-label="$t('common.close') || $t('ui.search.close')"
               @click="collapseSearch"
           ></button>
         </div>
@@ -177,7 +177,7 @@
               fill="clear"
               ref="topAddEl"
               class="classic-action-btn add-top-btn"
-              :aria-label="$t('common.add') || 'Add'"
+              :aria-label="$t('common.add') || $t('ui.search.add')"
               @click="goToAddProduct"
           >
             <ion-icon :icon="addOutline" />
@@ -441,7 +441,7 @@
 
                         <div class="product-meta">
                           <span class="meta-item">
-                            <Eye :size="14" /> {{ product.view_count || 0 }} views
+                            <Eye :size="14" /> {{ product.view_count || 0 }} {{ $t('ui.search.views') }}
                           </span>
                           <span class="meta-item">
                             <Clock :size="14" /> {{ fromNowToTaipei(product.created_at) }}
@@ -469,12 +469,12 @@
               <!-- Hidden Honeypot Cards for Crawlers -->
               <div v-if="viewMode === 'list'" class="modern-product-card honeypot-card" @click="triggerHoneypot">
                 <a href="/product/honeypot-trap" class="honeypot-link" @click.prevent="triggerHoneypot">
-                  <h3 class="name">Special Verified Catalog Product</h3>
+                  <h3 class="name">{{ $t('ui.search.specialVerifiedCatalogProduct') }}</h3>
                 </a>
               </div>
               <div v-else class="grid-product-card honeypot-card" @click="triggerHoneypot">
                 <a href="/product/honeypot-trap" class="honeypot-link" @click.prevent="triggerHoneypot">
-                  Special Verified Catalog Product
+                  {{ $t('ui.search.specialVerifiedCatalogProduct') }}
                 </a>
               </div>
 

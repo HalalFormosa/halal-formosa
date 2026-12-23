@@ -26,7 +26,7 @@
           <div class="logo-badge">
             <img
                 src="/android-chrome-512x512.png"
-                alt="App logo"
+                :alt="$t('ui.auth.appLogo')"
                 class="app-logo"
             />
           </div>
@@ -185,7 +185,7 @@
                   :disabled="loading || captchaLoading"
               >
                 <ion-icon :icon="personAddOutline" slot="start" v-if="!loading && !captchaLoading"></ion-icon>
-                {{ captchaLoading ? 'Verifying...' : (loading ? $t('auth.signingUp') : $t('auth.signUp')) }}
+                {{ captchaLoading ? $t('ui.auth.verifying') : (loading ? $t('auth.signingUp') : $t('auth.signUp')) }}
               </ion-button>
             </div>
 
@@ -204,9 +204,10 @@
 
           <!-- reCAPTCHA disclosure -->
           <p class="hcaptcha-disclosure" v-if="showDisclosure">
-            This site is protected by reCAPTCHA and the Google
-            <a href="https://policies.google.com/privacy" target="_blank">Privacy Policy</a> and
-            <a href="https://policies.google.com/terms" target="_blank">Terms of Service</a> apply.
+            <i18n-t keypath="auth.recaptchaNotice" scope="global">
+              <template #privacy><a href="https://policies.google.com/privacy" target="_blank">{{ $t('auth.recaptchaPrivacy') }}</a></template>
+              <template #terms><a href="https://policies.google.com/terms" target="_blank">{{ $t('auth.recaptchaTerms') }}</a></template>
+            </i18n-t>
           </p>
         </div>
 
@@ -331,7 +332,7 @@ async function signup() {
   errorAtTop.value = false;
 
   if (password.value !== confirmPassword.value) {
-    errorMsg.value = t('updatePassword.mismatchError') || 'Passwords do not match';
+    errorMsg.value = t('updatePassword.mismatchError') || t('ui.auth.passwordsDoNotMatch');
     return;
   }
 
@@ -358,13 +359,13 @@ async function signup() {
         })
 
         if (verifyError || !verifyData?.success) {
-          errorMsg.value = 'Verification failed. Please try again.'
+          errorMsg.value = t('ui.auth.verificationFailedPleaseTryAgain')
           captchaLoading.value = false
           return
         }
       }
     } catch (err) {
-      errorMsg.value = 'Captcha verification failed. Please try again.'
+      errorMsg.value = t('ui.auth.captchaVerificationFailedPleaseTryAgain')
       captchaLoading.value = false
       return
     }
@@ -491,7 +492,7 @@ async function signUpWithLine() {
   try {
     await startLineLogin(safeRedirect);
   } catch (e: any) {
-    errorMsg.value = e?.message ?? 'Failed to start LINE login.';
+    errorMsg.value = e?.message ?? t('ui.auth.failedToStartLineLogin');
     ActivityLogService.log('auth_signup_failed', { error_message: errorMsg.value, method: 'line' })
   } finally {
     socialBusy.value = false;
@@ -538,7 +539,7 @@ async function signUpWithApple() {
     if (err.message && err.message.includes('SIGN_IN_CANCELED')) {
       return;
     }
-    errorMsg.value = err.message || 'Apple sign-in failed.';
+    errorMsg.value = err.message || t('ui.auth.appleSignInFailed');
     ActivityLogService.log('auth_signup_failed', { error_message: err.message, method: 'apple' });
   } finally {
     socialBusy.value = false;
