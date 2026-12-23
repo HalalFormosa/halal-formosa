@@ -227,6 +227,15 @@
                 <span class="square-label">{{ fac.customLabel || getShortLabel(fac.code) }}</span>
                 <!-- Verified owner checkmark icon -->
                 <ion-icon v-if="fac.source === 'owner'" :icon="checkmarkCircle" class="owner-verified-icon" />
+                <button
+                  v-if="fac.code === 'halal_certified' && certLink"
+                  type="button"
+                  class="view-cert-btn"
+                  @click.stop="openHalalCert"
+                >
+                  <ion-icon :icon="documentTextOutline" />
+                  {{ $t('facilityReview.viewCertificate') }}
+                </button>
               </div>
               <div
                 v-if="!showAllBadges && combinedFacilities.length > 3"
@@ -1033,6 +1042,7 @@ function fromNowToTaipei(dateString?: string) {
 }
 
 import {ActivityLogService} from "@/services/ActivityLogService";
+import { Browser } from '@capacitor/browser'
 import {ClaimService} from "@/services/ClaimService";
 import { useSavedLocations } from '@/composables/useSavedLocations';
 import SaveLocationModal from '@/components/SaveLocationModal.vue';
@@ -1041,6 +1051,7 @@ import { useLocation } from '@/composables/useLocation'
 import { currentUser } from '@/composables/userProfile'
 import { MUSLIM_FACILITIES } from '@/constants/muslimFacilities'
 import FacilityReviewModal from '@/components/FacilityReviewModal.vue'
+import { halalCertLink } from '@/lib/halalCert'
 import { placeMapsUrl } from '@/utils/mapsLink'
 import PlaceUpcomingEvents from '@/components/events/PlaceUpcomingEvents.vue'
 import type { LocationReview, FacilitySummary } from '@/types/LocationReview'
@@ -1102,6 +1113,7 @@ type PlaceDetail = {
   has_free_wifi?: boolean;
   has_qibla_direction?: boolean;
   halal_status?: string | null;
+  halal_cert_url?: string | null;
   avg_rating?: number;
   review_count?: number;
 }
@@ -1543,6 +1555,7 @@ const PLACE_SELECT = `
         has_free_wifi,
         has_qibla_direction,
         halal_status,
+        halal_cert_url,
         avg_rating,
         review_count,
         location_types(name),
@@ -1691,6 +1704,7 @@ const loadPlace = async () => {
     has_free_wifi: data.has_free_wifi,
     has_qibla_direction: data.has_qibla_direction,
     halal_status: data.halal_status,
+    halal_cert_url: data.halal_cert_url,
     avg_rating: data.avg_rating,
     review_count: data.review_count
   }
@@ -2205,6 +2219,14 @@ const combinedFacilities = computed(() => {
 
   return list
 })
+
+const certLink = computed(() => halalCertLink(place.value?.halal_status, place.value?.halal_cert_url))
+
+const openHalalCert = async () => {
+  if (!certLink.value) return
+  ActivityLogService.log('halal_certificate_view', { location_id: place.value?.id })
+  await Browser.open({ url: certLink.value, toolbarColor: '#e67e22', presentationStyle: 'fullscreen' })
+}
 
 const showVerifiedToast = async () => {
   const msg = t('facilityReview.ownerVerified')
@@ -3512,6 +3534,21 @@ ion-item ion-label p:not(.text-gray-500) {
 
 /* Combined facilities styles */
 .consensus-square.owner-source {
+  cursor: pointer;
+}
+.view-cert-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ion-color-carrot);
+  color: var(--ion-color-carrot-contrast, #fff);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
   cursor: pointer;
 }
 .owner-verified-icon {

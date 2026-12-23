@@ -2588,7 +2588,8 @@
       "no": "没有耶"
     },
     "deleteConfirmMsg": "确定要刪除你的评论吗？",
-    "ownerVerified": "已由商家拥有者确认"
+    "ownerVerified": "已由商家拥有者确认",
+    "viewCertificate": "查看证书"
   },
   "survey": {
     "cardTitle": "帮助我们进步",

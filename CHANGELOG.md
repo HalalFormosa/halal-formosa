@@ -6,6 +6,7 @@
 - **The app now follows your phone's language** the first time you open it, until you pick a language in Settings. Simplified Chinese phones start in Traditional Chinese.
 - **The marketplace is translated into 13 more languages:** Malay, Brunei Malay, Vietnamese, Thai, Filipino, Turkish, Japanese, Korean, Simplified Chinese, Arabic, Urdu, Bengali and Hindi.
 - **Smoother switching.** Moving between Discover and Browse, and between Places and Events, now animates.
+- **See the halal certificate.** Places marked Halal Certified now have a View certificate button when the business has uploaded one.
 - **Events map buttons.** The locate-me and add buttons no longer sit on top of the event cards.
 - **Security updates** to the translation engine, the content sanitizer, the realtime connection and the build tools.
 

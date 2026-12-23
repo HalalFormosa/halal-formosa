@@ -2636,7 +2636,8 @@
       "no": "沒有耶"
     },
     "deleteConfirmMsg": "確定要刪除你的評論嗎？",
-    "ownerVerified": "已由商家擁有者確認"
+    "ownerVerified": "已由商家擁有者確認",
+    "viewCertificate": "查看證書"
   },
   "survey": {
     "cardTitle": "幫助我們進步",
