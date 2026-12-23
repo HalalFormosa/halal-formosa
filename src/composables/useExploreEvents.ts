@@ -1,3 +1,4 @@
+import { eventPath } from '@/utils/eventLink'
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { popIn } from '@/utils/popIn'
 import { useRouter } from 'vue-router'
@@ -123,7 +124,7 @@ export function useExploreEvents(
 
   function tapPin(e: EventListItem, m: google.maps.marker.AdvancedMarkerElement) {
     if (popupId === e.id) {
-      router.push(`/event/${e.id}`)
+      router.push(eventPath(e))
       return
     }
     const map = getMap()
@@ -182,7 +183,7 @@ export function useExploreEvents(
     line(e.title, 'font-size:14px;font-weight:700;overflow-wrap:anywhere;')
     line(e.is_weekly ? `${when} · ${labels().weekly}` : when, 'margin-top:2px;font-size:11.5px;font-weight:600;')
     if (e.venue_text) line(e.venue_text.split(',')[0], 'font-size:12px;color:#6b7280;overflow-wrap:anywhere;')
-    card.addEventListener('click', () => router.push(`/event/${e.id}`))
+    card.addEventListener('click', () => router.push(eventPath(e)))
     return card
   }
 
@@ -197,7 +198,7 @@ export function useExploreEvents(
     let last = { time: 0, x: 0, y: 0 }
     el.addEventListener('pointerup', (ev) => {
       const near = Math.hypot(ev.clientX - last.x, ev.clientY - last.y) < 20
-      if (near && ev.timeStamp - last.time < 400) router.push(`/event/${e.id}`)
+      if (near && ev.timeStamp - last.time < 400) router.push(eventPath(e))
       last = { time: ev.timeStamp, x: ev.clientX, y: ev.clientY }
     })
     const base = 'display:flex;align-items:center;gap:6px;border-radius:999px;cursor:pointer;white-space:nowrap;font-family:Inter,system-ui,sans-serif;'
