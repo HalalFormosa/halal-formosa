@@ -11,6 +11,9 @@ vi.mock('@/composables/useRecentReels', async () => {
   return { useRecentReels: () => { const r = ref<any[]>([]); return { reels: r, load: async () => { r.value = reels.list } } } }
 })
 vi.mock('@/components/discover/DiscoverReelCard.vue', () => ({ default: { props: ['reel'], template: '<div class="reel-stub">{{ reel.id }}</div>' } }))
+const events = vi.hoisted(() => ({ list: [] as any[] }))
+vi.mock('@/services/EventsService', () => ({ EventsService: { listEvents: async () => events.list, coverUrl: (p: string) => p } }))
+vi.mock('@/components/discover/DiscoverEventCard.vue', () => ({ default: { props: ['event'], template: '<div class="event-stub">{{ event.id }}</div>' } }))
 vi.mock('@capacitor/share', () => ({ Share: { share: vi.fn() } }))
 vi.mock('@/plugins/supabaseClient', () => ({ supabase: { auth: { getSession: vi.fn().mockResolvedValue({ data: { session: null } }) } } }))
 vi.mock('@/services/ActivityLogService', () => ({ ActivityLogService: { log: vi.fn() } }))
@@ -101,5 +104,33 @@ describe('DiscoverFeed', () => {
     w.findComponent({ name: 'DiscoverPostCard' }).vm.$emit('save', rows(1)[0])
     await flushPromises()
     expect(push).toHaveBeenCalledWith('/login?redirect=/search')
+  })
+
+  const event = (id: string, days: number, over: object = {}) => {
+    const start = new Date(Date.now() + days * 86400000)
+    return { id, title: id, starts_at: start.toISOString(), ends_at: new Date(start.getTime() + 3600000).toISOString(), is_weekly: false, community: { id: 'c', name: 'C' }, ...over }
+  }
+
+  it('shows upcoming events between products, the soonest first, but not while filtering', async () => {
+    events.list = [event('later', 6), event('soon', 1), event('middle', 3)]
+    Element.prototype.scrollTo = vi.fn()
+    fetchFeed.mockResolvedValue(rows(20))
+    const w = mountFeed(); await flushPromises()
+    for (let i = 0; i < 20; i++) await flushPromises()
+    expect(w.findAll('.event-stub').map((e) => e.text())).toEqual(['soon', 'middle'])
+    const order = w.findAll('.card, .event-stub, .reel-stub, .ad').map((e) => e.classes()[0])
+    expect(order.indexOf('event-stub')).toBe(2)
+    order.forEach((c, i) => { if (c === 'event-stub') expect([order[i - 1], order[i + 1]]).toEqual(['card', 'card']) })
+    await w.setProps({ filters: { statuses: ['Halal'] } as any }); await flushPromises()
+    expect(w.findAll('.event-stub')).toHaveLength(0)
+    events.list = []
+  })
+
+  it('still shows an event when there are only a few products, and a weekly one only once', async () => {
+    events.list = [event('a', 1, { title: 'halaqah', is_weekly: true }), event('b', 8, { title: 'halaqah', is_weekly: true })]
+    fetchFeed.mockResolvedValue(rows(20))
+    const w = mountFeed(true); await flushPromises()
+    expect(w.findAll('.event-stub').map((e) => e.text())).toEqual(['a'])
+    events.list = []
   })
 })
