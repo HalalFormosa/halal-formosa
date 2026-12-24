@@ -104,11 +104,13 @@ export function useExploreEvents(
     filters.value = noEventFilters()
   }
   let markers: google.maps.marker.AdvancedMarkerElement[] = []
+  const pinAt = new Map<string, google.maps.marker.AdvancedMarkerElement>() // by spot: events at one place share a pin
 
   function clearMarkers() {
     closePopup()
     for (const m of markers) m.map = null
     markers = []
+    pinAt.clear()
   }
 
   // The first tap on a pin opens a small card above it, like the place pins; a second tap, or a tap on the card, opens the event.
@@ -140,6 +142,21 @@ export function useExploreEvents(
     popupId = e.id
     // Not at once: a quick second tap must still find the pin where it was
     slideTimer = setTimeout(() => { if (popupId === e.id) slideIntoView(card, m) }, 400)
+  }
+
+  /**
+   * A tap on an event card over the map: move to its pin and show its popup. The card opens the event only
+   * through its Details button. Events with no pin leave the map as it is.
+   */
+  function focus(e: EventListItem): void {
+    const map = getMap()
+    const m = pinAt.get(`${e.lat},${e.lng}`)
+    if (!map || !m || e.lat == null || e.lng == null) return
+    if ((map.getZoom() ?? 0) < 15) map.setZoom(15)
+    const { top, bottom } = framePadding(map.getDiv().clientHeight)
+    map.panTo({ lat: e.lat, lng: e.lng })
+    map.panBy(0, (bottom - top) / 2) // the middle of what the header and the cards leave free
+    if (popupId !== e.id) tapPin(e, m) // tapPin on the open one would open the page
   }
 
   /** Slide the map when the card is cut off by the filters above, the list below or a side. */
@@ -249,6 +266,7 @@ export function useExploreEvents(
       })
       m.addListener('click', () => tapPin(e, m))
       markers.push(m)
+      pinAt.set(`${e.lat},${e.lng}`, m)
     }
   }
 
@@ -328,7 +346,7 @@ export function useExploreEvents(
     clearMarkers()
   })
 
-  return { eventsMode, range, query, filters, categories, reset, events: shown, loading, failed, redraw: () => { drawMarkers(); frame() } }
+  return { eventsMode, range, query, filters, categories, reset, events: shown, loading, failed, redraw: () => { drawMarkers(); frame() }, focus }
 }
 
 let pulseInjected = false

@@ -10,7 +10,9 @@
 - **Smoother switching.** Moving between Discover and Browse, and between Places and Events, now animates.
 - **See the halal certificate.** Places marked Halal Certified now have a View certificate button when the business has uploaded one.
 - **Quicker Discover missions.** A product now counts after 1.5 seconds instead of 3.
-- **Events map buttons.** The locate-me and add buttons no longer sit on top of the event cards.
+- **Event cards on the map match the place cards,** with share, directions and Details. Tapping a card shows its pin; Details opens the event.
+- **Distance to events,** and events on the same day are listed nearest first.
+- **Events map buttons.** The locate-me and add buttons sit where they do for places.
 - **Security updates** to the translation engine, the content sanitizer, the realtime connection and the build tools.
 
 ### Businesses and sellers

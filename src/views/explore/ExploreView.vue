@@ -681,7 +681,7 @@
     </transition>
 
     <!-- 5. Floating UI (Locate Me & Add) -->
-    <div class="map-floating-actions" :class="{ 'list-mode': viewMode === 'list', 'events-strip': eventsMode && viewMode === 'map' }">
+    <div class="map-floating-actions" :class="{ 'list-mode': viewMode === 'list' }">
       <ion-button v-if="isLoggedIn && !eventsMode" class="floating-action-btn add-place-btn" color="carrot" @click="goToAddPlace">
         <ion-icon :icon="addOutline" />
       </ion-button>
@@ -763,6 +763,8 @@
       :failed="eventsFailed"
       :filtered="eventRange !== 'all' || !!eventQuery || eventFilterCount > 0"
       :full="viewMode === 'list'"
+      :focus="focusEventPin"
+      :distance-to="eventDistanceKm"
       :style="viewMode === 'list' ? { paddingTop: listPaddingTop } : undefined"
       @all="resetEvents"
     />
@@ -1610,7 +1612,7 @@ const MAP_LOAD_TIMEOUT_MS = 10000
 let advancedMarkerLib: typeof google.maps.marker | null = null
 const { locale: uiLocale } = useI18n()
 const {
-  eventsMode, range: eventRange, query: eventQuery, filters: eventFilters, categories: eventCategories, reset: resetEvents, events: exploreEvents, loading: eventsLoading, failed: eventsFailed, redraw: redrawEventPins,
+  eventsMode, range: eventRange, query: eventQuery, filters: eventFilters, categories: eventCategories, reset: resetEvents, events: exploreEvents, loading: eventsLoading, failed: eventsFailed, redraw: redrawEventPins, focus: focusEventPin,
 } = useExploreEvents(() => mapInstance, () => advancedMarkerLib, () => uiLocale.value,
   () => ({ live: t('events.member.liveBadge'), today: t('events.member.rangeToday'), weekly: t('events.manage.weekly'), category: c => t(`events.category.${c}`) }))
 const eventFiltersOpen = ref(false)
@@ -1928,6 +1930,7 @@ watch(userLocation, (loc) => {
     activeDist = ap ? distanceInMeters(loc, ap.position) : Infinity
     if (activeDist > NEARBY_RADIUS_M) dismissNearbyBubble() // already passed it
   }
+  if (eventsMode.value) return // no place bubbles over the event pins
   if (isUserPanningMap.value) return // don't open new bubbles while the user drags the map
 
   let best: { place: Place; meters: number } | null = null
@@ -2545,6 +2548,13 @@ const formatKm = (n: number) => (Number.isFinite(n) && lastCalcLocation.value ? 
 const MAX_VISIBLE_TAGS = 2
 const visibleTags = (tags: string[] | undefined | null) => (tags || []).slice(0, MAX_VISIBLE_TAGS)
 const extraTagsCount = (tags: string[] | undefined | null) => Math.max(0, (tags || []).length - MAX_VISIBLE_TAGS)
+
+/** For event cards: from where the person is, like the place cards. Unknown without a location. */
+const eventDistanceKm = (e: { lat?: number | null; lng?: number | null }) => {
+  if (!userLocation.value || e.lat == null || e.lng == null) return undefined
+  const km = getDistanceInKm({ lat: e.lat, lng: e.lng })
+  return Number.isFinite(km) ? km : undefined
+}
 
 const getDistanceInKm = (locPos: LatLng) => {
   const refLoc = lastCalcLocation.value ?? mapCenter.value
@@ -3613,7 +3623,8 @@ const bindInfoWindowActions = (place: Place) => {
 let lonePinId: number | null = null
 let lonePinCardOpen = false // false once the user picks a place themselves
 const showLonePinCard = () => {
-  if (!mapInstance || !infoWindow || viewMode.value !== 'map') return
+  // The place pins are off the map in Events, but still known: no place card there
+  if (!mapInstance || !infoWindow || viewMode.value !== 'map' || eventsMode.value) return
   const bounds = mapInstance.getBounds()
   if (!bounds) return
 
@@ -6345,11 +6356,6 @@ body.map-swap .pin-wrapper { animation: pin-swap-in 0.32s cubic-bezier(0.34, 1.4
   flex-direction: column;
   gap: 12px;
   transition: bottom 0.3s ease;
-}
-
-/* Events: the card strip is shorter than a place card, so the buttons sit just above it */
-.map-floating-actions.events-strip {
-  bottom: calc(76px + 82px + 12px + env(safe-area-inset-bottom));
 }
 
 .map-floating-actions.list-mode {
