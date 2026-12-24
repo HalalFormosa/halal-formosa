@@ -8,6 +8,7 @@
   },
   "include": [
     "vite.config.ts",
-    "scripts/vite-plugin-split-ionic.ts"
+    "scripts/vite-plugin-split-ionic.ts",
+    "scripts/vite-plugin-split-locales.ts"
   ]
 }

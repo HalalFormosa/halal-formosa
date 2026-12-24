@@ -14,6 +14,7 @@
 - **Distance to events,** and events on the same day are listed nearest first.
 - **Events map buttons.** The locate-me and add buttons sit where they do for places.
 - **Upcoming events in Discover.** Events from the next two weeks now appear between products, soonest first.
+- **Lighter first-run tour and launch.** The tour no longer keeps the phone busy, and the app reads less text before Home appears.
 - **Security updates** to the translation engine, the content sanitizer, the realtime connection and the build tools.
 
 ### Businesses and sellers
