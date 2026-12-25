@@ -15,6 +15,7 @@
 - **Events map buttons.** The locate-me and add buttons sit where they do for places.
 - **Upcoming events in Discover.** Events from the next two weeks now appear between products, soonest first.
 - **Lighter first-run tour and launch.** The tour no longer keeps the phone busy, and the app reads less text before Home appears.
+- **Faster Explore map on slow connections.** The map now loads before the photos of the other place cards.
 - **Security updates** to the translation engine, the content sanitizer, the realtime connection and the build tools.
 
 ### Businesses and sellers

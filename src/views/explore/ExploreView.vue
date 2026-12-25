@@ -871,8 +871,9 @@
                         loading="lazy"
                         decoding="async"
                         fetchpriority="low"
-                        :src="getPlaceCardImage(visibleMapLocations[0].image) || PLACEHOLDER"
+                        :src="leadPhoto(getPlaceCardImage(visibleMapLocations[0].image) || PLACEHOLDER)"
                         :alt="visibleMapLocations[0].name"
+                        @load="onLeadPhotoLoad"
                         @error="onImageError"
                     />
                     <!-- Floating Open/Closed Status Pill -->
@@ -969,8 +970,9 @@
                 @click="selectPlace(place)"
             >
               <div class="card-inner">
-                <div class="card-image-section" :class="{ 'brand-image': place.partner_tier && place.image }" :style="brandImageStyle(place)">
+                <div class="card-image-section" :class="{ 'brand-image': place.partner_tier && place.image }" :style="photosReady ? brandImageStyle(place) : undefined">
                   <img
+                      v-if="photosReady"
                       loading="lazy"
                       decoding="async"
                       fetchpriority="low"
@@ -1223,6 +1225,7 @@ import {
   takePrefetchedPlaces
 } from '@/services/explorePlaces'
 import { markOnce } from '@/utils/perfMarks'
+import { useMapFirstPhotos } from '@/composables/useMapFirstPhotos'
 markOnce('explore:setup')
 markExploreOpened()
 import { delayForHuman } from '@/utils/interactionShield'
@@ -1604,6 +1607,8 @@ let isProgrammaticScroll = false
 /* Google Maps runtime objects */
 let mapInstance: google.maps.Map | null = null
 const mapReady = ref(false)
+// Card photos give way to the map on slow connections
+const { photosReady, releasePhotos, leadPhoto, onLeadPhotoLoad } = useMapFirstPhotos()
 watch(mapReady, () => redrawEventPins())
 /** The map was created dark ("Map color" setting; fixed for the map's lifetime). */
 const mapIsDark = ref(false)
@@ -3281,6 +3286,7 @@ const initMap = async () => {
     console.warn('[Map] Google Maps failed to load:', err)
     loading.value = false
     mapLoadFailed.value = true
+    releasePhotos()
     viewMode.value = 'list' // places still load without the map
     if (!locations.value.length) fetchLocations(initialDataBounds())
     return
@@ -3370,7 +3376,10 @@ const initMap = async () => {
   loading.value = false
   mapReady.value = true
   markOnce('explore:map-ready')
-  google.maps.event.addListenerOnce(mapInstance, 'tilesloaded', () => markOnce('explore:tiles'))
+  google.maps.event.addListenerOnce(mapInstance, 'tilesloaded', () => {
+    markOnce('explore:tiles')
+    releasePhotos()
+  })
 
   // Data may already be in `locations` from the early pre-map fetch: build
   // its markers now, then fetch for the real viewport (a cache hit if the
