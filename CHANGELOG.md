@@ -14,11 +14,19 @@
 - **Distance to events,** and events on the same day are listed nearest first.
 - **Events map buttons.** The locate-me and add buttons sit where they do for places.
 - **Upcoming events in Discover.** Events from the next two weeks now appear between products, soonest first.
+- **Readable event links.** Shared event links now carry the event's name.
 - **Lighter first-run tour and launch.** The tour no longer keeps the phone busy, and the app reads less text before Home appears.
 - **Faster Explore map on slow connections.** The map now loads before the photos of the other place cards.
 - **Security updates** to the translation engine, the content sanitizer, the realtime connection and the build tools.
 
+### Marketplace
+- **A useful store when it is empty.** You now see pre-orders, active shops and a "Sell with us" button. A search or filter with no results says so and offers to clear it.
+- **Halal proof label.** Food products say whether the seller submitted halal proof. Halal Formosa has not reviewed it.
+- **Reviews from real buyers.** Only people who received a product can add a new review. Your receipt has a "Rate your order" prompt, and buyers' reviews show "Bought this".
+
 ### Businesses and sellers
+- **Private halal proof.** Proof files added from this version on can only be opened by the store's owner, its community managers and our admins.
+- **Clearer menu form.** The menu item fields now have boxes, so it is easy to see where to type.
 - **See who uses your offers.** Offer results and Insights now show claimers and redeemers by nationality, as totals only, once there are enough of them.
 - **Country names follow your language** in business Insights.
 - **Community managers can run their community store:** its settings, products and new listings, not only orders, drops and posts.
