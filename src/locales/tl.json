@@ -1806,7 +1806,9 @@
       "halalProof": "Halal Proof Verification",
       "halalProofHint": "Mandatory para sa pagkain at consumable item. Max 5 larawan/dokumento.",
       "halalProofPlaceholder": "Mag-upload ng Halal cert, label ng sangkap, o larawan ng tindahan",
-      "halalProofError": "Kinakailangan ang patunay ng Halal para sa mga kategorya ng pagkain."
+      "halalProofError": "Kinakailangan ang patunay ng Halal para sa mga kategorya ng pagkain.",
+      "halalProofPrivate": "Ikaw, ang mga manager ng tindahan mo, at ang mga admin ng Halal Formosa lang ang makakapagbukas ng mga file na idaragdag mo rito. Makikita lang ng mga bumibili kung nagsumite ka ng patunay.",
+      "halalProofUploadFailed": "Hindi ma-upload ang file. Pakisubukang muli."
     },
     "store": {
       "shippingFee": "Shipping Fee",

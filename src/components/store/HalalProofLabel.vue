@@ -17,7 +17,7 @@ import { documentOutline, documentTextOutline } from 'ionicons/icons'
 import { halalProofState } from '@/utils/halalProof'
 
 const props = defineProps<{
-  product: { category_id?: number | null; halal_proof?: string[] | null }
+  product: { category_id?: number | null; has_halal_proof?: boolean | null }
   /** Product page: a card with a line on what the label does and doesn't mean. */
   detailed?: boolean
 }>()

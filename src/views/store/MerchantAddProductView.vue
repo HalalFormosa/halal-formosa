@@ -100,8 +100,11 @@
               <p class="halal-hint">{{ $t('merchant.products.halalProofHint') }}</p>
               
               <div class="proof-grid">
-                <div v-for="(img, i) in form.halal_proof" :key="i" class="image-thumb">
-                  <img :src="img" :alt="$t('ui.merchantProduct.proof', { i: i + 1 })" />
+                <div v-for="(proof, i) in form.halal_proof" :key="proof" class="image-thumb" data-testid="proof-thumb">
+                  <button type="button" class="proof-open" :aria-label="$t('ui.merchantProduct.proof', { i: i + 1 })" @click="openProof(proof)">
+                    <img v-if="proofUrls[proof] && !isPdf(proof)" :src="proofUrls[proof]" alt="" />
+                    <ion-icon v-else :icon="documentTextOutline" aria-hidden="true" />
+                  </button>
                   <ion-button fill="clear" size="small" class="remove-img" @click="form.halal_proof.splice(i, 1)">
                     <ion-icon :icon="closeCircleOutline" />
                   </ion-button>
@@ -116,6 +119,10 @@
               <div class="halal-disclaimer">
                 <ion-icon :icon="alertCircleOutline" />
                 <span>{{ $t('merchant.products.halalProofPlaceholder') }}</span>
+              </div>
+              <div class="halal-disclaimer">
+                <ion-icon :icon="lockClosedOutline" />
+                <span>{{ $t('merchant.products.halalProofPrivate') }}</span>
               </div>
             </div>
           </div>
@@ -220,11 +227,12 @@ import {
   addOutline, closeCircleOutline, constructOutline, bagHandleOutline, 
   languageOutline, gridOutline, cubeOutline, informationCircleOutline,
   shieldCheckmarkOutline, alertCircleOutline, starOutline, eyeOutline,
-  pricetagOutline, colorWandOutline
+  pricetagOutline, colorWandOutline, documentTextOutline, lockClosedOutline
 } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { isFoodCategory } from '@/utils/halalProof'
+import { deleteHalalProof, halalProofUrls, uploadHalalProof } from '@/services/MarketplaceService'
 import { useI18n } from 'vue-i18n'
 import { useSellerStores } from '@/composables/useSellerStores'
 import { useImageResizer } from '@/composables/useImageResizer'
@@ -263,6 +271,11 @@ const form = reactive({
   is_featured: false,
   is_active: true
 })
+
+/** Links to look at the proof files. form.halal_proof itself only holds references. */
+const proofUrls = ref<Record<string, string>>({})
+/** Every proof file this form has seen, to delete the removed ones after saving. */
+const seenProofs = new Set<string>()
 
 const needsHalalProof = computed(() =>
   categories.value.some(c => c.id === form.category_id) && isFoodCategory(form.category_id))
@@ -303,6 +316,8 @@ async function fetchProduct() {
     form.is_active = data.is_active ?? true
     tagsInput.value = (data.tags || []).join(', ')
     if (data.store_id) storeId.value = data.store_id
+    form.halal_proof.forEach(p => seenProofs.add(p))
+    await loadProofUrls()
   }
 }
 
@@ -325,24 +340,36 @@ async function addImageUrl() {
   alert.present()
 }
 
-async function addHalalProof() {
-  const alert = await alertController.create({
-    header: t('merchant.products.halalProof'),
-    message: t('merchant.products.halalProofPlaceholder'),
-    inputs: [{ name: 'url', type: 'url', placeholder: t('ui.merchantProduct.imageUrlOrDocumentLink') }],
-    buttons: [
-      { text: t('common.cancel'), role: 'cancel' },
-      {
-        text: t('common.add'),
-        handler: (data) => {
-          if (data.url?.trim()) {
-            form.halal_proof.push(data.url.trim())
-          }
-        }
-      }
-    ]
-  })
-  alert.present()
+async function loadProofUrls() {
+  try {
+    proofUrls.value = await halalProofUrls(form.halal_proof)
+  } catch (err) {
+    console.warn('Could not load halal proof files', err)
+  }
+}
+
+function isPdf(proof: string) {
+  return /\.pdf$/i.test(proof) || /\.pdf(\?|$)/i.test(proofUrls.value[proof] || '')
+}
+
+/** Links expire, so ask for a new one each time. */
+async function openProof(proof: string) {
+  const url = (await halalProofUrls([proof]))[proof]
+  if (url) window.open(url, '_blank')
+  else showToast(t('marketplace.errors.generic'), 'danger')
+}
+
+async function addProofFile(file: File) {
+  try {
+    if (!storeId.value) throw new Error('no store')
+    const proof = await uploadHalalProof(storeId.value, file)
+    seenProofs.add(proof)
+    form.halal_proof.push(proof)
+    await loadProofUrls()
+  } catch (err) {
+    console.error('Halal proof upload failed', err)
+    showToast(t('merchant.products.halalProofUploadFailed'), 'danger')
+  }
 }
 
 // Image Upload & Processing Logic
@@ -408,7 +435,8 @@ async function addImageFromUri(webPath: string, target: PhotoTarget = 'image') {
   submitting.value = true
   try {
     const file = await resizeImage(webPath, 1200, 0.8)
-    const url = await uploadFileToSupabase(file, target === 'halal' ? 'halal' : 'product')
+    if (target === 'halal') return await addProofFile(file)
+    const url = await uploadFileToSupabase(file)
     if (url) list.push(url)
   } catch (e) {
     console.warn('Could not add camera photo', e)
@@ -443,7 +471,8 @@ function triggerHalalUpload() {
   chooseUpload('halal')
 }
 
-async function uploadFileToSupabase(file: File, prefix = 'product') {
+/** Product pictures only: this bucket is public. Halal proof goes through addProofFile. */
+async function uploadFileToSupabase(file: File) {
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) return null
 
@@ -511,8 +540,7 @@ async function onHalalSelected(event: Event) {
   try {
     for (const file of Array.from(input.files)) {
       if (form.halal_proof.length >= 5) break
-      const url = await uploadFileToSupabase(file, 'halal')
-      if (url) form.halal_proof.push(url)
+      await addProofFile(file)
     }
   } finally {
     submitting.value = false
@@ -583,6 +611,7 @@ async function saveProduct() {
       if (error) throw error
     }
 
+    await deleteHalalProof([...seenProofs].filter(p => !form.halal_proof.includes(p)))
     showToast(`✅ ${t('store.saveSuccess')}`, 'success')
     router.back()
   } catch (err: any) {
@@ -612,6 +641,8 @@ onMounted(async () => {
   if (restore) {
     const saved = restore.draft.state as any
     if (saved.form) Object.assign(form, saved.form)
+    form.halal_proof.forEach(p => seenProofs.add(p))
+    await loadProofUrls()
     if (typeof saved.tagsInput === 'string') tagsInput.value = saved.tagsInput
     if (restore.photoUri) await addImageFromUri(restore.photoUri, restore.draft.target === 'halal' ? 'halal' : 'image')
   }
@@ -766,6 +797,18 @@ onMounted(async () => {
   object-fit: cover;
 }
 
+.proof-open {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ion-color-light);
+  color: var(--ion-color-medium);
+  font-size: 2rem;
+}
+
 .remove-img {
   position: absolute;
   top: -4px;
@@ -822,6 +865,16 @@ onMounted(async () => {
   border-radius: 0 0 20px 20px;
   font-size: 0.75rem;
   color: var(--ion-color-step-600);
+}
+
+.halal-disclaimer ion-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.halal-disclaimer:not(:last-child) {
+  padding-bottom: 0;
+  border-radius: 0;
 }
 
 /* Toggles */

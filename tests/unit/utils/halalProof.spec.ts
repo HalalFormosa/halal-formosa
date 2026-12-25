@@ -4,15 +4,19 @@ import { halalProofState, isFoodCategory } from '@/utils/halalProof'
 
 describe('halalProofState', () => {
   it('says whether the seller attached proof for food', () => {
-    expect(halalProofState({ category_id: 4, halal_proof: ['https://x/y.jpg'] })).toBe('submitted')
-    expect(halalProofState({ category_id: 3, halal_proof: [] })).toBe('missing')
-    expect(halalProofState({ category_id: 1, halal_proof: null })).toBe('missing')
-    expect(halalProofState({ category_id: 1, halal_proof: [''] })).toBe('missing')
+    expect(halalProofState({ category_id: 4, has_halal_proof: true })).toBe('submitted')
+    expect(halalProofState({ category_id: 3, has_halal_proof: false })).toBe('missing')
+  })
+
+  it('says nothing when the database does not have the yes/no yet', () => {
+    // "No halal proof provided" would be a false statement about the seller.
+    expect(halalProofState({ category_id: 1 })).toBeNull()
+    expect(halalProofState({ category_id: 1, has_halal_proof: null })).toBeNull()
   })
 
   it('says nothing for other categories', () => {
-    expect(halalProofState({ category_id: 15, halal_proof: ['https://x/y.jpg'] })).toBeNull()
-    expect(halalProofState({ category_id: null, halal_proof: [] })).toBeNull()
+    expect(halalProofState({ category_id: 15, has_halal_proof: true })).toBeNull()
+    expect(halalProofState({ category_id: null, has_halal_proof: false })).toBeNull()
     expect(isFoodCategory(undefined)).toBe(false)
   })
 })
@@ -31,6 +35,12 @@ describe('marketplace texts in every language', () => {
       for (const text of Object.values(m[g])) expect(String(text).trim()).not.toBe('')
     }
     expect(m.errors.review_needs_received_order).toBeTruthy()
+  })
+
+  it.each(files)('%s tells sellers who can open the files', (file) => {
+    const text = JSON.parse(readFileSync(`${dir}/${file}`, 'utf8')).merchant.products
+    expect(text.halalProofPrivate).toContain('Halal Formosa')
+    expect(text.halalProofUploadFailed.trim()).not.toBe('')
   })
 
   it('never calls the proof verified or certified', () => {

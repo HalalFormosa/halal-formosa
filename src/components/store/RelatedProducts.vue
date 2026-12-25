@@ -64,7 +64,7 @@ interface Related {
   avg_rating: number
   sale_count: number
   category_id: number | null
-  halal_proof: string[] | null
+  has_halal_proof?: boolean | null
 }
 
 const SHOP_LIMIT = 10
@@ -82,7 +82,8 @@ function open(id: string) {
 function bestSellers() {
   return supabase
     .from('store_products')
-    .select('id, name, name_zh, price, images, avg_rating, sale_count, category_id, halal_proof')
+    // Not by name: asking for has_halal_proof fails the whole query on a database without that column.
+    .select('*')
     .eq('is_active', true)
     .neq('id', props.productId)
     .order('sale_count', { ascending: false })

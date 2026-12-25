@@ -1806,7 +1806,9 @@
       "halalProof": "할랄 증명 검증",
       "halalProofHint": "식품 및 소모품에 대해서는 필수입니다. 최대 5개의 이미지/문서.",
       "halalProofPlaceholder": "할랄 인증서, 성분 라벨 또는 매장 사진 업로드",
-      "halalProofError": "식품 카테고리에는 할랄 인증이 필요합니다."
+      "halalProofError": "식품 카테고리에는 할랄 인증이 필요합니다.",
+      "halalProofPrivate": "여기에 추가한 파일은 본인, 스토어 관리자, Halal Formosa 관리자만 열 수 있습니다. 구매자에게는 증빙 제출 여부만 표시됩니다.",
+      "halalProofUploadFailed": "파일을 업로드하지 못했습니다. 다시 시도해 주세요."
     },
     "store": {
       "shippingFee": "Shipping Fee",

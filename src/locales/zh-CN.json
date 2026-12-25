@@ -2473,7 +2473,9 @@
       "halalProof": "清真证明验证",
       "halalProofHint": "食品和消费品强制要求。 最多 5 个图像/文档。",
       "halalProofPlaceholder": "上传清真证书、成分标签或商店照片",
-      "halalProofError": "食品类别需要清真证明。"
+      "halalProofError": "食品类别需要清真证明。",
+      "halalProofPrivate": "您在这里添加的文件，只有您、您的商店管理员和 Halal Formosa 管理员可以打开。买家只会看到您是否已提交证明。",
+      "halalProofUploadFailed": "无法上传文件，请再试一次。"
     },
     "store": {
       "shippingFee": "运费",

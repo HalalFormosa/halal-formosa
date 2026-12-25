@@ -2777,7 +2777,9 @@
       "halalProof": "Verifikasi Bukti Halal",
       "halalProofHint": "Wajib untuk kategori makanan & konsumsi. Maksimal 5 gambar/dokumen.",
       "halalProofPlaceholder": "Unggah sertifikat Halal, label bahan, atau foto toko",
-      "halalProofError": "Bukti Halal wajib dilampirkan untuk kategori makanan."
+      "halalProofError": "Bukti Halal wajib dilampirkan untuk kategori makanan.",
+      "halalProofPrivate": "File yang Anda tambahkan di sini hanya bisa dibuka oleh Anda, pengelola toko Anda, dan admin Halal Formosa. Pembeli hanya melihat apakah Anda sudah mengirim bukti.",
+      "halalProofUploadFailed": "File tidak bisa diunggah. Silakan coba lagi."
     },
     "store": {
       "shippingFee": "Ongkos Kirim",

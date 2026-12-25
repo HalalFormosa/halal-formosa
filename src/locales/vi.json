@@ -1806,7 +1806,9 @@
       "halalProof": "Xác minh bằng chứng Halal",
       "halalProofHint": "Bắt buộc đối với thực phẩm và vật phẩm tiêu hao. Tối đa 5 hình ảnh/tài liệu.",
       "halalProofPlaceholder": "Tải lên chứng nhận Halal, nhãn thành phần hoặc ảnh cửa hàng",
-      "halalProofError": "Bằng chứng Halal là cần thiết cho các loại thực phẩm."
+      "halalProofError": "Bằng chứng Halal là cần thiết cho các loại thực phẩm.",
+      "halalProofPrivate": "Chỉ bạn, người quản lý cửa hàng của bạn và quản trị viên Halal Formosa mới mở được các tệp bạn thêm ở đây. Người mua chỉ thấy bạn đã gửi bằng chứng hay chưa.",
+      "halalProofUploadFailed": "Không thể tải tệp lên. Vui lòng thử lại."
     },
     "store": {
       "shippingFee": "Shipping Fee",

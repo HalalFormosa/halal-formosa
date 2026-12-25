@@ -1806,7 +1806,9 @@
       "halalProof": "ハラール証明の検証",
       "halalProofHint": "食品および消耗品には必須です。 最大 5 つの画像/ドキュメント。",
       "halalProofPlaceholder": "ハラール証明書、成分ラベル、または店舗の写真をアップロードします",
-      "halalProofError": "食品カテゴリーにはハラール証明が必要です。"
+      "halalProofError": "食品カテゴリーにはハラール証明が必要です。",
+      "halalProofPrivate": "ここに追加したファイルを開けるのは、あなた、ストアの管理者、Halal Formosaの管理者だけです。購入者には、証明が提出されているかどうかだけが表示されます。",
+      "halalProofUploadFailed": "ファイルをアップロードできませんでした。もう一度お試しください。"
     },
     "store": {
       "shippingFee": "Shipping Fee",

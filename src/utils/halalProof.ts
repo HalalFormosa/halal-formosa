@@ -3,7 +3,8 @@
  *
  * Sellers of food upload proof when they list a product. Nobody at Halal Formosa reviews those
  * uploads, so buyers are only told whether the seller attached something. Never call it verified
- * or certified, and never show or link the files.
+ * or certified, and never show or link the files. The files are private: the database gives buyers
+ * only has_halal_proof.
  */
 
 /** Food (1, 8), Beverages (2, 9), Snacks (3, 10), Spices & Sauces (4, 11). The second ids are old duplicates. */
@@ -16,8 +17,8 @@ export function isFoodCategory(categoryId: number | null | undefined): boolean {
 
 export type HalalProofState = 'submitted' | 'missing'
 
-/** What to tell buyers about a product, or null when the category needs no halal proof. */
-export function halalProofState(product: { category_id?: number | null; halal_proof?: string[] | null }): HalalProofState | null {
-  if (!isFoodCategory(product.category_id)) return null
-  return (product.halal_proof ?? []).some((url) => !!url?.trim()) ? 'submitted' : 'missing'
+/** What to tell buyers about a product, or null when the category needs no halal proof or the database gave no yes/no. */
+export function halalProofState(product: { category_id?: number | null; has_halal_proof?: boolean | null }): HalalProofState | null {
+  if (!isFoodCategory(product.category_id) || product.has_halal_proof == null) return null
+  return product.has_halal_proof ? 'submitted' : 'missing'
 }

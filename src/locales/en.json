@@ -3044,7 +3044,9 @@
       "halalProof": "Halal Proof Verification",
       "halalProofHint": "Mandatory for food & consumable items. Max 5 images/documents.",
       "halalProofPlaceholder": "Upload Halal cert, ingredient label, or shop photo",
-      "halalProofError": "Halal proof is required for food categories."
+      "halalProofError": "Halal proof is required for food categories.",
+      "halalProofPrivate": "Files you add here can only be opened by you, your store managers and Halal Formosa admins. Buyers only see whether you submitted proof.",
+      "halalProofUploadFailed": "Could not upload the file. Please try again."
     },
     "store": {
       "shippingFee": "Shipping Fee",

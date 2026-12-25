@@ -1806,7 +1806,9 @@
       "halalProof": "Helal Kanıt Doğrulaması",
       "halalProofHint": "Yiyecek ve sarf malzemeleri için zorunludur. Maksimum 5 resim/belge.",
       "halalProofPlaceholder": "Helal sertifikası, içerik etiketi veya mağaza fotoğrafı yükleyin",
-      "halalProofError": "Gıda kategorileri için helal kanıtı gereklidir."
+      "halalProofError": "Gıda kategorileri için helal kanıtı gereklidir.",
+      "halalProofPrivate": "Buraya eklediğin dosyaları yalnızca sen, mağaza yöneticilerin ve Halal Formosa yöneticileri açabilir. Alıcılar yalnızca kanıt gönderip göndermediğini görür.",
+      "halalProofUploadFailed": "Dosya yüklenemedi. Lütfen tekrar dene."
     },
     "store": {
       "shippingFee": "Shipping Fee",

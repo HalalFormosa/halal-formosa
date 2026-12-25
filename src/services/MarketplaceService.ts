@@ -170,6 +170,44 @@ export function buyerCancelOrder(orderId: string, reason?: string | null) {
 
 // ---------- Seller ----------
 
+const PROOF_BUCKET = 'halal-proofs'
+const LEGACY_PROOF = 'legacy:'
+const isPrivateProof = (ref: string) => !ref.startsWith(LEGACY_PROOF) && !/^https?:/i.test(ref)
+
+/** Uploads halal proof to the private bucket; returns the reference to keep in store_products.halal_proof. */
+export async function uploadHalalProof(storeId: string, file: File): Promise<string> {
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'
+  const path = `${storeId}/${Date.now()}_${Math.random().toString(36).slice(2, 10)}.${ext}`
+  const { error } = await supabase.storage.from(PROOF_BUCKET).upload(path, file, { contentType: file.type || undefined })
+  if (error) throw error
+  return path
+}
+
+/**
+ * Links for proof references, by reference. Private files get a link that works for 10 minutes;
+ * `legacy:<id>` is a public link that an app before 2.2.1 saved. Only the store's managers and admins get any.
+ */
+export async function halalProofUrls(refs: string[]): Promise<Record<string, string>> {
+  const urls: Record<string, string> = {}
+  const paths = refs.filter(isPrivateProof)
+  const legacy = refs.filter((r) => r.startsWith(LEGACY_PROOF)).map((r) => r.slice(LEGACY_PROOF.length))
+  const [signed, old] = await Promise.all([
+    paths.length ? supabase.storage.from(PROOF_BUCKET).createSignedUrls(paths, 600) : null,
+    legacy.length ? supabase.from('store_product_legacy_proofs').select('id, url').in('id', legacy) : null,
+  ])
+  for (const f of signed?.data ?? []) if (f.path && f.signedUrl) urls[f.path] = f.signedUrl
+  for (const row of old?.data ?? []) urls[LEGACY_PROOF + row.id] = row.url
+  return urls
+}
+
+/** Deletes private proof files that no product uses any more. Old public files can only be deleted by an admin. */
+export async function deleteHalalProof(refs: string[]): Promise<void> {
+  const paths = refs.filter(isPrivateProof)
+  if (!paths.length) return
+  const { error } = await supabase.storage.from(PROOF_BUCKET).remove(paths)
+  if (error) console.warn('Could not delete halal proof files', error)
+}
+
 export function merchantDecideOrder(orderId: string, accept: boolean, note?: string | null) {
   return rpc<string>('merchant_decide_order', { p_order_id: orderId, p_accept: accept, p_note: note || null })
 }

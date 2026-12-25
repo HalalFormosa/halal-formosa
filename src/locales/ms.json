@@ -1849,7 +1849,9 @@
       "halalProof": "Pengesahan Bukti Halal",
       "halalProofHint": "Wajib untuk item makanan & barang guna habis. Maksimum 5 imej/dokumen.",
       "halalProofPlaceholder": "Muat naik sijil Halal, label ramuan, atau foto kedai",
-      "halalProofError": "Bukti halal diperlukan untuk kategori makanan."
+      "halalProofError": "Bukti halal diperlukan untuk kategori makanan.",
+      "halalProofPrivate": "Fail yang anda tambah di sini hanya boleh dibuka oleh anda, pengurus kedai anda dan admin Halal Formosa. Pembeli hanya nampak sama ada anda telah menghantar bukti.",
+      "halalProofUploadFailed": "Fail tidak dapat dimuat naik. Sila cuba lagi."
     },
     "store": {
       "shippingFee": "Shipping Fee",
