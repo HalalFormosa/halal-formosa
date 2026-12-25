@@ -3389,6 +3389,33 @@
     }
   },
   "marketplace": {
+    "emptyShop": {
+      "title": "目前还没有商品",
+      "body": "卖家上架后，新商品会显示在这里。",
+      "shops": "商店",
+      "sellTitle": "成为卖家",
+      "sellBody": "在家制作的卖家、商家和社群都可以开店。每份申请我们都会审核。",
+      "sellButton": "成为卖家"
+    },
+    "noResults": {
+      "title": "没有符合搜索或筛选条件的商品。",
+      "clear": "清除搜索和筛选",
+      "loadFailed": "无法加载商品。",
+      "tryAgain": "再试一次"
+    },
+    "halalProof": {
+      "submitted": "卖家已提交清真证明",
+      "missing": "未提供清真证明",
+      "submittedNote": "Halal Formosa 尚未审核这份证明。如有疑问，请询问卖家。",
+      "missingNote": "购买前请先向卖家询问这件商品。"
+    },
+    "review": {
+      "afterReceived": "收到订单后，就可以评价这件商品。",
+      "bought": "已购买",
+      "rateTitle": "为订单评分",
+      "rateBody": "您的评分能帮助其他买家。",
+      "rate": "评分"
+    },
     "payment": {
       "cash": "现金（当面付款）",
       "cash_desc": "取货、面交或送达时，以现金付款给卖家。",
@@ -3601,6 +3628,7 @@
       "needsEcpay": "需要 ECPay，即将推出"
     },
     "errors": {
+      "review_needs_received_order": "收到订单后才能评价商品。",
       "meet_place_required": "请选择面交地点。",
       "generic": "出了点问题，请再试一次。",
       "not_allowed": "您无法执行此操作。",

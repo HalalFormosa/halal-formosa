@@ -4177,6 +4177,33 @@
     }
   },
   "marketplace": {
+    "emptyShop": {
+      "title": "目前還沒有商品",
+      "body": "賣家上架後，新商品會出現在這裡。",
+      "shops": "商店",
+      "sellTitle": "成為賣家",
+      "sellBody": "在家製作的賣家、商家和社群都可以開店。每份申請我們都會審核。",
+      "sellButton": "成為賣家"
+    },
+    "noResults": {
+      "title": "沒有符合搜尋或篩選條件的商品。",
+      "clear": "清除搜尋與篩選",
+      "loadFailed": "無法載入商品。",
+      "tryAgain": "再試一次"
+    },
+    "halalProof": {
+      "submitted": "賣家已提交清真證明",
+      "missing": "未提供清真證明",
+      "submittedNote": "Halal Formosa 尚未審核這份證明。如有疑問，請詢問賣家。",
+      "missingNote": "購買前請先向賣家詢問這項商品。"
+    },
+    "review": {
+      "afterReceived": "收到訂單後，就可以評價這項商品。",
+      "bought": "已購買",
+      "rateTitle": "為訂單評分",
+      "rateBody": "您的評分能幫助其他買家。",
+      "rate": "評分"
+    },
     "payment": {
       "cash": "現金（當面付款）",
       "cash_desc": "取貨、面交或送達時，以現金付款給賣家。",
@@ -4389,6 +4416,7 @@
       "needsEcpay": "需要綠界（ECPay），即將推出"
     },
     "errors": {
+      "review_needs_received_order": "收到訂單後才能評價商品。",
       "meet_place_required": "請選擇面交地點。",
       "generic": "發生錯誤，請再試一次。",
       "not_allowed": "您無法執行此操作。",

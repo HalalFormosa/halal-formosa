@@ -1874,6 +1874,33 @@
     "seeAllLocations": "See All Locations"
   },
   "marketplace": {
+    "emptyShop": {
+      "title": "Wala pang produkto",
+      "body": "Lalabas dito ang mga bagong produkto kapag naglista na ang mga nagbebenta.",
+      "shops": "Mga tindahan",
+      "sellTitle": "Magbenta sa amin",
+      "sellBody": "Puwedeng magbukas ng tindahan ang mga nagbebenta sa bahay, negosyo, at komunidad. Sinusuri namin ang bawat aplikasyon.",
+      "sellButton": "Magbenta sa amin"
+    },
+    "noResults": {
+      "title": "Walang produktong tugma sa hinahanap o mga filter mo.",
+      "clear": "I-clear ang paghahanap at mga filter",
+      "loadFailed": "Hindi ma-load ang mga produkto.",
+      "tryAgain": "Subukan ulit"
+    },
+    "halalProof": {
+      "submitted": "Nagsumite ang nagbebenta ng patunay na halal",
+      "missing": "Walang ibinigay na patunay na halal",
+      "submittedNote": "Hindi pa ito nasusuri ng Halal Formosa. Magtanong sa nagbebenta kung may katanungan ka.",
+      "missingNote": "Magtanong sa nagbebenta tungkol sa produktong ito bago bumili."
+    },
+    "review": {
+      "afterReceived": "Puwede mong i-review ang produktong ito kapag natanggap mo na ang order mo.",
+      "bought": "Binili ito",
+      "rateTitle": "I-rate ang order mo",
+      "rateBody": "Nakakatulong ang rating mo sa ibang mamimili.",
+      "rate": "I-rate"
+    },
     "payment": {
       "cash": "Cash (bayad nang personal)",
       "cash_desc": "Magbayad ng cash sa nagbebenta sa pickup, meet-up o paghahatid.",
@@ -2086,6 +2113,7 @@
       "needsEcpay": "Kailangan ng ECPay, malapit na"
     },
     "errors": {
+      "review_needs_received_order": "Puwede kang mag-review ng produkto kapag natanggap mo na ang order mo.",
       "meet_place_required": "Pumili ng meeting place.",
       "generic": "May nangyaring mali. Pakisubukang muli.",
       "not_allowed": "Hindi mo magagawa iyan.",

@@ -1874,6 +1874,33 @@
     "seeAllLocations": "See All Locations"
   },
   "marketplace": {
+    "emptyShop": {
+      "title": "まだ商品がありません",
+      "body": "出品されると、新しい商品がここに表示されます。",
+      "shops": "ショップ",
+      "sellTitle": "出品する",
+      "sellBody": "個人の作り手、事業者、コミュニティがショップを開けます。申請はすべて確認しています。",
+      "sellButton": "出品する"
+    },
+    "noResults": {
+      "title": "検索や絞り込みに合う商品がありません。",
+      "clear": "検索と絞り込みをクリア",
+      "loadFailed": "商品を読み込めませんでした。",
+      "tryAgain": "もう一度試す"
+    },
+    "halalProof": {
+      "submitted": "販売者がハラールの証明を提出",
+      "missing": "ハラールの証明なし",
+      "submittedNote": "Halal Formosaはこの証明を審査していません。気になる点は販売者に確認してください。",
+      "missingNote": "購入前に、この商品について販売者に確認してください。"
+    },
+    "review": {
+      "afterReceived": "この商品のレビューは、注文の受け取り後に書けます。",
+      "bought": "購入済み",
+      "rateTitle": "注文を評価",
+      "rateBody": "あなたの評価は他の購入者の参考になります。",
+      "rate": "評価する"
+    },
     "payment": {
       "cash": "現金（対面で支払い）",
       "cash_desc": "受け取り、待ち合わせ、または配達の際に出品者へ現金でお支払いください。",
@@ -2086,6 +2113,7 @@
       "needsEcpay": "ECPay が必要です。近日対応予定"
     },
     "errors": {
+      "review_needs_received_order": "レビューは注文の受け取り後に書けます。",
       "meet_place_required": "待ち合わせ場所を選んでください。",
       "generic": "問題が発生しました。もう一度お試しください。",
       "not_allowed": "この操作はできません。",

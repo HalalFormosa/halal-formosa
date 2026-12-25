@@ -1874,6 +1874,33 @@
     "seeAllLocations": "See All Locations"
   },
   "marketplace": {
+    "emptyShop": {
+      "title": "아직 상품이 없습니다",
+      "body": "판매자가 상품을 등록하면 여기에 표시됩니다.",
+      "shops": "상점",
+      "sellTitle": "판매 시작하기",
+      "sellBody": "가정 판매자, 사업체, 커뮤니티 모두 상점을 열 수 있습니다. 모든 신청을 확인합니다.",
+      "sellButton": "판매 시작하기"
+    },
+    "noResults": {
+      "title": "검색어나 필터에 맞는 상품이 없습니다.",
+      "clear": "검색 및 필터 지우기",
+      "loadFailed": "상품을 불러오지 못했습니다.",
+      "tryAgain": "다시 시도"
+    },
+    "halalProof": {
+      "submitted": "판매자가 할랄 증빙을 제출함",
+      "missing": "할랄 증빙 없음",
+      "submittedNote": "Halal Formosa에서 검토하지 않은 자료입니다. 궁금한 점은 판매자에게 문의하세요.",
+      "missingNote": "구매하기 전에 판매자에게 이 상품에 대해 문의하세요."
+    },
+    "review": {
+      "afterReceived": "주문을 받은 후 이 상품의 리뷰를 쓸 수 있습니다.",
+      "bought": "구매함",
+      "rateTitle": "주문 평가하기",
+      "rateBody": "평가는 다른 구매자에게 도움이 됩니다.",
+      "rate": "평가"
+    },
     "payment": {
       "cash": "현금 (직접 결제)",
       "cash_desc": "수령, 만남 또는 배달 시 판매자에게 현금으로 결제하세요.",
@@ -2086,6 +2113,7 @@
       "needsEcpay": "ECPay 필요, 곧 제공"
     },
     "errors": {
+      "review_needs_received_order": "주문을 받은 후 리뷰를 쓸 수 있습니다.",
       "meet_place_required": "만남 장소를 선택하세요.",
       "generic": "문제가 발생했습니다. 다시 시도해 주세요.",
       "not_allowed": "그렇게 할 수 없습니다.",

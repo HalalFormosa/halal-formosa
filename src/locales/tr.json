@@ -1874,6 +1874,33 @@
     "seeAllLocations": "See All Locations"
   },
   "marketplace": {
+    "emptyShop": {
+      "title": "Henüz ürün yok",
+      "body": "Satıcılar ekledikçe yeni ürünler burada görünecek.",
+      "shops": "Mağazalar",
+      "sellTitle": "Bizimle satış yap",
+      "sellBody": "Evden satış yapanlar, işletmeler ve topluluklar mağaza açabilir. Her başvuruyu kontrol ediyoruz.",
+      "sellButton": "Bizimle satış yap"
+    },
+    "noResults": {
+      "title": "Aramana veya filtrelerine uyan ürün yok.",
+      "clear": "Aramayı ve filtreleri temizle",
+      "loadFailed": "Ürünler yüklenemedi.",
+      "tryAgain": "Tekrar dene"
+    },
+    "halalProof": {
+      "submitted": "Satıcı helal kanıtı gönderdi",
+      "missing": "Helal kanıtı verilmedi",
+      "submittedNote": "Halal Formosa bu kanıtı incelemedi. Sorun varsa satıcıya sor.",
+      "missingNote": "Satın almadan önce bu ürünü satıcıya sor."
+    },
+    "review": {
+      "afterReceived": "Bu ürünü siparişini teslim aldıktan sonra değerlendirebilirsin.",
+      "bought": "Bunu satın aldı",
+      "rateTitle": "Siparişini puanla",
+      "rateBody": "Puanın diğer alıcılara yardımcı olur.",
+      "rate": "Puanla"
+    },
     "payment": {
       "cash": "Nakit (yüz yüze ödeme)",
       "cash_desc": "Satıcıya teslim alırken, buluşmada veya teslimatta nakit ödeyin.",
@@ -2086,6 +2113,7 @@
       "needsEcpay": "ECPay gerekir, çok yakında"
     },
     "errors": {
+      "review_needs_received_order": "Bir ürünü siparişini teslim aldıktan sonra değerlendirebilirsin.",
       "meet_place_required": "Bir buluşma yeri seçin.",
       "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
       "not_allowed": "Bunu yapamazsınız.",

@@ -86,8 +86,8 @@
             </div>
           </div>
 
-          <!-- Category pills (Background Image Style) -->
-          <div class="category-scroll">
+          <!-- Category pills (Background Image Style). Hidden while the whole shop is empty: every one would lead nowhere. -->
+          <div v-if="!shopIsEmpty" class="category-scroll">
             <button
               v-for="cat in allCategories"
               :key="cat.id ?? 'all'"
@@ -100,7 +100,7 @@
           </div>
 
           <!-- Sort & Filter Row -->
-          <div class="filter-row" v-if="products.length > 0 || !loading">
+          <div class="filter-row" v-if="!shopIsEmpty && (products.length > 0 || !loading)">
             <!-- Sort Left -->
             <ion-button id="store-sort-trigger" fill="clear" size="small" class="modern-sort-button">
               {{ currentSortLabel }}
@@ -154,6 +154,7 @@
               <div class="product-info">
                 <p class="product-category">{{ getCategoryName(product.category_id) }}</p>
                 <h4 class="product-name">{{ localized(product.name_zh, product.name) }}</h4>
+                <HalalProofLabel :product="product" />
                 <div v-if="product.avg_rating > 0" class="product-rating-row">
                   <span class="star-icons" v-html="renderStars(product.avg_rating)"></span>
                   <span class="rating-count">{{ product.avg_rating }}</span>
@@ -195,10 +196,20 @@
             </div>
           </div>
 
-          <!-- Empty state -->
-          <div v-if="!loading && products.length === 0" class="empty-state">
-            <ion-icon :icon="bagHandleOutline" class="empty-icon" />
-            <p>{{ $t('store.noProducts') }}</p>
+          <!-- Nothing listed at all: shops, pre-orders and "Sell with us" -->
+          <StoreEmptyShop v-if="shopIsEmpty" />
+
+          <!-- A search or filter without results, or a failed load -->
+          <div v-else-if="!loading && products.length === 0" class="empty-state" data-testid="store-no-results">
+            <ion-icon :icon="loadFailed ? cloudOfflineOutline : searchOutline" class="empty-icon" />
+            <template v-if="loadFailed">
+              <p>{{ $t('marketplace.noResults.loadFailed') }}</p>
+              <ion-button fill="outline" color="carrot" class="empty-action" @click="fetchProducts(true)">{{ $t('marketplace.noResults.tryAgain') }}</ion-button>
+            </template>
+            <template v-else>
+              <p>{{ $t('marketplace.noResults.title') }}</p>
+              <ion-button fill="outline" color="carrot" class="empty-action" data-testid="store-clear-filters" @click="clearSearchAndFilters">{{ $t('marketplace.noResults.clear') }}</ion-button>
+            </template>
           </div>
 
           <!-- Infinite scroll -->
@@ -367,13 +378,15 @@ import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/us
 import { isDonor } from "@/composables/useSubscriptionStatus"
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import {
-  bagHandleOutline,searchOutline, cartOutline, constructOutline,
+  cloudOfflineOutline, searchOutline, cartOutline, constructOutline,
   chevronDownOutline, checkmarkOutline, filterOutline, imageOutline,
   closeOutline, storefrontOutline, addOutline, removeCircleOutline, addCircleOutline,
   warningOutline, chevronDownCircleOutline
 } from 'ionicons/icons'
 import RailProfileButton from '@/components/discover/RailProfileButton.vue'
 import MarketplaceReels from '@/components/store/MarketplaceReels.vue'
+import HalalProofLabel from '@/components/store/HalalProofLabel.vue'
+import StoreEmptyShop from '@/components/store/StoreEmptyShop.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { notifyFetchError } from '@/utils/offlineFeedback'
 import { isAdmin } from '@/composables/userProfile'
@@ -450,6 +463,12 @@ const storeTourReady = useTabTourReady(cartOpen)
 const totalCount = ref(0)
 const noMore = ref(false)
 const PAGE_SIZE = 20
+
+// Empty results mean different things: nothing is listed at all, nothing matches, or the load failed.
+// The filters are remembered from the request, not read live, so the text never runs ahead of the results.
+const resultsFiltered = ref(false)
+const loadFailed = ref(false)
+const shopIsEmpty = computed(() => !loading.value && products.value.length === 0 && !resultsFiltered.value && !loadFailed.value)
 
 // Advanced Filters
 const minPrice = ref<number | null>(null)
@@ -580,6 +599,16 @@ function applyFilters() {
   filterOpen.value = false
 }
 
+/** From the "no matches" screen: back to every product. */
+function clearSearchAndFilters() {
+  searchQuery.value = ''
+  storeSearchOpen.value = false
+  selectedCategory.value = null
+  minPrice.value = null
+  maxPrice.value = null
+  stockOnly.value = false
+}
+
 function resetFilters() {
   tempMinPrice.value = null
   tempMaxPrice.value = null
@@ -669,7 +698,9 @@ function buildQuery(from: number, to: number) {
   return query
 }
 
+let latestFetch = 0
 async function fetchProducts(reset = true, silent = false) {
+  const mine = ++latestFetch
   if (!silent) loading.value = true
   if (reset && !silent) {
     products.value = []
@@ -678,10 +709,15 @@ async function fetchProducts(reset = true, silent = false) {
 
   const from = reset ? 0 : products.value.length
   const to = from + PAGE_SIZE - 1
+  const filtered = !!(selectedCategory.value || searchQuery.value.trim() || minPrice.value !== null || maxPrice.value !== null || stockOnly.value)
 
   const { data, count, error } = await buildQuery(from, to)
+  // A newer search or filter has started: its answer is the one to show.
+  if (mine !== latestFetch) return
 
   if (!error && data) {
+    resultsFiltered.value = filtered
+    loadFailed.value = false
     if (reset) {
       products.value = data
     } else {
@@ -693,11 +729,13 @@ async function fetchProducts(reset = true, silent = false) {
     }
   } else if (error) {
     notifyFetchError(error)
+    loadFailed.value = products.value.length === 0
     // Stop infinite scroll from hammering a dead connection — doRefresh resets
     // noMore back to false once the user pulls to refresh.
     if (!reset) noMore.value = true
   }
-  if (!silent) loading.value = false
+  // Also after a silent refresh: it may have replaced a load that was showing the skeleton.
+  loading.value = false
 }
 
 async function loadMore(event: any) {
@@ -1408,6 +1446,17 @@ onBeforeUnmount(() => {
   font-size: 64px;
   margin-bottom: 16px;
   opacity: 0.5;
+}
+
+.empty-state p {
+  margin: 0;
+  text-align: center;
+}
+
+.empty-action {
+  margin-top: 16px;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 /* Floats over the product grid (see slot="fixed" note in the template)

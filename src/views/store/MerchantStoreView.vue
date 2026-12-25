@@ -140,6 +140,7 @@
             </div>
             <div class="product-info">
               <h4 class="product-name">{{ localized(product.name_zh, product.name) }}</h4>
+              <HalalProofLabel :product="product" />
               <div v-if="product.avg_rating > 0" class="product-rating-row">
                 <span class="star-icons" v-html="renderStars(product.avg_rating)"></span>
                 <span class="rating-count">{{ product.avg_rating }}</span>
@@ -250,6 +251,7 @@ import {
   settingsOutline, chevronDownOutline, checkmarkOutline, filterOutline,
   closeOutline, shareOutline
 } from 'ionicons/icons'
+import HalalProofLabel from '@/components/store/HalalProofLabel.vue'
 import { shareStore } from '@/utils/shareStoreLink'
 import { supabase } from '@/plugins/supabaseClient'
 import { MERCHANT_STORE_PUBLIC_COLUMNS } from '@/utils/merchantStore'

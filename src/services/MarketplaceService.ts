@@ -342,6 +342,101 @@ export function timeLeft(to: string, now = Date.now()) {
   return `${Math.max(1, m)}m`
 }
 
+// ---------- Empty shop: what to show while no products are listed ----------
+
+export interface PublicStore {
+  id: string
+  name: string
+  name_zh: string | null
+  description: string | null
+  description_zh: string | null
+  logo_url: string | null
+  seller_type: string | null
+}
+
+export async function getActiveStores(limit = 12): Promise<PublicStore[]> {
+  const { data, error } = await supabase
+    .from('merchant_stores')
+    .select('id, name, name_zh, description, description_zh, logo_url, seller_type')
+    .eq('is_active', true)
+    .order('created_at')
+    .limit(limit)
+  if (error) throw error
+  return (data || []) as PublicStore[]
+}
+
+export interface PublicDrop {
+  id: string
+  title: string
+  title_zh: string | null
+  cover_images: string[] | null
+  opens_at: string
+  closes_at: string
+  status: string
+  merchant_stores: { name: string; name_zh: string | null } | null
+}
+
+/** Pre-orders that are open now or open later, soonest first. */
+export async function getPublicDrops(limit = 6): Promise<PublicDrop[]> {
+  const { data, error } = await supabase
+    .from('store_drops')
+    .select('id, title, title_zh, cover_images, opens_at, closes_at, status, merchant_stores(name, name_zh)')
+    .eq('status', 'published')
+    .gt('closes_at', new Date().toISOString())
+    .order('opens_at')
+    .limit(limit)
+  if (error) throw error
+  return (data || []) as unknown as PublicDrop[]
+}
+
+// ---------- Reviews ----------
+
+/** An order counts as received once it is completed: the buyer tapped Received, or the seller closed it 3 days after handover. */
+export const RECEIVED_STATUS = 'completed'
+
+export interface MyReview { id: string; product_id: string; rating: number; comment: string | null }
+
+/** The signed-in user's own reviews of these products. */
+export async function getMyReviews(userId: string, productIds: string[]): Promise<MyReview[]> {
+  if (!productIds.length) return []
+  const { data, error } = await supabase
+    .from('store_product_reviews')
+    .select('id, product_id, rating, comment')
+    .eq('user_id', userId)
+    .in('product_id', productIds)
+  if (error) throw error
+  return (data || []) as MyReview[]
+}
+
+/** True when the user has a received order with this product. Only decides what to show: the database checks it again. */
+export async function hasReceivedProduct(userId: string, productId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('store_order_items')
+    .select('id, store_orders!inner(id)')
+    .eq('product_id', productId)
+    .eq('store_orders.user_id', userId)
+    .eq('store_orders.status', RECEIVED_STATUS)
+    .limit(1)
+  if (error) throw error
+  return (data || []).length > 0
+}
+
+/** Adds a review, or updates the user's existing one. Throws 'review_needs_received_order' when the database refuses a new one. */
+export async function saveReview(input: { userId: string; productId: string; rating: number; comment: string | null; existingId?: string | null }): Promise<void> {
+  const { userId, productId, rating, comment, existingId } = input
+  if (existingId) {
+    const { error } = await supabase
+      .from('store_product_reviews')
+      .update({ rating, comment, updated_at: new Date().toISOString() })
+      .eq('id', existingId)
+    if (error) throw error
+    return
+  }
+  const { error } = await supabase.from('store_product_reviews').insert({ product_id: productId, user_id: userId, rating, comment })
+  // 42501: the row was refused by the insert policy.
+  if (error) throw error.code === '42501' ? new Error('review_needs_received_order') : error
+}
+
 // ---------- Reels (promo posts) ----------
 
 export interface ReelPost {

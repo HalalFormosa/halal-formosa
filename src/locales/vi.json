@@ -1874,6 +1874,33 @@
     "seeAllLocations": "See All Locations"
   },
   "marketplace": {
+    "emptyShop": {
+      "title": "Chưa có sản phẩm",
+      "body": "Sản phẩm mới sẽ xuất hiện ở đây khi người bán đăng bán.",
+      "shops": "Cửa hàng",
+      "sellTitle": "Bán hàng cùng chúng tôi",
+      "sellBody": "Người bán tại nhà, doanh nghiệp và cộng đồng đều có thể mở cửa hàng. Chúng tôi kiểm tra mọi đơn đăng ký.",
+      "sellButton": "Bán hàng cùng chúng tôi"
+    },
+    "noResults": {
+      "title": "Không có sản phẩm nào khớp với tìm kiếm hoặc bộ lọc của bạn.",
+      "clear": "Xóa tìm kiếm và bộ lọc",
+      "loadFailed": "Không tải được sản phẩm.",
+      "tryAgain": "Thử lại"
+    },
+    "halalProof": {
+      "submitted": "Người bán đã gửi bằng chứng Halal",
+      "missing": "Không có bằng chứng Halal",
+      "submittedNote": "Halal Formosa chưa xem xét bằng chứng này. Hãy hỏi người bán nếu bạn có thắc mắc.",
+      "missingNote": "Hãy hỏi người bán về sản phẩm này trước khi mua."
+    },
+    "review": {
+      "afterReceived": "Bạn có thể đánh giá sản phẩm này sau khi nhận được đơn hàng.",
+      "bought": "Đã mua",
+      "rateTitle": "Đánh giá đơn hàng",
+      "rateBody": "Đánh giá của bạn giúp ích cho người mua khác.",
+      "rate": "Đánh giá"
+    },
     "payment": {
       "cash": "Tiền mặt (trả trực tiếp)",
       "cash_desc": "Trả tiền mặt cho người bán khi nhận hàng, gặp mặt hoặc giao hàng.",
@@ -2086,6 +2113,7 @@
       "needsEcpay": "Cần ECPay, sắp có"
     },
     "errors": {
+      "review_needs_received_order": "Bạn có thể đánh giá sản phẩm sau khi nhận được đơn hàng.",
       "meet_place_required": "Hãy chọn điểm gặp.",
       "generic": "Đã xảy ra lỗi. Vui lòng thử lại.",
       "not_allowed": "Bạn không thể làm điều đó.",

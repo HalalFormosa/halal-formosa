@@ -4173,6 +4173,33 @@
     }
   },
   "marketplace": {
+    "emptyShop": {
+      "title": "No products yet",
+      "body": "New items will appear here as sellers list them.",
+      "shops": "Shops",
+      "sellTitle": "Sell with us",
+      "sellBody": "Home cooks, businesses and communities can open a shop. We check every application.",
+      "sellButton": "Sell with us"
+    },
+    "noResults": {
+      "title": "No products match your search or filters.",
+      "clear": "Clear search and filters",
+      "loadFailed": "Products couldn't be loaded.",
+      "tryAgain": "Try again"
+    },
+    "halalProof": {
+      "submitted": "Seller submitted halal proof",
+      "missing": "No halal proof provided",
+      "submittedNote": "Halal Formosa has not reviewed it. Ask the seller if you have questions.",
+      "missingNote": "Ask the seller about this product before you buy."
+    },
+    "review": {
+      "afterReceived": "You can review this product after you receive your order.",
+      "bought": "Bought this",
+      "rateTitle": "Rate your order",
+      "rateBody": "Your rating helps other buyers.",
+      "rate": "Rate"
+    },
     "payment": {
       "cash": "Cash (pay in person)",
       "cash_desc": "Pay the seller in cash at pickup, meet-up or delivery.",
@@ -4385,6 +4412,7 @@
       "needsEcpay": "Needs ECPay, coming soon"
     },
     "errors": {
+      "review_needs_received_order": "You can review a product after you receive your order.",
       "meet_place_required": "Pick a meeting place.",
       "generic": "Something went wrong. Please try again.",
       "not_allowed": "You can't do that.",

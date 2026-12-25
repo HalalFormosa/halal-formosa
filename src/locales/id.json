@@ -4143,6 +4143,33 @@
     }
   },
   "marketplace": {
+    "emptyShop": {
+      "title": "Belum ada produk",
+      "body": "Produk baru akan muncul di sini setelah penjual menambahkannya.",
+      "shops": "Toko",
+      "sellTitle": "Berjualan bersama kami",
+      "sellBody": "Penjual rumahan, bisnis, dan komunitas bisa membuka toko. Kami memeriksa setiap pendaftaran.",
+      "sellButton": "Berjualan bersama kami"
+    },
+    "noResults": {
+      "title": "Tidak ada produk yang cocok dengan pencarian atau filter Anda.",
+      "clear": "Hapus pencarian dan filter",
+      "loadFailed": "Produk tidak dapat dimuat.",
+      "tryAgain": "Coba lagi"
+    },
+    "halalProof": {
+      "submitted": "Penjual mengirim bukti halal",
+      "missing": "Tidak ada bukti halal",
+      "submittedNote": "Halal Formosa belum meninjaunya. Tanyakan kepada penjual jika Anda punya pertanyaan.",
+      "missingNote": "Tanyakan produk ini kepada penjual sebelum membeli."
+    },
+    "review": {
+      "afterReceived": "Anda bisa mengulas produk ini setelah menerima pesanan.",
+      "bought": "Membeli produk ini",
+      "rateTitle": "Nilai pesanan Anda",
+      "rateBody": "Penilaian Anda membantu pembeli lain.",
+      "rate": "Nilai"
+    },
     "payment": {
       "cash": "Tunai (bayar langsung)",
       "cash_desc": "Bayar tunai kepada penjual saat ambil, bertemu, atau pengantaran.",
@@ -4355,6 +4382,7 @@
       "needsEcpay": "Memerlukan ECPay, segera hadir"
     },
     "errors": {
+      "review_needs_received_order": "Anda bisa mengulas produk setelah menerima pesanan.",
       "meet_place_required": "Pilih tempat bertemu.",
       "generic": "Terjadi kesalahan. Silakan coba lagi.",
       "not_allowed": "Anda tidak dapat melakukan itu.",

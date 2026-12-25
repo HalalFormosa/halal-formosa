@@ -9,6 +9,8 @@
       <p v-else-if="!order" class="empty">{{ $t('marketplace.receipt.notFound') }}</p>
 
       <div v-else class="receipt-wrap">
+        <RateOrderCard :order="order" />
+
         <!-- In-app receipt: store, order number, every item with how many and the price, totals, how it was paid. -->
         <div class="receipt">
           <div class="receipt-head">
@@ -74,6 +76,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { IonPage, IonHeader, IonContent, IonSpinner, IonButton, alertController, toastController, onIonViewWillEnter } from '@ionic/vue'
 import { useI18n } from 'vue-i18n'
 import AppHeader from '@/components/AppHeader.vue'
+import RateOrderCard from '@/components/store/RateOrderCard.vue'
 import { pushOrBack } from '@/utils/pushOrBack'
 import { supabase } from '@/plugins/supabaseClient'
 import { ORDER_SELECT, buyerConfirmReceived, marketplaceErrorMessage } from '@/services/MarketplaceService'

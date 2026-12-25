@@ -11,6 +11,7 @@
         <button v-for="p in sameShop" :key="p.id" type="button" class="card" @click="open(p.id)">
           <img :src="p.images?.[0] || '/favicon-32x32.png'" alt="" loading="lazy" />
           <span class="name">{{ name(p) }}</span>
+          <HalalProofLabel :product="p" class="proof" />
           <span class="price">{{ $t('store.twd') }}{{ Number(p.price).toLocaleString() }}</span>
           <span class="meta">
             <span v-if="p.avg_rating > 0">★ {{ p.avg_rating }}</span>
@@ -28,6 +29,7 @@
         <button v-for="p in alsoLike" :key="p.id" type="button" class="card" @click="open(p.id)">
           <img :src="p.images?.[0] || '/favicon-32x32.png'" alt="" loading="lazy" />
           <span class="name">{{ name(p) }}</span>
+          <HalalProofLabel :product="p" class="proof" />
           <span class="price">{{ $t('store.twd') }}{{ Number(p.price).toLocaleString() }}</span>
           <span class="meta">
             <span v-if="p.avg_rating > 0">★ {{ p.avg_rating }}</span>
@@ -47,6 +49,7 @@ import { IonIcon } from '@ionic/vue'
 import { chevronForwardOutline } from 'ionicons/icons'
 import { useI18n } from 'vue-i18n'
 import { supabase } from '@/plugins/supabaseClient'
+import HalalProofLabel from '@/components/store/HalalProofLabel.vue'
 
 const props = defineProps<{ productId: string; storeId: string | null; categoryId: number | null }>()
 const router = useRouter()
@@ -60,6 +63,8 @@ interface Related {
   images: string[] | null
   avg_rating: number
   sale_count: number
+  category_id: number | null
+  halal_proof: string[] | null
 }
 
 const SHOP_LIMIT = 10
@@ -77,7 +82,7 @@ function open(id: string) {
 function bestSellers() {
   return supabase
     .from('store_products')
-    .select('id, name, name_zh, price, images, avg_rating, sale_count')
+    .select('id, name, name_zh, price, images, avg_rating, sale_count, category_id, halal_proof')
     .eq('is_active', true)
     .neq('id', props.productId)
     .order('sale_count', { ascending: false })
@@ -118,6 +123,7 @@ onMounted(async () => {
 .card { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 1px solid rgba(128, 128, 128, 0.18); border-radius: 14px; overflow: hidden; background: var(--ion-card-background, #fff); color: var(--ion-text-color); font: inherit; text-align: left; cursor: pointer; }
 .card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
 .name { margin: 8px 8px 4px; font-size: 13px; line-height: 1.3; min-height: 2.6em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.price { margin: 0 8px; font-size: 14px; font-weight: 800; color: var(--ion-color-carrot); }
+.proof { margin: 0 8px 4px; }
+.price { margin: auto 8px 0; font-size: 14px; font-weight: 800; color: var(--ion-color-carrot); }
 .meta { display: flex; justify-content: space-between; gap: 6px; margin: 4px 8px 8px; min-height: 16px; font-size: 11px; color: var(--ion-color-medium); }
 </style>

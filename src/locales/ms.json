@@ -2130,6 +2130,33 @@
     }
   },
   "marketplace": {
+    "emptyShop": {
+      "title": "Belum ada produk",
+      "body": "Produk baharu akan muncul di sini apabila penjual menyenaraikannya.",
+      "shops": "Kedai",
+      "sellTitle": "Jual bersama kami",
+      "sellBody": "Penjual dari rumah, perniagaan dan komuniti boleh membuka kedai. Kami menyemak setiap permohonan.",
+      "sellButton": "Jual bersama kami"
+    },
+    "noResults": {
+      "title": "Tiada produk yang sepadan dengan carian atau penapis anda.",
+      "clear": "Padam carian dan penapis",
+      "loadFailed": "Produk tidak dapat dimuatkan.",
+      "tryAgain": "Cuba lagi"
+    },
+    "halalProof": {
+      "submitted": "Penjual menghantar bukti halal",
+      "missing": "Tiada bukti halal diberikan",
+      "submittedNote": "Halal Formosa belum menyemaknya. Tanya penjual jika anda ada soalan.",
+      "missingNote": "Tanya penjual tentang produk ini sebelum membeli."
+    },
+    "review": {
+      "afterReceived": "Anda boleh mengulas produk ini selepas menerima pesanan.",
+      "bought": "Membeli produk ini",
+      "rateTitle": "Nilaikan pesanan anda",
+      "rateBody": "Penilaian anda membantu pembeli lain.",
+      "rate": "Nilai"
+    },
     "payment": {
       "cash": "Tunai (bayar secara bersemuka)",
       "cash_desc": "Bayar penjual secara tunai semasa ambil sendiri, temu janji atau penghantaran.",
@@ -2342,6 +2369,7 @@
       "needsEcpay": "Memerlukan ECPay, akan datang"
     },
     "errors": {
+      "review_needs_received_order": "Anda boleh mengulas produk selepas menerima pesanan.",
       "meet_place_required": "Pilih tempat berjumpa.",
       "generic": "Sesuatu tidak kena. Sila cuba lagi.",
       "not_allowed": "Anda tidak boleh berbuat demikian.",

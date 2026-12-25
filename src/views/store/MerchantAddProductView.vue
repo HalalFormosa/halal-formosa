@@ -224,6 +224,7 @@ import {
 } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
+import { isFoodCategory } from '@/utils/halalProof'
 import { useI18n } from 'vue-i18n'
 import { useSellerStores } from '@/composables/useSellerStores'
 import { useImageResizer } from '@/composables/useImageResizer'
@@ -263,15 +264,8 @@ const form = reactive({
   is_active: true
 })
 
-const needsHalalProof = computed(() => {
-  if (!form.category_id) return false
-  const category = categories.value.find(c => c.id === form.category_id)
-  if (!category) return false
-  
-  // IDs derived from research: 1/8 (Food), 2/9 (Beverages), 3/10 (Snacks), 4/11 (Spices)
-  const restrictedIds = [1, 8, 2, 9, 3, 10, 4, 11]
-  return restrictedIds.includes(form.category_id)
-})
+const needsHalalProof = computed(() =>
+  categories.value.some(c => c.id === form.category_id) && isFoodCategory(form.category_id))
 
 function localized(zh: string | null | undefined, en: string | null | undefined): string {
   if (locale.value === 'zh') return zh || en || ''
