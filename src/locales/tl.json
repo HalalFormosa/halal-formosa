@@ -1799,11 +1799,7 @@
       "backToProfile": "Bumalik sa Profile"
     },
     "products": {
-      "pricingBreakdown": "Breakdown ng Presyo",
-      "processingFee": "Bayad sa Pagproseso (30%)",
-      "payoutAmount": "Matatanggap mo",
-      "payoutHint": "This amount is an estimate after processing fees. The 30% platform fee consists of 2.75% payment gateway fee, 10% tax, and the rest would be used for the development and maintenance fee of Halal Formosa (YIQI Consulting LTD).",
-      "halalProof": "Halal Proof Verification",
+      "halalProof": "Patunay ng Halal",
       "halalProofHint": "Mandatory para sa pagkain at consumable item. Max 5 larawan/dokumento.",
       "halalProofPlaceholder": "Mag-upload ng Halal cert, label ng sangkap, o larawan ng tindahan",
       "halalProofError": "Kinakailangan ang patunay ng Halal para sa mga kategorya ng pagkain.",

@@ -2520,14 +2520,10 @@
       }
     },
     "products": {
-      "pricingBreakdown": "價格明細",
-      "processingFee": "平台服務費 (30%)",
-      "payoutAmount": "預計收入",
-      "payoutHint": "此金額為扣除服務費後的預計收入。平台手續費 (30%) 包含 2.75% 支付閘道手續費、10% 營業稅，其餘則用於 Halal Formosa (YIQI Consulting LTD) 的開發與維護費用。",
-      "halalProof": "清真驗證證明",
+      "halalProof": "清真證明",
       "halalProofHint": "食品與消耗品類別必須提供。最多 5 張圖片/文件。",
       "halalProofPlaceholder": "上傳清真證書、成分標籤或店面照片",
-      "halalProofError": "食品類別必須提供清真驗證證明。",
+      "halalProofError": "食品類別必須提供清真證明。",
       "halalProofPrivate": "您在這裡新增的檔案，只有您、您的商店管理員和 Halal Formosa 管理員可以開啟。買家只會看到您是否已提交證明。",
       "halalProofUploadFailed": "無法上傳檔案，請再試一次。"
     },

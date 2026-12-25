@@ -62,27 +62,6 @@
             </ion-item>
           </div>
 
-          <!-- Earnings Calculator -->
-          <div v-if="form.price > 0" class="earnings-card">
-            <div class="calc-row">
-              <span class="calc-label">{{ $t('merchant.products.pricingBreakdown') }}</span>
-              <span class="calc-value">NT$ {{ form.price }}</span>
-            </div>
-            <div class="calc-row fee-row">
-              <span class="calc-label">{{ $t('merchant.products.processingFee') }}</span>
-              <span class="calc-value">- NT$ {{ (form.price * 0.3).toFixed(0) }}</span>
-            </div>
-            <div class="calc-divider"></div>
-            <div class="calc-row total-row">
-              <span class="calc-label">{{ $t('merchant.products.payoutAmount') }}</span>
-              <span class="calc-value highlight">NT$ {{ (form.price * 0.7).toFixed(0) }}</span>
-            </div>
-            <p class="payout-hint">
-              <ion-icon :icon="informationCircleOutline" />
-              {{ $t('merchant.products.payoutHint') }}
-            </p>
-          </div>
-
           <div class="innovative-field">
             <ion-icon :icon="cubeOutline" class="field-icon" />
             <ion-item class="form-item" lines="none">
@@ -225,7 +204,7 @@ import {
 } from '@ionic/vue'
 import { 
   addOutline, closeCircleOutline, constructOutline, bagHandleOutline, 
-  languageOutline, gridOutline, cubeOutline, informationCircleOutline,
+  languageOutline, gridOutline, cubeOutline,
   shieldCheckmarkOutline, alertCircleOutline, starOutline, eyeOutline,
   pricetagOutline, colorWandOutline, documentTextOutline, lockClosedOutline
 } from 'ionicons/icons'
@@ -719,50 +698,6 @@ onMounted(async () => {
   font-size: 0.9rem;
 }
 
-.earnings-card {
-  background: var(--ion-color-success-tint, #f0fff4);
-  margin: 12px;
-  padding: 16px;
-  border-radius: 16px;
-  border: 1px dashed var(--ion-color-success);
-}
-
-.calc-row {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  font-size: 0.9rem;
-}
-
-.fee-row {
-  color: var(--ion-color-danger);
-  font-size: 0.85rem;
-}
-
-.calc-divider {
-  height: 1px;
-  background: rgba(0, 0, 0, 0.06);
-  margin: 8px 0;
-}
-
-.total-row {
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-.highlight {
-  color: var(--ion-color-success-shade, #2f855a);
-}
-
-.payout-hint {
-  font-size: 0.75rem;
-  color: var(--ion-color-medium);
-  margin: 8px 0 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
 /* Halal Proof */
 .halal-proof-card {
   border: 2px solid var(--ion-color-carrot-tint, #fff3e0);
@@ -916,10 +851,5 @@ onMounted(async () => {
 /* Dark mode */
 .ion-palette-dark .form-card {
   background: var(--ion-color-step-100);
-}
-
-.ion-palette-dark .earnings-card {
-  background: rgba(45, 161, 110, 0.1);
-  border-color: var(--ion-color-success);
 }
 </style>

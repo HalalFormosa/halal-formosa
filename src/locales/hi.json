@@ -1799,11 +1799,7 @@
       "backToProfile": "प्रोफ़ाइल पर वापस जाएँ"
     },
     "products": {
-      "pricingBreakdown": "मूल्य निर्धारण टूटना",
-      "processingFee": "प्रोसेसिंग शुल्क (30%)",
-      "payoutAmount": "तुम्हें प्राप्त होगा",
-      "payoutHint": "This amount is an estimate after processing fees. The 30% platform fee consists of 2.75% payment gateway fee, 10% tax, and the rest would be used for the development and maintenance fee of Halal Formosa (YIQI Consulting LTD).",
-      "halalProof": "हलाल प्रमाण सत्यापन",
+      "halalProof": "हलाल प्रमाण",
       "halalProofHint": "भोजन एवं उपभोज्य वस्तुओं के लिए अनिवार्य। अधिकतम 5 छवियाँ/दस्तावेज़।",
       "halalProofPlaceholder": "हलाल प्रमाणपत्र, घटक लेबल, या दुकान की फोटो अपलोड करें",
       "halalProofError": "खाद्य श्रेणियों के लिए हलाल प्रमाण आवश्यक है।",

@@ -3037,11 +3037,7 @@
       }
     },
     "products": {
-      "pricingBreakdown": "Pricing Breakdown",
-      "processingFee": "Processing Fee (30%)",
-      "payoutAmount": "You will receive",
-      "payoutHint": "This amount is an estimate after processing fees. The 30% platform fee consists of 2.75% payment gateway fee, 10% tax, and the rest would be used for the development and maintenance fee of Halal Formosa (YIQI Consulting LTD).",
-      "halalProof": "Halal Proof Verification",
+      "halalProof": "Halal proof",
       "halalProofHint": "Mandatory for food & consumable items. Max 5 images/documents.",
       "halalProofPlaceholder": "Upload Halal cert, ingredient label, or shop photo",
       "halalProofError": "Halal proof is required for food categories.",

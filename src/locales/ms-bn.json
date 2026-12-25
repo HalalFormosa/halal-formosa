@@ -1799,11 +1799,7 @@
       "backToProfile": "Kembali ke Profil"
     },
     "products": {
-      "pricingBreakdown": "Pecahan Harga",
-      "processingFee": "Yuran Pemprosesan (30%)",
-      "payoutAmount": "Anda akan menerima",
-      "payoutHint": "Jumlah ini adalah anggaran selepas yuran pemprosesan. Yuran platform (30%) terdiri daripada 2.75% yuran get laluan pembayaran, 10% cukai, and selebihnya digunakan untuk yuran pembangunan dan penyelenggaraan Halal Formosa (YIQI Consulting LTD).",
-      "halalProof": "Pengesahan Bukti Halal",
+      "halalProof": "Bukti halal",
       "halalProofHint": "Wajib untuk makanan & barang habis pakai. Maks 5 imej/dokumen.",
       "halalProofPlaceholder": "Muat naik sijil Halal, label ramuan atau foto kedai",
       "halalProofError": "Bukti halal diperlukan untuk kategori makanan.",
