@@ -1672,6 +1672,12 @@ const getShortLabel = (code: string): string => t(`facilityReview.short.${code}`
 .menu-photo-picker img { width: 100%; height: 100%; object-fit: cover; }
 .menu-photo-picker ion-icon { font-size: 24px; color: var(--ion-color-carrot); }
 .menu-add-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+/* Boxed so owners can see where to tap; bare placeholders read as plain text. */
+.menu-add-fields ion-input, .menu-add-fields ion-textarea {
+  border: 1px solid var(--ion-color-medium); border-radius: 10px; --padding-start: 12px; --padding-end: 12px;
+}
+.menu-add-fields .add-inline { margin-top: 0; }
+.menu-add-fields .price-in { max-width: 110px; }
 .add-inline { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
 .add-inline.column { flex-direction: column; align-items: stretch; }
 .price-in { max-width: 90px; }
