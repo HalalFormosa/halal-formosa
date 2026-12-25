@@ -2923,7 +2923,7 @@ ion-header {
 .discover-page .discover-shell .discover-wrap { padding-top: 0; height: 100%; }
 .discover-page .discover-shell .discover-feed { height: 100%; min-height: 0; padding: 0; }
 .discover-page .feed-cell, .discover-page .feed-ad { padding-bottom: 0; }
-.discover-page .post-card, .discover-page .ad-reel, .discover-page .feed-cell .reel-card { border-radius: 0; }
+.discover-page .post-card, .discover-page .ad-reel, .discover-page .feed-cell .reel-card, .discover-page .feed-cell .event-slide { border-radius: 0; }
 .discover-page .post-head, .discover-page .ad-reel-head { top: 64px; }
 /* Same row as Browse, mirrored: search on the left, Add on the right, and the Discover | Browse labels in the same two halves, so nothing jumps. */
 
