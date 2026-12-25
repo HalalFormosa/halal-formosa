@@ -11,7 +11,8 @@
         <!-- over the map: one swipe-sideways strip of slim cards (date tile already says the day), like the places strip.
              List view has room for everything, grouped by day -->
         <p v-if="full" class="day">{{ g.label }}</p>
-        <div v-for="e in g.items" :key="e.id" class="slide">
+        <!-- v-reveal: the same pop-in as the place cards -->
+        <div v-for="e in g.items" :key="e.id" v-reveal class="slide">
           <EventCard v-if="full" :event="e" :distance-km="distanceTo?.(e)" />
           <EventStripCard v-else :event="e" :focus="focus" :distance-km="distanceTo?.(e)" />
         </div>
@@ -26,6 +27,7 @@ import { useI18n } from 'vue-i18n'
 import { IonSpinner, IonButton } from '@ionic/vue'
 import EventCard from '@/components/events/EventCard.vue'
 import EventStripCard from '@/components/events/EventStripCard.vue'
+import { vReveal } from '@/directives/reveal'
 import type { EventListItem } from '@/types/Events'
 
 const props = defineProps<{ events: EventListItem[]; loading: boolean; failed: boolean; filtered: boolean; full?: boolean; focus?: (e: EventListItem) => void; distanceTo?: (e: EventListItem) => number | undefined }>()
@@ -63,7 +65,7 @@ const groups = computed(() => {
 }
 /* Over the map: horizontal snap strip, same feel as the places cards */
 .strip { background: transparent; box-shadow: none; left: 0; right: 0; max-height: none; bottom: var(--floating-tab-bar-offset, calc(76px + env(safe-area-inset-bottom))); pointer-events: none; }
-.strip .scroll { flex-direction: row; align-items: stretch; gap: 12px; padding: 6px 16px 28px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; pointer-events: auto; scrollbar-width: none; }
+.strip .scroll { flex-direction: row; align-items: stretch; gap: 12px; padding: 6px 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; pointer-events: auto; scrollbar-width: none; }
 .strip .scroll::-webkit-scrollbar { display: none; }
 .strip .scroll section.flat { display: contents; }
 .strip .slide { flex: 0 0 85vw; max-width: 380px; display: flex; scroll-snap-align: center; scroll-snap-stop: always; }

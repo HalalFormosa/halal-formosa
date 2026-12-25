@@ -754,7 +754,6 @@
     </transition>
 
     <!-- Events mode: day-grouped list over the map (pins are drawn by useExploreEvents) -->
-    <Transition name="events-sheet">
     <ExploreEventsSheet
       v-if="eventsMode && !navActive"
       :key="viewMode"
@@ -768,7 +767,6 @@
       :style="viewMode === 'list' ? { paddingTop: listPaddingTop } : undefined"
       @all="resetEvents"
     />
-    </Transition>
     <EventFiltersModal
       :is-open="eventFiltersOpen" :filters="eventFilters" :count="exploreEvents.length" :categories="eventCategories"
       @change="eventFilters = $event" @reset="eventFilters = noEventFilters()" @dismiss="eventFiltersOpen = false"
@@ -5407,10 +5405,7 @@ button.gm-ui-hover-effect > span {
 @keyframes pin-swap-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
 body.map-swap .pin-wrapper { animation: pin-swap-in 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
 .search-row-container .explore-switch .mode-pill { top: 0; bottom: 0; left: 0; width: 50%; }
-/* The events list rises in (and sinks out) as the switch changes. */
-.events-sheet-enter-active, .events-sheet-leave-active { transition: opacity 0.26s ease, transform 0.26s cubic-bezier(0.4, 0, 0.2, 1); }
-.events-sheet-enter-from, .events-sheet-leave-to { opacity: 0; transform: translateY(24px); }
-@media (prefers-reduced-motion: reduce) { .mode-enter, body.map-swap .pin-wrapper { animation: none; } .mode-pill, .events-sheet-enter-active, .events-sheet-leave-active { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mode-enter, body.map-swap .pin-wrapper { animation: none; } .mode-pill { transition: none; } }
 /* Same size, place and look as the Places quick filters (.quick-filter-chip) */
 .event-ranges { display: flex; gap: 8px; padding: 10px 16px 12px; pointer-events: auto; }
 .event-ranges button {

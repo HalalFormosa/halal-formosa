@@ -65,7 +65,7 @@ function openMaps() {
 <style scoped>
 .event-strip-card {
   /* the same size and surface as a place card (.modern-location-card in ExploreView) */
-  display: flex; width: 100%; height: 160px; overflow: hidden; border-radius: var(--radius-lg, 20px); cursor: pointer;
+  display: flex; width: 100%; box-sizing: border-box; height: calc(var(--explore-card-height, 160px) + 2px); /* + its border, which a place card adds outside */ overflow: hidden; border-radius: var(--radius-lg, 20px); cursor: pointer;
   background: rgba(var(--card-bg-rgb), 0.88); backdrop-filter: blur(20px) saturate(180%); border: 1px solid var(--card-border); box-shadow: var(--card-shadow-hover); color: var(--ion-text-color, #000);
 }
 .event-strip-card.today, .event-strip-card.live { border-color: var(--ion-color-carrot); }
