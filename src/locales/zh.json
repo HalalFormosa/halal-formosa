@@ -4574,5 +4574,152 @@
       "lowStock": "庫存偏低",
       "leftN": "剩 {n} 件"
     }
+  },
+  "planner": {
+    "entry": "規劃台北行程",
+    "entrySub": "清真美食、祈禱室與景點",
+    "title": "行程規劃",
+    "step": "第 {n} 題，共 {total} 題",
+    "next": "下一步",
+    "build": "產生行程",
+    "q": {
+      "date": "什麼時候抵達和離開？",
+      "people": "幾個人？",
+      "style": "想要哪種旅行？",
+      "budget": "每人預算？",
+      "city": "哪個城市？",
+      "themes": "你喜歡什麼主題？",
+      "must": "有一定要去的地方嗎？",
+      "kind": "是轉機停留嗎？",
+      "events": "停留期間的活動"
+    },
+    "hint": {
+      "date": "桃園機場的日期與確切時間。",
+      "people": "方便安排團體。",
+      "style": "背包客、標準或豪華。",
+      "budget": "不含機票。",
+      "city": "目前先從台北開始。",
+      "themes": "可以選擇多個。",
+      "must": "可略過。",
+      "kind": "轉機停留是指下一班飛機前的短暫停留。",
+      "events": "選擇想參加的活動。活動時間固定，行程會配合安排。"
+    },
+    "entryNote": "請確認你可以出機場（簽證或入境許可）。",
+    "estimate": "時間與距離僅供參考，出發前請確認營業時間。",
+    "stayAtAirport": "時間不夠安全地進市區，請留在機場。",
+    "skipped": "排不進行程：{places}",
+    "day": "第 {n} 天",
+    "prayer": "祈禱室：{name}（直線 {km} 公里）",
+    "checkHours": "請確認營業時間",
+    "openRoute": "用 Google 地圖開啟路線",
+    "startAgain": "重新開始",
+    "loadError": "無法載入地點，請檢查網路。",
+    "retry": "再試一次",
+    "resultTrip": "台北 {n} 天",
+    "resultLayover": "轉機 {from} 至 {to}",
+    "people": {
+      "solo": "只有我",
+      "small": "2 至 3 人",
+      "van": "4 至 8 人",
+      "minibus": "9 至 20 人",
+      "bus": "21 至 45 人"
+    },
+    "style": {
+      "backpacker": "背包客",
+      "standard": "標準",
+      "luxury": "豪華"
+    },
+    "budget": {
+      "low": "節省",
+      "middle": "中等",
+      "high": "寬裕",
+      "unsure": "還不確定"
+    },
+    "city": {
+      "taipei": "台北"
+    },
+    "theme": {
+      "nature": "自然",
+      "culture": "文化",
+      "cityLights": "城市夜景",
+      "staycation": "度假放鬆",
+      "mix": "混合主題"
+    },
+    "kind": {
+      "immigration": "入境審查",
+      "wait": "在機場休息等首班車",
+      "free": "回程前的自由時間",
+      "toCity": "搭機場捷運到台北",
+      "toAirport": "搭機場捷運回機場",
+      "airport": "在機場",
+      "stay": "住宿",
+      "transfer": "前往機場（此時段沒有捷運，請安排車輛）",
+      "event": "Halal Formosa 活動"
+    },
+    "arrivalDate": "抵達日期",
+    "arrivalTime": "降落時間",
+    "departureDate": "回程日期",
+    "departureTime": "起飛時間",
+    "dateOrder": "回程日期必須晚於抵達日期。",
+    "longStay": "我們安排前 {n} 天。",
+    "visit": {
+      "layover": "是，轉機",
+      "layoverSub": "在台灣不到 24 小時",
+      "stay": "不是，我會停留",
+      "staySub": "一晚以上"
+    },
+    "nextFlight": "下一班起飛時間",
+    "chooseDate": "選擇日期",
+    "duration": "在台灣 {days} 天 {nights} 夜",
+    "themeDesc": {
+      "nature": "公園、花園、生態與溫泉。",
+      "culture": "博物館、紀念館、歷史宅邸與寺廟。",
+      "cityLights": "夜市、商圈、城市天際線與霓虹。",
+      "staycation": "在度假村、溫泉和休閒農場放慢步調。",
+      "mix": "以上各種都來一點。"
+    },
+    "about": {
+      "pcks": "位於自由廣場的蔣中正紀念建築：白色藍瓦的主堂、衛兵交接儀式、花園，兩側是國家戲劇院與音樂廳。",
+      "pnpm": "全球重要的中華皇室文物收藏之一：翠玉白菜、青銅器、瓷器與書畫。",
+      "pximending": "行人徒步商圈與年輕文化聚落：霓虹招牌、街頭藝人、電影院和小吃，晚上最熱鬧。",
+      "ptaipei101": "台北地標摩天大樓，有高樓觀景台、巨大風阻尼器和購物中心。",
+      "pningxia": "以傳統台灣小吃聞名的精緻夜市。請逐攤確認，並非所有食物都清真。",
+      "p229": "士林山區的親子休閒農場。標示為穆斯林友善，用餐前請再次確認菜單。",
+      "p725": "位於文山貓空指南路的蜜蜂主題花園。特色內容尚未經我們確認。",
+      "p727": "士林芝山岩的文化生態園區：考古文化層、水池、鳥類保育與自然步道。",
+      "p729": "蔣中正與宋美齡昔日官邸：中西式庭園寬闊，並有季節性花展。",
+      "p730": "位於歷史溫泉區北投的溫泉度假村。前往前請詢問泡湯方式。",
+      "p928": "台北捷運在北投的會館，設有穆斯林友善設施與祈禱室。"
+    },
+    "noAbout": "尚無介紹。",
+    "noPhoto": "尚無照片",
+    "photoBy": "攝影：{name} / Unsplash",
+    "illustrative": "示意圖",
+    "openMap": "用 Google 地圖開啟",
+    "addMust": "加入必去",
+    "removeMust": "從必去移除",
+    "openPlace": "查看地點頁面",
+    "close": "關閉",
+    "route": {
+      "open": "預覽路線",
+      "note": "地點之間以直線表示，並非實際道路或軌道路線。時間僅供參考。",
+      "airport": "桃園機場",
+      "station": "台北車站",
+      "play": "播放",
+      "pause": "暫停",
+      "previous": "上一段",
+      "next": "下一段",
+      "mapError": "地圖無法載入。",
+      "mode": {
+        "walk": "步行",
+        "transit": "捷運或公車",
+        "airportMrt": "機場捷運",
+        "car": "汽車"
+      },
+      "speed": "速度"
+    },
+    "noMeal": "此用餐時段順路沒有清真餐廳，請自備餐點或查看附近。",
+    "skippedEvents": "無法排入：{events}。時間與其他活動或航班衝突。",
+    "noEvents": "不用，不加入活動"
   }
 }

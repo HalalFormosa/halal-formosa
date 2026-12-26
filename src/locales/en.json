@@ -4577,5 +4577,152 @@
       "lowStock": "Running low",
       "leftN": "{n} left"
     }
+  },
+  "planner": {
+    "entry": "Plan a trip to Taipei",
+    "entrySub": "Halal food, prayer rooms and sights",
+    "title": "Trip planner",
+    "step": "Question {n} of {total}",
+    "next": "Next",
+    "build": "Make my itinerary",
+    "q": {
+      "date": "When do you arrive and leave?",
+      "people": "How many people?",
+      "style": "What kind of trip?",
+      "budget": "Budget per person?",
+      "city": "Which city?",
+      "themes": "Which themes do you like?",
+      "must": "Any place you must see?",
+      "kind": "Is this a layover?",
+      "events": "Events while you are here"
+    },
+    "hint": {
+      "date": "Dates and exact times at Taoyuan airport.",
+      "people": "This helps us plan the group.",
+      "style": "Backpacker, standard or luxury.",
+      "budget": "Not counting flights.",
+      "city": "We start with Taipei.",
+      "themes": "You can pick more than one.",
+      "must": "Optional. You can skip this.",
+      "kind": "A layover is a short transit before your next flight.",
+      "events": "Pick any you want to join. Times are fixed, so the plan is built around them."
+    },
+    "entryNote": "Check that you may leave the airport (visa or entry permit).",
+    "estimate": "Times and distances are estimates. Check opening hours before you go.",
+    "stayAtAirport": "There is not enough time to go into town safely. Stay at the airport.",
+    "skipped": "Could not fit: {places}",
+    "day": "Day {n}",
+    "prayer": "Prayer: {name} ({km} km in a straight line)",
+    "checkHours": "Check opening hours",
+    "openRoute": "Open route in Google Maps",
+    "startAgain": "Start again",
+    "loadError": "Could not load places. Check your connection.",
+    "retry": "Try again",
+    "resultTrip": "Taipei, {n} day(s)",
+    "resultLayover": "Layover {from} to {to}",
+    "people": {
+      "solo": "Just me",
+      "small": "2 to 3",
+      "van": "4 to 8",
+      "minibus": "9 to 20",
+      "bus": "21 to 45"
+    },
+    "style": {
+      "backpacker": "Backpacker",
+      "standard": "Standard",
+      "luxury": "Luxury"
+    },
+    "budget": {
+      "low": "Saver",
+      "middle": "Middle",
+      "high": "Comfortable",
+      "unsure": "Not sure yet"
+    },
+    "city": {
+      "taipei": "Taipei"
+    },
+    "theme": {
+      "nature": "Nature",
+      "culture": "Culture",
+      "cityLights": "City lights",
+      "staycation": "Staycation",
+      "mix": "Mix themes"
+    },
+    "kind": {
+      "immigration": "Immigration",
+      "wait": "Rest at the airport until the first train",
+      "free": "Free time before going back",
+      "toCity": "Airport MRT to Taipei",
+      "toAirport": "Airport MRT back",
+      "airport": "At the airport",
+      "stay": "Stay overnight",
+      "transfer": "Go to the airport (no MRT at this hour, arrange a car)",
+      "event": "Halal Formosa event"
+    },
+    "arrivalDate": "Arrival date",
+    "arrivalTime": "Arrival time",
+    "departureDate": "Departure date",
+    "departureTime": "Departure time",
+    "dateOrder": "Your departure date must be after your arrival date.",
+    "longStay": "We plan the first {n} days.",
+    "visit": {
+      "layover": "Yes, a layover",
+      "layoverSub": "Less than 24 hours in Taiwan",
+      "stay": "No, I am staying",
+      "staySub": "One or more nights"
+    },
+    "nextFlight": "Next flight time",
+    "chooseDate": "Choose date",
+    "duration": "In Taiwan: {days} days, {nights} night(s)",
+    "themeDesc": {
+      "nature": "Parks, gardens, ecology and hot springs.",
+      "culture": "Museums, memorials, historic homes and temples.",
+      "cityLights": "Night markets, shopping streets, skyline and neon.",
+      "staycation": "Slow days at resorts, hot springs and leisure farms.",
+      "mix": "A bit of everything above."
+    },
+    "about": {
+      "pcks": "National memorial to Chiang Kai-shek in Liberty Square: the white hall with its blue roof, the guard ceremony, gardens, and the National Theatre and Concert Hall on either side.",
+      "pnpm": "One of the largest collections of Chinese imperial art: the Jadeite Cabbage, bronzes, porcelain and painting.",
+      "pximending": "Pedestrian shopping and youth culture district: neon signs, street performers, cinemas and snacks. Liveliest in the evening.",
+      "ptaipei101": "Taipei's landmark skyscraper with a high-floor observatory, the giant wind damper and a shopping mall.",
+      "pningxia": "A compact night market known for traditional Taiwanese snacks. Check each stall: not all food is halal.",
+      "p229": "A family leisure farm in the Shilin hills. Listed as Muslim-friendly; check the menu again before eating.",
+      "p725": "A bee-themed garden on Zhinan Road, in the Maokong hills of Wenshan. We have not verified its highlights yet.",
+      "p727": "A cultural and ecological park at Zhishan Rock in Shilin: archaeological layers, ponds, bird conservation and nature trails.",
+      "p729": "The former residence of Chiang Kai-shek and Soong Mei-ling: large gardens, Chinese and Western landscaping, and seasonal flower shows.",
+      "p730": "A hot spring resort in Beitou, the historic hot spring district. Ask about bathing arrangements before you go.",
+      "p928": "A Taipei Metro lodge in Beitou with Muslim-friendly facilities, including a prayer room."
+    },
+    "noAbout": "No description yet.",
+    "noPhoto": "No photo yet",
+    "photoBy": "Photo: {name} / Unsplash",
+    "illustrative": "illustrative",
+    "openMap": "Open in Google Maps",
+    "addMust": "Add as a must-visit",
+    "removeMust": "Remove from must-visit",
+    "openPlace": "Open place page",
+    "close": "Close",
+    "route": {
+      "open": "Preview the route",
+      "note": "Straight lines between places, not the actual road or rail path. Times are estimates.",
+      "airport": "Taoyuan Airport",
+      "station": "Taipei Main Station",
+      "play": "Play",
+      "pause": "Pause",
+      "previous": "Previous move",
+      "next": "Next move",
+      "mapError": "The map could not be loaded.",
+      "mode": {
+        "walk": "Walk",
+        "transit": "MRT or bus",
+        "airportMrt": "Airport MRT",
+        "car": "Car"
+      },
+      "speed": "Speed"
+    },
+    "noMeal": "No halal restaurant on the way for this meal. Bring food or check nearby.",
+    "skippedEvents": "Could not fit: {events}. The times clash with another pick or your flights.",
+    "noEvents": "No, do not add any event"
   }
 }

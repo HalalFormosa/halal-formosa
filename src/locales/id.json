@@ -4530,5 +4530,152 @@
       "lowStock": "Hampir habis",
       "leftN": "Sisa {n}"
     }
+  },
+  "planner": {
+    "entry": "Rencanakan trip ke Taipei",
+    "entrySub": "Makanan halal, musala dan wisata",
+    "title": "Perencana trip",
+    "step": "Pertanyaan {n} dari {total}",
+    "next": "Lanjut",
+    "build": "Buat itinerary",
+    "q": {
+      "date": "Kapan kamu datang dan pulang?",
+      "people": "Berapa orang?",
+      "style": "Mau perjalanan seperti apa?",
+      "budget": "Budget per orang?",
+      "city": "Kota mana?",
+      "themes": "Tema apa yang kamu suka?",
+      "must": "Ada tempat yang wajib?",
+      "kind": "Apakah ini layover?",
+      "events": "Event selama kamu di sini"
+    },
+    "hint": {
+      "date": "Tanggal dan jam tepat di bandara Taoyuan.",
+      "people": "Untuk merencanakan grup.",
+      "style": "Backpacker, standar atau luxury.",
+      "budget": "Belum termasuk tiket pesawat.",
+      "city": "Kami mulai dari Taipei.",
+      "themes": "Boleh pilih lebih dari satu.",
+      "must": "Opsional, boleh dilewati.",
+      "kind": "Layover adalah transit singkat sebelum penerbangan berikutnya.",
+      "events": "Pilih yang mau kamu ikuti. Jamnya tetap, jadi jadwal menyesuaikan."
+    },
+    "entryNote": "Pastikan kamu boleh keluar bandara (visa atau izin masuk).",
+    "estimate": "Jam dan jarak hanya perkiraan. Cek jam buka sebelum berangkat.",
+    "stayAtAirport": "Waktunya tidak cukup untuk ke kota dengan aman. Tetap di bandara.",
+    "skipped": "Tidak masuk jadwal: {places}",
+    "day": "Hari {n}",
+    "prayer": "Musala: {name} ({km} km garis lurus)",
+    "checkHours": "Cek jam buka",
+    "openRoute": "Buka rute di Google Maps",
+    "startAgain": "Mulai lagi",
+    "loadError": "Tempat tidak bisa dimuat. Cek koneksimu.",
+    "retry": "Coba lagi",
+    "resultTrip": "Taipei, {n} hari",
+    "resultLayover": "Transit {from} sampai {to}",
+    "people": {
+      "solo": "Sendiri",
+      "small": "2 sampai 3",
+      "van": "4 sampai 8",
+      "minibus": "9 sampai 20",
+      "bus": "21 sampai 45"
+    },
+    "style": {
+      "backpacker": "Backpacker",
+      "standard": "Standar",
+      "luxury": "Luxury"
+    },
+    "budget": {
+      "low": "Hemat",
+      "middle": "Menengah",
+      "high": "Lapang",
+      "unsure": "Belum tahu"
+    },
+    "city": {
+      "taipei": "Taipei"
+    },
+    "theme": {
+      "nature": "Alam",
+      "culture": "Budaya",
+      "cityLights": "City light",
+      "staycation": "Staycation",
+      "mix": "Campur semua tema"
+    },
+    "kind": {
+      "immigration": "Imigrasi",
+      "wait": "Istirahat di bandara sampai kereta pertama",
+      "free": "Waktu bebas sebelum kembali",
+      "toCity": "MRT Bandara ke Taipei",
+      "toAirport": "MRT Bandara kembali",
+      "airport": "Di bandara",
+      "stay": "Menginap",
+      "transfer": "Ke bandara (MRT belum jalan, siapkan mobil)",
+      "event": "Event Halal Formosa"
+    },
+    "arrivalDate": "Tanggal datang",
+    "arrivalTime": "Jam mendarat",
+    "departureDate": "Tanggal pulang",
+    "departureTime": "Jam terbang",
+    "dateOrder": "Tanggal pulang harus setelah tanggal datang.",
+    "longStay": "Kami menyusun {n} hari pertama.",
+    "visit": {
+      "layover": "Ya, layover",
+      "layoverSub": "Kurang dari 24 jam di Taiwan",
+      "stay": "Tidak, saya menginap",
+      "staySub": "Satu malam atau lebih"
+    },
+    "nextFlight": "Jam terbang lagi",
+    "chooseDate": "Pilih tanggal",
+    "duration": "Di Taiwan: {days} hari {nights} malam",
+    "themeDesc": {
+      "nature": "Taman, kebun, ekologi dan pemandian air panas.",
+      "culture": "Museum, memorial, rumah bersejarah dan kuil.",
+      "cityLights": "Pasar malam, jalan belanja, pemandangan kota dan lampu neon.",
+      "staycation": "Hari santai di resort, air panas dan leisure farm.",
+      "mix": "Sedikit dari semua di atas."
+    },
+    "about": {
+      "pcks": "Memorial nasional untuk Chiang Kai-shek di Liberty Square: aula putih beratap biru, upacara pergantian penjaga, taman, serta National Theatre dan Concert Hall di kedua sisinya.",
+      "pnpm": "Salah satu koleksi seni kekaisaran Tiongkok terbesar: Jadeite Cabbage, perunggu, porselen dan lukisan.",
+      "pximending": "Kawasan belanja pejalan kaki dan budaya anak muda: lampu neon, pengamen jalanan, bioskop dan jajanan. Paling ramai malam hari.",
+      "ptaipei101": "Gedung pencakar langit ikon Taipei dengan dek observasi, bandul peredam raksasa dan mal.",
+      "pningxia": "Pasar malam kecil yang terkenal dengan jajanan tradisional Taiwan. Cek tiap lapak: tidak semua makanannya halal.",
+      "p229": "Leisure farm keluarga di perbukitan Shilin. Tercatat Muslim-friendly; cek lagi menunya sebelum makan.",
+      "p725": "Taman bertema lebah di Zhinan Road, perbukitan Maokong, Wenshan. Highlight-nya belum kami verifikasi.",
+      "p727": "Taman budaya dan ekologi di Zhishan Rock, Shilin: lapisan arkeologi, kolam, konservasi burung dan jalur alam.",
+      "p729": "Bekas kediaman Chiang Kai-shek dan Soong Mei-ling: taman luas bergaya Tiongkok dan Barat, serta pameran bunga musiman.",
+      "p730": "Resort air panas di Beitou, kawasan pemandian bersejarah. Tanyakan aturan berendamnya sebelum datang.",
+      "p928": "Wisma milik Taipei Metro di Beitou dengan fasilitas Muslim-friendly, termasuk musala."
+    },
+    "noAbout": "Belum ada deskripsi.",
+    "noPhoto": "Belum ada foto",
+    "photoBy": "Foto: {name} / Unsplash",
+    "illustrative": "foto ilustrasi",
+    "openMap": "Buka di Google Maps",
+    "addMust": "Jadikan tempat wajib",
+    "removeMust": "Hapus dari tempat wajib",
+    "openPlace": "Buka halaman tempat",
+    "close": "Tutup",
+    "route": {
+      "open": "Pratinjau rute",
+      "note": "Garis lurus antar tempat, bukan jalur jalan atau rel sebenarnya. Jam hanya perkiraan.",
+      "airport": "Bandara Taoyuan",
+      "station": "Taipei Main Station",
+      "play": "Putar",
+      "pause": "Jeda",
+      "previous": "Perjalanan sebelumnya",
+      "next": "Perjalanan berikutnya",
+      "mapError": "Peta tidak bisa dimuat.",
+      "mode": {
+        "walk": "Jalan kaki",
+        "transit": "MRT atau bus",
+        "airportMrt": "MRT Bandara",
+        "car": "Mobil"
+      },
+      "speed": "Kecepatan"
+    },
+    "noMeal": "Tidak ada restoran halal yang searah untuk waktu makan ini. Bawa bekal atau cek di sekitar.",
+    "skippedEvents": "Tidak muat di jadwal: {events}. Jamnya bentrok dengan pilihan lain atau penerbanganmu.",
+    "noEvents": "Tidak, jangan tambahkan event"
   }
 }
