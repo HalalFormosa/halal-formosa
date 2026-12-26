@@ -8,7 +8,7 @@ export const MAIN_STATION_POINT: Point = { lat: 25.0478, lng: 121.517 }
 // Closer than this, in a straight line, people walk.
 export const WALK_KM = 1
 
-export type Mode = 'walk' | 'transit' | 'airportMrt' | 'car'
+export type Mode = 'walk' | 'transit' | 'airportMrt' | 'car' | 'hsr' | 'train' | 'bus'
 
 export interface Leg {
     day: number
@@ -24,6 +24,8 @@ export interface RoutePoint extends Point {
     /** A place of the itinerary, or one of the two fixed points. */
     stop?: Stop
     fixed?: 'airport' | 'station'
+    /** A station, or a city centre. */
+    name?: string
 }
 
 const airport: RoutePoint = { ...AIRPORT, fixed: 'airport' }
@@ -37,11 +39,14 @@ export function routeLegs(plan: Plan): Leg[] {
 
     plan.days.forEach((day, d) => {
         const move = (to: RoutePoint, depart: number, arrive: number, mode?: Mode) => {
-            legs.push({ day: d + 1, mode: mode ?? (distanceKm(here, to) < WALK_KM ? 'walk' : 'transit'), from: here, to, depart, arrive })
+            legs.push({ day: d + 1, mode: mode ?? (distanceKm(here, to) < WALK_KM ? 'walk' : plan.local), from: here, to, depart, arrive })
             here = to
         }
         for (const stop of day) {
-            if (stop.kind === 'toCity') {
+            if (stop.ride) {
+                const near = stop.ride.mode === plan.local && distanceKm(here, stop.ride.to) < WALK_KM
+                move({ ...stop.ride.to }, stop.start, stop.end!, near ? 'walk' : stop.ride.mode)
+            } else if (stop.kind === 'toCity') {
                 move(station, stop.start, stop.end!, 'airportMrt')
             } else if (stop.kind === 'toAirport') {
                 if (here.fixed !== 'station') move(station, free, Math.min(stop.start, free + travelMinutes(distanceKm(here, station))))

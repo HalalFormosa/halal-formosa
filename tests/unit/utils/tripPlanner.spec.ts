@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { attractionsFrom, buildPlan, inTaipei, mapsRouteUrl, openFor, type PlaceRow, type PlanRequest, distanceKm, MEAL_DETOUR_KM, MEAL_RADIUS_KM, fittingEvents, type TripEvent } from '@/utils/tripPlanner'
 import { routeLegs } from '@/utils/tripRoute'
+import { guideNeed, mealDays, mealState, shippingState, vehicleFor } from '@/utils/tripPackage'
 
 const hours = (open: string, close: string) => ({
   periods: [0, 1, 2, 3, 4, 5, 6].map((day) => ({ open: { day, time: open }, close: { day, time: close } })),
@@ -138,6 +139,73 @@ describe('trip planner', () => {
     expect(routeLegs(plan).some((l) => l.to.stop?.kind === 'event')).toBe(true)
   })
 
+  const south = () => request({ departureDate: '2027-03-13', cities: [{ id: 'taipei', nights: 1 }, { id: 'tainan', nights: 2 }] })
+  const tainan = (id: number, type: string, extra: Partial<PlaceRow> = {}) =>
+    place(id, type, { lat: 22.997, lng: 120.212, address: '台南市中西區', ...extra })
+  const both = [...rows,
+    tainan(21, 'Halal Restaurant', { opening_hours: hours('1000', '2100') }),
+    tainan(22, 'Muslim-friendly Accomodation'),
+    tainan(23, 'Prayer Room'),
+  ]
+
+  it('checks out, rides the high speed rail and leaves the bags before check-in', () => {
+    const plan = buildPlan(south(), both)
+    expect(plan.dayCities).toEqual(['taipei', 'tainan', 'tainan', 'tainan'])
+    const move = plan.days[1]
+    expect(move.slice(0, 5).map((s) => s.ride?.mode ?? s.kind)).toEqual(['checkOut', 'transit', 'hsr', 'transit', 'bags'])
+    // Nothing in Taipei once the train has left.
+    for (const s of move.filter((s) => s.place)) expect(s.place!.lat).toBeLessThan(23.5)
+    expect(move.at(-1)).toMatchObject({ kind: 'stay', place: { id: 22 } })
+  })
+
+  it('returns from the south in time for the flight', () => {
+    const last = buildPlan(south(), both).days.at(-1)!
+    expect(last.at(-1)!.kind).toBe('airport')
+    // Three hours before a 21:00 flight.
+    expect(last.at(-1)!.start).toBeLessThanOrEqual(18 * 60)
+    expect(routeLegs(buildPlan(south(), both)).at(-1)).toMatchObject({ mode: 'airportMrt', to: { fixed: 'airport' } })
+  })
+
+  it('goes straight south from the airport when Taipei is not on the list', () => {
+    const plan = buildPlan(request({ departureDate: '2027-03-12', cities: [{ id: 'tainan', nights: 2 }] }), both)
+    expect(plan.days[0].map((s) => s.ride?.mode ?? s.kind).slice(0, 4)).toEqual(['immigration', 'airportMrt', 'hsr', 'transit'])
+  })
+
+  it('counts what a guide and group meals would have to cover', () => {
+    const plan = buildPlan(south(), both)
+    expect(guideNeed(plan)).toMatchObject({ days: 4, daysOutside: 3, nights: 2, trainRides: 2 })
+    expect(mealDays(plan)).toHaveLength(4)
+  })
+
+  it('takes group meals a week ahead, and late parcels at a higher price', () => {
+    expect(mealState('2027-03-03', '2027-03-10')).toBe('open')
+    expect(mealState('2027-03-04', '2027-03-10')).toBe('closed')
+    expect(shippingState('2027-03-12', '2027-03-14')).toBe('open')
+    expect(shippingState('2027-03-14', '2027-03-14')).toBe('express')
+    expect(shippingState('2027-03-15', '2027-03-14')).toBe('closed')
+  })
+
+  it('counts every meal while in Taiwan, even with no restaurant found', () => {
+    const days = mealDays(buildPlan(south(), rows))
+    expect(days[1]).toMatchObject({ lunch: expect.any(Number), dinner: expect.any(Number) })
+  })
+
+  it('goes south by regular train, or by chartered bus door to door', () => {
+    const rides = (over: object) => buildPlan({ ...south(), ...over }, rows).days.flat().flatMap((s) => (s.ride ? [s.ride.mode] : []))
+    const train = rides({ intercity: 'train' })
+    expect(train).toContain('train')
+    expect(train).not.toContain('hsr')
+    const bus = rides({ intercity: 'bus', local: 'bus' })
+    expect(new Set(bus)).toEqual(new Set(['bus']))
+  })
+
+  it('charters a big bus for groups, a car or van for small parties', () => {
+    expect(vehicleFor('minibus', 'bus')).toBe('bigBus')
+    expect(vehicleFor('large', 'bus')).toBe('bigBuses')
+    expect(vehicleFor('van', 'car')).toBe('van')
+    expect(vehicleFor('small', 'transit')).toBeNull()
+  })
+
   it('visits a must-see place and shows the nearest prayer room', () => {
     const plan = buildPlan(request({ mustIds: ['cks'] }), rows)
     const stop = plan.days[0].find((s) => s.place?.id === 'cks')
@@ -174,7 +242,7 @@ describe('trip planner', () => {
   it('asks for a car when the flight home is before the first train', () => {
     const plan = buildPlan(request({ departureDate: '2027-03-12', departure: '07:00' }), rows)
     expect(plan.totalDays).toBe(3)
-    expect(plan.days[2].map((s) => s.kind)).toEqual(['transfer', 'airport'])
+    expect(plan.days[2].map((s) => s.kind)).toEqual(['checkOut', 'transfer', 'airport'])
   })
 
   it('builds a Google Maps route through the day', () => {

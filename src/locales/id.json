@@ -4532,7 +4532,7 @@
     }
   },
   "planner": {
-    "entry": "Rencanakan trip ke Taipei",
+    "entry": "Rencanakan trip di Taiwan",
     "entrySub": "Makanan halal, musala dan wisata",
     "title": "Perencana trip",
     "step": "Pertanyaan {n} dari {total}",
@@ -4547,18 +4547,28 @@
       "themes": "Tema apa yang kamu suka?",
       "must": "Ada tempat yang wajib?",
       "kind": "Apakah ini layover?",
-      "events": "Event selama kamu di sini"
+      "events": "Event selama kamu di sini",
+      "guide": "Mau pakai tour guide?",
+      "meals": "Pesan makan di partner dulu?",
+      "shipping": "Mau kirim oleh-oleh ke negara asal?",
+      "intercity": "Naik apa antar kota?",
+      "ride": "Naik apa di dalam kota?"
     },
     "hint": {
       "date": "Tanggal dan jam tepat di bandara Taoyuan.",
       "people": "Untuk merencanakan grup.",
-      "style": "Backpacker, standar atau luxury.",
+      "style": "Isi tiap paket berbeda.",
       "budget": "Belum termasuk tiket pesawat.",
-      "city": "Kami mulai dari Taipei.",
+      "city": "Pilih kota yang ingin kamu inapi.",
       "themes": "Boleh pilih lebih dari satu.",
       "must": "Opsional, boleh dilewati.",
       "kind": "Layover adalah transit singkat sebelum penerbangan berikutnya.",
-      "events": "Pilih yang mau kamu ikuti. Jamnya tetap, jadi jadwal menyesuaikan."
+      "events": "Pilih yang mau kamu ikuti. Jamnya tetap, jadi jadwal menyesuaikan.",
+      "guide": "Guide ikut bersama kamu, termasuk ke luar Taipei.",
+      "meals": "Restoran tidak bisa menampung rombongan besar mendadak.",
+      "shipping": "Kalau bagasi penuh. Partner di Taiwan mengirim ke negaramu.",
+      "intercity": "Waktunya perkiraan.",
+      "ride": ""
     },
     "entryNote": "Pastikan kamu boleh keluar bandara (visa atau izin masuk).",
     "estimate": "Jam dan jarak hanya perkiraan. Cek jam buka sebelum berangkat.",
@@ -4571,19 +4581,23 @@
     "startAgain": "Mulai lagi",
     "loadError": "Tempat tidak bisa dimuat. Cek koneksimu.",
     "retry": "Coba lagi",
-    "resultTrip": "Taipei, {n} hari",
+    "resultTrip": "{cities}, {n} hari",
     "resultLayover": "Transit {from} sampai {to}",
     "people": {
       "solo": "Sendiri",
       "small": "2 sampai 3",
       "van": "4 sampai 8",
       "minibus": "9 sampai 20",
-      "bus": "21 sampai 45"
+      "bus": "21 sampai 45",
+      "large": "Lebih dari 45"
     },
     "style": {
       "backpacker": "Backpacker",
       "standard": "Standar",
-      "luxury": "Luxury"
+      "luxury": "Luxury",
+      "backpackerSub": "Jalan sendiri dengan itinerary ini, naik transportasi umum. Perlu Halal Formosa Pro. Tidak ada booking atau tour guide dari kami.",
+      "standardSub": "Hotel, transportasi dan tiket sudah termasuk. Makan belum termasuk, tapi bisa dipesan dulu.",
+      "luxurySub": "Semua termasuk: jemput bandara, kendaraan pribadi, hotel, semua makan, tiket dan tour guide. Tinggal angkat koper."
     },
     "budget": {
       "low": "Hemat",
@@ -4592,7 +4606,10 @@
       "unsure": "Belum tahu"
     },
     "city": {
-      "taipei": "Taipei"
+      "taipei": "Taipei",
+      "taichung": "Taichung",
+      "tainan": "Tainan",
+      "kaohsiung": "Kaohsiung"
     },
     "theme": {
       "nature": "Alam",
@@ -4610,7 +4627,9 @@
       "airport": "Di bandara",
       "stay": "Menginap",
       "transfer": "Ke bandara (MRT belum jalan, siapkan mobil)",
-      "event": "Event Halal Formosa"
+      "event": "Event Halal Formosa",
+      "checkOut": "Check-out",
+      "bags": "Titip koper"
     },
     "arrivalDate": "Tanggal datang",
     "arrivalTime": "Jam mendarat",
@@ -4645,7 +4664,16 @@
       "p727": "Taman budaya dan ekologi di Zhishan Rock, Shilin: lapisan arkeologi, kolam, konservasi burung dan jalur alam.",
       "p729": "Bekas kediaman Chiang Kai-shek dan Soong Mei-ling: taman luas bergaya Tiongkok dan Barat, serta pameran bunga musiman.",
       "p730": "Resort air panas di Beitou, kawasan pemandian bersejarah. Tanyakan aturan berendamnya sebelum datang.",
-      "p928": "Wisma milik Taipei Metro di Beitou dengan fasilitas Muslim-friendly, termasuk musala."
+      "p928": "Wisma milik Taipei Metro di Beitou dengan fasilitas Muslim-friendly, termasuk musala.",
+      "ptaichungTheater": "Gedung opera berdinding lengkung dengan taman atap dan ruang publik gratis.",
+      "prainbowVillage": "Kampung kecil bekas veteran yang penuh mural warna-warni.",
+      "pcalligraphyGreenway": "Jalur pejalan kaki rindang dengan seni publik, kafe dan pasar akhir pekan.",
+      "pchihkan": "Situs benteng era Belanda dengan paviliun bergaya Tionghoa, ikon Tainan lama.",
+      "panping": "Sisa Benteng Zeelandia: tembok bata dan museum masa Belanda di Tainan.",
+      "ptainanConfucius": "Kuil Konfusius tertua di Taiwan, halaman tenang di bawah pohon tua.",
+      "ppier2": "Gudang pelabuhan yang jadi galeri, instalasi seni dan toko.",
+      "plotusPond": "Danau dikelilingi pagoda dan kuil, dengan jalur jalan kaki dan sepeda.",
+      "pdomeOfLight": "Langit-langit kaca patri raksasa di stasiun MRT Formosa Boulevard."
     },
     "noAbout": "Belum ada deskripsi.",
     "noPhoto": "Belum ada foto",
@@ -4670,12 +4698,110 @@
         "walk": "Jalan kaki",
         "transit": "MRT atau bus",
         "airportMrt": "MRT Bandara",
-        "car": "Mobil"
+        "car": "Mobil",
+        "hsr": "HSR",
+        "train": "Kereta",
+        "bus": "Bus sewaan"
       },
       "speed": "Kecepatan"
     },
     "noMeal": "Tidak ada restoran halal yang searah untuk waktu makan ini. Bawa bekal atau cek di sekitar.",
     "skippedEvents": "Tidak muat di jadwal: {events}. Jamnya bentrok dengan pilihan lain atau penerbanganmu.",
-    "noEvents": "Tidak, jangan tambahkan event"
+    "noEvents": "Tidak, jangan tambahkan event",
+    "citySub": {
+      "taipei": "Ibu kota, pasar malam dan museum",
+      "taichung": "Seni, mural dan jalur hijau",
+      "tainan": "Kota tua, benteng dan kuil",
+      "kaohsiung": "Pelabuhan, danau dan lampu kota"
+    },
+    "nights": "{n} malam",
+    "fewerNights": "Kurangi malam",
+    "moreNights": "Tambah malam",
+    "nightsUsed": "Malam terpakai: {used} dari {total}",
+    "guide": {
+      "yes": "Ya, pakai guide",
+      "no": "Tanpa guide",
+      "yesSub": "Ada service fee paket"
+    },
+    "meals": {
+      "yes": "Ya, pesan dulu",
+      "no": "Tidak, kami atur sendiri",
+      "yesSub": "Makan siang dan malam di partner"
+    },
+    "ride": {
+      "airportMrt": "MRT Bandara ke {to}",
+      "hsr": "HSR ke {to}",
+      "transit": "Menuju {to}",
+      "car": "Mobil ke {to}",
+      "train": "Kereta ke {to}",
+      "bus": "Bus sewaan ke {to}"
+    },
+    "checkInFrom": "check-in mulai {time}",
+    "checkOutBy": "check-out paling lambat {time}",
+    "farFromAirport": "Penerbanganmu pagi dan posisimu jauh dari bandara. Pindah ke Taipei malam sebelumnya.",
+    "package": {
+      "meals": "Makan rombongan",
+      "mealsTotal": "{lunch} makan siang dan {dinner} makan malam, {total} kali per orang",
+      "portions": "Total sekitar {n} porsi",
+      "lunch": "Siang",
+      "dinner": "Malam",
+      "split": "Lebih dari {n} orang: bagi per jam atau restoran, atau pesan nasi kotak.",
+      "breakfast": "Sarapan belum dihitung. Kursi dan harga dipastikan oleh tim.",
+      "guide": "Tour guide",
+      "guideDays": "{n} hari dengan satu guide",
+      "daysOutside": "{n} hari di luar Taipei",
+      "guideNights": "{n} malam penginapan guide",
+      "guideMeals": "{n} kali makan guide di luar Taipei",
+      "guideTrains": "{n} kali tiket kereta untuk guide",
+      "fee": "Service fee ditentukan tim di penawaran.",
+      "feeOutside": "Hari di luar Taipei lebih mahal karena ada penginapan, makan dan tiket kereta guide. Harganya ditentukan tim di penawaran.",
+      "remove": "Hapus add-on",
+      "addMeals": "Tambah pesan makan rombongan",
+      "addShipping": "Tambah kirim ke negara asal",
+      "mealsChangeBy": "Pesan atau ubah makan rombongan paling lambat {date} (H-7).",
+      "mealsClosed": "Sudah ditutup pada {date}: makan rombongan dipesan paling lambat H-7.",
+      "shippingChangeBy": "Harga normal sampai {date}. Setelah itu masih bisa sampai hari H, dengan harga lebih mahal.",
+      "shippingClosed": "Sudah ditutup: trip ini sudah lewat.",
+      "express": "Pesanan mendadak: masih bisa sampai hari H, {date}, dengan harga lebih mahal."
+    },
+    "shipping": {
+      "none": "Tidak, terima kasih",
+      "personal": "Ke alamat pribadi",
+      "group": "Satu kiriman untuk rombongan",
+      "personalSub": "Paketmu dikirim ke alamat rumahmu.",
+      "groupSub": "Semua barang ke satu alamat, lalu dibagi oleh rombongan.",
+      "title": "Kirim ke negara asal",
+      "note": "Harga tergantung berat dan negara tujuan, dicantumkan di penawaran. Alamat diisi saat memesan. Serahkan paket sebelum berangkat ke bandara. Sebagian makanan dan cairan tidak bisa dikirim."
+    },
+    "intercity": {
+      "train": "Kereta biasa",
+      "trainSub": "Lebih murah, tapi Taipei ke Tainan lebih dari 4 jam",
+      "hsr": "HSR (kereta cepat)",
+      "hsrSub": "Paling cepat, tiket lebih mahal",
+      "bus": "Bus sewaan",
+      "busSub": "Satu bus untuk rombongan, dari pintu ke pintu"
+    },
+    "localRide": {
+      "transit": "MRT dan bus",
+      "transitSub": "Transportasi umum",
+      "car": "Mobil atau van dengan sopir",
+      "carSub": "Dari pintu ke pintu",
+      "bus": "Bus sewaan",
+      "busSub": "Dari pintu ke pintu"
+    },
+    "vehicle": {
+      "title": "Kendaraan dengan sopir",
+      "car": "Mobil pribadi",
+      "van": "Van, sampai 9 kursi",
+      "bigBus": "Bus besar",
+      "bigBuses": "Dua bus besar atau lebih",
+      "days": "{n} hari",
+      "seats": "Bus besar berisi sekitar {n} kursi, termasuk untuk guide. Rombongan lebih besar perlu kendaraan tambahan.",
+      "note": "Berikan nomor penerbangan dan jam sampai di bandara saat memesan. Harga dan info kendaraan dikonfirmasi tim."
+    },
+    "includes": {
+      "title": "Paket {style}",
+      "note": "Isi paket Halal Formosa Trip. Tim memastikannya di penawaran."
+    }
   }
 }

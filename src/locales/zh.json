@@ -4576,7 +4576,7 @@
     }
   },
   "planner": {
-    "entry": "規劃台北行程",
+    "entry": "規劃台灣行程",
     "entrySub": "清真美食、祈禱室與景點",
     "title": "行程規劃",
     "step": "第 {n} 題，共 {total} 題",
@@ -4591,18 +4591,28 @@
       "themes": "你喜歡什麼主題？",
       "must": "有一定要去的地方嗎？",
       "kind": "是轉機停留嗎？",
-      "events": "停留期間的活動"
+      "events": "停留期間的活動",
+      "guide": "需要導遊嗎？",
+      "meals": "要事先向合作店家訂餐嗎？",
+      "shipping": "要把伴手禮寄回國嗎？",
+      "intercity": "城市之間搭什麼交通工具？",
+      "ride": "市區移動方式？"
     },
     "hint": {
       "date": "桃園機場的日期與確切時間。",
       "people": "方便安排團體。",
-      "style": "背包客、標準或豪華。",
+      "style": "每種方案內容不同。",
       "budget": "不含機票。",
-      "city": "目前先從台北開始。",
+      "city": "選擇想住宿的城市。",
       "themes": "可以選擇多個。",
       "must": "可略過。",
       "kind": "轉機停留是指下一班飛機前的短暫停留。",
-      "events": "選擇想參加的活動。活動時間固定，行程會配合安排。"
+      "events": "選擇想參加的活動。活動時間固定，行程會配合安排。",
+      "guide": "導遊全程同行，包含台北以外地區。",
+      "meals": "餐廳無法臨時容納大團體。",
+      "shipping": "行李裝不下時，由台灣合作夥伴寄到你的國家。",
+      "intercity": "時間為預估值。",
+      "ride": ""
     },
     "entryNote": "請確認你可以出機場（簽證或入境許可）。",
     "estimate": "時間與距離僅供參考，出發前請確認營業時間。",
@@ -4615,19 +4625,23 @@
     "startAgain": "重新開始",
     "loadError": "無法載入地點，請檢查網路。",
     "retry": "再試一次",
-    "resultTrip": "台北 {n} 天",
+    "resultTrip": "{cities}，{n} 天",
     "resultLayover": "轉機 {from} 至 {to}",
     "people": {
       "solo": "只有我",
       "small": "2 至 3 人",
       "van": "4 至 8 人",
       "minibus": "9 至 20 人",
-      "bus": "21 至 45 人"
+      "bus": "21 至 45 人",
+      "large": "超過 45 人"
     },
     "style": {
       "backpacker": "背包客",
       "standard": "標準",
-      "luxury": "豪華"
+      "luxury": "豪華",
+      "backpackerSub": "依行程自助旅行，搭大眾運輸。需訂閱 Halal Formosa Pro。不含代訂與導遊。",
+      "standardSub": "含飯店、交通與門票。不含餐食，可事先訂餐。",
+      "luxurySub": "全包：機場接送、專車、飯店、每一餐、門票與導遊。您只要帶著行李。"
     },
     "budget": {
       "low": "節省",
@@ -4636,7 +4650,10 @@
       "unsure": "還不確定"
     },
     "city": {
-      "taipei": "台北"
+      "taipei": "台北",
+      "taichung": "台中",
+      "tainan": "台南",
+      "kaohsiung": "高雄"
     },
     "theme": {
       "nature": "自然",
@@ -4654,7 +4671,9 @@
       "airport": "在機場",
       "stay": "住宿",
       "transfer": "前往機場（此時段沒有捷運，請安排車輛）",
-      "event": "Halal Formosa 活動"
+      "event": "Halal Formosa 活動",
+      "checkOut": "退房",
+      "bags": "寄放行李"
     },
     "arrivalDate": "抵達日期",
     "arrivalTime": "降落時間",
@@ -4689,7 +4708,16 @@
       "p727": "士林芝山岩的文化生態園區：考古文化層、水池、鳥類保育與自然步道。",
       "p729": "蔣中正與宋美齡昔日官邸：中西式庭園寬闊，並有季節性花展。",
       "p730": "位於歷史溫泉區北投的溫泉度假村。前往前請詢問泡湯方式。",
-      "p928": "台北捷運在北投的會館，設有穆斯林友善設施與祈禱室。"
+      "p928": "台北捷運在北投的會館，設有穆斯林友善設施與祈禱室。",
+      "ptaichungTheater": "曲牆造型的地標歌劇院，有空中花園與免費公共空間。",
+      "prainbowVillage": "由老眷村改成的小型彩繪村，色彩鮮豔。",
+      "pcalligraphyGreenway": "綠蔭步道，有公共藝術、咖啡館與週末市集。",
+      "pchihkan": "荷蘭時期城址上的中式樓閣，是台南的象徵。",
+      "panping": "熱蘭遮城遺跡，有紅磚城牆與荷蘭時期展館。",
+      "ptainanConfucius": "台灣最早的孔廟，老樹下的寧靜庭院。",
+      "ppier2": "港邊倉庫改造的展覽、裝置藝術與商店。",
+      "plotusPond": "湖畔塔樓與廟宇環繞，有步道與自行車道。",
+      "pdomeOfLight": "美麗島捷運站內的大型彩繪玻璃穹頂。"
     },
     "noAbout": "尚無介紹。",
     "noPhoto": "尚無照片",
@@ -4714,12 +4742,110 @@
         "walk": "步行",
         "transit": "捷運或公車",
         "airportMrt": "機場捷運",
-        "car": "汽車"
+        "car": "汽車",
+        "hsr": "高鐵",
+        "train": "台鐵",
+        "bus": "遊覽車"
       },
       "speed": "速度"
     },
     "noMeal": "此用餐時段順路沒有清真餐廳，請自備餐點或查看附近。",
     "skippedEvents": "無法排入：{events}。時間與其他活動或航班衝突。",
-    "noEvents": "不用，不加入活動"
+    "noEvents": "不用，不加入活動",
+    "citySub": {
+      "taipei": "首都、夜市與博物館",
+      "taichung": "藝術、彩繪與綠園道",
+      "tainan": "古都、城堡與廟宇",
+      "kaohsiung": "港灣、湖景與城市燈火"
+    },
+    "nights": "{n} 晚",
+    "fewerNights": "減少晚數",
+    "moreNights": "增加晚數",
+    "nightsUsed": "已安排晚數：{used}／{total}",
+    "guide": {
+      "yes": "需要導遊",
+      "no": "不需要導遊",
+      "yesSub": "另收套裝服務費"
+    },
+    "meals": {
+      "yes": "要，事先訂餐",
+      "no": "不用，自行安排",
+      "yesSub": "午餐與晚餐由合作店家供應"
+    },
+    "ride": {
+      "airportMrt": "搭機場捷運到{to}",
+      "hsr": "搭高鐵到{to}",
+      "transit": "前往{to}",
+      "car": "開車到{to}",
+      "train": "搭台鐵到{to}",
+      "bus": "搭遊覽車到{to}"
+    },
+    "checkInFrom": "{time} 起入住",
+    "checkOutBy": "{time} 前退房",
+    "farFromAirport": "回程班機很早且距離機場遠，建議前一晚先回台北。",
+    "package": {
+      "meals": "團體用餐",
+      "mealsTotal": "午餐 {lunch} 次、晚餐 {dinner} 次，每人共 {total} 餐",
+      "portions": "總計約 {n} 份",
+      "lunch": "午餐",
+      "dinner": "晚餐",
+      "split": "超過 {n} 人：分時段或分店用餐，或訂便當外送。",
+      "breakfast": "早餐未計入。座位與價格由團隊確認。",
+      "guide": "導遊",
+      "guideDays": "一位導遊共 {n} 天",
+      "daysOutside": "台北以外 {n} 天",
+      "guideNights": "導遊住宿 {n} 晚",
+      "guideMeals": "導遊在台北以外的餐食 {n} 次",
+      "guideTrains": "導遊車票 {n} 趟",
+      "fee": "服務費由團隊於報價中訂定。",
+      "feeOutside": "台北以外的天數費用較高，含導遊住宿、餐食與車票。價格由團隊於報價中訂定。",
+      "remove": "移除加購",
+      "addMeals": "加購團體訂餐",
+      "addShipping": "加購寄回國",
+      "mealsChangeBy": "團體訂餐最晚於 {date} 前下訂或更改（提前 7 天）。",
+      "mealsClosed": "已於 {date} 截止：團體訂餐需提前 7 天。",
+      "shippingChangeBy": "{date} 前為原價。之後到班機當天仍可下單，但費用較高。",
+      "shippingClosed": "已截止：此行程已結束。",
+      "express": "臨時下單：班機當天（{date}）前仍可受理，費用較高。"
+    },
+    "shipping": {
+      "none": "不用，謝謝",
+      "personal": "寄到個人地址",
+      "group": "團體合併寄送",
+      "personalSub": "包裹寄到你的住家地址。",
+      "groupSub": "全部寄到同一地址，再由團員分取。",
+      "title": "寄回國",
+      "note": "費用依重量與目的地計算，列於報價中。下單時再填寫地址。請在前往機場前交寄。部分食品與液體無法寄送。"
+    },
+    "intercity": {
+      "train": "台鐵",
+      "trainSub": "較便宜，但台北到台南要 4 小時以上",
+      "hsr": "高鐵",
+      "hsrSub": "最快，票價較高",
+      "bus": "包遊覽車",
+      "busSub": "全團一車，點到點接送"
+    },
+    "localRide": {
+      "transit": "捷運與公車",
+      "transitSub": "大眾運輸",
+      "car": "附司機的轎車或廂型車",
+      "carSub": "點到點接送",
+      "bus": "包遊覽車",
+      "busSub": "點到點接送"
+    },
+    "vehicle": {
+      "title": "附司機車輛",
+      "car": "轎車",
+      "van": "9 人座廂型車",
+      "bigBus": "大型遊覽車",
+      "bigBuses": "兩台以上大型遊覽車",
+      "days": "{n} 天",
+      "seats": "大型遊覽車約 {n} 座，含導遊座位。人數更多需加派車輛。",
+      "note": "預訂時請提供班機編號與抵達機場時間。價格與車輛資訊由團隊確認。"
+    },
+    "includes": {
+      "title": "{style}方案",
+      "note": "Halal Formosa Trip 的方案內容，以團隊報價為準。"
+    }
   }
 }

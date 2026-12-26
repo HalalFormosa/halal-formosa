@@ -63,7 +63,7 @@ const MOVE_MS = 2200
 const REST_MS = 1400
 const SPEEDS = [3, 5, 8]
 const CARROT = '#E67E22'
-const ICONS: Record<Mode, string> = { walk, transit: bus, airportMrt: train, car }
+const ICONS: Record<Mode, string> = { walk, transit: bus, airportMrt: train, car, hsr: train, train, bus }
 
 const props = defineProps<{ open: boolean; plan: Plan; title: string }>()
 defineEmits<{ close: [] }>()
@@ -78,7 +78,7 @@ const failed = ref(false)
 const mapEl = ref<HTMLElement | null>(null)
 const leg = computed(() => legs.value[index.value])
 const photo = computed(() => (leg.value?.to.stop?.place ? photoFor(leg.value.to.stop.place) : null))
-const label = (p: RoutePoint) => (p.fixed ? t(`planner.route.${p.fixed}`) : p.stop?.place?.name ?? '')
+const label = (p: RoutePoint) => (p.fixed ? t(`planner.route.${p.fixed}`) : p.name ?? p.stop?.place?.name ?? '')
 
 const map = shallowRef<google.maps.Map | null>(null)
 let lines: google.maps.Polyline[] = []

@@ -35,6 +35,21 @@
             <p v-if="answers.layover" class="notice">{{ $t('planner.entryNote') }}</p>
           </div>
 
+          <div v-else-if="step === 'city'" class="options">
+            <div v-for="c in CITY_IDS" :key="c" class="city">
+              <button type="button" :class="['option', { on: answers.cities.includes(c) }]" :aria-pressed="answers.cities.includes(c)" @click="toggleCity(c)">
+                <span><strong>{{ $t(`planner.city.${c}`) }}</strong><small>{{ $t(`planner.citySub.${c}`) }}</small></span>
+                <ion-icon v-if="answers.cities.includes(c)" :icon="checkmarkCircle" />
+              </button>
+              <div v-if="answers.cities.length > 1 && answers.cities.includes(c)" class="nights">
+                <button type="button" :aria-label="$t('planner.fewerNights')" :disabled="answers.nights[c] <= 1" @click="answers.nights[c]--">−</button>
+                <span>{{ $t('planner.nights', { n: answers.nights[c] }) }}</span>
+                <button type="button" :aria-label="$t('planner.moreNights')" :disabled="nightsUsed >= totalNights" @click="answers.nights[c]++">+</button>
+              </div>
+            </div>
+            <p :class="['notice', { ok: nightsUsed === totalNights }]" aria-live="polite">{{ $t('planner.nightsUsed', { used: nightsUsed, total: totalNights }) }}</p>
+          </div>
+
           <div v-else class="options">
             <button
                 v-for="o in options" :key="String(o.value)" type="button"
@@ -65,6 +80,7 @@
             <p v-if="plan.totalDays > plan.days.length && plan.kind === 'trip'" class="notice">
               {{ $t('planner.longStay', { n: plan.days.length }) }}
             </p>
+            <p v-if="plan.farFromAirport" class="notice">{{ $t('planner.farFromAirport') }}</p>
             <p v-if="plan.stayAtAirport" class="notice">{{ $t('planner.stayAtAirport') }}</p>
             <p v-if="plan.skippedEvents.length" class="notice">
               {{ $t('planner.skippedEvents', { events: plan.skippedEvents.map(e => e.title).join(', ') }) }}
@@ -77,8 +93,68 @@
               <ion-icon slot="start" :icon="mapOutline" />{{ $t('planner.route.open') }}
             </ion-button>
 
+            <div v-if="!answers.layover && answers.style" class="package">
+              <h2>{{ $t('planner.includes.title', { style: $t(`planner.style.${answers.style}`) }) }}</h2>
+              <p>{{ $t(`planner.style.${answers.style}Sub`) }}</p>
+              <p class="small">{{ $t('planner.includes.note') }}</p>
+            </div>
+
+            <div v-if="vehicle" class="package">
+              <h2>{{ $t('planner.vehicle.title') }}</h2>
+              <p><strong>{{ $t(`planner.vehicle.${vehicle}`) }}</strong> · {{ $t('planner.vehicle.days', { n: plan.days.length }) }}</p>
+              <p v-if="vehicle === 'bigBus' || vehicle === 'bigBuses'" class="small">{{ $t('planner.vehicle.seats', { n: BIG_BUS_SEATS }) }}</p>
+              <p class="small">{{ $t('planner.vehicle.note') }}</p>
+            </div>
+
+            <div v-if="meals" class="package">
+              <h2>{{ $t('planner.package.meals') }}</h2>
+              <p>{{ $t('planner.package.mealsTotal', meals.count) }}<template v-if="meals.portions">. {{ $t('planner.package.portions', { n: meals.portions }) }}</template></p>
+              <table>
+                <tr><th /><th>{{ $t('planner.package.lunch') }}</th><th>{{ $t('planner.package.dinner') }}</th></tr>
+                <tr v-for="m in meals.days" :key="m.day">
+                  <th>{{ $t('planner.day', { n: m.day }) }}</th>
+                  <td>{{ m.lunch === undefined ? '–' : formatTime(m.lunch) }}</td>
+                  <td>{{ m.dinner === undefined ? '–' : formatTime(m.dinner) }}</td>
+                </tr>
+              </table>
+              <p v-if="meals.split" class="small">{{ $t('planner.package.split', { n: SEATS_PER_SITTING }) }}</p>
+              <p class="small">{{ $t('planner.package.breakfast') }}</p>
+              <p class="small"><strong>{{ deadlineText('meals') }}</strong></p>
+              <ion-button v-if="!luxury && open.meals !== 'closed'" fill="clear" size="small" color="medium" @click="answers.meals = false">{{ $t('planner.package.remove') }}</ion-button>
+            </div>
+
+            <ion-button v-if="!backpacker && isGroup && !meals && open.meals !== 'closed' && !plan.stayAtAirport" expand="block" fill="outline" shape="round" color="carrot" @click="answers.meals = true">
+              {{ $t('planner.package.addMeals') }}
+            </ion-button>
+
+            <div v-if="guide" class="package">
+              <h2>{{ $t('planner.package.guide') }}</h2>
+              <ul>
+                <li>{{ $t('planner.package.guideDays', { n: guide.days }) }}</li>
+                <template v-if="guide.daysOutside">
+                  <li>{{ $t('planner.package.daysOutside', { n: guide.daysOutside }) }}</li>
+                  <li>{{ $t('planner.package.guideNights', { n: guide.nights }) }}</li>
+                  <li>{{ $t('planner.package.guideMeals', { n: guide.meals }) }}</li>
+                  <li>{{ $t('planner.package.guideTrains', { n: guide.trainRides }) }}</li>
+                </template>
+              </ul>
+              <p class="small">{{ $t(guide.daysOutside ? 'planner.package.feeOutside' : 'planner.package.fee') }}</p>
+            </div>
+
+            <div v-if="answers.shipping !== 'none'" class="package">
+              <h2>{{ $t('planner.shipping.title') }}</h2>
+              <p>{{ $t(`planner.shipping.${answers.shipping}Sub`) }}</p>
+              <p class="small">{{ $t('planner.shipping.note') }}</p>
+              <p class="small"><strong>{{ deadlineText('shipping') }}</strong></p>
+              <ion-button v-if="open.shipping !== 'closed'" fill="clear" size="small" color="medium" @click="answers.shipping = 'none'">{{ $t('planner.package.remove') }}</ion-button>
+            </div>
+
+            <ion-button v-if="answers.shipping === 'none' && open.shipping !== 'closed'" expand="block" fill="outline" shape="round" color="carrot" @click="answers.shipping = 'personal'">
+              {{ $t('planner.package.addShipping') }}
+            </ion-button>
+
             <section v-for="(day, d) in plan.days" :key="d">
-              <h2 v-if="plan.days.length > 1">{{ $t('planner.day', { n: d + 1 }) }}</h2>
+              <h2 v-if="plan.days.length > 1">{{ $t('planner.day', { n: d + 1 }) }} · {{ $t(`planner.city.${plan.dayCities[d]}`) }}</h2>
               <component
                   :is="stop.kind === 'attraction' ? 'button' : detailPath(stop) ? 'router-link' : 'div'"
                   v-for="(stop, i) in day" :key="i" class="stop"
@@ -89,9 +165,11 @@
                   {{ formatTime(stop.start) }}<template v-if="stop.end !== undefined"><br />{{ formatTime(stop.end) }}</template>
                 </span>
                 <span class="what">
-                  <strong>{{ stop.place ? stop.place.name : $t(`planner.kind.${stop.kind}`) }}</strong>
+                  <strong>{{ title(stop) }}</strong>
                   <span v-if="stop.place?.gold" class="gold">★ Gold Partner</span>
-                  <small v-if="stop.kind === 'stay'">{{ $t('planner.kind.stay') }}</small>
+                  <small v-if="stop.kind === 'stay'">{{ $t('planner.kind.stay') }} · {{ $t('planner.checkInFrom', { time: formatTime(CHECK_IN) }) }}</small>
+                  <small v-else-if="stop.kind === 'checkOut'">{{ stop.hotel?.name }} · {{ $t('planner.checkOutBy', { time: formatTime(CHECK_OUT) }) }}</small>
+                  <small v-else-if="stop.kind === 'bags'">{{ $t('planner.kind.bags') }} · {{ $t('planner.checkInFrom', { time: formatTime(CHECK_IN) }) }}</small>
                   <small v-else-if="stop.kind === 'event'">{{ $t('planner.kind.event') }}</small>
                   <small v-else-if="stop.place && stop.place.type !== 'curated'">{{ stop.place.type }}</small>
                   <small v-for="p in stop.prayerTimes" :key="p.name" class="due">
@@ -166,15 +244,18 @@ import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { usePrayerSettings } from '@/composables/usePrayerSettings'
 import {
-  attractionsFrom, buildPlan, fittingEvents, formatTime, inTaipei, mapsRouteUrl, stayMinutes,
+  CHECK_IN, CHECK_OUT, attractionsFrom, buildPlan, distanceKm, fittingEvents, formatTime, inCity, mapsRouteUrl, stayMinutes,
   type Plan, type PlaceRow, type Stop, type Theme, type TripEvent,
 } from '@/utils/tripPlanner'
+import { CITIES, CITY_IDS, type CityId, type Intercity, type LocalRide } from '@/utils/tripCities'
+import { BIG_BUS_SEATS, GROUP_RANGE, MEAL_NOTICE_DAYS, SEATS_PER_SITTING, SHIPPING_NOTICE_DAYS, addOnDeadline, guideNeed, mealDays, mealState, shippingState, vehicleFor,
+  type GroupSize } from '@/utils/tripPackage'
 import TripRouteMap from '@/components/TripRouteMap.vue'
 import { photoFor } from '@/utils/tripPhotos'
 import { EventsService } from '@/services/EventsService'
 import type { EventListItem } from '@/types/Events'
 
-type Step = 'kind' | 'date' | 'people' | 'style' | 'budget' | 'city' | 'themes' | 'must' | 'events' | 'result'
+type Step = 'kind' | 'date' | 'people' | 'guide' | 'meals' | 'shipping' | 'style' | 'budget' | 'city' | 'intercity' | 'ride' | 'themes' | 'must' | 'events' | 'result'
 
 const { t, te, locale } = useI18n()
 const { settings: prayerSettings } = usePrayerSettings()
@@ -182,7 +263,11 @@ const router = useRouter()
 
 const fresh = () => ({
   layover: null as boolean | null, arrivalDate: '', arrival: '', departureDate: '', departure: '',
-  people: '', style: '', budget: '', city: 'taipei',
+  people: '', style: '', budget: '',
+  intercity: '' as '' | Intercity, ride: '' as '' | LocalRide,
+  guide: null as boolean | null, meals: null as boolean | null,
+  shipping: 'none' as 'none' | 'personal' | 'group',
+  cities: ['taipei'] as CityId[], nights: { taipei: 1, taichung: 1, tainan: 1, kaohsiung: 1 } as Record<CityId, number>,
   themes: [] as Theme[], mustIds: [] as Array<number | string>, eventIds: [] as string[],
 })
 const answers = reactive(fresh())
@@ -226,6 +311,84 @@ const duration = computed(() => {
   return nights > 0 ? { days: nights + 1, nights } : null
 })
 
+// Cities and nights: the nights have to add up to the stay.
+const totalNights = computed(() => (duration.value?.nights ?? 0))
+const nightsUsed = computed(() => answers.cities.length === 1
+    ? totalNights.value
+    : answers.cities.reduce((n, c) => n + answers.nights[c], 0))
+const stayCities = computed(() => (answers.layover ? ['taipei' as CityId] : CITY_IDS.filter((c) => answers.cities.includes(c))))
+const cityNights = computed(() => stayCities.value.map((id) => ({
+  id, nights: stayCities.value.length === 1 ? totalNights.value : answers.nights[id],
+})))
+/** Share the nights evenly, the first cities taking what is left over. */
+function shareNights() {
+  const chosen = CITY_IDS.filter((c) => answers.cities.includes(c))
+  chosen.forEach((c, i) => {
+    answers.nights[c] = Math.max(1, Math.floor(totalNights.value / chosen.length) + (i < totalNights.value % chosen.length ? 1 : 0))
+  })
+}
+function toggleCity(city: CityId) {
+  const on = answers.cities.includes(city)
+  // At least one city, and no more cities than nights.
+  if (on ? answers.cities.length === 1 : answers.cities.length >= totalNights.value) return
+  toggle(answers.cities, city)
+  shareNights()
+}
+
+const isGroup = computed(() => answers.people in GROUP_RANGE)
+
+// Transport by travel style: trains as the base, high speed rail for luxury, a chartered bus for groups.
+// The first of each list is what applies until the traveller chooses the other.
+const luxury = computed(() => !answers.layover && answers.style === 'luxury')
+// Backpackers travel on their own with the itinerary: nothing is booked or guided for them.
+const backpacker = computed(() => !answers.layover && answers.style === 'backpacker')
+const intercityChoices = computed<Intercity[]>(() => {
+  if (isGroup.value && !backpacker.value) return luxury.value ? ['bus', 'hsr'] : ['bus']
+  return luxury.value ? ['hsr'] : ['train', 'hsr']
+})
+const localChoices = computed<LocalRide[]>(() => {
+  if (isGroup.value && !backpacker.value) return ['bus']
+  if (luxury.value) return ['car']
+  return !answers.layover && answers.style === 'standard' ? ['transit', 'car'] : ['transit']
+})
+const intercity = computed(() => intercityChoices.value.find((c) => c === answers.intercity) ?? intercityChoices.value[0])
+const local = computed(() => localChoices.value.find((c) => c === answers.ride) ?? localChoices.value[0])
+const beyondTaipei = computed(() => stayCities.value.some((c) => c !== 'taipei'))
+const vehicle = computed(() => (plan.value && !plan.value.stayAtAirport ? vehicleFor(answers.people, plan.value.local) : null))
+const meals = computed(() => {
+  if (!plan.value || plan.value.stayAtAirport || backpacker.value || !(luxury.value || answers.meals) || !isGroup.value) return null
+  const days = mealDays(plan.value)
+  const lunch = days.filter((d) => d.lunch !== undefined).length
+  const dinner = days.filter((d) => d.dinner !== undefined).length
+  const [min, max] = GROUP_RANGE[answers.people as GroupSize]!
+  const each = lunch + dinner
+  return {
+    days, count: { lunch, dinner, total: each },
+    portions: max ? `${min * each}–${max * each}` : `${min * each}+`,
+    split: !max || max > SEATS_PER_SITTING,
+  }
+})
+const guide = computed(() => (plan.value && !plan.value.stayAtAirport && !backpacker.value && (luxury.value || answers.guide) ? guideNeed(plan.value) : null))
+
+// Meals are needed from the day of arrival, shipping on the way home.
+const open = computed(() => ({
+  meals: mealState(today, answers.arrivalDate), shipping: shippingState(today, departureDate.value),
+}))
+const deadlineText = (key: 'meals' | 'shipping') => {
+  const needed = key === 'meals' ? answers.arrivalDate : departureDate.value
+  const date = showDate(addOnDeadline(needed, key === 'meals' ? MEAL_NOTICE_DAYS : SHIPPING_NOTICE_DAYS))
+  if (open.value[key] === 'express') return t('planner.package.express', { date: showDate(needed) })
+  return t(`planner.package.${key}${open.value[key] === 'open' ? 'ChangeBy' : 'Closed'}`, { date })
+}
+
+function title(stop: Stop) {
+  if (stop.ride) {
+    const to = stop.ride.to.fixed ? t(`planner.route.${stop.ride.to.fixed}`) : stop.ride.to.name ?? ''
+    return t(`planner.ride.${stop.ride.mode}`, { to })
+  }
+  return stop.place ? stop.place.name : t(`planner.kind.${stop.kind}`)
+}
+
 // The destination pop-up.
 const shown = ref<PlaceRow | null>(null)
 const about = (id: PlaceRow['id']) => {
@@ -248,39 +411,34 @@ function openPlacePage(id: number) {
 }
 
 // Halal Formosa events held while the traveller is here. The question only shows when there are some.
-const events = ref<TripEvent[]>([])
+const listed = ref<EventListItem[]>([])
 let eventsReady: Promise<void> = Promise.resolve()
+// Without its own map point, an event is placed at its venue if that is one of our places.
+const events = computed<TripEvent[]>(() => listed.value.flatMap((e) => {
+  const venue = rows.value.find((r) => r.id === e.location_id)
+  const lat = e.lat ?? venue?.lat
+  const lng = e.lng ?? venue?.lng
+  if (lat == null || lng == null || !stayCities.value.some((c) => distanceKm(CITIES[c].centre, { lat, lng }) <= 30)) return []
+  return [{
+    id: e.id, title: e.title, startsAt: e.starts_at, endsAt: e.ends_at, lat, lng,
+    address: venue?.address ?? e.venue_text,
+    image: e.cover_path ? EventsService.coverUrl(e.cover_path) : null,
+    halalFood: e.food === 'halal_certified' || e.food === 'muslim_owned',
+  }]
+}))
 const fitting = computed(() => complete.value && !wrongOrder.value
-    ? fittingEvents({ ...times.value, layover: !!answers.layover, themes: [], mustIds: [] }, events.value)
+    ? fittingEvents({ ...times.value, layover: !!answers.layover, cities: cityNights.value, intercity: intercity.value, local: local.value, themes: [], mustIds: [] }, events.value)
     : [])
 const picked = computed(() => fitting.value.filter((e) => answers.eventIds.includes(e.id)))
-const details = new Map<string, EventListItem>()
 
 async function fetchEvents() {
-  events.value = []
+  listed.value = []
   const { arrivalDate, departureDate: until } = times.value
-  const [list] = await Promise.all([
-    EventsService.listEvents({ from: `${arrivalDate}T00:00:00+08:00`, to: `${until}T23:59:59+08:00` }),
-    rows.value.length ? null : fetchPlaces(),
-  ])
-  events.value = (list ?? []).flatMap((e) => {
-    // Without its own map point, an event is placed at its venue if that is one of our Taipei places.
-    const venue = rows.value.find((r) => r.id === e.location_id)
-    const lat = e.lat ?? venue?.lat
-    const lng = e.lng ?? venue?.lng
-    if (lat == null || lng == null || !inTaipei({ id: e.id, name: e.title, type: '', lat, lng, address: venue?.address })) return []
-    details.set(e.id, e)
-    return [{
-      id: e.id, title: e.title, startsAt: e.starts_at, endsAt: e.ends_at, lat, lng,
-      address: venue?.address ?? e.venue_text,
-      image: e.cover_path ? EventsService.coverUrl(e.cover_path) : null,
-      halalFood: e.food === 'halal_certified' || e.food === 'muslim_owned',
-    }]
-  })
+  listed.value = await EventsService.listEvents({ from: `${arrivalDate}T00:00:00+08:00`, to: `${until}T23:59:59+08:00` }) ?? []
 }
 
 function eventSummary(e: TripEvent) {
-  const info = details.get(e.id)!
+  const info = listed.value.find((item) => item.id === e.id)!
   const at = (iso: string, options: Intl.DateTimeFormatOptions) =>
       new Date(iso).toLocaleString(dateLocale.value, { timeZone: 'Asia/Taipei', hourCycle: 'h23', ...options })
   const time = { hour: '2-digit', minute: '2-digit' } as const
@@ -291,15 +449,19 @@ function eventSummary(e: TripEvent) {
 }
 
 const steps = computed<Step[]>(() => {
+  const group: Step[] = luxury.value || backpacker.value ? ['shipping'] : isGroup.value ? ['guide', 'meals', 'shipping'] : ['guide', 'shipping']
   const list: Step[] = answers.layover
-      ? ['kind', 'date', 'people', 'themes', 'must']
-      : ['kind', 'date', 'people', 'style', 'budget', 'city', 'themes', 'must']
+      ? ['kind', 'date', 'people', ...group, 'themes', 'must']
+      : ['kind', 'date', 'people', 'style', ...group, 'budget', 'city',
+        ...(beyondTaipei.value && intercityChoices.value.length > 1 ? ['intercity' as const] : []),
+        ...(localChoices.value.length > 1 ? ['ride' as const] : []),
+        'themes', 'must']
   return fitting.value.length ? [...list, 'events'] : list
 })
 const index = computed(() => steps.value.indexOf(step.value))
 
-const single = (key: 'people' | 'style' | 'budget' | 'city', values: string[]) => values.map((value) => ({
-  value, label: t(`planner.${key}.${value}`), sub: '', disabled: false,
+const single = (key: 'people' | 'style' | 'budget', values: string[]) => values.map((value) => ({
+  value, label: t(`planner.${key}.${value}`), sub: key === 'style' ? t(`planner.style.${value}Sub`) : '', disabled: false,
   on: answers[key] === value, choose: () => { answers[key] = value },
 }))
 
@@ -317,10 +479,33 @@ const options = computed(() => {
         sub: t(`planner.visit.${value ? 'layoverSub' : 'staySub'}`), disabled: false,
         on: answers.layover === value, choose: () => { answers.layover = value },
       }))
-    case 'people': return single('people', ['solo', 'small', 'van', 'minibus', 'bus'])
+    case 'people': return single('people', ['solo', 'small', 'van', 'minibus', 'bus', 'large'])
+    case 'shipping':
+      // Optional: "no" until the traveller asks for it.
+      return (answers.people === 'solo' ? ['none', 'personal'] as const : ['none', 'personal', 'group'] as const).map((value) => ({
+        value, label: t(`planner.shipping.${value}`), sub: value === 'none' ? '' : t(`planner.shipping.${value}Sub`), disabled: false,
+        on: answers.shipping === value, choose: () => { answers.shipping = value },
+      }))
+    case 'intercity':
+      return intercityChoices.value.map((value) => ({
+        value, label: t(`planner.intercity.${value}`), sub: t(`planner.intercity.${value}Sub`), disabled: false,
+        on: intercity.value === value, choose: () => { answers.intercity = value },
+      }))
+    case 'ride':
+      return localChoices.value.map((value) => ({
+        value, label: t(`planner.localRide.${value}`), sub: t(`planner.localRide.${value}Sub`), disabled: false,
+        on: local.value === value, choose: () => { answers.ride = value },
+      }))
+    case 'guide':
+    case 'meals': {
+      const key = step.value as 'guide' | 'meals'
+      return [true, false].map((value) => ({
+        value: String(value), label: t(`planner.${key}.${value ? 'yes' : 'no'}`), sub: value ? t(`planner.${key}.yesSub`) : '', disabled: false,
+        on: answers[key] === value, choose: () => { answers[key] = value },
+      }))
+    }
     case 'style': return single('style', ['backpacker', 'standard', 'luxury'])
     case 'budget': return single('budget', ['low', 'middle', 'high', 'unsure'])
-    case 'city': return single('city', ['taipei'])
     case 'themes':
       return (['nature', 'culture', 'cityLights', 'staycation', 'mix'] as Theme[]).map((value) => ({
         value, label: t(`planner.theme.${value}`), sub: t(`planner.themeDesc.${value}`), disabled: false,
@@ -328,7 +513,8 @@ const options = computed(() => {
       }))
     case 'must':
       // The curated places and the first database sights, so the list stays short.
-      return attractionsFrom(rows.value.filter(inTaipei)).slice(0, 12).map((a) => ({
+      return stayCities.value.flatMap((c) => attractionsFrom(rows.value.filter((r) => inCity(r, c)), c)
+          .slice(0, stayCities.value.length > 1 ? 6 : 12)).map((a) => ({
         value: a.id, label: a.name, sub: about(a.id), disabled: false,
         on: answers.mustIds.includes(a.id), choose: () => { shown.value = a },
       }))
@@ -352,6 +538,11 @@ const canContinue = computed(() => {
     case 'people': return !!answers.people
     case 'style': return !!answers.style
     case 'budget': return !!answers.budget
+    case 'guide': return answers.guide !== null
+    case 'intercity':
+    case 'ride': return true
+    case 'meals': return answers.meals !== null
+    case 'city': return nightsUsed.value === totalNights.value
     case 'themes': return answers.themes.length > 0
     default: return true
   }
@@ -359,22 +550,28 @@ const canContinue = computed(() => {
 
 const heading = computed(() => answers.layover
     ? t('planner.resultLayover', { from: answers.arrival, to: answers.departure })
-    : t('planner.resultTrip', { n: plan.value?.totalDays ?? 0 }))
+    : t('planner.resultTrip', { cities: stayCities.value.map((c) => t(`planner.city.${c}`)).join(' + '), n: plan.value?.totalDays ?? 0 }))
 
+// Each city's places are loaded once; a box around it keeps the query well under the row limit.
+const loaded = new Set<CityId>()
 async function fetchPlaces() {
-  // A box around Taipei keeps the query well under the row limit.
-  const { data, error } = await supabase
-      .from('locations')
-      .select('id,name,lat,lng,address,opening_hours,has_prayer_room,image,location_types(name),partner:partners(partner_tier,is_active)')
-      .eq('approved', true)
-      .eq('is_archived', false)
-      .gte('lat', 24.95).lte('lat', 25.22)
-      .gte('lng', 121.44).lte('lng', 121.67)
-  if (error) throw error
-  rows.value = (data ?? []).map((p: any) => ({
-    ...p,
-    type: p.location_types?.name ?? '',
-    gold: p.partner?.partner_tier === 'gold' && p.partner?.is_active !== false,
+  await Promise.all(stayCities.value.filter((c) => !loaded.has(c)).map(async (c) => {
+    const { box } = CITIES[c]
+    const { data, error } = await supabase
+        .from('locations')
+        .select('id,name,lat,lng,address,opening_hours,has_prayer_room,image,location_types(name),partner:partners(partner_tier,is_active)')
+        .eq('approved', true)
+        .eq('is_archived', false)
+        .gte('lat', box.south).lte('lat', box.north)
+        .gte('lng', box.west).lte('lng', box.east)
+    if (error) throw error
+    const known = new Set(rows.value.map((r) => r.id))
+    rows.value = [...rows.value, ...(data ?? []).filter((p: any) => !known.has(p.id)).map((p: any) => ({
+      ...p,
+      type: p.location_types?.name ?? '',
+      gold: p.partner?.partner_tier === 'gold' && p.partner?.is_active !== false,
+    }))]
+    loaded.add(c)
   }))
 }
 
@@ -382,10 +579,13 @@ async function load() {
   loading.value = true
   failed.value = false
   try {
-    if (!rows.value.length) await fetchPlaces()
+    await fetchPlaces()
     plan.value = buildPlan({
       ...times.value,
       layover: !!answers.layover,
+      cities: cityNights.value,
+      intercity: intercity.value,
+      local: local.value,
       themes: answers.themes,
       mustIds: answers.mustIds,
       events: picked.value,
@@ -403,14 +603,17 @@ async function next() {
   // Events are looked up as soon as the dates are known; wait for them before the last question.
   if (step.value === 'date') eventsReady = fetchEvents().catch((err) => console.warn('[trip planner] events', err))
   if (step.value === 'must') await eventsReady
+  // Venues and sights depend on the chosen cities.
+  if (step.value === 'city') await fetchPlaces().catch(() => {})
   if (index.value === steps.value.length - 1) {
     step.value = 'result'
     await load()
     return
   }
   step.value = steps.value[index.value + 1]
+  if (step.value === 'city') shareNights()
   // The last question lists places; if this fails, the result screen offers a retry.
-  if (step.value === 'must' && !rows.value.length) await fetchPlaces().catch(() => {})
+  if (step.value === 'must') await fetchPlaces().catch(() => {})
 }
 
 function goBack() {
@@ -469,6 +672,17 @@ h2 { font-size: 18px; font-weight: 700; }
 .place p { font-size: 14px; line-height: 1.5; }
 button.stop { width: 100%; font: inherit; text-align: left; border-style: solid; }
 .next { margin-top: 24px; }
+.city .option { width: 100%; }
+.nights { display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 6px 4px 0; font-size: 14px; font-weight: 600; }
+.nights button { width: 40px; height: 40px; border-radius: 12px; font-size: 20px; border: 1px solid var(--ion-border-color, rgba(128,128,128,.3)); background: var(--ion-card-background, #fff); color: var(--ion-text-color); }
+.nights button:disabled { opacity: .35; }
+.notice.ok { border-color: var(--ion-border-color, rgba(128,128,128,.2)); }
+.package { border: 2px solid var(--ion-color-carrot); border-radius: 16px; padding: 4px 14px; margin: 12px 0; font-size: 14px; }
+.package table { width: 100%; border-collapse: collapse; }
+.package th, .package td { padding: 5px 0; text-align: left; }
+.package th { font-size: 12px; color: var(--ion-color-medium); }
+.package ul { padding-left: 18px; line-height: 1.6; }
+.package .small { font-size: 12px; color: var(--ion-color-medium); }
 .stop { display: flex; gap: 12px; padding: 12px 14px; margin-bottom: 8px; border-width: 1px; text-decoration: none; }
 .time { font-size: 13px; font-weight: 700; color: var(--ion-color-carrot-shade); min-width: 42px; }
 .what small.check { font-weight: 600; }

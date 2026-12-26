@@ -1,7 +1,11 @@
-// Rule-based trip itinerary for Taipei: no AI, no paid APIs. Times are estimates.
+// Rule-based trip itinerary for the cities on the high speed rail line: no AI, no paid APIs. Times are estimates.
 import { DAY_KEYS, weekFromDb } from '@/utils/openingHours'
 import { prayersDuringEvent, type EventPrayerName } from '@/utils/eventPrayer'
 import type { PrayerSettings } from '@/composables/usePrayerSettings'
+import {
+    AIRPORT_ROAD, CITIES, CITY_IDS, TAOYUAN_HSR, hsrMinutes, roadMinutes, trainMinutes,
+    type City, type CityId, type Intercity, type LocalRide, type Spot,
+} from '@/utils/tripCities'
 
 export type Theme = 'nature' | 'culture' | 'cityLights' | 'staycation' | 'mix'
 
@@ -23,6 +27,7 @@ export interface Attraction extends PlaceRow {
     themes: Theme[]
     /** Added by us, not a place in the database (no detail page). */
     curated?: boolean
+    city?: CityId
 }
 
 export interface PlanRequest {
@@ -31,6 +36,12 @@ export interface PlanRequest {
     arrival: string
     departureDate: string
     departure: string
+    /** Nights per city, for a stay outside or beyond Taipei. Taipei alone when left out. */
+    cities?: Array<{ id: CityId; nights: number }>
+    /** Between cities: high speed rail when left out. */
+    intercity?: Intercity
+    /** Airport and city rides: public transport when left out. */
+    local?: LocalRide
     /** What the traveller said; guessed from the times when left out. */
     layover?: boolean
     themes: Theme[]
@@ -54,7 +65,7 @@ export interface TripEvent {
     halalFood?: boolean
 }
 
-export type StopKind = 'attraction' | 'food' | 'stay' | 'immigration' | 'wait' | 'free' | 'toCity' | 'toAirport' | 'transfer' | 'airport' | 'event'
+export type StopKind = 'attraction' | 'food' | 'stay' | 'immigration' | 'wait' | 'free' | 'toCity' | 'toAirport' | 'transfer' | 'airport' | 'event' | 'ride' | 'checkOut' | 'bags'
 
 export interface Stop {
     kind: StopKind
@@ -62,6 +73,10 @@ export interface Stop {
     start: number
     end?: number
     place?: PlaceRow | Attraction
+    /** A leg between stations; `to` names where it goes. */
+    ride?: { mode: 'airportMrt' | 'hsr' | 'train' | 'bus' | 'transit' | 'car'; to: Spot }
+    /** The hotel being left, on a check-out. */
+    hotel?: PlaceRow
     prayer?: { place: PlaceRow; km: number }
     hoursUnknown?: boolean
     /** Prayer times that start on the way here or during this stop. */
@@ -71,10 +86,15 @@ export interface Stop {
 }
 
 export interface Plan {
+    local: LocalRide
     kind: 'trip' | 'layover'
     /** Calendar days of the stay, which can be more than the days planned. */
     totalDays: number
     days: Stop[][]
+    /** The city each day ends in. */
+    dayCities: CityId[]
+    /** The flight home is too early to come from a city this far. */
+    farFromAirport?: boolean
     skippedMust: Attraction[]
     /** Picked events that clash with another pick or the flight times. */
     skippedEvents: TripEvent[]
@@ -82,7 +102,14 @@ export interface Plan {
     stayAtAirport: boolean
 }
 
-const MAIN_STATION = { lat: 25.0478, lng: 121.517 }
+const MAIN_STATION = CITIES.taipei.centre
+export const CHECK_IN = 15 * 60
+export const CHECK_OUT = 11 * 60
+const STATION_WAIT = 20
+const AIRPORT_TO_HSR = 20
+const BAG_DROP = 20
+// Events farther than this from a city's centre belong to another place.
+const EVENT_RADIUS_KM = 30
 
 // Layover estimates, in minutes.
 export const IMMIGRATION = 60
@@ -115,6 +142,15 @@ export const CURATED: Attraction[] = [
     { id: 'npm', name: 'National Palace Museum 國立故宮博物院', lat: 25.1024, lng: 121.5485, type: 'curated', themes: ['culture'], curated: true },
     { id: 'ximending', name: 'Ximending 西門町', lat: 25.0421, lng: 121.5081, type: 'curated', themes: ['cityLights'], curated: true, opening_hours: daily('1100', '2300') },
     { id: 'taipei101', name: 'Taipei 101 台北101', lat: 25.034, lng: 121.5645, type: 'curated', themes: ['cityLights'], curated: true },
+    { id: 'taichungTheater', name: 'National Taichung Theater 台中國家歌劇院', lat: 24.1627, lng: 120.6405, type: 'curated', themes: ['culture', 'cityLights'], curated: true, city: 'taichung' },
+    { id: 'rainbowVillage', name: 'Rainbow Village 彩虹眷村', lat: 24.1337, lng: 120.6098, type: 'curated', themes: ['culture'], curated: true, city: 'taichung' },
+    { id: 'calligraphyGreenway', name: 'Calligraphy Greenway 草悟道', lat: 24.1505, lng: 120.664, type: 'curated', themes: ['nature', 'cityLights'], curated: true, city: 'taichung' },
+    { id: 'chihkan', name: 'Chihkan Tower 赤崁樓', lat: 22.9975, lng: 120.2025, type: 'curated', themes: ['culture'], curated: true, city: 'tainan' },
+    { id: 'anping', name: 'Anping Old Fort 安平古堡', lat: 23.0015, lng: 120.1606, type: 'curated', themes: ['culture'], curated: true, city: 'tainan' },
+    { id: 'tainanConfucius', name: 'Confucius Temple 台南孔廟', lat: 22.9906, lng: 120.2043, type: 'curated', themes: ['culture'], curated: true, city: 'tainan' },
+    { id: 'pier2', name: 'Pier-2 Art 駁二藝術特區', lat: 22.62, lng: 120.2817, type: 'curated', themes: ['culture', 'cityLights'], curated: true, city: 'kaohsiung' },
+    { id: 'lotusPond', name: 'Lotus Pond 蓮池潭', lat: 22.6826, lng: 120.2945, type: 'curated', themes: ['nature', 'culture'], curated: true, city: 'kaohsiung' },
+    { id: 'domeOfLight', name: 'Dome of Light 美麗島光之穹頂', lat: 22.6314, lng: 120.3019, type: 'curated', themes: ['cityLights'], curated: true, city: 'kaohsiung' },
     { id: 'ningxia', name: 'Ningxia Night Market 寧夏夜市', lat: 25.056, lng: 121.5154, type: 'curated', themes: ['cityLights'], curated: true, opening_hours: daily('1700', '2330') },
 ]
 
@@ -139,6 +175,13 @@ export function inTaipei(p: PlaceRow): boolean {
     return distanceKm(p, { lat: 25.0478, lng: 121.5319 }) <= 10
 }
 
+/** Whether a place belongs to a city: by its address, or by distance when it has none we can read. */
+export function inCity(p: PlaceRow, id: CityId): boolean {
+    if (id === 'taipei') return inTaipei(p)
+    const city = CITIES[id]
+    return city.address.test(p.address ?? '') || distanceKm(p, city.centre) <= 8
+}
+
 export const isFood = (p: PlaceRow) => /restaurant|stall|kitchen/i.test(p.type) && !/vegan/i.test(p.type)
 export const isPrayer = (p: PlaceRow) => /^(prayer room|mosque)$/i.test(p.type) || !!p.has_prayer_room
 // Some rows are typed as accommodation by mistake, such as an amusement park.
@@ -151,7 +194,7 @@ const NOT_SIGHTSEEING = /hospital|toilet|station|office|convention|exhibition|li
 const LEFT_OUT = /^wonder\.land$/i
 
 /** Database places worth visiting, plus the curated ones, with their themes. */
-export function attractionsFrom(rows: PlaceRow[]): Attraction[] {
+export function attractionsFrom(rows: PlaceRow[], city: CityId = 'taipei'): Attraction[] {
     const fromDb = rows
         .filter((p) => p.type === 'Muslim-friendly Environment' && !NOT_SIGHTSEEING.test(p.name) && !LEFT_OUT.test(p.name))
         .map((p): Attraction => {
@@ -162,7 +205,7 @@ export function attractionsFrom(rows: PlaceRow[]): Attraction[] {
             return { ...p, themes }
         })
     const names = fromDb.map((p) => p.name.toLowerCase())
-    const extra = CURATED.filter((c) => !names.some((n) => n.includes(c.name.split(' ')[0].toLowerCase()) && n.includes(c.name.split(' ')[1].toLowerCase())))
+    const extra = CURATED.filter((c) => (c.city ?? 'taipei') === city && !names.some((n) => n.includes(c.name.split(' ')[0].toLowerCase()) && n.includes(c.name.split(' ')[1].toLowerCase())))
     return [...extra, ...fromDb]
 }
 
@@ -207,15 +250,17 @@ interface Pool {
     must: Set<PlaceRow['id']>
     themes: Theme[]
     weekday: number
+    /** Tonight's hotel, the way back once there is nothing more to see. */
+    home?: { lat: number; lng: number }
     /** This day's prayer times, in minutes from midnight. */
     prayerTimes: Array<{ name: EventPrayerName; at: number; time: string }>
 }
 
-/** Taipei prayer times for the day, plus the next one for plans that pass midnight. */
-function prayerTimesFor(date: string, offset: number, settings?: PrayerSettings): Pool['prayerTimes'] {
+/** The city's prayer times for the day, plus the next one for plans that pass midnight. */
+function prayerTimesFor(date: string, offset: number, settings?: PrayerSettings, at?: Spot): Pool['prayerTimes'] {
     return [0, 1].flatMap((next) => {
         const start = new Date(Date.parse(`${date}T00:00:00+08:00`) + (offset + next) * 86_400_000)
-        return prayersDuringEvent(start, new Date(start.getTime() + 86_400_000), null, settings)
+        return prayersDuringEvent(start, new Date(start.getTime() + 86_400_000), at ?? null, settings)
             .map(({ name, time }) => ({ name, time, at: toMinutes(time) + next * 1440 }))
     })
 }
@@ -262,33 +307,87 @@ const EVENT_LATEST = 23 * 60
 
 interface Slot { event: TripEvent; day: number; start: number; end: number }
 
+/** The city of each calendar day of a stay: where that day ends. */
+function citiesByDay(request: PlanRequest, totalDays: number): CityId[] {
+    const nights = CITY_IDS.flatMap((id) => {
+        const chosen = request.cities?.find((c) => c.id === id)
+        return chosen ? Array<CityId>(Math.max(0, chosen.nights)).fill(id) : []
+    })
+    return Array.from({ length: totalDays }, (_, i) => nights[Math.min(i, nights.length - 1)] ?? 'taipei')
+}
+
+const AIRPORT_SPOT: Spot = { lat: 25.0797, lng: 121.2342, fixed: 'airport' }
+// From the hotel to the old city's station, for the regular train.
+const TO_STATION = 20
+
+const transport = (request: PlanRequest) => ({ by: request.intercity ?? 'hsr', local: request.local ?? 'transit' })
+type Transport = ReturnType<typeof transport>
+
+/** A chartered or private vehicle goes to the door: always by bus, and by car within Taipei. */
+const doorToDoor = (city: City, { by, local }: Transport) => by === 'bus' || (city.id === 'taipei' && local !== 'transit')
+
+/** From the airport into the city's centre. */
+function airportTo(city: City, how: Transport) {
+    if (city.id === 'taipei') return AIRPORT_RIDE
+    if (how.by === 'bus') return AIRPORT_ROAD[city.id]
+    if (how.by === 'train') return AIRPORT_RIDE + STATION_WAIT + trainMinutes('taipei', city.id)
+    return AIRPORT_TO_HSR + STATION_WAIT + city.fromTaoyuan + city.transfer
+}
+
+/** From one city's hotel to the next city's centre. */
+function between(from: City, to: City, by: Intercity) {
+    if (by === 'bus') return roadMinutes(from.id, to.id)
+    if (by === 'train') return TO_STATION + STATION_WAIT + trainMinutes(from.id, to.id)
+    return from.transfer + STATION_WAIT + hsrMinutes(from.id, to.id) + to.transfer
+}
+
+/** When the traveller can start the day's plan in its city. */
+function dayStart(cities: CityId[], i: number, ride: number, how: Transport): number {
+    const city = CITIES[cities[i]]
+    if (i === 0) return Math.max(ride + airportTo(city, how), DAY_START)
+    const before = cities[i - 1]
+    if (before === city.id) return DAY_START
+    return DAY_START + between(CITIES[before], city, how.by)
+}
+
+/** Off a late flight a vehicle can leave at once; the MRT may not. */
+const leavesAt = (request: PlanRequest, arrival: number, city: City) =>
+    doorToDoor(city, transport(request)) ? arrival + IMMIGRATION : firstRide(arrival)
+
 /** The stay's events that fit between the flights, each with its planned day and times. */
 function slotsFor(request: PlanRequest, events: TripEvent[]): Slot[] {
     const midnight = Date.parse(`${request.arrivalDate}T00:00:00+08:00`)
     const total = stayMinutes(request)
     const layover = request.layover ?? total < 1440
     const arrival = toMinutes(request.arrival)
-    const cityStart = firstRide(arrival) + AIRPORT_RIDE
-    const leave = toMinutes(request.departure) - AIRPORT_BEFORE_FLIGHT - AIRPORT_RIDE
+    const how = transport(request)
     const lastDay = Math.round((Date.parse(request.departureDate) - Date.parse(request.arrivalDate)) / 86_400_000)
+    const cities = layover ? ['taipei' as CityId] : citiesByDay(request, lastDay + 1)
+    const ride = leavesAt(request, arrival, CITIES[cities[0]])
 
     return events.flatMap((event) => {
         const from = Math.round((Date.parse(event.startsAt) - midnight) / 60_000)
         const length = Math.round((Date.parse(event.endsAt) - Date.parse(event.startsAt)) / 60_000)
         if (!(length > 0) || length > 12 * 60 || from < 0) return []
         const day = layover ? 0 : Math.floor(from / 1440)
+        if (day > lastDay || day >= MAX_DAYS) return []
+        const city = CITIES[cities[day]]
+        if (distanceKm(city.centre, event) > EVENT_RADIUS_KM) return []
         const start = from - day * 1440
         const end = start + length
-        const road = travelMinutes(distanceKm(MAIN_STATION, event))
+        const road = travelMinutes(distanceKm(city.centre, event))
         let open: number
         let close: number
         if (layover) {
+            const cityStart = ride + AIRPORT_RIDE
             open = cityStart + road
             const lastTrain = Math.floor(cityStart / 1440) * 1440 + LAST_TRAIN
             close = Math.min(arrival + total - AIRPORT_BEFORE_FLIGHT - AIRPORT_RIDE, lastTrain) - road
         } else {
-            if (day > lastDay || day >= MAX_DAYS) return []
-            open = day === 0 ? Math.max(cityStart + road, DAY_START) : DAY_START
+            const starts = dayStart(cities, day, ride, how)
+            // A day spent in one place starts from the hotel, which may be next door.
+            open = starts === DAY_START ? DAY_START : starts + road
+            const leave = toMinutes(request.departure) - AIRPORT_BEFORE_FLIGHT - airportTo(city, how)
             close = day === lastDay ? Math.min(DAY_END, leave) - road : EVENT_LATEST
         }
         return start >= open && end <= close ? [{ event, day, start, end }] : []
@@ -369,8 +468,9 @@ function fillWindow(
         const isDinner = !had.dinner && clock >= 17 * 60 && clock < 21 * 60
         if (isLunch || isDinner) {
             const next = pick(pool.attractions, pool, here, time + MEAL, visit, endAt, backTo, wanted)?.place
+            const ahead = next ?? pool.home
             const onTheWay = pool.food.filter((f) => distanceKm(here, f) <= MEAL_RADIUS_KM
-                || (next && distanceKm(here, f) + distanceKm(f, next) - distanceKm(here, next) <= MEAL_DETOUR_KM))
+                || (ahead && distanceKm(here, f) + distanceKm(f, ahead) - distanceKm(here, ahead) <= MEAL_DETOUR_KM))
             const meal = pick(onTheWay, pool, here, time, MEAL, endAt, backTo, () => 0)
             // With none on the way, try again from the next place.
             if (meal) {
@@ -420,47 +520,91 @@ function firstRide(arrival: number): number {
     return landed
 }
 
-export function buildPlan(request: PlanRequest, rows: PlaceRow[]): Plan {
-    const local = rows.filter(inTaipei)
-    const attractions = attractionsFrom(local)
+/** The places of one city, sharing what has been visited with the other cities. */
+function poolFor(id: CityId, rows: PlaceRow[], request: PlanRequest, used: Pool['used']) {
+    const local = rows.filter((p) => inCity(p, id))
     const pool: Pool = {
-        attractions,
+        attractions: attractionsFrom(local, id),
         food: local.filter(isFood),
         prayer: local.filter(isPrayer),
-        used: new Set(),
+        used,
         must: new Set(request.mustIds),
         themes: request.themes,
-        weekday: weekdayOf(request.arrivalDate),
-        prayerTimes: prayerTimesFor(request.arrivalDate, 0, request.prayerSettings),
+        weekday: 0,
+        prayerTimes: [],
     }
-    const skipped = () => attractions.filter((a) => pool.must.has(a.id) && !pool.used.has(a.id))
+    return { pool, stays: local.filter(isStay) }
+}
+
+const rideStop = (start: number, minutes: number, mode: NonNullable<Stop['ride']>['mode'], to: Spot): Stop =>
+    ({ kind: 'ride', start, end: start + minutes, ride: { mode, to } })
+
+export function buildPlan(request: PlanRequest, rows: PlaceRow[]): Plan {
+    const total = stayMinutes(request)
+    const layover = request.layover ?? total < 1440
+    const totalDays = Math.round((Date.parse(request.departureDate) - Date.parse(request.arrivalDate)) / 86_400_000) + 1
+    const cities = layover ? ['taipei' as CityId] : citiesByDay(request, totalDays)
+
+    const used: Pool['used'] = new Set()
+    const pools = new Map<CityId, ReturnType<typeof poolFor>>()
+    const cityPool = (id: CityId) => {
+        if (!pools.has(id)) pools.set(id, poolFor(id, rows, request, used))
+        return pools.get(id)!
+    }
+    const onDay = (pool: Pool, id: CityId, i: number) => {
+        pool.weekday = (weekdayOf(request.arrivalDate) + i) % 7
+        pool.prayerTimes = prayerTimesFor(request.arrivalDate, i, request.prayerSettings, CITIES[id].centre)
+    }
+    const skipped = () => [...new Set(cities)].concat('taipei').flatMap((id) => cityPool(id).pool.attractions)
+        .filter((a, i, all) => request.mustIds.includes(a.id) && !used.has(a.id) && all.findIndex((b) => b.id === a.id) === i)
 
     const slots = slotsFor(request, request.events ?? [])
     const fitted = new Set(slots.map((s) => s.event.id))
     const skippedEvents = (request.events ?? []).filter((e) => !fitted.has(e.id))
 
-    const total = stayMinutes(request)
-    const totalDays = Math.round((Date.parse(request.departureDate) - Date.parse(request.arrivalDate)) / 86_400_000) + 1
     const arrival = toMinutes(request.arrival)
     const departure = toMinutes(request.departure)
     const landed = arrival + IMMIGRATION
-    const ride = firstRide(arrival)
-    const cityStart = ride + AIRPORT_RIDE
-    const arrivalStops = (): Stop[] => {
+    const how = transport(request)
+    const ride = leavesAt(request, arrival, CITIES[cities[0]])
+    // Short hops to and from stations use the traveller's own way of getting around.
+    const hop = how.local
+    const arrivalStops = (city: City): Stop[] => {
         const stops: Stop[] = [{ kind: 'immigration', start: arrival, end: landed }]
         if (ride > landed) stops.push({ kind: 'wait', start: landed, end: ride })
-        stops.push({ kind: 'toCity', start: ride, end: cityStart })
+        if (doorToDoor(city, how)) {
+            const to = { lat: city.centre.lat, lng: city.centre.lng, name: city.name }
+            stops.push(rideStop(ride, airportTo(city, how), how.local === 'car' ? 'car' : 'bus', to))
+            return stops
+        }
+        if (city.id === 'taipei' || how.by === 'train') {
+            stops.push({ kind: 'toCity', start: ride, end: ride + AIRPORT_RIDE })
+            if (city.id !== 'taipei') {
+                stops.push(rideStop(ride + AIRPORT_RIDE, STATION_WAIT + trainMinutes('taipei', city.id), 'train', city.centre))
+            }
+            return stops
+        }
+        // Heading south: change to the high speed rail at Taoyuan, without going into Taipei.
+        const train = ride + AIRPORT_TO_HSR
+        const there = train + STATION_WAIT + city.fromTaoyuan
+        stops.push(rideStop(ride, AIRPORT_TO_HSR, 'airportMrt', TAOYUAN_HSR))
+        stops.push(rideStop(train, STATION_WAIT + city.fromTaoyuan, 'hsr', city.hsr))
+        stops.push(rideStop(there, city.transfer, hop, city.centre))
         return stops
     }
     // Say so when nothing else fits before the ride back.
     const rideBack = (stops: Stop[], lastEnd: number, leave: number, flight: number) => {
         if (leave - lastEnd >= 30) stops.push({ kind: 'free', start: lastEnd, end: leave })
-        stops.push({ kind: 'toAirport', start: leave, end: leave + AIRPORT_RIDE })
+        if (how.local === 'transit') stops.push({ kind: 'toAirport', start: leave, end: leave + AIRPORT_RIDE })
+        else stops.push(rideStop(leave, AIRPORT_RIDE, how.local, AIRPORT_SPOT))
         stops.push({ kind: 'airport', start: leave + AIRPORT_RIDE, end: flight })
     }
 
     // Less than a day in Taiwan: a layover.
-    if (request.layover ?? total < 1440) {
+    if (layover) {
+        const { pool } = cityPool('taipei')
+        onDay(pool, 'taipei', 0)
+        const cityStart = ride + AIRPORT_RIDE
         const flight = arrival + total
         const lastRideBack = Math.floor(cityStart / 1440) * 1440 + LAST_TRAIN
         const cityEnd = Math.min(flight - AIRPORT_BEFORE_FLIGHT - AIRPORT_RIDE, lastRideBack)
@@ -468,51 +612,112 @@ export function buildPlan(request: PlanRequest, rows: PlaceRow[]): Plan {
             ? fillDay(pool, MAIN_STATION, cityStart, cityEnd, LAYOVER_VISIT, MAIN_STATION, slots)
             : { stops: [] as Stop[], skipped: [] as TripEvent[] }
         skippedEvents.push(...clashing)
+        const base = { local: how.local, kind: 'layover' as const, totalDays, dayCities: cities, skippedEvents }
 
         if (!visits.length) {
             const stops: Stop[] = [{ kind: 'immigration', start: arrival, end: landed }, { kind: 'airport', start: landed, end: flight }]
-            return { kind: 'layover', totalDays, days: [stops], skippedMust: skipped(), skippedEvents, stayAtAirport: true }
+            return { ...base, days: [stops], skippedMust: skipped(), stayAtAirport: true }
         }
-        const stops = [...arrivalStops(), ...visits]
+        const stops = [...arrivalStops(CITIES.taipei), ...visits]
         rideBack(stops, visits[visits.length - 1].end!, cityEnd, flight)
         markPrayerTimes(stops, pool)
-        return { kind: 'layover', totalDays, days: [stops], skippedMust: skipped(), skippedEvents, stayAtAirport: false }
+        return { ...base, days: [stops], skippedMust: skipped(), stayAtAirport: false }
     }
 
-    const stays = local.filter(isStay)
     let hotel: PlaceRow | undefined
     let from: { lat: number; lng: number } = MAIN_STATION
+    let farFromAirport = false
     const count = Math.min(totalDays, MAX_DAYS)
     const days: Stop[][] = []
     for (let i = 0; i < count; i++) {
-        pool.weekday = (weekdayOf(request.arrivalDate) + i) % 7
-        pool.prayerTimes = prayerTimesFor(request.arrivalDate, i, request.prayerSettings)
+        const city = CITIES[cities[i]]
+        const { pool, stays } = cityPool(city.id)
+        onDay(pool, city.id, i)
         const first = i === 0
         const last = i === totalDays - 1
+        const moving = !first && cities[i - 1] !== city.id
+        const near = (p: { lat: number; lng: number }) =>
+            [...stays].sort((a, b) => (distanceKm(p, a) - goldBonus(a)) - (distanceKm(p, b) - goldBonus(b)))[0]
         // Be at the airport three hours before the flight home.
-        const leave = departure - AIRPORT_BEFORE_FLIGHT - AIRPORT_RIDE
-        const stops: Stop[] = first ? arrivalStops() : []
-        const start = first ? Math.max(cityStart, DAY_START) : DAY_START
+        const leave = departure - AIRPORT_BEFORE_FLIGHT - airportTo(city, how)
+        const stops: Stop[] = first ? arrivalStops(city) : []
+        let start = dayStart(cities, i, ride, how)
+
+        if (hotel && (moving || last)) stops.push({ kind: 'checkOut', start: moving ? DAY_START : Math.min(DAY_START, leave), hotel })
+        if (first) from = city.centre
+        if (moving) {
+            const old = CITIES[cities[i - 1]]
+            if (how.by === 'bus') {
+                const to = { lat: city.centre.lat, lng: city.centre.lng, name: city.name }
+                stops.push(rideStop(DAY_START, roadMinutes(old.id, city.id), 'bus', to))
+            } else if (how.by === 'train') {
+                stops.push(rideStop(DAY_START, TO_STATION, hop, old.centre))
+                stops.push(rideStop(DAY_START + TO_STATION, STATION_WAIT + trainMinutes(old.id, city.id), 'train', city.centre))
+            } else {
+                const train = DAY_START + old.transfer
+                const there = train + STATION_WAIT + hsrMinutes(old.id, city.id)
+                stops.push(rideStop(DAY_START, old.transfer || travelMinutes(distanceKm(from, old.hsr)), hop, old.hsr))
+                stops.push(rideStop(train, there - train, 'hsr', city.hsr))
+                if (city.transfer) stops.push(rideStop(there, city.transfer, hop, city.centre))
+            }
+            from = city.centre
+            hotel = undefined
+        }
+        // In a new city the hotel is chosen on arrival, so the bags can be left before sightseeing.
+        if (!last && (moving || (first && city.id !== 'taipei'))) {
+            hotel = near(city.centre)
+            if (hotel && start < CHECK_IN) {
+                const drop = start + travelMinutes(distanceKm(city.centre, hotel))
+                stops.push({ kind: 'bags', start: drop, end: drop + BAG_DROP, place: hotel })
+                from = hotel
+                start = drop + BAG_DROP
+            }
+        }
+
         const end = last ? Math.min(DAY_END, leave) : DAY_END
         const today = slots.filter((s) => s.day === i)
+        pool.home = last ? undefined : hotel
         const filled = end - start >= MIN_CITY_TIME || today.length
-            ? fillDay(pool, from, start, end, VISIT, last ? MAIN_STATION : null, today)
+            ? fillDay(pool, from, start, end, VISIT, last ? city.centre : null, today)
             : { stops: [] as Stop[], last: from, skipped: [] as TripEvent[] }
         stops.push(...filled.stops)
         skippedEvents.push(...filled.skipped)
 
         if (!last) {
-            // One hotel for the whole stay, near where the first day ends.
-            hotel ??= [...stays].sort((a, b) => (distanceKm(filled.last, a) - goldBonus(a)) - (distanceKm(filled.last, b) - goldBonus(b)))[0]
+            // One hotel per city: in Taipei on arrival, it is near where the first day ends.
+            hotel ??= near(filled.last)
             // A night spent waiting at the airport needs no hotel.
             if (hotel && !(first && ride >= 1440)) {
                 const latest = filled.stops.at(-1)
                 const afterEvent = latest?.kind === 'event' ? latest.end! + travelMinutes(distanceKm(filled.last, hotel)) : 0
-                const checkIn = Math.max(DAY_END, first ? cityStart : 0, afterEvent)
+                const checkIn = Math.max(DAY_END, first ? start : 0, afterEvent)
                 stops.push({ kind: 'stay', start: checkIn, place: hotel })
                 from = hotel
             }
-        } else if (leave < FIRST_TRAIN) {
+        } else if (city.id !== 'taipei') {
+            farFromAirport = leave < DAY_START
+            const lastEnd = filled.stops.at(-1)?.end ?? Math.min(start, leave)
+            const go = farFromAirport ? leave : Math.min(leave, Math.max(end, lastEnd))
+            if (go - lastEnd >= 30) stops.push({ kind: 'free', start: lastEnd, end: go })
+            if (how.by === 'bus') {
+                stops.push(rideStop(go, AIRPORT_ROAD[city.id], 'bus', AIRPORT_SPOT))
+                stops.push({ kind: 'airport', start: go + AIRPORT_ROAD[city.id], end: departure })
+            } else if (how.by === 'train') {
+                const train = go + TO_STATION
+                const taipei = train + STATION_WAIT + trainMinutes(city.id, 'taipei')
+                stops.push(rideStop(go, TO_STATION, hop, city.centre))
+                stops.push(rideStop(train, taipei - train, 'train', CITIES.taipei.centre))
+                stops.push(rideStop(taipei, AIRPORT_RIDE, 'airportMrt', AIRPORT_SPOT))
+                stops.push({ kind: 'airport', start: taipei + AIRPORT_RIDE, end: departure })
+            } else {
+                const train = go + city.transfer
+                const taoyuan = train + STATION_WAIT + city.fromTaoyuan
+                stops.push(rideStop(go, city.transfer, hop, city.hsr))
+                stops.push(rideStop(train, taoyuan - train, 'hsr', TAOYUAN_HSR))
+                stops.push(rideStop(taoyuan, AIRPORT_TO_HSR, 'airportMrt', AIRPORT_SPOT))
+                stops.push({ kind: 'airport', start: taoyuan + AIRPORT_TO_HSR, end: departure })
+            }
+        } else if (leave < FIRST_TRAIN && how.local === 'transit') {
             // Too early for the MRT: a car has to be arranged.
             stops.push({ kind: 'transfer', start: departure - AIRPORT_BEFORE_FLIGHT - AIRPORT_RIDE, end: departure - AIRPORT_BEFORE_FLIGHT })
             stops.push({ kind: 'airport', start: departure - AIRPORT_BEFORE_FLIGHT, end: departure })
@@ -523,7 +728,7 @@ export function buildPlan(request: PlanRequest, rows: PlaceRow[]): Plan {
         markPrayerTimes(stops, pool)
         days.push(stops)
     }
-    return { kind: 'trip', totalDays, days, skippedMust: skipped(), skippedEvents, stayAtAirport: false }
+    return { local: how.local, kind: 'trip', totalDays, days, dayCities: cities.slice(0, count), farFromAirport, skippedMust: skipped(), skippedEvents, stayAtAirport: false }
 }
 
 /** Google Maps directions through a day's places (it takes at most 9 stops between the ends). */
