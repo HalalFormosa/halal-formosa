@@ -4937,7 +4937,6 @@
       "failedToUploadFrontImage": "❌ Gagal mengunggah foto depan.",
       "failedToUploadBackImage": "❌ Gagal mengunggah foto belakang.",
       "productUpdatedSuccessfully": "✅ Produk berhasil diperbarui!",
-      "productPublishedSuccessfully": "✅ Produk berhasil diterbitkan!",
       "productSubmittedAndAwaitingApproval": "✅ Produk terkirim dan menunggu persetujuan.",
       "anUnexpectedErrorOccurred": "Terjadi kesalahan tak terduga.",
       "statusMismatch": "Deskripsi menyebut \"{words}\" tetapi statusnya \"{status}\""
@@ -4975,7 +4974,6 @@
       "couldNotProcessImage": "Tidak dapat memproses gambar.",
       "pleaseSelectAnImage": "Silakan pilih gambar.",
       "placeUpdated": "Tempat diperbarui!",
-      "placePublished": "✅ Tempat diterbitkan!",
       "placeSubmittedAndAwaitingApproval": "✅ Tempat terkirim dan menunggu persetujuan.",
       "failedToSave": "Gagal menyimpan."
     },

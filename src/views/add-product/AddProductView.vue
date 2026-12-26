@@ -1153,7 +1153,7 @@ import AppHeader from "@/components/AppHeader.vue";
 
 import useHighlightCache from '@/composables/useHighlightCache'
 import useError from '@/composables/useError'
-import { userRole, setUserRole, isAdmin } from '@/composables/userProfile'
+import { setUserRole, isAdmin } from '@/composables/userProfile'
 import { usePoints } from "@/composables/usePoints";
 import { useNotifier } from "@/composables/useNotifier";
 import { useImageResizer } from "@/composables/useImageResizer";
@@ -1192,7 +1192,6 @@ const STEP_BARCODE = 0
 const STEP_OCR = 1
 const STEP_DETAILS = 2
 const currentStep = ref(STEP_BARCODE)
-const wizardStartTime = ref<number>(Date.now())
 
 // 🥬 Manual ingredients fallback — only offered after a first OCR attempt
 // fails, so users aren't shown "give up and type it" before even trying.
@@ -1881,7 +1880,6 @@ onMounted(async () => {
   }
 
   ActivityLogService.log('add_product_start')
-  wizardStartTime.value = Date.now() // Start the timer!
 
   // Coming back from a camera session that Android killed? Put the form back.
   const cameraRestore = props.editProduct ? null : await consumeCameraRestore('add-product')
@@ -2841,8 +2839,6 @@ async function handleConfirmCrop() {
 }
 
 async function handleSubmit() {
-
-  const autoApprove = ['admin'].includes(userRole.value || 'user')
   loading.value = true
   errorMsg.value = ''
   showErrorToast.value = false
@@ -2960,7 +2956,7 @@ async function handleSubmit() {
     if (props.editProduct) {
       // Admins control the published state via the toggle; non-admin edits
       // always go back to unapproved and require a fresh review.
-      const finalApproved = autoApprove ? form.value.approved : false
+      const finalApproved = isAdmin.value ? form.value.approved : false
       // Only stamp approved_at when this edit newly publishes the product —
       // keep the original timestamp if it was already approved, so editing a
       // live product doesn't make it reappear as "new" in notifications.
@@ -3016,9 +3012,8 @@ async function handleSubmit() {
             photo_back_url: backUrl,
             image_hash: imageHash ?? null,
             added_by: user.id,
-            approved: autoApprove,
-            approved_by: autoApprove ? user.id : null,
-            approved_at: autoApprove ? new Date().toISOString() : null,
+            // Every new product waits for review, admins' own included (the DB enforces it too).
+            approved: false,
             created_at: new Date().toISOString(),
           }])
           .select("id")
@@ -3034,51 +3029,27 @@ async function handleSubmit() {
       // 🎁 Award scan bonus quota for contributing a product
       await awardScanBonus(1);
 
-      // ✅ Toast logic (already correct)
-      toastMessage.value = autoApprove
-          ? t('ui.addProduct.productPublishedSuccessfully')
-          : t('ui.addProduct.productSubmittedAndAwaitingApproval')
+      toastMessage.value = t('ui.addProduct.productSubmittedAndAwaitingApproval')
 
-      // 🔔 Notify differently depending on role
       const userEmail = user?.email || 'Unknown'
       const userName = user?.user_metadata?.name || user?.user_metadata?.full_name || 'Unknown'
 
-      if (autoApprove) {
-        const elapsedSeconds = Math.floor((Date.now() - wizardStartTime.value) / 1000)
-
-        // 🟢 Admin/Contributor → public notification
-        await notifyEvent(
-            "new_product",
-            "🆕 New Product Published!",
-            `${form.value.name} (${form.value.status})\nBarcode: ${form.value.barcode}\nProcessed in: ${elapsedSeconds} seconds\nAdded by: ${userName} (${userEmail})`,
-            frontUrl || backUrl,
-            {
-              barcode: form.value.barcode,
-              status: form.value.status,
-              isNative: true,
-              processing_time: elapsedSeconds,
-              added_by: userEmail,
-              user_id: user?.id
-            }
-        );
-      } else {
-        // 🔴 Non-admin → notify Discord and push to Admin accounts
-        await notifyEvent(
-            "product_needs_review",
-            "🔍 Product Needs Review",
-            `${form.value.name} (${form.value.status})\nBarcode: ${form.value.barcode}\nSubmitted by: ${userName} (${userEmail})\nAwaiting approval.`,
-            frontUrl || backUrl,
-            {
-              barcode: form.value.barcode,
-              status: form.value.status,
-              isNative: true,
-              added_by: userEmail,
-              user_id: user?.id,
-              target_role: 'admin'
-            },
-            ['discord', 'onesignal']
-        );
-      }
+      // 🔔 Notify Discord and push to Admin accounts; the public announcement goes out on approval
+      await notifyEvent(
+          "product_needs_review",
+          "🔍 Product Needs Review",
+          `${form.value.name} (${form.value.status})\nBarcode: ${form.value.barcode}\nSubmitted by: ${userName} (${userEmail})\nAwaiting approval.`,
+          frontUrl || backUrl,
+          {
+            barcode: form.value.barcode,
+            status: form.value.status,
+            isNative: true,
+            added_by: userEmail,
+            user_id: user?.id,
+            target_role: 'admin'
+          },
+          ['discord', 'onesignal']
+      );
 
       // ✅ Log first, reset after
       await ActivityLogService.log("add_product_success", {
@@ -3115,7 +3086,6 @@ async function handleSubmit() {
       currentStep.value = STEP_BARCODE
       scrollToTop()
 
-      wizardStartTime.value = Date.now() // Reset timer for next product
       await awardAndCelebrate("add_product", 10000)
     }
 

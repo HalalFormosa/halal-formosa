@@ -428,7 +428,7 @@
             </div>
 
             <!-- 🛠️ Section: Admin Controls -->
-            <div v-if="myRole === 'admin'" class="form-section">
+            <div v-if="myRole === 'admin' && isEditing" class="form-section">
               <ion-list-header><ion-label>{{ $t('admin.controls') }}</ion-label></ion-list-header>
               <ion-card class="input-card">
                 <ion-item lines="none">
@@ -499,8 +499,8 @@
         </ion-content>
       </ion-modal>
 
-      <!-- Review Notice for non-privileged users -->
-      <div v-if="checkedRole && myRole && !isPrivileged(myRole) && currentStep === STEP_DETAILS" class="ion-padding-horizontal">
+      <!-- Review Notice: every new place, and any edit by a non-admin -->
+      <div v-if="checkedRole && myRole && (!isEditing || myRole !== 'admin') && currentStep === STEP_DETAILS" class="ion-padding-horizontal">
         <ion-card
             color="light"
             class="ion-margin-bottom"
@@ -719,7 +719,6 @@ const router = useRouter()
 /* -------------------- Role Gate -------------------- */
 const checkedRole = ref(false)
 const locationTypes = ref<{ id: number; name: string }[]>([])
-const isPrivileged = (r: Role | null) => r === 'admin'
 
 type Role = 'admin' | 'contributor' | 'user'
 const myRole = ref<Role | null>(null)
@@ -741,11 +740,6 @@ const loadRole = async () => {
 
   myRole.value = !error ? ((data?.role ?? 'user') as Role) : 'user'
   checkedRole.value = true
-
-  // ✅ Default to approved if admin adding new place
-  if (myRole.value === 'admin' && !isEditing.value) {
-    form.value.approved = true
-  }
 }
 
 // Fetch from Supabase
@@ -1446,7 +1440,7 @@ function convertOpeningHoursForEdit(dbHours: any) {
 async function resetForm() {
   saved.value = false
   coordUpdateSource.value = 'init' // don't geocode the address we are clearing
-  form.value = {...emptyForm(), approved: myRole.value === 'admin'}
+  form.value = emptyForm()
   currentStep.value = STEP_IDENTITY
   tagInput.value = ''
   isTagsManuallyEdited.value = false
@@ -1510,9 +1504,6 @@ const submitPlace = async () => {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) throw new Error('You must be logged in.')
 
-    // ✅ Decide auto-approval (for new places)
-    const autoApprove = isPrivileged(myRole.value)
-
     // delete old image if editing + new image selected
     if (isEditing.value && pendingFile.value && form.value.image) {
       const oldPath = form.value.image.split('/storage/v1/object/public/location-image/')[1]
@@ -1546,7 +1537,10 @@ const submitPlace = async () => {
     }
 
     // ✅ Approval Logic
-    if (myRole.value === 'admin') {
+    if (!isEditing.value) {
+      // Every new place waits for review, admins' own included (the DB enforces it too).
+      payload.approved = false
+    } else if (myRole.value === 'admin') {
       // Admins manually control the toggle
       payload.approved = form.value.approved
       if (form.value.approved) {
@@ -1557,22 +1551,14 @@ const submitPlace = async () => {
         payload.approved_at = null
       }
     } else {
-      // For non-admins, new places use auto-approve logic, edits are always unapproved
-      if (!isEditing.value) {
-        payload.approved = autoApprove
-        payload.approved_by = autoApprove ? user.id : null
-        payload.approved_at = autoApprove ? new Date().toISOString() : null
-        payload.created_by = user.id
-      } else {
-        // Non-admin edits require new review
-        payload.approved = false
-        payload.approved_by = null
-        payload.approved_at = null
-        // Resubmitting after a rejection clears the flag so it reappears in
-        // the admin's pending queue instead of staying excluded as rejected.
-        payload.is_rejected = false
-        payload.rejection_reason = null
-      }
+      // Non-admin edits require new review
+      payload.approved = false
+      payload.approved_by = null
+      payload.approved_at = null
+      // Resubmitting after a rejection clears the flag so it reappears in
+      // the admin's pending queue instead of staying excluded as rejected.
+      payload.is_rejected = false
+      payload.rejection_reason = null
     }
 
     if (isEditing.value) {
@@ -1611,39 +1597,24 @@ const submitPlace = async () => {
 
         toast.value = {
           open: true,
-          message: payload.approved ? t('ui.addPlace.placePublished') : t('ui.addPlace.placeSubmittedAndAwaitingApproval'),
+          message: t('ui.addPlace.placeSubmittedAndAwaitingApproval'),
           color: 'success',
         }
 
-        // ✅ Notification if approved
         const userEmail = user?.email || 'Unknown'
         const userName = user?.user_metadata?.name || user?.user_metadata?.full_name || 'Unknown'
+        const selectedType = locationTypes.value.find(t => t.id === form.value.type_id)
+        const placeTypeName = selectedType?.name || 'Halal Place'
 
-        if (payload.approved) {
-          const selectedType = locationTypes.value.find(t => t.id === form.value.type_id)
-          const placeTypeName = selectedType?.name || 'Halal Place'
-
-          await notifyEvent(
-              'new_place',
-              `🕌 New ${placeTypeName} Added!`,
-              `${form.value.name} (${placeTypeName})\nLat: ${form.value.lat}, Lng: ${form.value.lng}\nAdded by: ${userName} (${userEmail})`,
-              form.value.image ?? undefined,
-              { id: newPlace.id, lat: form.value.lat, lng: form.value.lng, isNative: true, added_by: userEmail, user_id: user?.id }
-          )
-        } else {
-          // 🔴 Non-admin → notify Discord and push to Admin accounts
-          const selectedType = locationTypes.value.find(t => t.id === form.value.type_id)
-          const placeTypeName = selectedType?.name || 'Halal Place'
-
-          await notifyEvent(
-              'location_needs_review',
-              `🔍 Location Needs Review`,
-              `${form.value.name} (${placeTypeName})\nAddress: ${form.value.address || 'N/A'}\nSubmitted by: ${userName} (${userEmail})\nAwaiting approval.`,
-              form.value.image ?? undefined,
-              { id: newPlace.id, lat: form.value.lat, lng: form.value.lng, isNative: true, added_by: userEmail, user_id: user?.id, target_role: 'admin' },
-              ['discord', 'onesignal']
-          )
-        }
+        // 🔔 Notify Discord and push to Admin accounts; the public announcement goes out on approval
+        await notifyEvent(
+            'location_needs_review',
+            `🔍 Location Needs Review`,
+            `${form.value.name} (${placeTypeName})\nAddress: ${form.value.address || 'N/A'}\nSubmitted by: ${userName} (${userEmail})\nAwaiting approval.`,
+            form.value.image ?? undefined,
+            { id: newPlace.id, lat: form.value.lat, lng: form.value.lng, isNative: true, added_by: userEmail, user_id: user?.id, target_role: 'admin' },
+            ['discord', 'onesignal']
+        )
 
         await awardAndCelebrate('add_place', 10000)
 
@@ -1659,7 +1630,7 @@ const submitPlace = async () => {
       }
 
       setTimeout(() => {
-        router.replace(payload.approved ? `/explore?focus=${newPlace.id}` : `/explore`)
+        router.replace('/explore')
       }, 500)
     }
 

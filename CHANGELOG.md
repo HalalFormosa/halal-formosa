@@ -17,6 +17,7 @@
 - **Readable event links.** Shared event links now carry the event's name.
 - **Lighter first-run tour and launch.** The tour no longer keeps the phone busy, and the app reads less text before Home appears.
 - **Faster Explore map on slow connections.** The map now loads before the photos of the other place cards.
+- **Everyone's additions are reviewed.** New products and places now wait for review before they appear, including the ones our admins add.
 - **Security updates** to the translation engine, the content sanitizer, the realtime connection and the build tools.
 
 ### Marketplace

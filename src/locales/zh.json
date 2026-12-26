@@ -4937,7 +4937,6 @@
       "failedToUploadFrontImage": "❌ 正面照片上傳失敗。",
       "failedToUploadBackImage": "❌ 背面照片上傳失敗。",
       "productUpdatedSuccessfully": "✅ 商品更新成功！",
-      "productPublishedSuccessfully": "✅ 商品發布成功！",
       "productSubmittedAndAwaitingApproval": "✅ 商品已送出，等待審核。",
       "anUnexpectedErrorOccurred": "發生未預期的錯誤。",
       "statusMismatch": "說明提到「{words}」，但狀態設為「{status}」"
@@ -4975,7 +4974,6 @@
       "couldNotProcessImage": "無法處理圖片。",
       "pleaseSelectAnImage": "請選擇圖片。",
       "placeUpdated": "地點已更新！",
-      "placePublished": "✅ 地點已發布！",
       "placeSubmittedAndAwaitingApproval": "✅ 地點已送出，等待審核。",
       "failedToSave": "儲存失敗。"
     },

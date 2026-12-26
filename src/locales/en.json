@@ -4933,7 +4933,6 @@
       "failedToUploadFrontImage": "❌ Failed to upload front image.",
       "failedToUploadBackImage": "❌ Failed to upload back image.",
       "productUpdatedSuccessfully": "✅ Product updated successfully!",
-      "productPublishedSuccessfully": "✅ Product published successfully!",
       "productSubmittedAndAwaitingApproval": "✅ Product submitted and awaiting approval.",
       "anUnexpectedErrorOccurred": "An unexpected error occurred.",
       "statusMismatch": "Description mentions \"{words}\" but status is set to \"{status}\""
@@ -4971,7 +4970,6 @@
       "couldNotProcessImage": "Could not process image.",
       "pleaseSelectAnImage": "Please select an image.",
       "placeUpdated": "Place updated!",
-      "placePublished": "✅ Place published!",
       "placeSubmittedAndAwaitingApproval": "✅ Place submitted and awaiting approval.",
       "failedToSave": "Failed to save."
     },

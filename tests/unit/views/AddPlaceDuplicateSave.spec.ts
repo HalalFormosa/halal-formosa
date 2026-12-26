@@ -10,6 +10,7 @@ const db = vi.hoisted(() => ({
   updates: [] as any[],
   insertError: null as null | { message: string },
   existing: null as any,
+  role: 'user',
 }))
 const ui = vi.hoisted(() => ({
   willEnter: [] as Array<() => unknown>,
@@ -17,6 +18,7 @@ const ui = vi.hoisted(() => ({
   replace: vi.fn(),
   awardScanBonus: vi.fn(),
   awardAndCelebrate: vi.fn(),
+  notifyEvent: vi.fn(),
 }))
 
 vi.mock('@/plugins/supabaseClient', () => {
@@ -40,7 +42,7 @@ vi.mock('@/plugins/supabaseClient', () => {
         result = { data: null, error: null }
         return q
       },
-      single: async () => (table === 'user_roles' ? { data: { role: 'user' }, error: null } : result),
+      single: async () => (table === 'user_roles' ? { data: { role: db.role }, error: null } : result),
       maybeSingle: async () => ({ data: db.existing, error: null }),
       then: (resolve: any, reject: any) => Promise.resolve(result).then(resolve, reject),
     }
@@ -107,7 +109,7 @@ vi.mock('@/composables/useCameraRestore', () => ({
   consumeCameraRestore: async () => null,
 }))
 vi.mock('@/composables/usePoints', () => ({ usePoints: () => ({ awardAndCelebrate: ui.awardAndCelebrate }) }))
-vi.mock('@/composables/useNotifier', () => ({ useNotifier: () => ({ notifyEvent: vi.fn() }) }))
+vi.mock('@/composables/useNotifier', () => ({ useNotifier: () => ({ notifyEvent: ui.notifyEvent }) }))
 vi.mock('@/composables/useScanQuotaReward', () => ({
   awardScanBonus: ui.awardScanBonus,
   isContributionLimitReached: async () => false,
@@ -125,6 +127,7 @@ async function openView() {
 }
 
 const state = () => view.vm.$.setupState as any
+const text = (key: string) => (view.vm as any).$t(key) as string
 
 function fillForm() {
   Object.assign(state().form, { name: 'Test Canteen', type_id: 1, address: '1 Test Road, Taipei', image: 'https://img.test/a.jpg' })
@@ -149,6 +152,7 @@ beforeEach(() => {
   db.updates.length = 0
   db.insertError = null
   db.existing = null
+  db.role = 'user'
   ui.willEnter.length = 0
   ui.params = {}
   vi.clearAllMocks()
@@ -266,5 +270,32 @@ describe('Add Place saves a place only once', () => {
     expect(db.inserts).toHaveLength(0)
     expect(state().form.name).toBe('Old Name')
     expect(saveButton().attributes('disabled')).toBeUndefined()
+  })
+})
+
+describe('Every new place waits for review', () => {
+  it.each(['user', 'admin'])('saves a place added by a %s unpublished and asks for a review', async (role) => {
+    db.role = role
+    await openView()
+    fillForm()
+    await flushPromises()
+    expect(view.text()).toContain(text('addPlace.reviewNotice'))
+    expect(view.text()).not.toContain(text('admin.master.published'))
+    await save()
+    expect(db.inserts[0]).toMatchObject({ approved: false, created_by: 'u1' })
+    expect(ui.notifyEvent.mock.calls.map(([type]) => type)).toEqual(['location_needs_review'])
+    expect(state().toast.message).toBe(text('ui.addPlace.placeSubmittedAndAwaitingApproval'))
+  })
+
+  it('still lets an admin publish or unpublish an existing place', async () => {
+    db.role = 'admin'
+    ui.params = { id: '7' }
+    db.existing = { id: 7, name: 'Old Name', lat: 25, lng: 121.5, address: 'Somewhere 12345', image: 'https://img.test/a.jpg', type_id: 1, approved: true }
+    await openView()
+    state().currentStep = 2
+    await flushPromises()
+    expect(view.text()).toContain(text('admin.master.published'))
+    await save()
+    expect(db.updates[0]).toMatchObject({ approved: true, approved_by: 'u1' })
   })
 })
