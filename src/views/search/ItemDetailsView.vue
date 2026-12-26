@@ -1270,7 +1270,7 @@ async function loadProductData() {
 
     // The one query that decides "found" vs "not found" — resolves on its
     // own so that signal reaches the user as fast as possible.
-    let { data: prodData, error: prodError } = await supabase
+    const productResult = await supabase
         .from('products')
         .select(`
           *,
@@ -1283,6 +1283,8 @@ async function loadProductData() {
         `)
         .eq('barcode', barcode)
         .maybeSingle()
+    let prodData = productResult.data
+    const prodError = productResult.error
 
     // This barcode might have been merged into another product — before
     // treating it as genuinely unknown, check whether it now resolves to a

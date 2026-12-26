@@ -83,7 +83,7 @@ async function sendDiscordNotification(
   const platformNet = platformFee - ecpayFee
 
   const merchantNames = new Set<string>()
-  let itemList = ''
+  let itemList: string
   if (orderItems?.length) {
     itemList = orderItems.map((item: any) => {
       const name = item.store_products?.name_zh || item.store_products?.name || 'Product'

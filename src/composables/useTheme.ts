@@ -17,7 +17,7 @@ export function useTheme() {
         const savedTheme = localStorage.getItem('preferred-theme')
         const prefersDarkQuery = window.matchMedia('(prefers-color-scheme: dark)')
 
-        let shouldBeDark = false
+        let shouldBeDark: boolean
         if (savedTheme === 'dark') {
             shouldBeDark = true
         } else if (savedTheme === 'light') {

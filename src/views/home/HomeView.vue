@@ -1759,8 +1759,8 @@ function getLeaderboardRowStyle(user: any) {
     styles['--background'] = np.css_value.background
     styles.background = np.css_value.background
     
-    let textColor = ''
-    let subTextColor = ''
+    let textColor: string
+    let subTextColor: string
     
     if (np.css_value.color) {
       textColor = np.css_value.color

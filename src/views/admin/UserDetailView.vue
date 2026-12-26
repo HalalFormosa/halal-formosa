@@ -609,10 +609,11 @@ function describeActivity(log: any) {
     /* ---------- SCAN ---------- */
     case 'scan_ingredients_start':
       return t('admin.activities_desc.scan_ingredients_start', { source: d.source || '?' })
-    case 'scan_ingredients_success':
+    case 'scan_ingredients_success': {
       const prod = d.product_name || '?'
       const status = d.auto_status || '?'
       return t('admin.activities_desc.scan_ingredients_success', { product: prod, status: status })
+    }
     case 'scan_ingredients_error':
       return t('admin.activities_desc.scan_ingredients_error', { error: d.error || '?' })
 

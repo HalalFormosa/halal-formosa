@@ -10,7 +10,7 @@
 // misses real matches. Strip that noise down to the core name first.
 export function extractCoreProductName(raw: string): string {
     return raw
-        .replace(/net\s*weight\s*[:\-]?\s*[\d.,]+\s*(ml|l|g|kg|oz|lbs?)\b/gi, '')
+        .replace(/net\s*weight\s*[:-]?\s*[\d.,]+\s*(ml|l|g|kg|oz|lbs?)\b/gi, '')
         .replace(/\b[\d.,]+\s*(ml|l|g|kg|oz|lbs?)\b/gi, '')
         .replace(/[:\-–]+\s*$/g, '')
         .replace(/\s{2,}/g, ' ')

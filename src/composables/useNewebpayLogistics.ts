@@ -33,7 +33,9 @@ export function useNewebpayLogistics() {
         try {
           const body = await httpError.context.json()
           if (body?.error) errorMsg = body.error
-        } catch (_) {}
+        } catch {
+          // The body isn't JSON: keep the original message.
+        }
       }
     }
     throw new Error(errorMsg)

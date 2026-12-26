@@ -4,19 +4,19 @@
       <div class="day-block">
       <div class="day-head">
         <ion-checkbox
-          :checked="modelValue[key].active"
-          @ionChange="(e: any) => { modelValue[key].active = e.detail.checked; emit('change') }"
+          :checked="week[key].active"
+          @ionChange="(e: any) => { week[key].active = e.detail.checked; emit('change') }"
         />
         <ion-label class="day-label">{{ $t(dayLabelPrefix + key) }}</ion-label>
-        <span v-if="!modelValue[key].active" class="closed-label">{{ $t(closedKey) }}</span>
+        <span v-if="!week[key].active" class="closed-label">{{ $t(closedKey) }}</span>
       </div>
-      <div v-if="modelValue[key].active" class="shifts">
-        <div v-for="(shift, i) in modelValue[key].shifts" :key="i" class="shift-row">
+      <div v-if="week[key].active" class="shifts">
+        <div v-for="(shift, i) in week[key].shifts" :key="i" class="shift-row">
           <ion-input v-model="shift.open" type="time" class="time-field" @ionInput="emit('change')" />
           <span class="dash">-</span>
           <ion-input v-model="shift.close" type="time" class="time-field" @ionInput="emit('change')" />
           <ion-button
-            v-if="modelValue[key].shifts.length > 1"
+            v-if="week[key].shifts.length > 1"
             fill="clear" size="small" color="medium" class="mini-btn"
             :aria-label="$t('addPlace.removeShift', 'Remove shift')"
             @click="removeShift(key, i)"
@@ -25,7 +25,7 @@
           </ion-button>
         </div>
         <ion-button
-          v-if="modelValue[key].shifts.length < MAX_SHIFTS_PER_DAY"
+          v-if="week[key].shifts.length < MAX_SHIFTS_PER_DAY"
           fill="clear" size="small" class="add-shift"
           @click="addShift(key)"
         >
@@ -43,8 +43,7 @@ import { IonList, IonItem, IonCheckbox, IonLabel, IonInput, IonButton, IonIcon }
 import { addOutline, closeCircleOutline } from 'ionicons/icons'
 import { DAY_KEYS, MAX_SHIFTS_PER_DAY, newShift, type DayKey, type WeekShifts } from '@/utils/openingHours'
 
-const props = withDefaults(defineProps<{
-  modelValue: WeekShifts
+withDefaults(defineProps<{
   dayLabelPrefix?: string
   closedKey?: string
 }>(), {
@@ -52,9 +51,11 @@ const props = withDefaults(defineProps<{
   closedKey: 'addPlace.closed',
 })
 const emit = defineEmits<{ (e: 'change'): void }>()
+// The parent's object is edited in place; `change` only says that something was edited.
+const week = defineModel<WeekShifts>({ required: true })
 
 function addShift(key: DayKey) {
-  const shifts = props.modelValue[key].shifts
+  const shifts = week.value[key].shifts
   // Start the new shift after the previous one ends (a common split-shift pattern), 2 hours long.
   const last = shifts[shifts.length - 1]
   const s = newShift()
@@ -69,7 +70,7 @@ function addShift(key: DayKey) {
 }
 
 function removeShift(key: DayKey, index: number) {
-  props.modelValue[key].shifts.splice(index, 1)
+  week.value[key].shifts.splice(index, 1)
   emit('change')
 }
 </script>

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { readFileSync } from 'node:fs'
 
 const getGuestScanStatus = vi.fn()
 const ensureGuestSession = vi.fn()
@@ -95,7 +96,7 @@ describe('resolveGuestScanAccess', () => {
 
 describe('route meta', () => {
     it('only /scan is marked guestScan', () => {
-        const src = require('node:fs').readFileSync('src/router/index.ts', 'utf8') as string
+        const src = readFileSync('src/router/index.ts', 'utf8') as string
         const marked = src.split('\n').filter(l => l.includes('guestScan: true'))
         expect(marked).toHaveLength(1)
         expect(src).toMatch(/path: '\/scan',[\s\S]*?guestScan: true[\s\S]*?\{ path: '\/scan\/auto'/)

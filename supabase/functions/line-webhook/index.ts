@@ -33,7 +33,7 @@ const MENU_MESSAGE = `👋 Halal Formosa\n\nReply with a number:\n1️⃣  Analy
 
 const ANALYZE_PROMPT = `📸 Please send the product image to analyze.`;
 
-const CHAT_MESSAGE = `💬 You're now connected with the developer. Type your message here and we'll reply directly — no image needed.\n\n(Send 1 or \"analyze\" anytime to switch back to image analysis.)`;
+const CHAT_MESSAGE = `💬 You're now connected with the developer. Type your message here and we'll reply directly — no image needed.\n\n(Send 1 or "analyze" anytime to switch back to image analysis.)`;
 
 /* ---------------- Signature verification ---------------- */
 // LINE signs every webhook call: x-line-signature = base64(HMAC-SHA256(channel secret, raw request body)).
@@ -370,7 +370,7 @@ async function runAnalysis(messageId) {
     console.log(`📦 analyze-product result: ${raw}`);
 
     let result = {};
-    try { result = JSON.parse(raw); } catch { }
+    try { result = JSON.parse(raw); } catch { /* not JSON: result stays empty */ }
     if (!apiRes.ok || result.error) return `❌ Analysis failed: ${result.error || "Unknown error"}`;
 
     const emoji = statusEmoji(result.status ?? "");

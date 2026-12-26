@@ -1750,8 +1750,6 @@ const chooseNavAvatar = (id: NavAvatarId) => {
   void ActivityLogService.log('explore_nav_avatar', { avatar: id })
 }
 const userArrowEl = ref<HTMLElement | null>(null)
-let lastRotationUpdate = 0
-const ROTATION_THROTTLE_MS = 66 // ~15fps
 const {sharePlace} = useSharePlace()
 const locationTypes = ref<LocationType[]>([])
 const pendingInfoWindowPlaceId = ref<number | null>(null)
@@ -1759,7 +1757,6 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const hasAutoSelected = ref(false)
 let clusterer: MarkerClusterer | null = null
 const currentMapBounds = ref<MapBounds | null>(null)
-let locationWatchId: string | null = null
 
 // Saved Locations State
 const { isLocationSaved, checkSavedState } = useSavedLocations()

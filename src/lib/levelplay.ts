@@ -198,53 +198,56 @@ export async function showLevelPlayRewardedAd(adUnitId: string, onReward: () => 
 
     logAd('ad_rewarded_requested', { ad_format: 'rewarded', ad_unit_id: adUnitId })
 
-    return new Promise<void>(async (resolve, reject) => {
-        let rewarded = false
-        const listeners: any[] = []
-        const cleanup = async () => {
-            for (const handle of listeners) {
-                try { await handle.remove() } catch (e) { console.debug('[LevelPlay] listener remove skip', e) }
+    return new Promise<void>((resolve, reject) => {
+        const showAd = async () => {
+            let rewarded = false
+            const listeners: any[] = []
+            const cleanup = async () => {
+                for (const handle of listeners) {
+                    try { await handle.remove() } catch (e) { console.debug('[LevelPlay] listener remove skip', e) }
+                }
+            }
+
+            try {
+                listeners.push(await LevelPlayAds.addListener(AdEvent.RewardedRewarded, async (reward) => {
+                    console.log('[LevelPlay] reward earned:', reward)
+                    rewarded = true
+                    logAd('ad_reward_earned', { ad_format: 'rewarded', ad_unit_id: adUnitId })
+                    try { await onReward() } catch (e) { console.error('[LevelPlay] error in onReward callback:', e) }
+                }))
+
+                listeners.push(await LevelPlayAds.addListener(AdEvent.RewardedClicked, () => {
+                    logAd('ad_click', { ad_format: 'rewarded', ad_unit_id: adUnitId })
+                }))
+
+                listeners.push(await LevelPlayAds.addListener(AdEvent.RewardedDisplayed, () => {
+                    logAd('ad_impression', { ad_format: 'rewarded', ad_unit_id: adUnitId })
+                }))
+
+                listeners.push(await LevelPlayAds.addListener(AdEvent.RewardedClosed, async () => {
+                    if (!rewarded) logAd('ad_rewarded_closed_no_reward', { ad_format: 'rewarded', ad_unit_id: adUnitId })
+                    await cleanup()
+                    resolve()
+                }))
+
+                await LevelPlayAds.loadRewarded({ adUnitId })
+                const { isReady } = await LevelPlayAds.isRewardedReady()
+                if (!isReady) {
+                    console.debug('[LevelPlay] rewarded ad not ready:', adUnitId)
+                    logAd('ad_rewarded_failed', { ad_format: 'rewarded', ad_unit_id: adUnitId, error_message: 'not_ready' })
+                    await cleanup()
+                    reject(new Error('Rewarded ad not ready'))
+                    return
+                }
+                console.log('[LevelPlay] Rewarded ad shown:', adUnitId)
+                await LevelPlayAds.showRewarded()
+            } catch (err) {
+                console.debug('[LevelPlay] rewarded skip', err)
+                logAd('ad_rewarded_failed', { ad_format: 'rewarded', ad_unit_id: adUnitId, error_message: adErrorMessage(err) ?? String(err) })
+                await cleanup()
+                reject(err)
             }
         }
-
-        try {
-            listeners.push(await LevelPlayAds.addListener(AdEvent.RewardedRewarded, async (reward) => {
-                console.log('[LevelPlay] reward earned:', reward)
-                rewarded = true
-                logAd('ad_reward_earned', { ad_format: 'rewarded', ad_unit_id: adUnitId })
-                try { await onReward() } catch (e) { console.error('[LevelPlay] error in onReward callback:', e) }
-            }))
-
-            listeners.push(await LevelPlayAds.addListener(AdEvent.RewardedClicked, () => {
-                logAd('ad_click', { ad_format: 'rewarded', ad_unit_id: adUnitId })
-            }))
-
-            listeners.push(await LevelPlayAds.addListener(AdEvent.RewardedDisplayed, () => {
-                logAd('ad_impression', { ad_format: 'rewarded', ad_unit_id: adUnitId })
-            }))
-
-            listeners.push(await LevelPlayAds.addListener(AdEvent.RewardedClosed, async () => {
-                if (!rewarded) logAd('ad_rewarded_closed_no_reward', { ad_format: 'rewarded', ad_unit_id: adUnitId })
-                await cleanup()
-                resolve()
-            }))
-
-            await LevelPlayAds.loadRewarded({ adUnitId })
-            const { isReady } = await LevelPlayAds.isRewardedReady()
-            if (!isReady) {
-                console.debug('[LevelPlay] rewarded ad not ready:', adUnitId)
-                logAd('ad_rewarded_failed', { ad_format: 'rewarded', ad_unit_id: adUnitId, error_message: 'not_ready' })
-                await cleanup()
-                reject(new Error('Rewarded ad not ready'))
-                return
-            }
-            console.log('[LevelPlay] Rewarded ad shown:', adUnitId)
-            await LevelPlayAds.showRewarded()
-        } catch (err) {
-            console.debug('[LevelPlay] rewarded skip', err)
-            logAd('ad_rewarded_failed', { ad_format: 'rewarded', ad_unit_id: adUnitId, error_message: adErrorMessage(err) ?? String(err) })
-            await cleanup()
-            reject(err)
-        }
+        void showAd()
     })
 }

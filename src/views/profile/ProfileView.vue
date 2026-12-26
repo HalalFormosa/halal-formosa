@@ -1271,7 +1271,7 @@ const entitlement = computed(() =>
 )
 
 const isSubscribed = computed(() => {
-  if (Boolean(entitlement.value)) return true;
+  if (entitlement.value) return true;
   if (!Capacitor.isNativePlatform()) {
     return donorType.value === "Pro" || donorType.value?.toLowerCase().includes("pro");
   }

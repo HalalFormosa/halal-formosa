@@ -2093,7 +2093,7 @@ const isMuslimFriendly = computed(() => {
 const combinedDisclaimer = computed(() => {
   if (!place.value?.type) return ''
   const typeLower = place.value.type.toLowerCase()
-  let actionText = ''
+  let actionText: string
 
   if (typeLower.includes('restaurant') || typeLower.includes('stall') || typeLower.includes('bakery') || typeLower.includes('kitchen')) {
     actionText = t('explore.details.doubtRestaurant')
