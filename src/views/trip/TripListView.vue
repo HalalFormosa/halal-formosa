@@ -116,6 +116,11 @@
 
       <!-- Trip Grid Container -->
       <div class="trip-grid">
+        <router-link to="/trip/planner" class="planner-entry">
+          <strong>{{ $t('planner.entry') }}</strong>
+          <span>{{ $t('planner.entrySub') }}</span>
+        </router-link>
+
         <!-- Loading Skeleton -->
         <template v-if="loading">
           <ion-card v-for="n in 6" :key="'skeleton-' + n" style="margin: 0;">
@@ -646,6 +651,18 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.planner-entry {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--ion-color-carrot);
+  color: var(--ion-color-carrot-contrast);
+  text-decoration: none;
+}
+
 /* ===============================
    TRIP CARD V2 (Vertical)
 ================================= */

@@ -51,6 +51,7 @@ const routes: Array<RouteRecordRaw> = [
             { path: 'search', component: SearchView, meta: { adSpaceId: 'ad-space-search', levelPlayAdId: getLevelPlayAdId(import.meta.env.VITE_LEVELPLAY_IOS_SEARCH_BANNER_ID, import.meta.env.VITE_LEVELPLAY_ANDROID_SEARCH_BANNER_ID) } },
             { path: 'explore', component: ExploreView, meta: { adSpaceId: 'ad-space-explore', levelPlayAdId: getLevelPlayAdId(import.meta.env.VITE_LEVELPLAY_IOS_EXPLORE_BANNER_ID, import.meta.env.VITE_LEVELPLAY_ANDROID_EXPLORE_BANNER_ID) } },
             { path: 'explore/add', name: 'ExploreAdd', component: () => import('@/views/explore/AddPlaceView.vue'), meta: { requiresAuth: true } },
+            { path: 'trip/planner', component: () => import('@/views/trip/TripPlannerView.vue'), meta: { noAds: true, noTabs: true } },
             {
                 path: 'trip',
                 component: () => import('@/views/trip/TripListView.vue'),

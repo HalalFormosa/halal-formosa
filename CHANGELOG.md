@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Trip planner
+- **Plan a trip from the Trip tab.** Answer a few questions and get a day-by-day itinerary for a layover or a stay in Taipei, Taichung, Tainan and Kaohsiung, with prayer times, halal meals on the way and optional events.
+- **Travel styles.** Backpacker travels on their own by public transport. Standard includes the hotel, lunch and dinner. Luxury is the full package.
+- **Package summary and add-ons.** Vehicle and tour guide needs, meals ordered ahead for groups, and sending souvenirs home.
+- **Route preview** on a map at 3x, 5x or 8x speed.
+- Booking, prices and payment are not part of the app yet.
+
 ## 2.2.0
 
 ### Discover
