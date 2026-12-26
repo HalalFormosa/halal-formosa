@@ -342,7 +342,7 @@ const isGroup = computed(() => answers.people in GROUP_RANGE)
 const luxury = computed(() => !answers.layover && answers.style === 'luxury')
 // Backpackers travel on their own with the itinerary: nothing is booked or guided for them.
 const backpacker = computed(() => !answers.layover && answers.style === 'backpacker')
-// Standard and Luxury come with the hotel, lunch and dinner.
+// Standard and Luxury come with the hotel, lunch, dinner and a guide.
 const allIn = computed(() => !answers.layover && (answers.style === 'standard' || answers.style === 'luxury'))
 const intercityChoices = computed<Intercity[]>(() => {
   if (isGroup.value && !backpacker.value) return luxury.value ? ['bus', 'hsr'] : ['bus']
@@ -370,7 +370,7 @@ const meals = computed(() => {
     split: !max || max > SEATS_PER_SITTING,
   }
 })
-const guide = computed(() => (plan.value && !plan.value.stayAtAirport && !backpacker.value && (luxury.value || answers.guide) ? guideNeed(plan.value) : null))
+const guide = computed(() => (plan.value && !plan.value.stayAtAirport && !backpacker.value && (allIn.value || answers.guide) ? guideNeed(plan.value) : null))
 
 // Meals are needed from the day of arrival, shipping on the way home.
 const open = computed(() => ({
@@ -451,7 +451,7 @@ function eventSummary(e: TripEvent) {
 }
 
 const steps = computed<Step[]>(() => {
-  const group: Step[] = luxury.value || backpacker.value ? ['shipping'] : isGroup.value && !allIn.value ? ['guide', 'meals', 'shipping'] : ['guide', 'shipping']
+  const group: Step[] = allIn.value || backpacker.value ? ['shipping'] : isGroup.value ? ['guide', 'meals', 'shipping'] : ['guide', 'shipping']
   const list: Step[] = answers.layover
       ? ['kind', 'date', 'people', ...group, 'themes', 'must']
       : ['kind', 'date', 'people', 'style', ...group, 'budget', 'city',
