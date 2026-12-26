@@ -2,6 +2,9 @@ import { ref } from 'vue'
 import { Preferences } from '@capacitor/preferences'
 import { toastController } from '@ionic/vue'
 import type { HalalifyPhrase } from '@/data/halalifyPhrases'
+import { i18n } from '@/i18n'
+
+const t = (key: string, params: Record<string, unknown> = {}) => i18n.global.t(key, params)
 
 const favorites = ref<HalalifyPhrase[]>([])
 
@@ -38,7 +41,7 @@ export function useHalalifyFavorites() {
       favorites.value.splice(index, 1)
       await saveFavorites()
       const toast = await toastController.create({
-        message: 'Removed from favorites',
+        message: t('ui.halalify.removedFromFavorites'),
         duration: 1500,
         position: 'bottom',
         color: 'dark'
@@ -48,7 +51,7 @@ export function useHalalifyFavorites() {
       // Add to favorites (max 10)
       if (favorites.value.length >= 10) {
         const toast = await toastController.create({
-          message: 'Maximum of 10 favorites allowed!',
+          message: t('ui.halalify.maximumOf10FavoritesAllowed'),
           duration: 2000,
           position: 'bottom',
           color: 'warning'
@@ -59,7 +62,7 @@ export function useHalalifyFavorites() {
       favorites.value.push(phrase)
       await saveFavorites()
       const toast = await toastController.create({
-        message: 'Added to favorites',
+        message: t('ui.halalify.addedToFavorites'),
         duration: 1500,
         position: 'bottom',
         color: 'success'

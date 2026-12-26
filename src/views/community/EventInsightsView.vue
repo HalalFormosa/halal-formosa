@@ -77,6 +77,7 @@ import { useI18n } from 'vue-i18n'
 import { IonPage, IonHeader, IonContent, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
 import { EventsService, eventErrorCode } from '@/services/EventsService'
+import { resolvedEventId } from '@/utils/eventLink'
 import { formatEventWhen, useEventsUi } from '@/composables/useEventsUi'
 import type { EventAttendance, EventDetail, EventFunnel, EventInsights, InsightCounts } from '@/types/Events'
 
@@ -126,7 +127,7 @@ const groups = computed(() => {
 })
 
 async function load() {
-  const id = String(route.params.id)
+  const id = resolvedEventId(String(route.params.id))
   problem.value = ''
   try {
     event.value = await EventsService.getEvent(id)

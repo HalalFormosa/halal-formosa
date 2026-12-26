@@ -6,6 +6,9 @@ import { loadImageFromFile, loadImageFromUrl, roundRect, blobToBase64 } from '@/
 import type { Ref } from 'vue'
 import type { IngredientHighlight } from '@/types/Ingredient'
 import { extractIonColor } from '@/utils/ingredientHelpers'
+import { i18n } from '@/i18n'
+
+const t = (key: string, params: Record<string, unknown> = {}) => i18n.global.t(key, params)
 
 interface ShareCardOptions {
     productName?: string
@@ -180,7 +183,7 @@ Get it here: https://halalformosa.com
             contentW,
             lineH,
             false,
-            { label: 'Ingredients: ', highlightRules: opts.highlightRules ?? [] }
+            { label: t('ui.share.ingredients'), highlightRules: opts.highlightRules ?? [] }
         )
 
         const filteredHighlights = ingredientHighlightsRef.value.filter(h => {
@@ -257,7 +260,7 @@ Get it here: https://halalformosa.com
         y += imgH + 24
         ctx.fillStyle = '#111'
         ctx.font = '700 44px system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial'
-        const name = (opts.productName || 'Product Name').trim()
+        const name = (opts.productName || t('ui.share.productName')).trim()
         const pillW = 240, pillH = 56
         const nameMaxW = contentW - pillW - 16
         ctx.fillText(name, contentX, y, nameMaxW)
@@ -290,7 +293,7 @@ Get it here: https://halalformosa.com
             contentW,
             lineH,
             true,
-            { label: 'Ingredients: ', highlightRules: opts.highlightRules ?? [] }
+            { label: t('ui.share.ingredients'), highlightRules: opts.highlightRules ?? [] }
         )
 
         // --- Highlighted Ingredient Cards Block ---
@@ -351,7 +354,7 @@ Get it here: https://halalformosa.com
         ].filter(Boolean).join('\n')
 
         if ((navigator as any).share) {
-            return (navigator as any).share({ title: 'Ingredients', text })
+            return (navigator as any).share({ title: t('ui.share.ingredients2'), text })
         }
         // Web clipboard can reject (e.g. "Document is not focused"); not worth an unhandled error.
         return Clipboard.write({ string: text }).catch((err) => console.warn('Clipboard copy failed', err))
@@ -403,7 +406,7 @@ Get it here: https://halalformosa.com
                 if (!can.value) return shareTextFallback()
 
                 await Share.share({
-                    title: 'Ingredients',
+                    title: t('ui.share.ingredients2'),
                     text: [
                         productNameRef.value ? `Product: ${productNameRef.value}` : null,
                         autoStatusRef.value ? `Status: ${autoStatusRef.value}` : null,
@@ -411,13 +414,13 @@ Get it here: https://halalformosa.com
                         shareCTA.trim()
                     ].filter(Boolean).join('\n'),
                     files: [uri],
-                    dialogTitle: 'Share ingredients'
+                    dialogTitle: t('ui.share.shareIngredients')
                 })
                 return
             }
 
             if ((navigator as any).canShare?.({ files: [card] })) {
-                await (navigator as any).share({ title: 'Ingredients', files: [card] })
+                await (navigator as any).share({ title: t('ui.share.ingredients2'), files: [card] })
                 return
             }
 

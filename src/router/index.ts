@@ -5,8 +5,10 @@ import { performBotChecks } from '@/utils/botShield';
 import { Capacitor } from '@capacitor/core';
 import { canManageLocation } from '@/composables/useStoreAccess';
 import { toastController } from '@ionic/vue';
-import { i18n } from '@/i18n';
+import { i18n, loadLaterMessages } from '@/i18n';
 import { resolveGuestScanAccess } from '@/router/guestScanGuard';
+import { rememberEventId } from '@/utils/eventLink';
+import { EventsService } from '@/services/EventsService';
 import { guestBlockedFromRoute, guestMainScanRedirect, needsProfileSetup } from '@/utils/guestAwareness';
 import { isGuestUser } from '@/services/GuestScanService';
 
@@ -684,6 +686,19 @@ const router = createRouter({
 });
 
 // ✅ Cleaner guard
+// Slug links (/event/friday-halaqah-d99631f8): find the full id before the page reads it.
+router.beforeResolve(async (to) => {
+    if (to.matched.some((r) => r.path.startsWith('/event/:id'))) {
+        await rememberEventId(String(to.params.id), (prefix) => EventsService.findEventId(prefix));
+    }
+});
+
+// Home opens with only the text it needs; every other page waits for the rest (a local
+// file, loaded once), so no page is ever drawn with missing words.
+router.beforeEach(async (to) => {
+    if (to.path !== '/' && to.path !== '/home') await loadLaterMessages();
+});
+
 router.beforeEach(async (to, from, next) => {
     // 🛡️ Anti-Bot & Anti-Scraping Guard
     if (performBotChecks()) {

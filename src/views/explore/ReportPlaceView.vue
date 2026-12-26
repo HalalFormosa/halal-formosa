@@ -14,6 +14,9 @@ import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
 import { useImageResizer } from '@/composables/useImageResizer'
 import { useNotifier } from '@/composables/useNotifier'
 import AppHeader from '@/components/AppHeader.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   id: string | number
@@ -86,7 +89,7 @@ async function fetchPlace() {
       .single()
 
   if (error) {
-    toastMessage.value = '❌ Location not found.'
+    toastMessage.value = t('ui.reportPlace.locationNotFound')
     toastColor.value = 'danger'
     showToast.value = true
     setTimeout(() => router.back(), 1500)
@@ -146,13 +149,13 @@ async function submitReport() {
       ['discord']
     )
 
-    toastMessage.value = '✅ Report submitted successfully!'
+    toastMessage.value = t('ui.reportPlace.reportSubmittedSuccessfully')
     toastColor.value = 'success'
     setTimeout(() => router.back(), 1000)
   } catch (error: any) {
     console.error('Error submitting report:', error)
     ActivityLogService.log('location_report_failed', { id: place.value?.id, error_message: error?.message })
-    toastMessage.value = error.message || 'Failed to submit report.'
+    toastMessage.value = error.message || t('ui.reportPlace.failedToSubmitReport')
     toastColor.value = 'danger'
   } finally {
     loading.value = false
@@ -175,7 +178,7 @@ onIonViewWillEnter(() => {
 <template>
   <ion-page>
     <ion-header>
-      <app-header title="Report Location" show-back :icon="alertCircleOutline" />
+      <app-header :title="$t('ui.reportPlace.reportLocation')" show-back :icon="alertCircleOutline" />
     </ion-header>
 
     <ion-content class="ion-padding">
@@ -186,12 +189,12 @@ onIonViewWillEnter(() => {
 
         <ion-card-content>
           <ion-item>
-            <ion-label position="stacked">Type</ion-label>
-            <ion-input :value="place.location_types?.name || 'Halal Location'" readonly />
+            <ion-label position="stacked">{{ $t('ui.reportPlace.type') }}</ion-label>
+            <ion-input :value="place.location_types?.name || $t('ui.reportPlace.halalLocation')" readonly />
           </ion-item>
 
           <ion-item lines="none" class="ion-margin-top">
-            <ion-label>Evidence Image (Optional)</ion-label>
+            <ion-label>{{ $t('ui.reportPlace.evidenceImageOptional') }}</ion-label>
             <ion-buttons slot="end">
               <ion-button @click="takePicture">
                 <ion-icon :icon="cameraOutline" slot="icon-only" />
@@ -213,11 +216,11 @@ onIonViewWillEnter(() => {
 
           <ion-item style="margin-top: 10px;">
             <ion-textarea
-                label="Reason"
+                :label="$t('ui.reportPlace.reason')"
                 label-placement="floating"
                 v-model="reportDescription"
                 auto-grow
-                placeholder="Explain what’s wrong with this location"
+                :placeholder="$t('ui.reportPlace.explainWhatSWrongWithThis')"
             />
           </ion-item>
 
@@ -227,11 +230,11 @@ onIonViewWillEnter(() => {
               @click="submitReport"
               :disabled="!reportDescription.trim() || loading"
           >
-            Submit Report
+            {{ $t('ui.reportPlace.submitReport') }}
           </ion-button>
 
           <ion-button expand="block" fill="clear" @click="router.back()">
-            Cancel
+            {{ $t('ui.reportPlace.cancel') }}
           </ion-button>
         </ion-card-content>
       </ion-card>

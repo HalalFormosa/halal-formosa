@@ -1,5 +1,40 @@
 # Changelog
 
+## 2.2.1
+
+### Everyday
+- **The whole app is in Traditional Chinese and Indonesian,** apart from legal and admin screens.
+- **A quieter review prompt.** Asking about a visit is now a small banner at the top instead of a sheet from the bottom.
+- **The app now follows your phone's language** the first time you open it, until you pick a language in Settings. Simplified Chinese phones start in Traditional Chinese.
+- **The marketplace is translated into 13 more languages:** Malay, Brunei Malay, Vietnamese, Thai, Filipino, Turkish, Japanese, Korean, Simplified Chinese, Arabic, Urdu, Bengali and Hindi.
+- **Smoother switching.** Moving between Discover and Browse, and between Places and Events, now animates.
+- **See the halal certificate.** Places marked Halal Certified now have a View certificate button when the business has uploaded one.
+- **Quicker Discover missions.** A product now counts after 1.5 seconds instead of 3.
+- **Event cards on the map match the place cards,** with share, directions and Details. Tapping a card shows its pin; Details opens the event.
+- **Distance to events,** and events on the same day are listed nearest first.
+- **Events map buttons.** The locate-me and add buttons sit where they do for places.
+- **Upcoming events in Discover.** Events from the next two weeks now appear between products, soonest first.
+- **Readable event links.** Shared event links now carry the event's name.
+- **Lighter first-run tour and launch.** The tour no longer keeps the phone busy, and the app reads less text before Home appears.
+- **Faster Explore map on slow connections.** The map now loads before the photos of the other place cards.
+- **Everyone's additions are reviewed.** New products and places now wait for review before they appear, including the ones our admins add.
+- **Security updates** to the translation engine, the content sanitizer, the realtime connection and the build tools.
+
+### Marketplace
+- **A useful store when it is empty.** You now see pre-orders, active shops and a "Sell with us" button. A search or filter with no results says so and offers to clear it.
+- **Halal proof label.** Food products say whether the seller submitted halal proof. Halal Formosa has not reviewed it.
+- **Reviews from real buyers.** Only people who received a product can add a new review. Your receipt has a "Rate your order" prompt, and buyers' reviews show "Bought this".
+
+### Businesses and sellers
+- **Private halal proof.** Proof files added from this version on can only be opened by the store's owner, its community managers and our admins.
+- **Clearer menu form.** The menu item fields now have boxes, so it is easy to see where to type.
+- **See who uses your offers.** Offer results and Insights now show claimers and redeemers by nationality, as totals only, once there are enough of them.
+- **Country names follow your language** in business Insights.
+- **Community managers can run their community store:** its settings, products and new listings, not only orders, drops and posts.
+- **Seller applications can be sent again.** Submitting the form showed an error about the LINE ID and nothing was sent.
+- **No fee box on new products.** Buyers pay sellers directly, so the form no longer shows a 30% platform fee or an estimated payout.
+- **The upload section is called "Halal proof"** in every language, because nobody verifies these files.
+
 ## 2.2.0
 
 ### Discover

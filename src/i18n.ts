@@ -1,16 +1,18 @@
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from 'virtual:locale/en.launch.json'
+import { launchLoaders, laterLoaders } from 'virtual:locale/loaders'
 import { detectPhoneLocale } from '@/utils/detectLocale'
 
-// Only English (the fallback) is in the startup bundle. Every other language is
-// its own chunk, loaded with a dynamic import when it is needed: the saved one
-// before the app mounts (see `initialLocaleReady` and main.ts), others when the
-// user switches. The chunks ship inside the app, so every language still works
-// offline.
-const loaders = import.meta.glob<{ default: Record<string, unknown> }>([
-    './locales/*.json',
-    '!./locales/en.json',
-])
+// Each src/locales/<code>.json is split in two at build time (see
+// scripts/vite-plugin-split-locales.ts): what the first screen can show, and the
+// rest (admin, business, marketplace, settings...).
+//  - Launch part: English (the fallback) is in the startup bundle. Every other
+//    language is its own chunk: the saved one is loaded before the app mounts
+//    (see `initialLocaleReady` and main.ts), others when the user switches.
+//  - Later part: loaded by `loadLaterMessages`, just after Home is on screen or
+//    before the first other page opens, whichever comes first.
+// The chunks ship inside the app, so every language still works offline.
+type Messages = typeof import('@/locales/en.json')
 
 const RTL_LOCALES = ['ar', 'ur']
 
@@ -19,20 +21,53 @@ export const i18n = createI18n({
     locale: 'en',
     fallbackLocale: 'en',
     // Keyed by string: the other languages are added at runtime by loadLocaleMessages.
-    messages: { en } as Record<string, typeof en>,
+    messages: { en } as unknown as Record<string, Messages>,
 })
 
 const loaded = new Set<string>(['en'])
+const laterLoaded = new Set<string>()
+let laterWanted = false
 
-/** Load a language's messages (no-op for English, for one already loaded, or for an unknown code). */
+// The two parts never share a top-level key, so adding one to the other is a plain spread.
+function addMessages(code: string, messages: Record<string, unknown>): void {
+    // Cast: the schema is English's, other languages may lack keys (they fall back).
+    i18n.global.setLocaleMessage(code, { ...i18n.global.getLocaleMessage(code), ...messages } as Messages)
+}
+
+async function loadLaterPart(code: string): Promise<void> {
+    if (laterLoaded.has(code) || !laterLoaders[code]) return
+    const mod = await laterLoaders[code]()
+    if (laterLoaded.has(code)) return
+    addMessages(code, mod.default)
+    laterLoaded.add(code)
+}
+
+/** Load a language's messages (no-op for one already loaded, or for an unknown code). */
 export async function loadLocaleMessages(code: string): Promise<void> {
-    if (loaded.has(code)) return
-    const loader = loaders[`./locales/${code}.json`]
-    if (!loader) return
-    const mod = await loader()
-    // Cast: the schema of the startup bundle is English's, other languages may lack keys (they fall back).
-    i18n.global.setLocaleMessage(code, mod.default as typeof en)
-    loaded.add(code)
+    if (!loaded.has(code)) {
+        const loader = launchLoaders[code]
+        if (!loader) return
+        const mod = await loader()
+        if (!loaded.has(code)) {
+            addMessages(code, mod.default)
+            loaded.add(code)
+        }
+    }
+    if (laterWanted) await loadLaterPart(code)
+}
+
+/**
+ * Load the messages the first screen does not need, for every language in use.
+ * Languages loaded from now on come complete. Never rejects: if a file cannot be
+ * loaded, the next page opened tries again.
+ */
+export async function loadLaterMessages(): Promise<void> {
+    laterWanted = true
+    try {
+        await Promise.all([...loaded].map(loadLaterPart))
+    } catch (err) {
+        console.warn('[i18n] could not load the rest of the messages', err)
+    }
 }
 
 let latestRequest = 0

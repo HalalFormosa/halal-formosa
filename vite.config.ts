@@ -9,6 +9,7 @@ import { defineConfig } from 'vitest/config'
 
 import pkg from './package.json' with { type: 'json' }
 import splitIonic from './scripts/vite-plugin-split-ionic'
+import splitLocales from './scripts/vite-plugin-split-locales'
 
 // Native (Capacitor) builds run through the `ionic:build` npm script: `ionic build`
 // and `ionic cap sync/build/run` use that script when package.json has it. The
@@ -32,6 +33,7 @@ export default defineConfig({
             },
         }),
         splitIonic(),
+        splitLocales(),
         // Compile locale messages at build time, so the phone runs the small
         // runtime-only vue-i18n and never compiles messages itself.
         VueI18nPlugin({

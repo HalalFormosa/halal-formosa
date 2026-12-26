@@ -12,11 +12,10 @@
         </div>
         <h2 class="paywall-title">{{ $t('profile.ingredientEncyclopedia') }}</h2>
         <p class="paywall-description">
-          The Ingredient Encyclopedia is a premium feature available on Halal Formosa Pro. Learn exactly why an
-          ingredient is Haram or Syubhah, with sources and scholarly opinions behind every verdict.
+          {{ $t('ui.encyclopedia.theIngredientEncyclopediaIsAPremium') }}
         </p>
         <ion-button expand="block" color="carrot" @click="presentRcPaywall">
-          Upgrade to Pro
+          {{ $t('ui.encyclopedia.upgradeToPro') }}
         </ion-button>
       </div>
 
@@ -24,10 +23,10 @@
       <template v-else>
         <ion-segment v-model="activeStatus" scrollable>
           <ion-segment-button value="haram">
-            <ion-label>Haram</ion-label>
+            <ion-label>{{ $t('ui.encyclopedia.haram') }}</ion-label>
           </ion-segment-button>
           <ion-segment-button value="syubhah">
-            <ion-label>Syubhah</ion-label>
+            <ion-label>{{ $t('ui.encyclopedia.syubhah') }}</ion-label>
           </ion-segment-button>
         </ion-segment>
 
@@ -38,8 +37,8 @@
         <template v-else>
           <div v-if="filteredArticles.length === 0" class="empty-state">
             <ion-icon :icon="documentTextOutline" class="empty-icon" />
-            <h3>No articles yet</h3>
-            <p>We're still writing up this category. Check back soon.</p>
+            <h3>{{ $t('ui.encyclopedia.noArticlesYet') }}</h3>
+            <p>{{ $t('ui.encyclopedia.weReStillWritingUpThis') }}</p>
           </div>
 
           <ion-list v-else lines="none" class="ion-margin-top">
@@ -93,6 +92,9 @@ import {
   type IngredientArticleListItem,
   type IngredientArticleStatus
 } from '@/composables/useIngredientArticles'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const loading = ref(false)
 const articles = ref<IngredientArticleListItem[]>([])
@@ -101,8 +103,8 @@ const activeStatus = ref<IngredientArticleStatus>('haram')
 const filteredArticles = computed(() => articles.value.filter(a => a.status === activeStatus.value))
 
 function statusLabel(status: IngredientArticleStatus) {
-  if (status === 'haram') return 'Haram'
-  if (status === 'syubhah') return 'Syubhah'
+  if (status === 'haram') return t('ui.encyclopedia.haram')
+  if (status === 'syubhah') return t('ui.encyclopedia.syubhah')
   return 'Muslim-friendly'
 }
 

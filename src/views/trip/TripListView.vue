@@ -51,10 +51,10 @@
       >
         <ion-header class="ion-no-border">
           <ion-toolbar>
-            <ion-title>{{ $t('common.filter') || 'Filter' }}</ion-title>
+            <ion-title>{{ $t('common.filter') || $t('ui.trips.filter') }}</ion-title>
             <ion-buttons slot="end">
               <ion-button v-if="hasActiveFilters" @click="clearFilters" color="carrot" class="modal-reset-btn">
-                {{ $t('common.reset') || 'RESET' }}
+                {{ $t('common.reset') || $t('ui.trips.reset') }}
               </ion-button>
               <ion-button @click="isFilterModalOpen = false">
                 <ion-icon :icon="closeOutline" />

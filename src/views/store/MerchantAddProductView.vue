@@ -62,27 +62,6 @@
             </ion-item>
           </div>
 
-          <!-- Earnings Calculator -->
-          <div v-if="form.price > 0" class="earnings-card">
-            <div class="calc-row">
-              <span class="calc-label">{{ $t('merchant.products.pricingBreakdown') }}</span>
-              <span class="calc-value">NT$ {{ form.price }}</span>
-            </div>
-            <div class="calc-row fee-row">
-              <span class="calc-label">{{ $t('merchant.products.processingFee') }}</span>
-              <span class="calc-value">- NT$ {{ (form.price * 0.3).toFixed(0) }}</span>
-            </div>
-            <div class="calc-divider"></div>
-            <div class="calc-row total-row">
-              <span class="calc-label">{{ $t('merchant.products.payoutAmount') }}</span>
-              <span class="calc-value highlight">NT$ {{ (form.price * 0.7).toFixed(0) }}</span>
-            </div>
-            <p class="payout-hint">
-              <ion-icon :icon="informationCircleOutline" />
-              {{ $t('merchant.products.payoutHint') }}
-            </p>
-          </div>
-
           <div class="innovative-field">
             <ion-icon :icon="cubeOutline" class="field-icon" />
             <ion-item class="form-item" lines="none">
@@ -100,8 +79,11 @@
               <p class="halal-hint">{{ $t('merchant.products.halalProofHint') }}</p>
               
               <div class="proof-grid">
-                <div v-for="(img, i) in form.halal_proof" :key="i" class="image-thumb">
-                  <img :src="img" :alt="`Proof ${i + 1}`" />
+                <div v-for="(proof, i) in form.halal_proof" :key="proof" class="image-thumb" data-testid="proof-thumb">
+                  <button type="button" class="proof-open" :aria-label="$t('ui.merchantProduct.proof', { i: i + 1 })" @click="openProof(proof)">
+                    <img v-if="proofUrls[proof] && !isPdf(proof)" :src="proofUrls[proof]" alt="" />
+                    <ion-icon v-else :icon="documentTextOutline" aria-hidden="true" />
+                  </button>
                   <ion-button fill="clear" size="small" class="remove-img" @click="form.halal_proof.splice(i, 1)">
                     <ion-icon :icon="closeCircleOutline" />
                   </ion-button>
@@ -117,6 +99,10 @@
                 <ion-icon :icon="alertCircleOutline" />
                 <span>{{ $t('merchant.products.halalProofPlaceholder') }}</span>
               </div>
+              <div class="halal-disclaimer">
+                <ion-icon :icon="lockClosedOutline" />
+                <span>{{ $t('merchant.products.halalProofPrivate') }}</span>
+              </div>
             </div>
           </div>
         </transition>
@@ -126,8 +112,8 @@
         <div class="form-card media-card">
           <div class="images-grid">
             <div v-for="(img, i) in form.images" :key="i" class="image-thumb">
-              <img :src="img" :alt="`Image ${i + 1}`" />
-              <ion-button fill="clear" size="small" class="clean-img" @click="cleanImageIndex(i)" :disabled="cleaningIndex === i" title="Remove Background">
+              <img :src="img" :alt="$t('ui.merchantProduct.image', { i: i + 1 })" />
+              <ion-button fill="clear" size="small" class="clean-img" @click="cleanImageIndex(i)" :disabled="cleaningIndex === i" :title="$t('ui.merchantProduct.removeBackground')">
                 <ion-spinner v-if="cleaningIndex === i" name="crescent"></ion-spinner>
                 <ion-icon v-else :icon="colorWandOutline" />
               </ion-button>
@@ -187,7 +173,7 @@
             <ion-icon :icon="pricetagOutline" class="field-icon" />
             <ion-item class="form-item" lines="none">
               <ion-input v-model="tagsInput" :label="$t('store.tags')" label-placement="stacked"
-                placeholder="e.g. halal, snack" />
+                :placeholder="$t('ui.merchantProduct.eGHalalSnack')" />
             </ion-item>
           </div>
         </div>
@@ -218,13 +204,16 @@ import {
 } from '@ionic/vue'
 import { 
   addOutline, closeCircleOutline, constructOutline, bagHandleOutline, 
-  languageOutline, gridOutline, cubeOutline, informationCircleOutline,
+  languageOutline, gridOutline, cubeOutline,
   shieldCheckmarkOutline, alertCircleOutline, starOutline, eyeOutline,
-  pricetagOutline, colorWandOutline
+  pricetagOutline, colorWandOutline, documentTextOutline, lockClosedOutline
 } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
+import { isFoodCategory } from '@/utils/halalProof'
+import { deleteHalalProof, halalProofUrls, uploadHalalProof } from '@/services/MarketplaceService'
 import { useI18n } from 'vue-i18n'
+import { useSellerStores } from '@/composables/useSellerStores'
 import { useImageResizer } from '@/composables/useImageResizer'
 import { useBackgroundRemoval } from '@/composables/useBackgroundRemoval'
 import { Capacitor } from '@capacitor/core'
@@ -242,7 +231,7 @@ const isEdit = computed(() => !!route.params.id)
 const categories = ref<any[]>([])
 const submitting = ref(false)
 const tagsInput = ref('')
-const storeId = ref<string | null>(null)
+const { stores, storeId, loadStores } = useSellerStores()
 const cleaningIndex = ref<number | null>(null)
 
 const imageInput = ref<HTMLInputElement | null>(null)
@@ -262,15 +251,13 @@ const form = reactive({
   is_active: true
 })
 
-const needsHalalProof = computed(() => {
-  if (!form.category_id) return false
-  const category = categories.value.find(c => c.id === form.category_id)
-  if (!category) return false
-  
-  // IDs derived from research: 1/8 (Food), 2/9 (Beverages), 3/10 (Snacks), 4/11 (Spices)
-  const restrictedIds = [1, 8, 2, 9, 3, 10, 4, 11]
-  return restrictedIds.includes(form.category_id)
-})
+/** Links to look at the proof files. form.halal_proof itself only holds references. */
+const proofUrls = ref<Record<string, string>>({})
+/** Every proof file this form has seen, to delete the removed ones after saving. */
+const seenProofs = new Set<string>()
+
+const needsHalalProof = computed(() =>
+  categories.value.some(c => c.id === form.category_id) && isFoodCategory(form.category_id))
 
 function localized(zh: string | null | undefined, en: string | null | undefined): string {
   if (locale.value === 'zh') return zh || en || ''
@@ -308,27 +295,14 @@ async function fetchProduct() {
     form.is_active = data.is_active ?? true
     tagsInput.value = (data.tags || []).join(', ')
     if (data.store_id) storeId.value = data.store_id
-  }
-}
-
-async function ensureStoreExists() {
-  const { data: { session } } = await supabase.auth.getSession()
-  if (!session) return
-
-  const { data: store } = await supabase
-    .from('merchant_stores')
-    .select('id')
-    .eq('user_id', session.user.id)
-    .single()
-
-  if (store) {
-    storeId.value = store.id
+    form.halal_proof.forEach(p => seenProofs.add(p))
+    await loadProofUrls()
   }
 }
 
 async function addImageUrl() {
   const alert = await alertController.create({
-    header: t('common.add') + ' Image URL',
+    header: t('common.add') + t('ui.merchantProduct.imageUrl'),
     inputs: [{ name: 'url', type: 'url', placeholder: 'https://...' }],
     buttons: [
       { text: t('common.cancel'), role: 'cancel' },
@@ -345,24 +319,36 @@ async function addImageUrl() {
   alert.present()
 }
 
-async function addHalalProof() {
-  const alert = await alertController.create({
-    header: t('merchant.products.halalProof'),
-    message: t('merchant.products.halalProofPlaceholder'),
-    inputs: [{ name: 'url', type: 'url', placeholder: 'Image URL or Document link' }],
-    buttons: [
-      { text: t('common.cancel'), role: 'cancel' },
-      {
-        text: t('common.add'),
-        handler: (data) => {
-          if (data.url?.trim()) {
-            form.halal_proof.push(data.url.trim())
-          }
-        }
-      }
-    ]
-  })
-  alert.present()
+async function loadProofUrls() {
+  try {
+    proofUrls.value = await halalProofUrls(form.halal_proof)
+  } catch (err) {
+    console.warn('Could not load halal proof files', err)
+  }
+}
+
+function isPdf(proof: string) {
+  return /\.pdf$/i.test(proof) || /\.pdf(\?|$)/i.test(proofUrls.value[proof] || '')
+}
+
+/** Links expire, so ask for a new one each time. */
+async function openProof(proof: string) {
+  const url = (await halalProofUrls([proof]))[proof]
+  if (url) window.open(url, '_blank')
+  else showToast(t('marketplace.errors.generic'), 'danger')
+}
+
+async function addProofFile(file: File) {
+  try {
+    if (!storeId.value) throw new Error('no store')
+    const proof = await uploadHalalProof(storeId.value, file)
+    seenProofs.add(proof)
+    form.halal_proof.push(proof)
+    await loadProofUrls()
+  } catch (err) {
+    console.error('Halal proof upload failed', err)
+    showToast(t('merchant.products.halalProofUploadFailed'), 'danger')
+  }
 }
 
 // Image Upload & Processing Logic
@@ -372,7 +358,7 @@ async function cleanImageIndex(index: number) {
 
   cleaningIndex.value = index;
   const loadingToast = await toastController.create({
-    message: 'Removing background...',
+    message: t('ui.merchantProduct.removingBackground'),
     duration: 0,
     position: 'bottom'
   });
@@ -383,11 +369,11 @@ async function cleanImageIndex(index: number) {
     const newUrl = await uploadFileToSupabase(file);
     if (newUrl) {
       form.images[index] = newUrl;
-      showToast('✅ Background removed successfully', 'success');
+      showToast(t('ui.merchantProduct.backgroundRemovedSuccessfully'), 'success');
     }
   } catch (err: any) {
     console.error('❌ Failed to clean image:', err);
-    showToast('❌ Failed to remove background', 'danger');
+    showToast(t('ui.merchantProduct.failedToRemoveBackground'), 'danger');
   } finally {
     loadingToast.dismiss();
     cleaningIndex.value = null;
@@ -428,7 +414,8 @@ async function addImageFromUri(webPath: string, target: PhotoTarget = 'image') {
   submitting.value = true
   try {
     const file = await resizeImage(webPath, 1200, 0.8)
-    const url = await uploadFileToSupabase(file, target === 'halal' ? 'halal' : 'product')
+    if (target === 'halal') return await addProofFile(file)
+    const url = await uploadFileToSupabase(file)
     if (url) list.push(url)
   } catch (e) {
     console.warn('Could not add camera photo', e)
@@ -463,7 +450,8 @@ function triggerHalalUpload() {
   chooseUpload('halal')
 }
 
-async function uploadFileToSupabase(file: File, prefix = 'product') {
+/** Product pictures only: this bucket is public. Halal proof goes through addProofFile. */
+async function uploadFileToSupabase(file: File) {
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) return null
 
@@ -531,8 +519,7 @@ async function onHalalSelected(event: Event) {
   try {
     for (const file of Array.from(input.files)) {
       if (form.halal_proof.length >= 5) break
-      const url = await uploadFileToSupabase(file, 'halal')
-      if (url) form.halal_proof.push(url)
+      await addProofFile(file)
     }
   } finally {
     submitting.value = false
@@ -572,8 +559,6 @@ async function saveProduct() {
       .filter(Boolean)
 
     const payload = {
-      user_id: session.user.id,
-      store_id: storeId.value,
       name: form.name.trim(),
       name_zh: form.name_zh.trim() || null,
       category_id: form.category_id,
@@ -599,11 +584,13 @@ async function saveProduct() {
     } else {
       const { error } = await supabase
         .from('store_products')
-        .insert(payload)
+        // A product belongs to the store's account, also when a community manager adds it.
+        .insert({ ...payload, store_id: storeId.value, user_id: stores.value.find(s => s.id === storeId.value)?.user_id ?? session.user.id })
 
       if (error) throw error
     }
 
+    await deleteHalalProof([...seenProofs].filter(p => !form.halal_proof.includes(p)))
     showToast(`✅ ${t('store.saveSuccess')}`, 'success')
     router.back()
   } catch (err: any) {
@@ -625,7 +612,7 @@ async function showToast(message: string, color: string) {
 onMounted(async () => {
   preloadAIModel() // Non-blocking async preload
   await fetchCategories()
-  await ensureStoreExists()
+  await loadStores()
   await fetchProduct()
 
   // Coming back from a camera session that Android killed? Put the form back.
@@ -633,6 +620,8 @@ onMounted(async () => {
   if (restore) {
     const saved = restore.draft.state as any
     if (saved.form) Object.assign(form, saved.form)
+    form.halal_proof.forEach(p => seenProofs.add(p))
+    await loadProofUrls()
     if (typeof saved.tagsInput === 'string') tagsInput.value = saved.tagsInput
     if (restore.photoUri) await addImageFromUri(restore.photoUri, restore.draft.target === 'halal' ? 'halal' : 'image')
   }
@@ -709,50 +698,6 @@ onMounted(async () => {
   font-size: 0.9rem;
 }
 
-.earnings-card {
-  background: var(--ion-color-success-tint, #f0fff4);
-  margin: 12px;
-  padding: 16px;
-  border-radius: 16px;
-  border: 1px dashed var(--ion-color-success);
-}
-
-.calc-row {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  font-size: 0.9rem;
-}
-
-.fee-row {
-  color: var(--ion-color-danger);
-  font-size: 0.85rem;
-}
-
-.calc-divider {
-  height: 1px;
-  background: rgba(0, 0, 0, 0.06);
-  margin: 8px 0;
-}
-
-.total-row {
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-.highlight {
-  color: var(--ion-color-success-shade, #2f855a);
-}
-
-.payout-hint {
-  font-size: 0.75rem;
-  color: var(--ion-color-medium);
-  margin: 8px 0 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
 /* Halal Proof */
 .halal-proof-card {
   border: 2px solid var(--ion-color-carrot-tint, #fff3e0);
@@ -785,6 +730,18 @@ onMounted(async () => {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.proof-open {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ion-color-light);
+  color: var(--ion-color-medium);
+  font-size: 2rem;
 }
 
 .remove-img {
@@ -845,6 +802,16 @@ onMounted(async () => {
   color: var(--ion-color-step-600);
 }
 
+.halal-disclaimer ion-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.halal-disclaimer:not(:last-child) {
+  padding-bottom: 0;
+  border-radius: 0;
+}
+
 /* Toggles */
 .toggle-label {
   display: flex;
@@ -884,10 +851,5 @@ onMounted(async () => {
 /* Dark mode */
 .ion-palette-dark .form-card {
   background: var(--ion-color-step-100);
-}
-
-.ion-palette-dark .earnings-card {
-  background: rgba(45, 161, 110, 0.1);
-  border-color: var(--ion-color-success);
 }
 </style>

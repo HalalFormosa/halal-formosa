@@ -59,8 +59,29 @@ describe('i18n lazy locales', () => {
         expect(localStorage.getItem('lang')).toBe('ko')
     })
 
+    it('starts with the first screen\'s text and adds the rest on request', async () => {
+        const { i18n, initialLocaleReady, loadLaterMessages } = await load('id')
+        await initialLocaleReady
+        expect(i18n.global.te('admin.dauTooltip', 'id')).toBe(false)
+        expect(i18n.global.te('admin.dauTooltip', 'en')).toBe(false)
+
+        await Promise.all([loadLaterMessages(), loadLaterMessages()])
+        expect(i18n.global.te('admin.dauTooltip', 'id')).toBe(true)
+        expect(i18n.global.te('admin.dauTooltip', 'en')).toBe(true)
+        expect(i18n.global.t('home.prayerTimes')).toBe('Waktu Shalat')
+    })
+
+    it('loads a language complete when it is chosen after the rest was requested', async () => {
+        const { i18n, setAppLocale, loadLaterMessages } = await load()
+        await loadLaterMessages()
+        await setAppLocale('zh')
+        expect(i18n.global.te('admin.dauTooltip', 'zh')).toBe(true)
+        expect(i18n.global.t('home.prayerTimes')).toBe('禮拜時間')
+    })
+
     it('falls back to English for keys a language lacks and for unknown codes', async () => {
-        const { i18n, setAppLocale } = await load()
+        const { i18n, setAppLocale, loadLaterMessages } = await load()
+        await loadLaterMessages()
         await setAppLocale('ar')
         // Arabic has no business.claim.limit.branchCount
         expect(i18n.global.t('business.claim.limit.branchCount', 2)).toBe('2 branches')
@@ -70,8 +91,9 @@ describe('i18n lazy locales', () => {
     })
 
     it('keeps plurals, named placeholders, literals, HTML and t(key, fallback) working', async () => {
-        const { i18n, setAppLocale } = await load()
+        const { i18n, setAppLocale, loadLaterMessages } = await load()
         await setAppLocale('id')
+        await loadLaterMessages()
         const t = i18n.global.t
         expect(t('business.claim.limit.branchCount', 1)).toBe('1 cabang')
         expect(t('dailyMissions.bonusPoints', { label: 'Poin' })).toBe('+50 Poin')

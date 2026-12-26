@@ -7,7 +7,7 @@
     <ion-content class="ion-padding">
       <!-- 🔹 Logo at top, centered -->
       <div class="logo-wrapper">
-        <img src="/android-chrome-512x512.png" alt="Halal Formosa Logo" class="logo-img" />
+        <img src="/android-chrome-512x512.png" :alt="$t('ui.credits.halalFormosaLogo')" class="logo-img" />
       </div>
 
       <!-- Founder -->
@@ -151,7 +151,7 @@
               class="leaderboard-points-badge"
               style="margin-left: 4px; border-radius: 8px; font-weight: bold; font-size: 0.75rem; padding: 4px 8px; display: inline-block; vertical-align: middle; --background: var(--ion-color-carrot);"
             >
-              {{ selectedUser.points || 0 }} pts
+              {{ selectedUser.points || 0 }} {{ $t('ui.credits.pts') }}
             </ion-badge>
           </p>
 

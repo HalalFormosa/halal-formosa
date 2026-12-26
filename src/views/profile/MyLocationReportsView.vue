@@ -25,8 +25,8 @@
       <template v-else>
         <div v-if="reports.length === 0" class="empty-state">
           <ion-icon :icon="viewMode === 'active' ? icons.flagOutline : icons.checkmarkDoneOutline" class="empty-icon" />
-          <h3>{{ viewMode === 'active' ? $t('profile.myLocationReports.noReports') : 'No report history' }}</h3>
-          <p v-if="viewMode === 'active'">Thank you for helping us keep the map accurate!</p>
+          <h3>{{ viewMode === 'active' ? $t('profile.myLocationReports.noReports') : $t('ui.myReports.noReportHistory') }}</h3>
+          <p v-if="viewMode === 'active'">{{ $t('ui.myReports.thankYouForHelpingUsKeep') }}</p>
         </div>
 
         <template v-else>
@@ -39,12 +39,12 @@
               class="contribution-item"
             >
               <ion-thumbnail slot="start" v-if="report.locations?.image">
-                <img :src="report.locations.image" alt="Location" />
+                <img :src="report.locations.image" :alt="$t('ui.myReports.location')" />
               </ion-thumbnail>
               <ion-icon v-else slot="start" :icon="icons.locationOutline" class="item-icon-placeholder" />
               
               <ion-label>
-                <h3 class="product-name">{{ report.locations?.name || 'Unknown Location' }}</h3>
+                <h3 class="product-name">{{ report.locations?.name || $t('ui.myReports.unknownLocation') }}</h3>
                 <p class="description-preview">{{ truncate(report.description, 60) }}</p>
                 <div class="status-row">
                   <ion-chip 
@@ -86,12 +86,12 @@
             <!-- Location summary card -->
             <div class="summary-card">
               <ion-thumbnail v-if="selectedReport.locations?.image" class="summary-thumb">
-                <img :src="selectedReport.locations.image" alt="Location" />
+                <img :src="selectedReport.locations.image" :alt="$t('ui.myReports.location')" />
               </ion-thumbnail>
               <ion-icon v-else :icon="icons.locationOutline" class="summary-icon-fallback" />
 
               <div class="summary-info">
-                <h2 class="summary-name">{{ selectedReport.locations?.name || 'Unknown Location' }}</h2>
+                <h2 class="summary-name">{{ selectedReport.locations?.name || $t('ui.myReports.unknownLocation') }}</h2>
                 <div class="summary-meta-row">
                   <ion-chip size="small" :color="getStatusColor(selectedReport.status)" class="summary-status-chip">
                     {{ $t(`admin.reportStatus.${selectedReport.status}`) }}
@@ -105,16 +105,16 @@
             <div class="section-block">
               <label class="section-label">
                 <ion-icon :icon="icons.documentTextOutline" />
-                Report reason
+                {{ $t('ui.myReports.reportReason') }}
               </label>
-              <p class="report-desc">{{ selectedReport.description || 'No description provided' }}</p>
+              <p class="report-desc">{{ selectedReport.description || $t('ui.myReports.noDescriptionProvided') }}</p>
             </div>
 
             <!-- Conversation -->
             <div class="section-block conversation-section">
               <label class="section-label">
                 <ion-icon :icon="icons.chatbubblesOutline" />
-                Conversation
+                {{ $t('ui.myReports.conversation') }}
               </label>
               <div class="conversation-wrapper">
                 <report-conversation :location-report-id="selectedReport.id" :status="selectedReport.status" />

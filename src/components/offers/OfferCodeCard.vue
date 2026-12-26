@@ -17,7 +17,7 @@
 
       <!-- Revealed code -->
       <div v-if="codes[offer.id]" class="offer-code-box">
-        <img v-if="qr[offer.id]" :src="qr[offer.id]" alt="QR code" class="offer-qr" />
+        <img v-if="qr[offer.id]" :src="qr[offer.id]" :alt="$t('ui.offer.qrCode')" class="offer-qr" />
         <div class="offer-code">{{ codes[offer.id]!.code }}</div>
         <p class="offer-hint">
           {{ $t('offers.showAtCounter') }}

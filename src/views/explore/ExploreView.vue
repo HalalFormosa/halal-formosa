@@ -80,6 +80,7 @@
           </div>
 
           <div v-if="!navActive && (navSearchCollapsed || !isSmallScreen)" class="explore-switch" role="tablist" :aria-label="$t('events.member.viewLabel')">
+            <span class="mode-pill" :class="{ right: eventsMode }" aria-hidden="true"></span>
             <button type="button" role="tab" data-testid="switch-places" :aria-selected="!eventsMode" :class="{ active: !eventsMode }" @click="setEventsMode(false)">{{ $t('events.member.placesTab') }}</button>
             <button type="button" role="tab" data-testid="switch-events" :aria-selected="eventsMode" :class="{ active: eventsMode }" @click="setEventsMode(true)">{{ $t('events.member.chip') }}</button>
           </div>
@@ -154,14 +155,14 @@
           </Teleport>
         </div>
 
-        <div v-if="eventsMode" class="event-ranges">
+        <div v-if="eventsMode" class="event-ranges mode-enter">
           <button v-for="r in eventRanges" :key="r.id" type="button" :data-testid="'range-' + r.id" :aria-pressed="eventRange === r.id" :class="{ active: eventRange === r.id }" @click="eventRange = r.id">{{ $t(r.label) }}</button>
         </div>
 
         <!-- Quick Filters Bar (Mobile Only) -->
         <div
           v-if="isSmallScreen && !eventsMode && !loadingCategories && visibleCategories.length > 0"
-          class="quick-filters-bar"
+          class="quick-filters-bar mode-enter"
           :class="{ 'nav-collapsed': navActive }"
           :style="{ transformOrigin: quickBarOrigin }"
         >
@@ -182,7 +183,7 @@
                 {{ categoryIconMap[cat.name] }}
               </span>
               <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
-              <ion-label>{{ cat.name }}</ion-label>
+              <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
             </ion-chip>
             <ion-chip
               class="quick-filter-chip"
@@ -205,7 +206,7 @@
         <!-- Desktop Filters (Inline) -->
         <template v-if="!isSmallScreen && !eventsMode">
           <!-- Category bar row -->
-          <div class="category-bar-row">
+          <div class="category-bar-row mode-enter">
             <div v-show="!loadingCategories" class="category-bar scrollable" ref="desktopCategoryBar">
               
               <ion-chip
@@ -235,7 +236,7 @@
                   {{ categoryIconMap[cat.name] }}
                 </span>
                 <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
-                <ion-label>{{ cat.name }}</ion-label>
+                <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
               </ion-chip>
 
               <ion-chip
@@ -322,7 +323,7 @@
                     {{ categoryIconMap[cat.name] }}
                   </span>
                   <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
-                  <ion-label>{{ cat.name }}</ion-label>
+                  <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
                 </ion-chip>
               </div>
             </div>
@@ -443,9 +444,9 @@
                   <div>
                     <strong>{{ $t('explore.forYou.title') }}</strong>
                     <p class="for-you-desc">
-                      Because you love to find
+                      {{ $t('ui.explore.becauseYouLoveToFind') }}
                       <span v-if="forYouCategories.length > 0" class="factor-values">{{ forYouCategories.join(', ') }}</span>
-                      <span v-else>places based on your activity</span>
+                      <span v-else>{{ $t('ui.explore.placesBasedOnYourActivity') }}</span>
                     </p>
 
                     <!-- Learning message when no factors yet -->
@@ -520,7 +521,7 @@
                     <!-- Floating Open/Closed Status Pill -->
                     <div v-if="listLocations[0].opening_hours" :class="['floating-status-pill', 'bottom-left', isOpenNow(listLocations[0]) ? 'open' : 'closed']">
                       <ion-icon :icon="timeOutline" style="font-size: 14px;" />
-                      <span>{{ isOpenNow(listLocations[0]) ? 'Open' : 'Closed' }}</span>
+                      <span>{{ isOpenNow(listLocations[0]) ? $t('ui.explore.open') : $t('ui.explore.closed') }}</span>
                     </div>
                     <div v-if="listLocations[0].partner_tier" class="floating-tier-badge">
                       <div :class="['tier-pill', listLocations[0].partner_tier.toLowerCase()]">
@@ -549,7 +550,7 @@
                         </span>
 
                         <span v-if="userLocation && (listLocations[0] as any).distance !== undefined" class="distance">
-                        <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((listLocations[0] as any).distance) }} km
+                        <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((listLocations[0] as any).distance) }} {{ $t('ui.explore.km') }}
                         </span>
                       </div>
 
@@ -596,7 +597,7 @@
                   <!-- Floating Open/Closed Status Pill -->
                   <div v-if="place.opening_hours" :class="['floating-status-pill', 'bottom-left', isOpenNow(place) ? 'open' : 'closed']">
                     <ion-icon :icon="timeOutline" style="font-size: 14px;" />
-                    <span>{{ isOpenNow(place) ? 'Open' : 'Closed' }}</span>
+                    <span>{{ isOpenNow(place) ? $t('ui.explore.open') : $t('ui.explore.closed') }}</span>
                   </div>
                   <div v-if="place.partner_tier" class="floating-tier-badge">
                     <div :class="['tier-pill', place.partner_tier.toLowerCase()]">
@@ -615,7 +616,7 @@
                       <ion-icon v-else-if="place.is_claimed" :icon="checkmarkCircle" class="claimed-badge" />
                     </h5>
                     <div class="metas">
-                      <span class="meta type-badge">{{ place.type }}</span>
+                      <span class="meta type-badge">{{ placeTypeLabel(place.type) }}</span>
 
                       <span class="meta"><ion-icon :icon="eyeOutline" style="font-size: 14px; vertical-align: middle;" /> {{ place.view_count || 0 }}</span>
 
@@ -625,7 +626,7 @@
                       </span>
 
                       <span v-if="userLocation && (place as any).distance !== undefined" class="distance">
-                      <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((place as any).distance) }} km
+                      <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((place as any).distance) }} {{ $t('ui.explore.km') }}
                       </span>
                     </div>
 
@@ -672,7 +673,7 @@
               class="infinite-scroll-sentinel"
             >
               <ion-spinner name="bubbles" color="carrot" />
-              <span class="loading-text">{{ $t('explore.loadingMoreLocations') || 'Loading more locations...' }}</span>
+              <span class="loading-text">{{ $t('explore.loadingMoreLocations') || $t('ui.explore.loadingMoreLocations') }}</span>
             </div>
           </div>
         </div>
@@ -682,6 +683,10 @@
     <!-- 5. Floating UI (Locate Me & Add) -->
     <div class="map-floating-actions" :class="{ 'list-mode': viewMode === 'list' }">
       <ion-button v-if="isLoggedIn && !eventsMode" class="floating-action-btn add-place-btn" color="carrot" @click="goToAddPlace">
+        <ion-icon :icon="addOutline" />
+      </ion-button>
+      <!-- Events: managers of a verified community add an event from here -->
+      <ion-button v-if="eventsMode && viewMode === 'map' && eventCommunities.length" class="floating-action-btn add-place-btn" color="carrot" data-testid="explore-add-event" :aria-label="$t('events.member.addEvent')" @click="addEvent">
         <ion-icon :icon="addOutline" />
       </ion-button>
       
@@ -719,6 +724,16 @@
       </transition>
 
       <ion-button
+        v-if="viewMode === 'map' && eventsMode"
+        class="floating-action-btn locate-me-btn"
+        data-testid="explore-events-locate"
+        color="carrot"
+        :aria-label="$t('explore.userLocationTitle')"
+        @click="locateInEvents"
+      >
+        <ion-icon :icon="navigateCircleOutline" />
+      </ion-button>
+      <ion-button
         v-if="viewMode === 'map' && !eventsMode"
         class="floating-action-btn locate-me-btn"
         data-tour="explore-locate"
@@ -741,11 +756,14 @@
     <!-- Events mode: day-grouped list over the map (pins are drawn by useExploreEvents) -->
     <ExploreEventsSheet
       v-if="eventsMode && !navActive"
+      :key="viewMode"
       :events="exploreEvents"
       :loading="eventsLoading"
       :failed="eventsFailed"
       :filtered="eventRange !== 'all' || !!eventQuery || eventFilterCount > 0"
       :full="viewMode === 'list'"
+      :focus="focusEventPin"
+      :distance-to="eventDistanceKm"
       :style="viewMode === 'list' ? { paddingTop: listPaddingTop } : undefined"
       @all="resetEvents"
     />
@@ -851,14 +869,15 @@
                         loading="lazy"
                         decoding="async"
                         fetchpriority="low"
-                        :src="getPlaceCardImage(visibleMapLocations[0].image) || PLACEHOLDER"
+                        :src="leadPhoto(getPlaceCardImage(visibleMapLocations[0].image) || PLACEHOLDER)"
                         :alt="visibleMapLocations[0].name"
+                        @load="onLeadPhotoLoad"
                         @error="onImageError"
                     />
                     <!-- Floating Open/Closed Status Pill -->
                     <div v-if="visibleMapLocations[0].opening_hours" :class="['floating-status-pill', 'bottom-left', isOpenNow(visibleMapLocations[0]) ? 'open' : 'closed']">
                       <ion-icon :icon="timeOutline" style="font-size: 14px;" />
-                      <span>{{ isOpenNow(visibleMapLocations[0]) ? 'Open' : 'Closed' }}</span>
+                      <span>{{ isOpenNow(visibleMapLocations[0]) ? $t('ui.explore.open') : $t('ui.explore.closed') }}</span>
                     </div>
                     <!-- Floating Tier Badge -->
                     <div v-if="visibleMapLocations[0].partner_tier" class="floating-tier-badge">
@@ -887,7 +906,7 @@
                         </span>
 
                         <span v-if="userLocation && (visibleMapLocations[0] as any).distance !== undefined" class="distance">
-                        <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((visibleMapLocations[0] as any).distance) }} km
+                        <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((visibleMapLocations[0] as any).distance) }} {{ $t('ui.explore.km') }}
                         </span>
                       </div>
 
@@ -949,8 +968,9 @@
                 @click="selectPlace(place)"
             >
               <div class="card-inner">
-                <div class="card-image-section" :class="{ 'brand-image': place.partner_tier && place.image }" :style="brandImageStyle(place)">
+                <div class="card-image-section" :class="{ 'brand-image': place.partner_tier && place.image }" :style="photosReady ? brandImageStyle(place) : undefined">
                   <img
+                      v-if="photosReady"
                       loading="lazy"
                       decoding="async"
                       fetchpriority="low"
@@ -961,7 +981,7 @@
                   <!-- Floating Open/Closed Status Pill -->
                   <div v-if="place.opening_hours" :class="['floating-status-pill', 'bottom-left', isOpenNow(place) ? 'open' : 'closed']">
                     <ion-icon :icon="isOpenNow(place) ? timeOutline : timeOutline" style="font-size: 14px;" />
-                    <span>{{ isOpenNow(place) ? 'Open' : 'Closed' }}</span>
+                    <span>{{ isOpenNow(place) ? $t('ui.explore.open') : $t('ui.explore.closed') }}</span>
                   </div>
                   <!-- Floating Tier Badge -->
                   <div v-if="place.partner_tier" class="floating-tier-badge">
@@ -990,7 +1010,7 @@
                       </span>
 
                       <span v-if="userLocation && (place as any).distance !== undefined" class="distance">
-                      <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((place as any).distance) }} km
+                      <ion-icon :icon="locationOutline" style="font-size: 0.85rem; vertical-align: middle; margin-top: -2px;" /> {{ formatKm((place as any).distance) }} {{ $t('ui.explore.km') }}
                       </span>
                     </div>
                     
@@ -1077,10 +1097,10 @@
     >
       <ion-header class="ion-no-border filter-modal-header">
         <ion-toolbar>
-          <ion-title>{{ $t('common.filter') || 'Filter' }}</ion-title>
+          <ion-title>{{ $t('common.filter') || $t('ui.explore.filter') }}</ion-title>
           <ion-buttons slot="end">
             <ion-button v-if="activeFiltersCount > 0" @click="() => { activeCategoryIds = []; activeTag = null; hasDeliveryFilter = false; hasOfferFilter = false; focusedPlaceId = null; }" color="carrot" class="modal-reset-btn">
-              {{ $t('common.reset') || 'Reset' }}
+              {{ $t('common.reset') || $t('ui.explore.reset') }}
             </ion-button>
           </ion-buttons>
         </ion-toolbar>
@@ -1140,9 +1160,12 @@
 
 
 <script setup lang="ts">
+import { placeTypeLabel } from '@/utils/dbLabels'
 import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import { vReveal } from '@/directives/reveal';
 import { animateClusterChanges } from '@/utils/clusterBurst';
+import { popIn } from '@/utils/popIn';
+import { EventsService } from '@/services/EventsService';
 
 import {
   IonPage, IonContent, IonToolbar, IonSearchbar, IonIcon, IonFab, IonFabButton,
@@ -1150,7 +1173,7 @@ import {
   IonHeader, IonLabel, IonChip, IonSkeletonText, IonCard, IonThumbnail, IonFabList,
   IonSpinner, IonCardContent,
   onIonViewWillEnter, onIonViewDidEnter, onIonViewWillLeave, IonButton,
-  toastController
+  toastController, actionSheetController
 } from '@ionic/vue'
 import type { InfiniteScrollCustomEvent } from '@ionic/vue'
 import { useI18n } from 'vue-i18n'
@@ -1200,6 +1223,7 @@ import {
   takePrefetchedPlaces
 } from '@/services/explorePlaces'
 import { markOnce } from '@/utils/perfMarks'
+import { useMapFirstPhotos } from '@/composables/useMapFirstPhotos'
 markOnce('explore:setup')
 markExploreOpened()
 import { delayForHuman } from '@/utils/interactionShield'
@@ -1581,6 +1605,8 @@ let isProgrammaticScroll = false
 /* Google Maps runtime objects */
 let mapInstance: google.maps.Map | null = null
 const mapReady = ref(false)
+// Card photos give way to the map on slow connections
+const { photosReady, releasePhotos, leadPhoto, onLeadPhotoLoad } = useMapFirstPhotos()
 watch(mapReady, () => redrawEventPins())
 /** The map was created dark ("Map color" setting; fixed for the map's lifetime). */
 const mapIsDark = ref(false)
@@ -1589,7 +1615,7 @@ const MAP_LOAD_TIMEOUT_MS = 10000
 let advancedMarkerLib: typeof google.maps.marker | null = null
 const { locale: uiLocale } = useI18n()
 const {
-  eventsMode, range: eventRange, query: eventQuery, filters: eventFilters, categories: eventCategories, reset: resetEvents, events: exploreEvents, loading: eventsLoading, failed: eventsFailed, redraw: redrawEventPins,
+  eventsMode, range: eventRange, query: eventQuery, filters: eventFilters, categories: eventCategories, reset: resetEvents, events: exploreEvents, loading: eventsLoading, failed: eventsFailed, redraw: redrawEventPins, focus: focusEventPin,
 } = useExploreEvents(() => mapInstance, () => advancedMarkerLib, () => uiLocale.value,
   () => ({ live: t('events.member.liveBadge'), today: t('events.member.rangeToday'), weekly: t('events.manage.weekly'), category: c => t(`events.category.${c}`) }))
 const eventFiltersOpen = ref(false)
@@ -1610,6 +1636,9 @@ function setEventsMode(on: boolean) {
 }
 // Events view shows event pins only: take the place pins off, and put them back afterwards.
 watch(eventsMode, () => {
+  // A short flag so the place pins pop in when they come back (see .map-swap in the styles)
+  document.body.classList.add('map-swap')
+  setTimeout(() => document.body.classList.remove('map-swap'), 1200)
   navSearchOpen.value = false // each view has its own search text
   initMarkers()
 })
@@ -1904,6 +1933,7 @@ watch(userLocation, (loc) => {
     activeDist = ap ? distanceInMeters(loc, ap.position) : Infinity
     if (activeDist > NEARBY_RADIUS_M) dismissNearbyBubble() // already passed it
   }
+  if (eventsMode.value) return // no place bubbles over the event pins
   if (isUserPanningMap.value) return // don't open new bubbles while the user drags the map
 
   let best: { place: Place; meters: number } | null = null
@@ -2522,6 +2552,13 @@ const MAX_VISIBLE_TAGS = 2
 const visibleTags = (tags: string[] | undefined | null) => (tags || []).slice(0, MAX_VISIBLE_TAGS)
 const extraTagsCount = (tags: string[] | undefined | null) => Math.max(0, (tags || []).length - MAX_VISIBLE_TAGS)
 
+/** For event cards: from where the person is, like the place cards. Unknown without a location. */
+const eventDistanceKm = (e: { lat?: number | null; lng?: number | null }) => {
+  if (!userLocation.value || e.lat == null || e.lng == null) return undefined
+  const km = getDistanceInKm({ lat: e.lat, lng: e.lng })
+  return Number.isFinite(km) ? km : undefined
+}
+
 const getDistanceInKm = (locPos: LatLng) => {
   const refLoc = lastCalcLocation.value ?? mapCenter.value
   if (!refLoc || refLoc.lat === undefined || refLoc.lng === undefined) return Number.POSITIVE_INFINITY
@@ -2690,6 +2727,9 @@ const carrotRippleClusterRenderer: Renderer = {
     div.style.boxShadow = "0 3px 6px rgba(0,0,0,0.2)"
     div.style.transition = "transform 0.3s ease"
     div.textContent = String(count)
+
+    // After a Places / Events switch the number bubbles pop in too
+    if (document.body.classList.contains('map-swap')) popIn(div)
 
     return new google.maps.marker.AdvancedMarkerElement({
       position,
@@ -3244,6 +3284,7 @@ const initMap = async () => {
     console.warn('[Map] Google Maps failed to load:', err)
     loading.value = false
     mapLoadFailed.value = true
+    releasePhotos()
     viewMode.value = 'list' // places still load without the map
     if (!locations.value.length) fetchLocations(initialDataBounds())
     return
@@ -3333,7 +3374,10 @@ const initMap = async () => {
   loading.value = false
   mapReady.value = true
   markOnce('explore:map-ready')
-  google.maps.event.addListenerOnce(mapInstance, 'tilesloaded', () => markOnce('explore:tiles'))
+  google.maps.event.addListenerOnce(mapInstance, 'tilesloaded', () => {
+    markOnce('explore:tiles')
+    releasePhotos()
+  })
 
   // Data may already be in `locations` from the early pre-map fetch: build
   // its markers now, then fetch for the real viewport (a cache hit if the
@@ -3465,7 +3509,7 @@ const initMarkers = (places: Place[] = sortedLocations.value) => {
       marker = new advancedMarkerLib!.AdvancedMarkerElement({
         position: loc.position,
         content: iconHTML,
-        title: `${loc.type}: ${loc.name}`
+        title: `${placeTypeLabel(loc.type)}: ${loc.name}`
       })
 
       marker.addListener('click', () => {
@@ -3586,7 +3630,8 @@ const bindInfoWindowActions = (place: Place) => {
 let lonePinId: number | null = null
 let lonePinCardOpen = false // false once the user picks a place themselves
 const showLonePinCard = () => {
-  if (!mapInstance || !infoWindow || viewMode.value !== 'map') return
+  // The place pins are off the map in Events, but still known: no place card there
+  if (!mapInstance || !infoWindow || viewMode.value !== 'map' || eventsMode.value) return
   const bounds = mapInstance.getBounds()
   if (!bounds) return
 
@@ -4601,6 +4646,49 @@ const observer = new MutationObserver(applyInfoWindowDarkClass)
 observer.observe(document.documentElement, {attributes: true, attributeFilter: ['class']})
 
 /* ---------------- Navigation ---------------- */
+/** Events view: a plain pan to the person (no following, no navigation mode: those belong to Places). */
+let locateWhenFound = false
+const panToMe = () => {
+  if (!userLocation.value || !mapInstance) return
+  mapInstance.panTo(userLocation.value)
+  if ((mapInstance.getZoom() ?? 14) < 14) mapInstance.setZoom(14)
+}
+const locateInEvents = () => {
+  if (userLocation.value) { panToMe(); return }
+  // No position yet (the first fix is still coming, or permission was not asked): ask again, then pan when it arrives
+  locateWhenFound = true
+  void startWatching()
+}
+watch(userLocation, (loc) => { if (loc && locateWhenFound) { locateWhenFound = false; panToMe() } })
+
+/** Verified communities the person manages; filled when they first open Events. */
+const eventCommunities = ref<{ slug: string; name: string }[]>([])
+let eventCommunitiesLoaded = false
+const loadEventCommunities = async () => {
+  if (eventCommunitiesLoaded || !isLoggedIn.value) return
+  eventCommunitiesLoaded = true
+  try {
+    eventCommunities.value = (await EventsService.myCommunities()).filter(c => c.status === 'verified').map(c => ({ slug: c.slug, name: c.name }))
+  } catch (e) {
+    eventCommunitiesLoaded = false
+    console.warn('[events] my communities', e)
+  }
+}
+watch(eventsMode, (on) => { if (on) void loadEventCommunities() })
+
+const addEvent = async () => {
+  const list = eventCommunities.value
+  if (list.length === 1) { router.push(`/community/${list[0].slug}/events/new`); return }
+  const sheet = await actionSheetController.create({
+    header: t('events.member.addEventFor'),
+    buttons: [
+      ...list.map(c => ({ text: c.name, handler: () => { router.push(`/community/${c.slug}/events/new`) } })),
+      { text: t('common.cancel'), role: 'cancel' },
+    ],
+  })
+  await sheet.present()
+}
+
 const goToAddPlace = async () => {
   router.push('/explore/add')
 }
@@ -5304,7 +5392,20 @@ button.gm-ui-hover-effect > span {
 
 .explore-switch { display: flex; flex: 1; min-width: 0; height: 46px; padding: 4px; border-radius: 999px; background: var(--ion-background-color, #fff); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); pointer-events: auto; }
 .explore-switch button { flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 0 10px; background: transparent; color: var(--ion-color-medium); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
-.explore-switch button.active { background: var(--ion-color-carrot); color: #000; }
+.explore-switch { position: relative; }
+.explore-switch button { position: relative; z-index: 1; }
+.explore-switch button.active { background: transparent; color: #000; }
+/* The orange highlight glides between Places and Events instead of jumping. */
+.mode-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--ion-color-carrot); transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); will-change: transform; }
+.mode-pill.right { transform: translateX(100%); }
+/* The filter rows (categories for Places, Today / This week for Events) ease in when the switch changes. */
+@keyframes mode-enter-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.mode-enter { animation: mode-enter-in 0.28s cubic-bezier(0.4, 0, 0.2, 1) both; }
+/* Place pins pop in when they return after Events. */
+@keyframes pin-swap-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+body.map-swap .pin-wrapper { animation: pin-swap-in 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.search-row-container .explore-switch .mode-pill { top: 0; bottom: 0; left: 0; width: 50%; }
+@media (prefers-reduced-motion: reduce) { .mode-enter, body.map-swap .pin-wrapper { animation: none; } .mode-pill { transition: none; } }
 /* Same size, place and look as the Places quick filters (.quick-filter-chip) */
 .event-ranges { display: flex; gap: 8px; padding: 10px 16px 12px; pointer-events: auto; }
 .event-ranges button {

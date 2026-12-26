@@ -41,11 +41,11 @@
         <div v-if="props.showFallbackActions && !found" class="fallback-actions">
           <button class="fallback-btn" @click="$emit('manual-entry')">
             <ion-icon :icon="createOutline" />
-            <span>{{ $t('addProduct.manualEntryShort') || 'Manual' }}</span>
+            <span>{{ $t('addProduct.manualEntryShort') || $t('ui.barcode.manual') }}</span>
           </button>
           <button class="fallback-btn" @click="$emit('gallery')">
             <ion-icon :icon="cloudUploadOutline" />
-            <span>{{ $t('addProduct.galleryShort') || 'Gallery' }}</span>
+            <span>{{ $t('addProduct.galleryShort') || $t('ui.barcode.gallery') }}</span>
           </button>
         </div>
       </div>

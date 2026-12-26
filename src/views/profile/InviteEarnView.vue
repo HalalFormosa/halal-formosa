@@ -7,39 +7,39 @@
     <ion-content class="ion-padding">
       <ion-card v-if="summary?.my_code" class="fade-in code-card">
         <ion-card-content class="ion-text-center">
-          <p class="code-label">{{ $t('referral.yourCode') || 'Your referral code' }}</p>
+          <p class="code-label">{{ $t('referral.yourCode') || $t('ui.invite.yourReferralCode') }}</p>
           <h1 class="code-value">{{ summary.my_code }}</h1>
 
           <div v-if="qrDataUrl" class="qr-wrapper">
-            <img :src="qrDataUrl" class="qr-image" alt="Referral QR code" />
-            <p class="qr-hint">{{ $t('referral.qrHint') || 'Scan to sign up with your code' }}</p>
+            <img :src="qrDataUrl" class="qr-image" :alt="$t('ui.invite.referralQrCode')" />
+            <p class="qr-hint">{{ $t('referral.qrHint') || $t('ui.invite.scanToSignUpWithYour') }}</p>
           </div>
 
           <ion-button expand="block" color="carrot" shape="round" @click="shareCode">
             <ion-icon :icon="shareSocialOutline" slot="start" />
-            {{ $t('referral.share') || 'Share' }}
+            {{ $t('referral.share') || $t('ui.invite.share') }}
           </ion-button>
           <ion-button v-if="qrDataUrl" expand="block" fill="outline" color="light" @click="shareQrCode">
             <ion-icon :icon="qrCodeOutline" slot="start" />
-            {{ $t('referral.shareQr') || 'Share QR code' }}
+            {{ $t('referral.shareQr') || $t('ui.invite.shareQrCode') }}
           </ion-button>
 
           <!-- One-tap links for specific platforms, in case a device's own
                share sheet doesn't list them (common on desktop browsers). -->
           <div class="quick-share-row">
-            <button class="quick-share-btn" aria-label="Share on WhatsApp" @click="shareVia('whatsapp')">
+            <button class="quick-share-btn" :aria-label="$t('ui.invite.shareOnWhatsapp')" @click="shareVia('whatsapp')">
               <ion-icon :icon="logoWhatsapp" />
             </button>
-            <button class="quick-share-btn" aria-label="Share on LINE" @click="shareVia('line')">
+            <button class="quick-share-btn" :aria-label="$t('ui.invite.shareOnLine')" @click="shareVia('line')">
               <ion-icon :icon="chatbubbleEllipsesOutline" />
             </button>
-            <button class="quick-share-btn" aria-label="Share on Facebook" @click="shareVia('facebook')">
+            <button class="quick-share-btn" :aria-label="$t('ui.invite.shareOnFacebook')" @click="shareVia('facebook')">
               <ion-icon :icon="logoFacebook" />
             </button>
-            <button class="quick-share-btn" aria-label="Share on X" @click="shareVia('x')">
+            <button class="quick-share-btn" :aria-label="$t('ui.invite.shareOnX')" @click="shareVia('x')">
               <ion-icon :icon="logoX" />
             </button>
-            <button class="quick-share-btn" aria-label="Copy link" @click="copyLink">
+            <button class="quick-share-btn" :aria-label="$t('ui.invite.copyLink')" @click="copyLink">
               <ion-icon :icon="copyOutline" />
             </button>
           </div>
@@ -50,9 +50,9 @@
            the plain deadline banner below is hidden in favor of this. -->
       <ion-card v-if="summary?.active_campaign" class="fade-in campaign-card">
         <ion-card-content>
-          <p class="section-label">{{ $t('referral.campaignActive') || 'Promotion running now' }}</p>
-          <p class="campaign-ends">{{ $t('referral.campaignEnds', { date: formatDeadline(summary.active_campaign.ends_at) }) || `Ends ${formatDeadline(summary.active_campaign.ends_at)}` }}</p>
-          <p class="campaign-count">{{ summary.active_campaign.my_valid_conversions }} {{ $t('referral.campaignValidReferrals') || 'valid referrals so far' }}</p>
+          <p class="section-label">{{ $t('referral.campaignActive') || $t('ui.invite.promotionRunningNow') }}</p>
+          <p class="campaign-ends">{{ $t('referral.campaignEnds', { date: formatDeadline(summary.active_campaign.ends_at) }) || $t('ui.invite.ends', { date: formatDeadline(summary.active_campaign.ends_at) }) }}</p>
+          <p class="campaign-count">{{ summary.active_campaign.my_valid_conversions }} {{ $t('referral.campaignValidReferrals') || $t('ui.invite.validReferralsSoFar') }}</p>
 
           <div class="tier-progress">
             <div
@@ -75,10 +75,10 @@
         <ion-card-content class="ion-text-center">
           <ion-icon :icon="timeOutline" class="deadline-icon" />
           <p v-if="deadlineHasPassed" class="deadline-text">
-            {{ $t('referral.deadlinePassed') || 'The NT$ earning period has ended.' }}
+            {{ $t('referral.deadlinePassed') || $t('ui.invite.theNtEarningPeriodHasEnded') }}
           </p>
           <template v-else>
-            <p class="deadline-text">{{ $t('referral.deadlinePrompt') || 'Earn NT$ for referrals made before:' }}</p>
+            <p class="deadline-text">{{ $t('referral.deadlinePrompt') || $t('ui.invite.earnNtForReferralsMadeBefore') }}</p>
             <p class="deadline-date">{{ formatDeadline(config.commission_deadline) }}</p>
           </template>
         </ion-card-content>
@@ -86,11 +86,11 @@
 
       <ion-card v-if="summary && !summary.referred_by" class="fade-in">
         <ion-card-content>
-          <p class="section-label">{{ $t('referral.haveReferrer') || 'Were you invited by someone?' }}</p>
+          <p class="section-label">{{ $t('referral.haveReferrer') || $t('ui.invite.wereYouInvitedBySomeone') }}</p>
           <ion-item lines="none">
             <ion-input
               v-model="lateCode"
-              :label="$t('referral.enterTheirCode') || 'Their referral code'"
+              :label="$t('referral.enterTheirCode') || $t('ui.invite.theirReferralCode')"
               label-placement="stacked"
               autocapitalize="characters"
               @ionInput="lateCodeError = ''"
@@ -98,22 +98,22 @@
           </ion-item>
           <p v-if="lateCodeError" class="late-code-error">{{ lateCodeError }}</p>
           <ion-button expand="block" color="carrot" shape="round" :disabled="!lateCode.trim() || lateCodeSubmitting" @click="applyLateCode">
-            {{ $t('referral.applyCode') || 'Apply code' }}
+            {{ $t('referral.applyCode') || $t('ui.invite.applyCode') }}
           </ion-button>
         </ion-card-content>
       </ion-card>
 
       <ion-card v-if="summary?.referred_by" class="fade-in">
         <ion-card-content>
-          <p class="section-label">{{ $t('referral.referredBy') || 'You were referred by' }}</p>
-          <p class="referred-by-name">{{ summary.referred_by.display_name || $t('referral.someone') || 'Someone' }}</p>
+          <p class="section-label">{{ $t('referral.referredBy') || $t('ui.invite.youWereReferredBy') }}</p>
+          <p class="referred-by-name">{{ summary.referred_by.display_name || $t('referral.someone') || $t('ui.invite.someone') }}</p>
         </ion-card-content>
       </ion-card>
 
       <ion-card class="fade-in">
         <ion-card-content>
           <p class="section-label">
-            {{ isFreeDaysMode ? ($t('referral.yourRewardsPro') || 'Your Pro days earned') : ($t('referral.yourRewardsCash') || 'Your earnings') }}
+            {{ isFreeDaysMode ? ($t('referral.yourRewardsPro') || $t('ui.invite.yourProDaysEarned')) : ($t('referral.yourRewardsCash') || $t('ui.invite.yourEarnings')) }}
           </p>
 
           <template v-if="isFreeDaysMode">
@@ -122,8 +122,8 @@
           <template v-else>
             <h2 class="reward-total">NT$ {{ summary?.rewards?.total_ntd ?? 0 }}</h2>
             <div class="reward-breakdown">
-              <span>{{ $t('referral.pending') || 'Pending' }}: NT$ {{ summary?.rewards?.pending_ntd ?? 0 }}</span>
-              <span>{{ $t('referral.paid') || 'Paid' }}: NT$ {{ summary?.rewards?.paid_ntd ?? 0 }}</span>
+              <span>{{ $t('referral.pending') || $t('ui.invite.pending') }}: NT$ {{ summary?.rewards?.pending_ntd ?? 0 }}</span>
+              <span>{{ $t('referral.paid') || $t('ui.invite.paid') }}: NT$ {{ summary?.rewards?.paid_ntd ?? 0 }}</span>
             </div>
           </template>
         </ion-card-content>
@@ -142,7 +142,7 @@
           <ion-list v-else lines="inset">
             <ion-item v-for="r in summary.referrals" :key="r.referred_user_id">
               <ion-label>
-                <h3>{{ r.display_name || $t('referral.someone') || 'Someone' }}</h3>
+                <h3>{{ r.display_name || $t('referral.someone') || $t('ui.invite.someone') }}</h3>
                 <p>{{ formatDate(r.redeemed_at) }}</p>
               </ion-label>
               <ion-badge :color="statusColor(r.status)" slot="end">{{ statusLabel(r.status) }}</ion-badge>
@@ -181,7 +181,7 @@ const { t } = useI18n();
 const { summary, config, loading, loadReferralConfig, loadMyReferralSummary } = useReferrals();
 
 const isFreeDaysMode = computed(() => config.value?.mode === 'free_days');
-const pageTitle = computed(() => isFreeDaysMode.value ? (t('referral.titlePro') || 'Invite & Earn Pro') : (t('referral.titleCash') || 'Invite & Earn NT$'));
+const pageTitle = computed(() => isFreeDaysMode.value ? (t('referral.titlePro') || t('ui.invite.inviteEarnPro')) : (t('referral.titleCash') || t('ui.invite.inviteEarnNt')));
 
 const deadlineHasPassed = computed(() => {
   const deadline = config.value?.commission_deadline;
@@ -218,7 +218,7 @@ async function applyLateCode() {
     const { error } = await supabase.rpc('redeem_referral_code', { p_code: lateCode.value.trim() });
     if (error) {
       ActivityLogService.log('referral_code_redeem_failed', { source: 'invite_earn', error_message: error.message });
-      lateCodeError.value = error.message || (t('profile.editProfile.referralInvalid') as string) || 'Invalid referral code.';
+      lateCodeError.value = error.message || (t('profile.editProfile.referralInvalid') as string) || t('ui.invite.invalidReferralCode');
       return;
     }
     ActivityLogService.log('referral_code_redeem_success', { source: 'invite_earn' });
@@ -231,7 +231,7 @@ async function applyLateCode() {
 }
 
 function shareTextFor(code: string) {
-  return t('referral.shareText', { code }) as string || `Use my referral code ${code} on Halal Formosa!`;
+  return t('referral.shareText', { code }) as string || t('ui.invite.useMyReferralCodeOnHalal', { code: code });
 }
 
 async function shareCode() {
@@ -243,7 +243,7 @@ async function shareCode() {
       title: 'Halal Formosa',
       text: shareTextFor(code),
       url: referralLink.value,
-      dialogTitle: t('referral.share') as string || 'Share',
+      dialogTitle: t('referral.share') as string || t('ui.invite.share'),
     });
   } catch (err: any) {
     // On desktop web there's often no native/Web Share API at all — Capacitor's
@@ -289,7 +289,7 @@ async function copyLink() {
     /* clipboard unavailable — nothing more we can do */
   }
   const toast = await toastController.create({
-    message: t('referral.linkCopied') as string || 'Link copied — paste it anywhere!',
+    message: t('referral.linkCopied') as string || t('ui.invite.linkCopiedPasteItAnywhere'),
     duration: 2000,
     position: 'bottom',
   });
@@ -299,7 +299,7 @@ async function copyLink() {
 async function shareQrCode() {
   const code = summary.value?.my_code;
   if (!code || !qrDataUrl.value) return;
-  const text = t('referral.shareText', { code }) as string || `Use my referral code ${code} on Halal Formosa!`;
+  const text = t('referral.shareText', { code }) as string || t('ui.invite.useMyReferralCodeOnHalal', { code: code });
 
   if (!Capacitor.isNativePlatform()) {
     // Web/desktop: no filesystem to hand the share sheet a file, fall back to the link share.
@@ -317,7 +317,7 @@ async function shareQrCode() {
       title: 'Halal Formosa',
       text,
       files: [uri],
-      dialogTitle: t('referral.shareQr') as string || 'Share QR code',
+      dialogTitle: t('referral.shareQr') as string || t('ui.invite.shareQrCode'),
     });
   } catch {
     /* user cancelled share sheet — nothing to do */
@@ -331,7 +331,7 @@ function formatDate(iso: string) {
 function statusLabel(status: string) {
   if (status === 'converted') return t('referral.statusConverted') || 'Converted';
   if (status === 'canceled') return t('referral.statusCanceled') || 'Canceled';
-  return t('referral.statusSignedUp') || 'Signed up';
+  return t('referral.statusSignedUp') || t('ui.invite.signedUp');
 }
 
 function statusColor(status: string) {

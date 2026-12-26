@@ -271,7 +271,7 @@
               <div class="icon-box" slot="start">
                 <ion-icon :icon="icons.documentTextOutline" />
               </div>
-              <ion-label>Contributor Applications</ion-label>
+              <ion-label>{{ $t('admin.contributorApplications') }}</ion-label>
               <ion-badge v-if="pendingContributorAppsCount > 0" color="danger" slot="end" style="border-radius: 8px;">{{ pendingContributorAppsCount }}</ion-badge>
             </ion-item>
 
@@ -310,14 +310,14 @@
               <div class="icon-box" slot="start">
                 <ion-icon :icon="icons.copyOutline" />
               </div>
-              <ion-label>Merge Duplicate Products</ion-label>
+              <ion-label>{{ $t('admin.mergeDuplicates') }}</ion-label>
             </ion-item>
 
             <ion-item button @click="$router.push('/admin/referrals')">
               <div class="icon-box" slot="start">
                 <ion-icon :icon="icons.giftOutline" />
               </div>
-              <ion-label>Referrals</ion-label>
+              <ion-label>{{ $t('admin.referrals') }}</ion-label>
             </ion-item>
           </ion-list>
         </ion-card>
@@ -758,8 +758,8 @@
         </ion-card>
 
         <!-- Become a Merchant Section -->
-        <h3 class="menu-section-label" v-if="userEmail && !merchantStore">{{ $t('merchant.register.sectionTitle') }}</h3>
-        <ion-card class="menu-card" v-if="userEmail && !merchantStore">
+        <h3 class="menu-section-label" v-if="userEmail && (!merchantStore || managesOnly)">{{ $t('merchant.register.sectionTitle') }}</h3>
+        <ion-card class="menu-card" v-if="userEmail && (!merchantStore || managesOnly)">
           <div v-if="isStoreUnderConstruction" class="xp-section vendor-onboarding construction">
             <div class="pending-status-box">
               <div class="icon-pulse">
@@ -1026,7 +1026,7 @@ import {supabase, signOutExplicitly} from "@/plugins/supabaseClient";
 import { isMemberUser } from "@/utils/guestAwareness";
 import {MERCHANT_STORE_PUBLIC_COLUMNS} from "@/utils/merchantStore";
 import SellerPlanUsage from "@/components/store/SellerPlanUsage.vue";
-import { getStorePlanUsage, type StorePlanUsage } from "@/services/MarketplaceService";
+import { getManagedStores, getStorePlanUsage, type StorePlanUsage } from "@/services/MarketplaceService";
 
 // ✅ Ionic components
 import {
@@ -1220,6 +1220,8 @@ const showBusinessSubModal = ref(false);
 function openBusinessSubModal() { showBusinessSubModal.value = true; }
 const merchantStore = ref<any | null>(null);
 const sellerPlan = ref<StorePlanUsage | null>(null);
+// A community manager sees the community store, and can still apply for a store of their own.
+const managesOnly = ref(false);
 const merchantApplication = ref<MerchantApplication | null>(null);
 const myProductsCount = ref<number | null>(null);
 const myLocationsCount = ref<number | null>(null);
@@ -1349,7 +1351,7 @@ const progressPercent = computed(() => {
 
 async function showXpInfo() {
   const alert = await alertController.create({
-    header: t('profile.xp.infoTitle', 'About Experience (XP)'),
+    header: t('profile.xp.infoTitle'),
     message: t('profile.xp.infoMessage', 'XP points represent credits given to you by Halal Formosa for your actions and contributions (like scanning products, submitting items, and reporting), which will also grade you on the leaderboard. In the future, these points can be traded for various conveniences, such as partner discounts, exclusive promos, and other customization options!'),
     buttons: [t('common.ok', 'OK')]
   });
@@ -1413,11 +1415,15 @@ async function fetchMerchantStore(ownerId: string) {
     .eq("user_id", ownerId)
     .maybeSingle();
 
-  if (!error && data) {
+  // No store of their own: show the store of a community they manage.
+  const found: any = error ? null : data ?? (await getManagedStores())[0] ?? null;
+  managesOnly.value = !!found && found.user_id !== ownerId;
+
+  if (found) {
     // A failed refresh keeps the last numbers; another store's numbers are never kept.
-    if (merchantStore.value?.id !== (data as any).id) sellerPlan.value = null;
-    merchantStore.value = data;
-    getStorePlanUsage((data as any).id).then(u => { sellerPlan.value = u }).catch(() => {});
+    if (merchantStore.value?.id !== found.id) sellerPlan.value = null;
+    merchantStore.value = found;
+    getStorePlanUsage(found.id).then(u => { sellerPlan.value = u }).catch(() => {});
   } else {
     merchantStore.value = null;
   }
@@ -1931,7 +1937,7 @@ async function openProPaywall() {
       ).catch(console.error);
     } else if (paywallResult === PAYWALL_RESULT.RESTORED) {
       const toast = await toastController.create({
-        message: t('profile.pro.restoreSuccess', 'Subscription successfully restored'),
+        message: t('profile.pro.restoreSuccess'),
         duration: 2500,
         color: "success",
         position: "bottom",
@@ -1945,7 +1951,7 @@ async function openProPaywall() {
     console.error("[RC] Error opening paywall:", err);
     logPaywallFailed('profile_view', err);
     const toast = await toastController.create({
-      message: t('profile.pro.errorOpening', 'Failed to load subscription options. Please try again.'),
+      message: t('profile.pro.errorOpening'),
       duration: 3000,
       color: "danger",
       position: "bottom",

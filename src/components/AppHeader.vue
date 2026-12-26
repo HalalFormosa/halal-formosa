@@ -61,7 +61,7 @@
       <ion-button fill="clear" @click="navigateToProfile" class="profile-button">
         <template v-if="isAuthenticated && profilePic">
           <div class="profile-img-wrapper">
-            <img :src="profilePic" alt="Profile" class="toolbar-profile-img" />
+            <img :src="profilePic" :alt="$t('ui.app.profile')" class="toolbar-profile-img" />
           </div>
         </template>
         <template v-else>

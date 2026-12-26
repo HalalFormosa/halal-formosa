@@ -2,6 +2,9 @@ import { ref, computed } from 'vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import type { RealtimeChannel } from '@supabase/supabase-js'
+import { i18n } from '@/i18n'
+
+const t = (key: string, params: Record<string, unknown> = {}) => i18n.global.t(key, params)
 
 export interface ChatMessage {
   id: string
@@ -116,7 +119,7 @@ export function useStoreChat() {
    */
   async function sendMessage(conversationId: string, text: string, imageUrl?: string) {
     const { data: { session } } = await supabase.auth.getSession()
-    if (!session || !text.trim()) return { success: false, error: 'No session' }
+    if (!session || !text.trim()) return { success: false, error: t('ui.chat.noSession') }
 
     sending.value = true
     const { error: insertError } = await supabase

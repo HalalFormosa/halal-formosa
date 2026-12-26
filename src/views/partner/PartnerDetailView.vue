@@ -59,7 +59,7 @@
     'ion-text-uppercase'
   ]"
             >
-              {{ body.partner_tier }} Partner
+              {{ body.partner_tier }} {{ $t('ui.partner.partner') }}
             </ion-badge>
 
             <!-- Verified only (no tier) -->
@@ -141,7 +141,7 @@
         >
           <ion-card-header>
             <ion-card-title>
-              Certified Products
+              {{ $t('ui.partner.certifiedProducts') }}
             </ion-card-title>
           </ion-card-header>
 
@@ -185,7 +185,7 @@
         >
           <ion-card-header>
             <ion-card-title>
-              {{ body.partner_type === 'halal_body' ? 'Certified Locations' : 'Affiliated Stores' }}
+              {{ body.partner_type === 'halal_body' ? $t('ui.partner.certifiedLocations') : $t('ui.partner.affiliatedStores') }}
             </ion-card-title>
           </ion-card-header>
 
@@ -344,7 +344,7 @@
         >
           <ion-card-header>
             <div class="card-header-row">
-              <ion-card-title>Nearby Locations</ion-card-title>
+              <ion-card-title>{{ $t('ui.partner.nearbyLocations') }}</ion-card-title>
               <ion-button
                   fill="clear"
                   size="small"
@@ -406,7 +406,7 @@
                     <!-- Distance label -->
                     <p v-if="loc.distance" class="distance-label">
                       <ion-icon :icon="locationOutline" />
-                      {{ loc.distance }} km from {{ body.slug === 'ntu' ? 'NTU' : body.name }}
+                      {{ $t('ui.partner.kmFrom', { distance: loc.distance, place: body.slug === 'ntu' ? 'NTU' : body.name }) }}
                     </p>
                     <p class="added-label">{{ $t('home.added') }} {{ fromNowToTaipei(loc.created_at) }}</p>
                   </ion-label>
@@ -422,7 +422,7 @@
         >
           <ion-card-header>
             <div class="card-header-row">
-              <ion-card-title>Product from Indonesia</ion-card-title>
+              <ion-card-title>{{ $t('ui.partner.productFromIndonesia') }}</ion-card-title>
               <ion-button
                   fill="clear"
                   size="small"
@@ -476,7 +476,7 @@
         >
           <ion-card-header>
             <div class="card-header-row">
-              <ion-card-title>Halal Indonesian Restaurant List</ion-card-title>
+              <ion-card-title>{{ $t('ui.partner.halalIndonesianRestaurantList') }}</ion-card-title>
               <ion-button
                   fill="clear"
                   size="small"
@@ -526,7 +526,7 @@
         >
           <ion-card-header>
             <div class="card-header-row">
-              <ion-card-title>Muslim-friendly Indonesian Restaurant List</ion-card-title>
+              <ion-card-title>{{ $t('ui.partner.muslimFriendlyIndonesianRestaurantList') }}</ion-card-title>
               <ion-button
                   fill="clear"
                   size="small"
@@ -576,7 +576,7 @@
         >
           <ion-card-header>
             <ion-card-title>
-              Partner Trips
+              {{ $t('ui.partner.partnerTrips') }}
             </ion-card-title>
           </ion-card-header>
 
@@ -745,6 +745,9 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import utc from 'dayjs/plugin/utc'
 import timezone from 'dayjs/plugin/timezone'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 dayjs.extend(relativeTime)
 dayjs.extend(utc)
@@ -839,12 +842,12 @@ const body = ref<Partner>({
 
 const verifiedBadgeLabel = (type?: Partner['partner_type']) => {
   switch (type) {
-    case 'halal_body': return 'Verified Halal Certification Body'
-    case 'campus': return 'Verified Campus Partner'
-    case 'vendor': return 'Verified Vendor'
-    case 'merchant': return 'Verified Merchant'
-    case 'government': return 'Verified Government Partner'
-    default: return 'Verified Partner'
+    case 'halal_body': return t('ui.partner.verifiedHalalCertificationBody')
+    case 'campus': return t('ui.partner.verifiedCampusPartner')
+    case 'vendor': return t('ui.partner.verifiedVendor')
+    case 'merchant': return t('ui.partner.verifiedMerchant')
+    case 'government': return t('ui.partner.verifiedGovernmentPartner')
+    default: return t('ui.partner.verifiedPartner')
   }
 }
 

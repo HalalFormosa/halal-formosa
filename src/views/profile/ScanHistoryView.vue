@@ -12,10 +12,10 @@
         </div>
         <h2 class="paywall-title">{{ $t('profile.scanHistory') }}</h2>
         <p class="paywall-description">
-          Scan History is a premium feature available on Halal Formosa Pro. Keep track of all your scanned items and ingredients instantly.
+          {{ $t('ui.scanHistory.scanHistoryIsAPremiumFeature') }}
         </p>
         <ion-button expand="block" color="carrot" @click="presentRcPaywall">
-          Upgrade to Pro
+          {{ $t('ui.scanHistory.upgradeToPro') }}
         </ion-button>
       </div>
 
@@ -28,8 +28,8 @@
         <template v-else>
           <div v-if="combinedScans.length === 0" class="empty-state">
             <ion-icon :icon="documentTextOutline" class="empty-icon" />
-            <h3>No scans yet</h3>
-            <p>Products and ingredients you scan will appear here.</p>
+            <h3>{{ $t('ui.scanHistory.noScansYet') }}</h3>
+            <p>{{ $t('ui.scanHistory.productsAndIngredientsYouScanWill') }}</p>
           </div>
 
           <ion-list v-else lines="none">
@@ -41,7 +41,7 @@
               class="history-item"
             >
               <ion-thumbnail v-if="item.photo" slot="start" class="product-thumbnail">
-                <img :src="item.photo" alt="Product Image" />
+                <img :src="item.photo" :alt="$t('ui.scanHistory.productImage')" />
               </ion-thumbnail>
               <div v-else slot="start" class="scan-type-icon" :class="item.type">
                 <ion-icon :icon="item.type === 'barcode' ? barcodeOutline : documentTextOutline" />
@@ -51,7 +51,7 @@
                 <h3 class="product-name">{{ item.name }}</h3>
                 <p v-if="item.subtitle" class="ingredients-summary">{{ item.subtitle }}</p>
                 <p class="scan-time">
-                  {{ item.type === 'barcode' ? 'Barcode' : 'Ingredients' }} · {{ fromNowToTaipei(item.created_at) }}
+                  {{ item.type === 'barcode' ? $t('ui.scanHistory.barcode') : $t('ui.scanHistory.ingredients') }} · {{ fromNowToTaipei(item.created_at) }}
                 </p>
               </ion-label>
 
@@ -66,22 +66,22 @@
       <!-- Modal to show ingredient scan details -->
       <ion-modal :is-open="isDetailModalOpen" @didDismiss="isDetailModalOpen = false" class="ingredient-detail-modal">
         <ion-header>
-          <ModalHeader title="Ingredient Scan Detail" @close="isDetailModalOpen = false" />
+          <ModalHeader :title="$t('ui.scanHistory.ingredientScanDetail')" @close="isDetailModalOpen = false" />
         </ion-header>
         <ion-content class="ion-padding">
           <div v-if="selectedScan" class="detail-modal-content">
-            <h2 class="detail-title">{{ selectedScan.product_name || 'Ingredient Scan' }}</h2>
-            <p class="detail-time"><strong>Scanned:</strong> {{ formatFullTime(selectedScan.created_at) }}</p>
+            <h2 class="detail-title">{{ selectedScan.product_name || $t('ui.scanHistory.ingredientScan') }}</h2>
+            <p class="detail-time"><strong>{{ $t('ui.scanHistory.scanned') }}</strong> {{ formatFullTime(selectedScan.created_at) }}</p>
             
             <div class="status-summary-box" :class="statusClass(selectedScan.auto_status)">
-              <h3>Status: {{ statusLabel(selectedScan.auto_status) }}</h3>
+              <h3>{{ $t('ui.scanHistory.status') }} {{ statusLabel(selectedScan.auto_status) }}</h3>
             </div>
 
-            <h3 class="section-title">Ingredients (Chinese)</h3>
-            <div class="ingredients-box">{{ selectedScan.ingredients_text_zh || 'No Chinese text extracted' }}</div>
+            <h3 class="section-title">{{ $t('ui.scanHistory.ingredientsChinese') }}</h3>
+            <div class="ingredients-box">{{ selectedScan.ingredients_text_zh || $t('ui.scanHistory.noChineseTextExtracted') }}</div>
 
-            <h3 class="section-title">Ingredients (English Translation)</h3>
-            <div class="ingredients-box">{{ selectedScan.ingredients_text_en || 'No English translation available' }}</div>
+            <h3 class="section-title">{{ $t('ui.scanHistory.ingredientsEnglishTranslation') }}</h3>
+            <div class="ingredients-box">{{ selectedScan.ingredients_text_en || $t('ui.scanHistory.noEnglishTranslationAvailable') }}</div>
           </div>
         </ion-content>
       </ion-modal>
@@ -203,8 +203,8 @@ async function loadScanHistory() {
       id: scan.id,
       type: 'ingredient',
       created_at: scan.created_at,
-      name: scan.product_name || 'Ingredient Scan',
-      subtitle: scan.ingredients_text_zh || scan.ingredients_text_en || 'OCR Text',
+      name: scan.product_name || t('ui.scanHistory.ingredientScan'),
+      subtitle: scan.ingredients_text_zh || scan.ingredients_text_en || t('ui.scanHistory.ocrText'),
       photo: null,
       status: scan.auto_status || '',
       raw: scan

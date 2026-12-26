@@ -359,7 +359,7 @@ export default function useOcrPipeline(options: OcrPipelineOptions) {
             if (e.message === 'timeout') {
                 setError('OCR server is busy, please try again later.')
             } else {
-                setError('Failed to connect to OCR server. Please try again later.')
+                setError(t('ui.ocr.failedToConnectToOcrServer'))
             }
             console.error('❌ [OcrPipeline] OCR request failed:', e)
             return { text: '', translatedText: '', words: [] as OcrWord[], imageWidth: 0, imageHeight: 0 }
@@ -408,7 +408,7 @@ export default function useOcrPipeline(options: OcrPipelineOptions) {
                 return translateToEnglish(text, attempt + 1);
             }
             console.error("❌ [OcrPipeline] Translation failed:", e);
-            setError('Translation server failed.');
+            setError(t('ui.ocr.translationServerFailed'));
             return null;
         }
     }
@@ -606,7 +606,7 @@ export default function useOcrPipeline(options: OcrPipelineOptions) {
 
         // Prioritize detection
         if (!hasIngredients) {
-            autoStatus.value = 'No ingredients detected';
+            autoStatus.value = t('ui.ocr.noIngredientsDetected');
         } else if (hasHaram) {
             autoStatus.value = 'Haram';
         } else if (hasSyubhah) {

@@ -7,7 +7,7 @@
         </ion-buttons>
         <ion-title>{{ $t('store.admin.products') }}</ion-title>
         <ion-buttons slot="end">
-          <ion-button @click="$router.push('/merchant/store/product/add')">
+          <ion-button @click="$router.push({ path: '/merchant/store/product/add', query: { store: storeId } })">
             <ion-icon :icon="addOutline" />
           </ion-button>
         </ion-buttons>
@@ -15,6 +15,10 @@
     </ion-header>
 
     <ion-content>
+      <ion-select v-if="stores.length > 1" v-model="storeId" interface="popover" :label="$t('marketplace.sales.store')" class="ion-padding-horizontal" @ionChange="fetchProducts">
+        <ion-select-option v-for="s in stores" :key="s.id" :value="s.id">{{ s.name }}</ion-select-option>
+      </ion-select>
+
       <div v-if="loading" class="ion-padding ion-text-center">
         <ion-spinner />
       </div>
@@ -22,7 +26,7 @@
       <div v-else-if="products.length === 0" class="empty-state">
         <ion-icon :icon="bagHandleOutline" class="empty-icon" />
         <h3>{{ $t('store.noProducts') }}</h3>
-        <ion-button @click="$router.push('/merchant/store/product/add')">
+        <ion-button @click="$router.push({ path: '/merchant/store/product/add', query: { store: storeId } })">
           {{ $t('store.adminAddProduct') }}
         </ion-button>
       </div>
@@ -72,16 +76,17 @@ import {
   IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle,
   IonContent, IonSpinner, IonIcon, IonList, IonItem, IonThumbnail,
   IonLabel, IonBadge, IonButton, IonItemSliding, IonItemOptions,
-  IonItemOption, alertController, toastController
+  IonItemOption, IonSelect, IonSelectOption, alertController, toastController
 } from '@ionic/vue'
 import {
   addOutline, bagHandleOutline, createOutline, trashOutline, star, starOutline
 } from 'ionicons/icons'
 import { supabase } from '@/plugins/supabaseClient'
 import { useI18n } from 'vue-i18n'
+import { useSellerStores } from '@/composables/useSellerStores'
 
 const { t, locale } = useI18n()
-const user = ref<any>(null)
+const { stores, storeId, loadStores } = useSellerStores()
 
 const products = ref<any[]>([])
 const loading = ref(true)
@@ -91,28 +96,14 @@ function localized(zh: string | null | undefined, en: string | null | undefined)
 }
 
 async function fetchProducts() {
-  const { data: authData } = await supabase.auth.getUser()
-  user.value = authData.user
-  if (!user.value) return
-  
+  if (!storeId.value) return
   loading.value = true
-  
-  // Get store_id first
-  const { data: store } = await supabase
-    .from('merchant_stores')
-    .select('id')
-    .eq('user_id', user.value.id)
-    .maybeSingle()
-
-  if (store) {
-    const { data } = await supabase
-      .from('store_products')
-      .select('*')
-      .eq('store_id', store.id)
-      .order('created_at', { ascending: false })
-    
-    products.value = data || []
-  }
+  const { data } = await supabase
+    .from('store_products')
+    .select('*')
+    .eq('store_id', storeId.value)
+    .order('created_at', { ascending: false })
+  products.value = data || []
   loading.value = false
 }
 
@@ -161,7 +152,11 @@ async function deleteProduct(product: any) {
   }
 }
 
-onMounted(fetchProducts)
+onMounted(async () => {
+  await loadStores()
+  await fetchProducts()
+  loading.value = false
+})
 </script>
 
 <style scoped>

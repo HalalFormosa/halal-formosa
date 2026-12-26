@@ -18,12 +18,12 @@
           </ion-item>
           <ion-item button :detail="false" lines="none" @click="handleChat">
             <ion-icon :icon="chatbubbleOutline" slot="start" />
-            <ion-label>{{ $t('common.chat') || 'Chat' }}</ion-label>
+            <ion-label>{{ $t('common.chat') || $t('ui.storeProduct.chat') }}</ion-label>
             <ion-badge v-if="totalUnreadCount > 0" color="danger" slot="end">{{ totalUnreadCount }}</ion-badge>
           </ion-item>
           <ion-item button :detail="false" lines="none" @click="openCart">
             <ion-icon :icon="cartOutline" slot="start" />
-            <ion-label>{{ $t('store.cart') || 'Cart' }}</ion-label>
+            <ion-label>{{ $t('store.cart') || $t('ui.storeProduct.cart') }}</ion-label>
             <ion-badge v-if="cartCount > 0" color="danger" slot="end">{{ cartCount }}</ion-badge>
           </ion-item>
         </template>
@@ -121,6 +121,8 @@
               }}</span>
             </div>
 
+            <HalalProofLabel :product="product" detailed />
+
             <!-- Description -->
             <div v-if="product.description || product.description_zh" class="description-section">
               <h3>{{ $t('store.description') }}</h3>
@@ -135,10 +137,10 @@
                 </ion-avatar>
                 <div class="store-text">
                   <h3 class="store-name">{{ product.merchant_stores.name }}</h3>
-                  <p class="store-tagline">{{ $t('store.verifiedSeller') || 'Verified Store' }}</p>
+                  <p class="store-tagline">{{ $t('store.verifiedSeller') || $t('ui.storeProduct.verifiedStore') }}</p>
                 </div>
                 <ion-button fill="outline" size="small" class="visit-store-btn" @click="navigateToMerchant(product.store_id)">
-                  {{ $t('store.visitShop') || 'Visit Shop' }}
+                  {{ $t('store.visitShop') || $t('ui.storeProduct.visitShop') }}
                 </ion-button>
               </div>
               <div v-if="product.merchant_stores?.cities" class="store-location-info">
@@ -180,13 +182,15 @@
             <div class="reviews-section">
               <div class="reviews-header">
                 <h3>{{ $t('store.reviews') }}</h3>
-                <ion-button v-if="currentUserId && !isOwner" fill="clear" size="small" color="carrot" @click="openReviewModal">
-                  {{ existingReview ? $t('store.editReview') : $t('store.writeReview') }}
+                <ion-button v-if="!isOwner && (myReview || canReview)" fill="clear" size="small" color="carrot" data-testid="write-review" @click="reviewOpen = true">
+                  {{ myReview ? $t('store.editReview') : $t('store.writeReview') }}
                 </ion-button>
                 <ion-button v-else-if="!currentUserId" fill="clear" size="small" color="medium" disabled>
                   {{ $t('store.loginToReview') }}
                 </ion-button>
               </div>
+
+              <p v-if="currentUserId && !isOwner && reviewChecked && !myReview && !canReview" class="review-rule" data-testid="review-rule">{{ $t('marketplace.review.afterReceived') }}</p>
 
               <!-- Rating Summary -->
               <div v-if="product.avg_rating > 0" class="rating-summary">
@@ -205,17 +209,21 @@
                       <img :src="review.user_profiles?.avatar_url || '/favicon-32x32.png'" />
                     </ion-avatar>
                     <div class="reviewer-info">
-                      <span class="reviewer-name">{{ review.user_profiles?.display_name || 'User' }}</span>
+                      <span class="reviewer-name">{{ review.user_profiles?.display_name || $t('ui.storeProduct.user') }}</span>
                       <span v-if="review.updated_at" class="review-date">{{ $t('common.edited') }} {{ formatDateTime(review.updated_at) }}</span>
                       <span v-else class="review-date">{{ formatDateTime(review.created_at) }}</span>
                     </div>
+                    <span v-if="review.bought" class="bought-mark" data-testid="bought-mark">
+                      <ion-icon :icon="bagCheckOutline" aria-hidden="true" />
+                      {{ $t('marketplace.review.bought') }}
+                    </span>
                   </div>
                   <div class="review-stars" v-html="renderStars(review.rating)"></div>
                   <p v-if="review.comment" class="review-comment">{{ review.comment }}</p>
                 </div>
               </div>
               <div v-else class="no-reviews">
-                <p>{{ isOwner ? $t('store.noReviewsYet') : $t('store.noReviews') }}</p>
+                <p>{{ canReview ? $t('store.noReviews') : $t('store.noReviewsYet') }}</p>
               </div>
             </div>
 
@@ -316,53 +324,8 @@
       </ion-content>
     </ion-modal>
 
-    <!-- Write Review Modal -->
-    <ion-modal :is-open="reviewModalOpen" @didDismiss="reviewModalOpen = false" :initial-breakpoint="0.55" :breakpoints="[0, 0.55, 0.8]">
-      <ion-header class="ion-no-border">
-        <ion-toolbar>
-          <ion-title>{{ existingReview ? $t('store.editReview') : $t('store.writeReview') }}</ion-title>
-          <ion-buttons slot="end">
-            <ion-button @click="reviewModalOpen = false">
-              <ion-icon :icon="closeOutline" />
-            </ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
-      <ion-content class="ion-padding review-modal-content">
-        <div class="star-selector">
-          <h3>{{ $t('store.yourRating') }}</h3>
-          <div class="star-buttons">
-            <button
-              v-for="star in 5"
-              :key="star"
-              class="star-btn"
-              :class="{ 'star-active': star <= selectedRating }"
-              @click="selectedRating = star"
-            >
-              ★
-            </button>
-          </div>
-        </div>
-        <div class="comment-section">
-          <h3>{{ $t('store.yourComment') }}</h3>
-          <ion-textarea
-            v-model="reviewComment"
-            :placeholder="$t('store.yourComment')"
-            :rows="4"
-            class="review-textarea"
-          />
-        </div>
-        <ion-button
-          expand="block"
-          color="carrot"
-          class="submit-review-btn"
-          :disabled="selectedRating === 0 || submittingReview"
-          @click="submitReview"
-        >
-          {{ submittingReview ? '...' : $t('store.submitReview') }}
-        </ion-button>
-      </ion-content>
-    </ion-modal>
+    <StoreReviewSheet :product="reviewOpen ? product : null" :existing="myReview" :user-id="currentUserId" @close="reviewOpen = false" @saved="onReviewSaved" />
+
     <!-- Fullscreen Image Modal -->
     <ion-modal :is-open="showImageModal" @didDismiss="closeImageModal" class="image-zoom-modal">
       <ion-content fullscreen class="ion-no-padding">
@@ -381,7 +344,7 @@
         >
           <SwiperSlide v-for="(img, i) in product.images" :key="i">
             <div class="swiper-zoom-container">
-              <img :src="img" :alt="`Product Image ${Number(i) + 1}`" />
+              <img :src="img" :alt="$t('ui.storeProduct.productImage', { Number: Number(i) + 1 })" />
             </div>
           </SwiperSlide>
         </Swiper>
@@ -397,7 +360,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   IonPage, IonHeader, IonContent, IonFooter, IonToolbar, IonButton, IonIcon,
   IonChip, IonSkeletonText, toastController, IonAvatar, IonModal, IonTitle,
-  IonList, IonItem, IonLabel, IonButtons, IonThumbnail, IonTextarea, IonBadge, onIonViewDidEnter
+  IonList, IonItem, IonLabel, IonButtons, IonThumbnail, IonBadge, onIonViewDidEnter, onIonViewWillEnter
 } from '@ionic/vue'
 import { Capacitor } from '@capacitor/core'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
@@ -406,7 +369,7 @@ import { useAdSlotCollapsed, adSpaceStyle } from '@/composables/useAdFallback'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import { destroyLevelPlayBanner } from '@/lib/levelplay'
 import {
-  imageOutline, cartOutline, bagHandleOutline, removeOutline, addOutline,
+  imageOutline, cartOutline, bagHandleOutline, bagCheckOutline, removeOutline, addOutline,
   checkmarkCircleOutline, closeCircleOutline, chatbubbleOutline, constructOutline,
   storefrontOutline, createOutline, closeOutline, removeCircleOutline, addCircleOutline,
   chevronBackOutline, chevronForwardOutline, warningOutline, shareOutline
@@ -415,6 +378,9 @@ import { shareStoreProduct } from '@/utils/shareStoreLink'
 import AppHeader from '@/components/AppHeader.vue'
 import { pushOrBack } from '@/utils/pushOrBack'
 import RelatedProducts from '@/components/store/RelatedProducts.vue'
+import HalalProofLabel from '@/components/store/HalalProofLabel.vue'
+import StoreReviewSheet from '@/components/store/StoreReviewSheet.vue'
+import { getMyReviews, hasReceivedProduct, type MyReview } from '@/services/MarketplaceService'
 import { supabase } from '@/plugins/supabaseClient'
 import { useStoreCart } from '@/composables/useStoreCart'
 import { useStoreChat } from '@/composables/useStoreChat'
@@ -450,11 +416,10 @@ const cartOpen = ref(false)
 const currentUserId = ref<string | null>(null)
 const isScrolled = ref(false)
 const reviews = ref<any[]>([])
-const reviewModalOpen = ref(false)
-const selectedRating = ref(0)
-const reviewComment = ref('')
-const submittingReview = ref(false)
-const existingReview = ref<any>(null)
+const reviewOpen = ref(false)
+const myReview = ref<MyReview | null>(null)
+const canReview = ref(false)
+const reviewChecked = ref(false)
 
 // Gallery logic
 const galleryRef = ref<HTMLElement | null>(null)
@@ -559,96 +524,27 @@ async function fetchReviews(productId: string) {
     .order('created_at', { ascending: false })
     .limit(20)
   reviews.value = data || []
-  
-  // Check if current user already has a review
-  if (currentUserId.value) {
-    existingReview.value = reviews.value.find(r => r.user_id === currentUserId.value) || null
+}
+
+/** The user's own review, or else whether they may write one (only after receiving an order with this product). */
+async function loadMyReview() {
+  const uid = currentUserId.value
+  const id = product.value?.id
+  if (!uid || !id || isOwner.value) return
+  try {
+    myReview.value = (await getMyReviews(uid, [id]))[0] ?? null
+    canReview.value = !myReview.value && await hasReceivedProduct(uid, id)
+    reviewChecked.value = true
+  } catch (err) {
+    console.warn('Own review check failed', err)
   }
 }
 
-function openReviewModal() {
-  if (existingReview.value) {
-    selectedRating.value = existingReview.value.rating
-    reviewComment.value = existingReview.value.comment || ''
-  } else {
-    selectedRating.value = 0
-    reviewComment.value = ''
-  }
-  reviewModalOpen.value = true
-}
-
-async function submitReview() {
-  if (!product.value || !currentUserId.value || selectedRating.value === 0) return
-  submittingReview.value = true
-  
-  const reviewData = {
-    product_id: product.value.id,
-    user_id: currentUserId.value,
-    rating: selectedRating.value,
-    comment: reviewComment.value.trim() || null
-  }
-
-  let isUpdate = false
-  if (existingReview.value) {
-    // Update existing review
-    await supabase
-      .from('store_product_reviews')
-      .update({ rating: reviewData.rating, comment: reviewData.comment, updated_at: new Date().toISOString() })
-      .eq('id', existingReview.value.id)
-    isUpdate = true
-  } else {
-    // Insert new review
-    await supabase
-      .from('store_product_reviews')
-      .insert(reviewData)
-  }
-
-  // Mathematically update avg_rating and review_count to preserve seeded dummy data
-  let currentCount = product.value.review_count || 0
-  let currentAvg = product.value.avg_rating || 0
-
-  let newCount = currentCount
-  let newAvg = currentAvg
-
-  if (isUpdate) {
-    // Subtract old rating, add new rating
-    const oldRating = existingReview.value.rating
-    if (currentCount > 0) {
-      newAvg = ((currentAvg * currentCount) - oldRating + reviewData.rating) / currentCount
-    } else {
-      newAvg = reviewData.rating
-    }
-  } else {
-    // Add new rating
-    newAvg = ((currentAvg * currentCount) + reviewData.rating) / (currentCount + 1)
-    newCount += 1
-  }
-
-  const roundedAvg = Math.round(newAvg * 10) / 10
-
-  // Use RPC to bypass RLS, since normal users cannot update store_products
-  await supabase.rpc('update_store_product_rating', {
-    p_product_id: product.value.id,
-    p_avg_rating: roundedAvg,
-    p_review_count: newCount
-  })
-  
-  product.value.avg_rating = roundedAvg
-  product.value.review_count = newCount
-
-  // Refresh reviews
-  await fetchReviews(product.value.id)
-  
-  reviewModalOpen.value = false
-  submittingReview.value = false
-
-  const toast = await toastController.create({
-    message: isUpdate ? `✅ ${t('store.reviewUpdated')}` : `✅ ${t('store.reviewSubmitted')}`,
-    duration: 1500,
-    position: 'bottom',
-    color: 'success'
-  })
-  toast.present()
+/** The database keeps the average and count, so read them back instead of working them out here. */
+async function onReviewSaved(productId: string) {
+  const { data } = await supabase.from('store_products').select('avg_rating, review_count').eq('id', productId).maybeSingle()
+  if (data && product.value?.id === productId) Object.assign(product.value, data)
+  await Promise.all([fetchReviews(productId), loadMyReview()])
 }
 
 function renderStars(rating: number): string {
@@ -727,10 +623,15 @@ async function handleChat() {
   }
 }
 
-onMounted(() => {
-  fetchProduct()
-  fetchUser()
+onMounted(async () => {
   initGlobalUnreadSubscription()
+  await Promise.all([fetchProduct(), fetchUser()])
+  await loadMyReview()
+})
+
+// Ionic keeps this page: the order may have been received since the last visit.
+onIonViewWillEnter(() => {
+  if (reviewChecked.value) loadMyReview()
 })
 
 function openCart() {
@@ -1410,87 +1311,31 @@ function updateQtyInCart(productId: string, newQty: number) {
   font-size: 0.88rem;
 }
 
-/* Review Modal */
-.review-modal-content {
-  --background: var(--ion-background-color);
+.review-rule {
+  margin: -6px 0 16px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ion-color-medium);
 }
 
-.star-selector {
-  margin-bottom: 24px;
-}
-
-.star-selector h3,
-.comment-section h3 {
-  font-size: 0.95rem;
-  font-weight: 600;
-  margin: 0 0 12px;
+/* Neutral on purpose: green is kept for the Halal verdict. */
+.bought-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.16);
   color: var(--ion-text-color);
-}
-
-.star-buttons {
-  display: flex;
-  gap: 8px;
-}
-
-.star-btn {
-  font-size: 2rem;
-  background: none;
-  border: none;
-  color: var(--ion-color-step-200, #ddd);
-  cursor: pointer;
-  padding: 4px;
-  transition: color 0.15s ease, transform 0.15s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.star-btn.star-active {
-  color: #f5a623;
-  transform: scale(1.15);
-}
-
-.comment-section {
-  margin-bottom: 24px;
-}
-
-.review-textarea {
-  --background: var(--ion-color-step-50, #f8f9fa);
-  --border-radius: 12px;
-  --padding-start: 14px;
-  --padding-end: 14px;
-  --padding-top: 12px;
-  border: 1px solid var(--ion-color-step-150, transparent);
-  border-radius: 12px;
-  font-size: 0.92rem;
-}
-
-.review-textarea:focus-within {
-  border-color: var(--ion-color-carrot);
-}
-
-.submit-review-btn {
-  --border-radius: 14px;
-  --box-shadow: 0 4px 12px rgba(255, 126, 0, 0.25);
-  font-weight: 700;
-  height: 50px;
-  font-size: 1rem;
+  font-size: 0.7rem;
+  font-weight: 600;
 }
 
 /* Dark mode overrides for reviews */
 .ion-palette-dark .review-comment {
   color: var(--ion-color-step-700, #ccc);
-}
-
-.ion-palette-dark .star-btn {
-  color: var(--ion-color-step-300, #444);
-}
-
-.ion-palette-dark .star-btn.star-active {
-  color: #f5a623;
-}
-
-.ion-palette-dark .review-textarea {
-  --background: var(--ion-color-step-100, #1e1e1e);
-  border-color: var(--ion-color-step-200);
 }
 
 /* Visibility Utilities */

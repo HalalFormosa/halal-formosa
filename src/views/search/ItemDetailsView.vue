@@ -122,7 +122,7 @@
           <SwiperSlide v-if="shown.photo_front_url">
             <img
                 :src="shown.photo_front_url"
-                alt="Front Image"
+                :alt="$t('ui.item.frontImage')"
                 style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;"
                 @click="openImageModal(0)"
                 @load="heroImageLoaded = true"
@@ -131,7 +131,7 @@
           <SwiperSlide v-if="shown.photo_back_url">
             <img
                 :src="shown.photo_back_url"
-                alt="Back Image"
+                :alt="$t('ui.item.backImage')"
                 style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;"
                 @click="openImageModal(1)"
             />
@@ -267,7 +267,7 @@
                         {{ item.partner.name }}
                       </div>
                       <div class="premium-verified-tag">
-                        {{ $t('home.partnerTier', { tier: (item.partner.partner_tier || '').toUpperCase() }) }} • {{ $t('partner.verifiedLabelShort') || 'Verified' }}
+                        {{ $t('home.partnerTier', { tier: (item.partner.partner_tier || '').toUpperCase() }) }} • {{ $t('partner.verifiedLabelShort') || $t('ui.item.verified') }}
                       </div>
                     </div>
                   </div>
@@ -308,7 +308,7 @@
                           {{ c.partner.name }}
                         </div>
                         <div class="premium-verified-tag">
-                          {{ $t('home.partnerTier', { tier: (c.partner.partner_tier || '').toUpperCase() }) }} • {{ $t('partner.verifiedLabelShort') || 'Verified' }}
+                          {{ $t('home.partnerTier', { tier: (c.partner.partner_tier || '').toUpperCase() }) }} • {{ $t('partner.verifiedLabelShort') || $t('ui.item.verified') }}
                         </div>
                       </div>
                   </div>
@@ -500,12 +500,12 @@
         >
           <SwiperSlide v-if="shown?.photo_front_url">
             <div class="swiper-zoom-container">
-              <img :src="shown.photo_front_url" alt="Front Image" />
+              <img :src="shown.photo_front_url" :alt="$t('ui.item.frontImage')" />
             </div>
           </SwiperSlide>
           <SwiperSlide v-if="shown?.photo_back_url">
             <div class="swiper-zoom-container">
-              <img :src="shown.photo_back_url" alt="Back Image" />
+              <img :src="shown.photo_back_url" :alt="$t('ui.item.backImage')" />
             </div>
           </SwiperSlide>
         </Swiper>
@@ -774,7 +774,7 @@ const shown = computed<ShownProduct | null>(() => {
   }
 })
 const categoryName = computed(() => item.value ? item.value.product_categories?.name : preview.value?.category)
-// A product counts as discovered once its details stay open 3 s; the product may load after the page is already showing.
+// A product counts as discovered once its details stay open for DISCOVERY_DWELL_MS; the product may load after the page is already showing.
 watch(() => item.value?.id, (id) => { if (id && viewActive) startDwell(id) })
 const showImageModal = ref(false)
 const activeImageIndex = ref(0)

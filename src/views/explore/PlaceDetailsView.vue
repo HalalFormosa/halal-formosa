@@ -46,7 +46,7 @@
 
            <ion-item v-if="isLoggedIn" button :detail="false" @click="openSaveModal" lines="none">
              <ion-icon :icon="isLocationSaved(place?.id || 0) ? bookmark : bookmarkOutline" slot="start" :color="isLocationSaved(place?.id || 0) ? 'carrot' : ''" />
-             <ion-label>{{ isLocationSaved(place?.id || 0) ? $t('savedLocations.saved') || 'Saved' : $t('savedLocations.save') || 'Save Location' }}</ion-label>
+             <ion-label>{{ isLocationSaved(place?.id || 0) ? $t('savedLocations.saved') || $t('ui.place.saved') : $t('savedLocations.save') || $t('ui.place.saveLocation') }}</ion-label>
            </ion-item>
          </template>
        </app-header>
@@ -75,7 +75,7 @@
             <SwiperSlide v-if="place?.image">
               <img
                   :src="place.image"
-                  alt="Place image"
+                  :alt="$t('ui.place.placeImage')"
                   style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;"
                   @click="openImageModal(0)"
                   @load="heroImageLoaded = true"
@@ -84,7 +84,7 @@
             <SwiperSlide v-for="(photo, index) in locationPhotos" :key="photo.id">
               <img
                   :src="photo.url"
-                  alt="Place image"
+                  :alt="$t('ui.place.placeImage')"
                   style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;"
                   @click="openImageModal(place?.image ? index + 1 : index)"
               />
@@ -92,7 +92,7 @@
             <SwiperSlide v-if="!place?.image && locationPhotos.length === 0 && photosLoaded">
               <img
                   src="/placeholders/place.svg"
-                  alt="Place image"
+                  :alt="$t('ui.place.placeImage')"
                   style="width: 100%; height: 100%; object-fit: cover;"
               />
             </SwiperSlide>
@@ -123,7 +123,7 @@
 
             <!-- Type, open now, partner badge: one line that wraps -->
             <div class="status-action-row">
-              <ion-chip v-if="place?.type" color="carrot" class="capitalize">{{ place.type }}</ion-chip>
+              <ion-chip v-if="place?.type" color="carrot" class="capitalize">{{ placeTypeLabel(place.type) }}</ion-chip>
               <ion-skeleton-text v-else animated class="skeleton-type-chip" />
               <span v-if="detailsReady && place.opening_hours" class="open-status-badge" :class="{ open: isOpenNow, closed: !isOpenNow }">
                 {{ isOpenNow ? $t('explore.details.openNow') : $t('explore.details.closedNow') }}
@@ -145,7 +145,7 @@
             </div>
             <div v-else-if="isReviewableType" class="rating-header-row no-ratings" :class="{ 'disabled-click': isOwner }" @click="!isOwner && openFacilityReview()">
               <span class="rating-stars">☆☆☆☆☆</span>
-              <span class="rating-count">{{ $t('facilityReview.noReviewsYet') || 'No reviews yet' }}</span>
+              <span class="rating-count">{{ $t('facilityReview.noReviewsYet') || $t('ui.place.noReviewsYet') }}</span>
             </div>
 
             <!-- Order below: how to reach it, is it suitable, what is on, what it offers, when and where, what people say.
@@ -208,7 +208,7 @@
               <div class="disclaimer-content">
                 <ion-icon :icon="alertCircleOutline" class="disclaimer-icon" />
                 <div class="disclaimer-text">
-                  <strong>If in doubt:</strong> {{ combinedDisclaimer }}
+                  <strong>{{ $t('explore.details.ifInDoubt') }}</strong> {{ combinedDisclaimer }}
                 </div>
               </div>
               <ion-icon v-if="place.description" :icon="chevronDown" class="disclaimer-arrow" />
@@ -227,20 +227,29 @@
                 <span class="square-label">{{ fac.customLabel || getShortLabel(fac.code) }}</span>
                 <!-- Verified owner checkmark icon -->
                 <ion-icon v-if="fac.source === 'owner'" :icon="checkmarkCircle" class="owner-verified-icon" />
+                <button
+                  v-if="fac.code === 'halal_certified' && certLink"
+                  type="button"
+                  class="view-cert-btn"
+                  @click.stop="openHalalCert"
+                >
+                  <ion-icon :icon="documentTextOutline" />
+                  {{ $t('facilityReview.viewCertificate') }}
+                </button>
               </div>
               <div
                 v-if="!showAllBadges && combinedFacilities.length > 3"
                 class="consensus-square more-square"
                 @click="showAllBadges = true"
               >
-                <span class="square-label">+{{ combinedFacilities.length - 3 }} more</span>
+                <span class="square-label">{{ $t('explore.details.moreCount', { count: combinedFacilities.length - 3 }) }}</span>
               </div>
               <div
                 v-if="showAllBadges && combinedFacilities.length > 3"
                 class="consensus-square more-square"
                 @click="showAllBadges = false"
               >
-                <span class="square-label">show less</span>
+                <span class="square-label">{{ $t('explore.details.showLess') }}</span>
               </div>
             </div>
 
@@ -254,11 +263,11 @@
             <div v-if="activePromos.length > 0 || menuItems.length > 0" class="biz-actions-row ion-margin-vertical">
               <ion-button v-if="activePromos.length > 0" fill="solid" color="carrot" class="action-sheet-btn" @click="showPromosModal = true">
                 <ion-icon :icon="sparkles" slot="start" />
-                {{ $t('business.tabs.promos') || 'Promotions' }}
+                {{ $t('business.tabs.promos') || $t('ui.place.promotions') }}
               </ion-button>
               <ion-button v-if="menuItems.length > 0" fill="outline" color="carrot" class="action-sheet-btn" @click="showMenuModal = true">
                 <ion-icon :icon="restaurantOutline" slot="start" />
-                {{ $t('business.tabs.menu') || 'View Menu' }}
+                {{ $t('business.tabs.menu') || $t('ui.place.viewMenu') }}
               </ion-button>
             </div>
 
@@ -312,7 +321,7 @@
                     #{{ tag }}
                   </span>
                   <span class="location-hashtag-more" @click="showAllTags = false">
-                    less
+                    {{ $t('explore.details.less') }}
                   </span>
                 </template>
                 <template v-else>
@@ -320,7 +329,7 @@
                     #{{ tag }}
                   </span>
                   <span v-if="place.tags.length > 3" class="location-hashtag-more" @click="showAllTags = true">
-                    ... more
+                    {{ $t('explore.details.more') }}
                   </span>
                 </template>
               </div>
@@ -372,7 +381,7 @@
                       @click.stop
                       :href="c.proof_url"
                       target="_blank"
-                      aria-label="View certificate"
+                      :aria-label="$t('ui.place.viewCertificate')"
                   >
                     <ion-icon slot="icon-only" :icon="documentTextOutline" />
                   </ion-button>
@@ -439,7 +448,7 @@
             <!-- 📞 Contact Info & Price Range (Additional Details) -->
             <div v-if="place.phone || place.instagram || place.facebook || place.tiktok || place.website || place.line_id || place.price_range">
               <div class="collapsible-header" @click="showAdditionalDetails = !showAdditionalDetails">
-                <h3 class="section-heading">{{ $t('explore.details.additionalDetails') || 'Additional Details' }}</h3>
+                <h3 class="section-heading">{{ $t('explore.details.additionalDetails') || $t('ui.place.additionalDetails') }}</h3>
                 <ion-icon :icon="showAdditionalDetails ? chevronUp : chevronDown" class="collapsible-chevron" />
               </div>
 
@@ -547,12 +556,12 @@
                 @click="showAllReviews = !showAllReviews"
               >
                 <h3 class="section-heading">
-                  {{ $t('facilityReview.reviewsHeader') || 'Visitor Reviews' }} ({{ reviews.length }})
+                  {{ $t('facilityReview.reviewsHeader') || $t('ui.place.visitorReviews') }} ({{ reviews.length }})
                 </h3>
                 <ion-icon :icon="showAllReviews ? chevronUp : chevronDown" class="collapsible-chevron" />
               </div>
               <h3 v-else class="section-heading">
-                {{ $t('facilityReview.reviewsHeader') || 'Visitor Reviews' }}
+                {{ $t('facilityReview.reviewsHeader') || $t('ui.place.visitorReviews') }}
               </h3>
 
               <!-- Check in + Review buttons -->
@@ -566,7 +575,7 @@
                   @click="checkIn"
                 >
                   <ion-icon slot="start" :icon="checkedIn ? checkmarkCircle : locationOutline" />
-                  {{ checkedIn ? ($t('explore.details.checkedIn') || 'Checked in') : ($t('explore.details.checkIn') || 'Check in') }}
+                  {{ checkedIn ? ($t('explore.details.checkedIn') || $t('ui.place.checkedIn')) : ($t('explore.details.checkIn') || $t('ui.place.checkIn')) }}
                 </ion-button>
                 <ion-button
                   fill="outline"
@@ -577,7 +586,7 @@
                   @click="openFacilityReview"
                 >
                   <ion-icon v-if="userHasReviewed" slot="start" :icon="checkmarkCircle" />
-                  {{ userHasReviewed ? ($t('explore.details.reviewed') || 'Reviewed') : ($t('explore.details.review') || 'Review') }}
+                  {{ userHasReviewed ? ($t('explore.details.reviewed') || $t('ui.place.reviewed')) : ($t('explore.details.review') || $t('ui.place.review')) }}
                 </ion-button>
               </div>
 
@@ -588,7 +597,7 @@
                       <img :src="review.user_profiles?.public_profile ? review.user_profiles?.avatar_url || '/favicon-32x32.png' : '/favicon-32x32.png'" />
                     </ion-avatar>
                     <div class="reviewer-info">
-                      <span class="reviewer-name">{{ review.user_profiles?.public_profile ? review.user_profiles?.display_name || 'User' : ($t('profile.anonymous') || 'Anonymous') }}</span>
+                      <span class="reviewer-name">{{ review.user_profiles?.public_profile ? review.user_profiles?.display_name || $t('ui.place.user') : ($t('profile.anonymous') || $t('ui.place.anonymous')) }}</span>
                       <span class="review-date">{{ fromNowToTaipei(review.created_at) }}</span>
                     </div>
                     <div class="review-stars-badge" v-if="review.rating">
@@ -602,7 +611,7 @@
                   <!-- Owner Response (if exists) -->
                   <div class="owner-reply-block" v-if="review.owner_response">
                     <div class="owner-reply-header">
-                      <span class="owner-reply-badge">🏪 {{ $t('business.reviews.ownerReplyBadge') || 'Owner Response' }}</span>
+                      <span class="owner-reply-badge">🏪 {{ $t('business.reviews.ownerReplyBadge') || $t('ui.place.ownerResponse') }}</span>
                       <span class="owner-reply-date" v-if="review.owner_responded_at">{{ fromNowToTaipei(review.owner_responded_at) }}</span>
                     </div>
                     <p class="owner-reply-text">{{ review.owner_response }}</p>
@@ -612,17 +621,17 @@
                   <div class="review-actions-row" v-if="currentUser?.id === review.user_id">
                     <ion-button fill="clear" size="small" color="carrot" class="action-btn" @click="openFacilityReview">
                       <ion-icon :icon="createOutline" slot="start" />
-                      {{ $t('common.edit') || 'Edit' }}
+                      {{ $t('common.edit') || $t('ui.place.edit') }}
                     </ion-button>
                     <ion-button fill="clear" size="small" color="danger" class="action-btn" @click="review.id && confirmDeleteReview(review.id)">
                       <ion-icon :icon="trashOutline" slot="start" />
-                      {{ $t('common.delete') || 'Delete' }}
+                      {{ $t('common.delete') || $t('ui.place.delete') }}
                     </ion-button>
                   </div>
                 </div>
               </div>
               <p v-else class="no-consensus-text">
-                {{ combinedFacilities.length ? ($t('facilityReview.noReviewsYet') || 'No reviews yet') : ($t('facilityReview.noConsensusYet') || 'No visitor reports yet. Be the first to share!') }}
+                {{ combinedFacilities.length ? ($t('facilityReview.noReviewsYet') || $t('ui.place.noReviewsYet')) : ($t('facilityReview.noConsensusYet') || $t('ui.place.noVisitorReportsYetBeThe')) }}
               </p>
             </div>
 
@@ -676,7 +685,7 @@
                   <ion-label class="discover-label">
                     <div class="discover-meta-row">
                       <ion-chip class="capitalize similar-type-chip">
-                        {{ p.type }}
+                        {{ placeTypeLabel(p.type) }}
                       </ion-chip>
                     </div>
                     <h3 :class="p.partner_tier ? 'product-name-' + p.partner_tier.toLowerCase() : ''">
@@ -797,12 +806,12 @@
         >
           <SwiperSlide v-if="place?.image">
             <div class="swiper-zoom-container">
-              <img :src="place.image" alt="Place Image"/>
+              <img :src="place.image" :alt="$t('ui.place.placeImage2')"/>
             </div>
           </SwiperSlide>
           <SwiperSlide v-for="photo in locationPhotos" :key="photo.id">
             <div class="swiper-zoom-container">
-              <img :src="photo.url" alt="Place Image"/>
+              <img :src="photo.url" :alt="$t('ui.place.placeImage2')"/>
             </div>
           </SwiperSlide>
         </Swiper>
@@ -834,7 +843,7 @@
             <span class="placeholder-icon">🕌</span>
           </div>
           <div class="category-badge-wrapper">
-            <span class="category-badge">{{ place?.type || 'Location' }}</span>
+            <span class="category-badge">{{ place?.type || $t('ui.place.location') }}</span>
           </div>
         </div>
 
@@ -847,7 +856,7 @@
           <div class="gate-divider"></div>
 
           <template v-if="gateStep === 1">
-            <h3 class="gate-heading">{{ $t('facilityReview.gate.didYouVisitPrompt') || 'Did you visit here?' }}</h3>
+            <h3 class="gate-heading">{{ $t('facilityReview.gate.didYouVisitPrompt') || $t('ui.place.didYouVisitHere') }}</h3>
             <p class="gate-desc">{{ $t('facilityReview.gate.didYouVisitDesc') }}</p>
             <div class="gate-buttons">
               <ion-button expand="block" color="carrot" class="action-btn" @click="goToStep2">
@@ -896,9 +905,9 @@
     >
       <ion-header>
         <ion-toolbar>
-          <ion-title>{{ $t('business.tabs.promos') || 'Promotions' }}</ion-title>
+          <ion-title>{{ $t('business.tabs.promos') || $t('ui.place.promotions') }}</ion-title>
           <ion-buttons slot="end">
-            <ion-button @click="showPromosModal = false">{{ $t('common.close') || 'Close' }}</ion-button>
+            <ion-button @click="showPromosModal = false">{{ $t('common.close') || $t('ui.place.close') }}</ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
@@ -907,7 +916,7 @@
           <div v-for="promo in activePromos" :key="promo.id" class="promo-card">
             <div class="promo-badge">
               <ion-icon :icon="sparkles" />
-              <span>SPECIAL OFFER</span>
+              <span>{{ $t('ui.place.specialOffer') }}</span>
             </div>
             <h4 class="promo-title">{{ promo.title }}</h4>
             <p v-if="promo.body" class="promo-body">{{ promo.body }}</p>
@@ -927,9 +936,9 @@
     >
       <ion-header>
         <ion-toolbar>
-          <ion-title>{{ $t('business.tabs.menu') || 'Menu' }}</ion-title>
+          <ion-title>{{ $t('business.tabs.menu') || $t('ui.place.menu') }}</ion-title>
           <ion-buttons slot="end">
-            <ion-button @click="showMenuModal = false">{{ $t('common.close') || 'Close' }}</ion-button>
+            <ion-button @click="showMenuModal = false">{{ $t('common.close') || $t('ui.place.close') }}</ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
@@ -955,6 +964,7 @@
 </template>
 
 <script setup lang="ts">
+import { placeTypeLabel } from '@/utils/dbLabels'
 import { pushOrBack } from '@/utils/pushOrBack'
 import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import {
@@ -1033,6 +1043,7 @@ function fromNowToTaipei(dateString?: string) {
 }
 
 import {ActivityLogService} from "@/services/ActivityLogService";
+import { Browser } from '@capacitor/browser'
 import {ClaimService} from "@/services/ClaimService";
 import { useSavedLocations } from '@/composables/useSavedLocations';
 import SaveLocationModal from '@/components/SaveLocationModal.vue';
@@ -1041,6 +1052,7 @@ import { useLocation } from '@/composables/useLocation'
 import { currentUser } from '@/composables/userProfile'
 import { MUSLIM_FACILITIES } from '@/constants/muslimFacilities'
 import FacilityReviewModal from '@/components/FacilityReviewModal.vue'
+import { halalCertLink } from '@/lib/halalCert'
 import { placeMapsUrl } from '@/utils/mapsLink'
 import PlaceUpcomingEvents from '@/components/events/PlaceUpcomingEvents.vue'
 import type { LocationReview, FacilitySummary } from '@/types/LocationReview'
@@ -1102,6 +1114,7 @@ type PlaceDetail = {
   has_free_wifi?: boolean;
   has_qibla_direction?: boolean;
   halal_status?: string | null;
+  halal_cert_url?: string | null;
   avg_rating?: number;
   review_count?: number;
 }
@@ -1296,7 +1309,7 @@ const initMap = async () => {
       position: { lat: userLocation.value.lat, lng: userLocation.value.lng },
       map: mapInstance,
       content: dot,
-      title: 'Your Location'
+      title: t('ui.place.yourLocation')
     })
   }
 }
@@ -1543,6 +1556,7 @@ const PLACE_SELECT = `
         has_free_wifi,
         has_qibla_direction,
         halal_status,
+        halal_cert_url,
         avg_rating,
         review_count,
         location_types(name),
@@ -1652,7 +1666,7 @@ const loadPlace = async () => {
     id: data.id,
     name: data.name,
     image: data.image,
-    type: locationType?.name ?? 'Halal Location',
+    type: locationType?.name ?? t('ui.place.halalLocation'),
     lat: data.lat,
     lng: data.lng,
     address: data.address,
@@ -1691,6 +1705,7 @@ const loadPlace = async () => {
     has_free_wifi: data.has_free_wifi,
     has_qibla_direction: data.has_qibla_direction,
     halal_status: data.halal_status,
+    halal_cert_url: data.halal_cert_url,
     avg_rating: data.avg_rating,
     review_count: data.review_count
   }
@@ -2081,17 +2096,17 @@ const combinedDisclaimer = computed(() => {
   let actionText = ''
 
   if (typeLower.includes('restaurant') || typeLower.includes('stall') || typeLower.includes('bakery') || typeLower.includes('kitchen')) {
-    actionText = `ask the staff for a Muslim-friendly menu`
+    actionText = t('explore.details.doubtRestaurant')
   } else if (typeLower.includes('accomodation') || typeLower.includes('hotel')) {
-    actionText = `ask the staff for Muslim-friendly room and dining options`
+    actionText = t('explore.details.doubtStay')
   } else {
-    actionText = `confirm with the staff or store owner`
+    actionText = t('explore.details.doubtOther')
   }
 
   if (place.value?.description) {
-    return `This is a ${place.value.type}. Please review the handling details below, ${actionText}, or ask for further clarification.`
+    return t('explore.details.doubtWithDetails', { type: placeTypeLabel(place.value.type), action: actionText })
   }
-  return `This is a ${place.value.type}. Please ${actionText}, or ask for further clarification.`
+  return t('explore.details.doubtPlain', { type: placeTypeLabel(place.value.type), action: actionText })
 })
 
 const scrollToDescription = () => {
@@ -2187,7 +2202,7 @@ const combinedFacilities = computed(() => {
         ...fac,
         source: 'owner',
         status: 'yes',
-        customLabel: p.halal_status === 'self_reported' ? 'Self-Reported Halal' : 'Muslim-Friendly'
+        customLabel: p.halal_status === 'self_reported' ? t('facilityReview.selfReported') : t('facilityReview.muslimFriendly')
       })
     }
   })
@@ -2206,6 +2221,14 @@ const combinedFacilities = computed(() => {
   return list
 })
 
+const certLink = computed(() => halalCertLink(place.value?.halal_status, place.value?.halal_cert_url))
+
+const openHalalCert = async () => {
+  if (!certLink.value) return
+  ActivityLogService.log('halal_certificate_view', { location_id: place.value?.id })
+  await Browser.open({ url: certLink.value, toolbarColor: '#e67e22', presentationStyle: 'fullscreen' })
+}
+
 const showVerifiedToast = async () => {
   const msg = t('facilityReview.ownerVerified')
   const toast = await toastController.create({
@@ -2217,25 +2240,7 @@ const showVerifiedToast = async () => {
   await toast.present()
 }
 
-const getShortLabel = (code: string): string => {
-  const labels: Record<string, string> = {
-    halal_certified: 'HALAL CERTIFIED',
-    prayer_room: 'PRAYER ROOM',
-    wudu: 'WUDU FACILITIES',
-    bidet: 'BIDET',
-    space_to_pray: 'PRAY SPACE',
-    pork_free: 'PORK FREE',
-    cash_only: 'CASH ONLY',
-    halal_food: 'HALAL FOOD',
-    vegan_option: 'VEGAN OPTION',
-    muslim_owned: 'MUSLIM OWNED',
-    muslim_staff: 'MUSLIM STAFF',
-    alcohol_free: 'ALCOHOL FREE',
-    free_wifi: 'FREE WIFI',
-    qibla_direction: 'QIBLA'
-  }
-  return labels[code] || code.replace('_', ' ').toUpperCase()
-}
+const getShortLabel = (code: string): string => t(`facilityReview.short.${code}`)
 
 const fetchReviewsAndSummary = async () => {
   if (!place.value?.id) return
@@ -2328,7 +2333,7 @@ async function loadCheckInState() {
 async function checkIn() {
   if (!place.value || checkingIn.value || checkedIn.value) return
   if (!isLoggedIn.value) {
-    await showCheckInToast(t('explore.details.checkInLogin') || 'Please log in to check in', 'warning')
+    await showCheckInToast(t('explore.details.checkInLogin') || t('ui.place.pleaseLogInToCheckIn'), 'warning')
     return
   }
 
@@ -2340,7 +2345,7 @@ async function checkIn() {
     try {
       pos = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 10000 })
     } catch {
-      await showCheckInToast(t('explore.details.checkInNoLocation') || 'Turn on location to check in', 'warning')
+      await showCheckInToast(t('explore.details.checkInNoLocation') || t('ui.place.turnOnLocationToCheckIn'), 'warning')
       return
     }
 
@@ -2355,24 +2360,24 @@ async function checkIn() {
       case 'ok':
         checkedIn.value = true
         ActivityLogService.log('location_check_in', { id: place.value.id, name: place.value.name })
-        await showCheckInToast(t('explore.details.checkInSuccess') || 'Checked in!', 'success')
+        await showCheckInToast(t('explore.details.checkInSuccess') || t('ui.place.checkedIn2'), 'success')
         break
       case 'already_checked_in':
         checkedIn.value = true
-        await showCheckInToast(t('explore.details.checkInAlready') || 'You already checked in here recently', 'warning')
+        await showCheckInToast(t('explore.details.checkInAlready') || t('ui.place.youAlreadyCheckedInHereRecently'), 'warning')
         break
       case 'rate_limited':
-        await showCheckInToast(t('explore.details.checkInRateLimited') || 'You checked in somewhere moments ago. Try again in a few minutes.', 'warning')
+        await showCheckInToast(t('explore.details.checkInRateLimited') || t('ui.place.youCheckedInSomewhereMomentsAgo'), 'warning')
         break
       case 'too_far':
-        await showCheckInToast(t('explore.details.checkInTooFar') || 'You need to be at this place to check in', 'warning')
+        await showCheckInToast(t('explore.details.checkInTooFar') || t('ui.place.youNeedToBeAtThis'), 'warning')
         break
       default:
-        await showCheckInToast(t('explore.details.checkInFailed') || 'Could not check in', 'danger')
+        await showCheckInToast(t('explore.details.checkInFailed') || t('ui.place.couldNotCheckIn'), 'danger')
     }
   } catch (err) {
     console.error('Check-in failed:', err)
-    await showCheckInToast(t('explore.details.checkInFailed') || 'Could not check in', 'danger')
+    await showCheckInToast(t('explore.details.checkInFailed') || t('ui.place.couldNotCheckIn'), 'danger')
   } finally {
     checkingIn.value = false
   }
@@ -2384,15 +2389,15 @@ const handleReviewSuccess = async () => {
 
 const confirmDeleteReview = async (reviewId: number) => {
   const alert = await alertController.create({
-    header: t('common.confirm') || 'Confirm',
-    message: t('facilityReview.deleteConfirmMsg') || 'Are you sure you want to delete your review?',
+    header: t('common.confirm') || t('ui.place.confirm'),
+    message: t('facilityReview.deleteConfirmMsg') || t('ui.place.areYouSureYouWantTo'),
     buttons: [
       {
-        text: t('common.cancel') || 'Cancel',
+        text: t('common.cancel') || t('ui.place.cancel'),
         role: 'cancel'
       },
       {
-        text: t('common.delete') || 'Delete',
+        text: t('common.delete') || t('ui.place.delete'),
         role: 'destructive',
         handler: async () => {
           await deleteReview(reviewId)
@@ -2425,7 +2430,7 @@ const deleteReview = async (reviewId: number) => {
     }
 
     const toast = await toastController.create({
-      message: '✅ Review deleted successfully',
+      message: t('ui.place.reviewDeletedSuccessfully'),
       duration: 2000,
       color: 'success'
     })
@@ -2435,7 +2440,7 @@ const deleteReview = async (reviewId: number) => {
   } catch (err: any) {
     console.error('Failed to delete review:', err)
     const toast = await toastController.create({
-      message: `❌ Error: ${err.message || 'Failed to delete review'}`,
+      message: t('ui.place.error', { message: err.message || t('ui.place.failedToDeleteReview') }),
       duration: 3000,
       color: 'danger'
     })
@@ -3512,6 +3517,21 @@ ion-item ion-label p:not(.text-gray-500) {
 
 /* Combined facilities styles */
 .consensus-square.owner-source {
+  cursor: pointer;
+}
+.view-cert-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ion-color-carrot);
+  color: var(--ion-color-carrot-contrast, #fff);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
   cursor: pointer;
 }
 .owner-verified-icon {

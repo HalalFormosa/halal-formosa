@@ -36,14 +36,14 @@ export default function useLiveContribute(options: { stopCamera: () => Promise<v
         busy.value = true
         error.value = ''
         try {
-            busyMessage.value = 'Taking photo…'
+            busyMessage.value = t('ui.liveContribute.takingPhoto')
             const photo = await LiveText.takePhoto()
             const file = base64ToFile(photo.base64, 'live-capture.jpg')
 
             // The shot is in hand; release the camera before the slower label reading.
             await options.stopCamera()
 
-            busyMessage.value = 'Reading the label…'
+            busyMessage.value = t('ui.liveContribute.readingTheLabel')
             let ocr: OcrResult | null = null
             try {
                 ocr = await processFile(file)
@@ -58,7 +58,7 @@ export default function useLiveContribute(options: { stopCamera: () => Promise<v
             })
         } catch (e) {
             console.error('[LiveContribute] could not take the photo', e)
-            error.value = 'Could not take the photo. Please try again.'
+            error.value = t('ui.liveContribute.couldNotTakeThePhotoPlease')
         } finally {
             busy.value = false
         }
