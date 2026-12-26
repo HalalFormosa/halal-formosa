@@ -167,7 +167,7 @@
                 <span class="what">
                   <strong>{{ title(stop) }}</strong>
                   <span v-if="stop.place?.gold" class="gold">★ Gold Partner</span>
-                  <small v-if="stop.kind === 'stay'">{{ $t('planner.kind.stay') }} · {{ $t('planner.checkInFrom', { time: formatTime(CHECK_IN) }) }}</small>
+                  <small v-if="stop.kind === 'stay'">{{ $t('planner.kind.stay') }} · {{ $t('planner.checkInFrom', { time: formatTime(CHECK_IN) }) }}<template v-if="!luxury"> · {{ $t('planner.suggestedStay') }}</template></small>
                   <small v-else-if="stop.kind === 'checkOut'">{{ stop.hotel?.name }} · {{ $t('planner.checkOutBy', { time: formatTime(CHECK_OUT) }) }}</small>
                   <small v-else-if="stop.kind === 'bags'">{{ $t('planner.kind.bags') }} · {{ $t('planner.checkInFrom', { time: formatTime(CHECK_IN) }) }}</small>
                   <small v-else-if="stop.kind === 'event'">{{ $t('planner.kind.event') }}</small>

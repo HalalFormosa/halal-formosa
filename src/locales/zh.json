@@ -4640,7 +4640,7 @@
       "standard": "標準",
       "luxury": "豪華",
       "backpackerSub": "依行程自助旅行，搭大眾運輸。需訂閱 Halal Formosa Pro。不含代訂與導遊。",
-      "standardSub": "含飯店、交通與門票。不含餐食，可事先訂餐。",
+      "standardSub": "含交通、門票與導遊安排。飯店僅供建議，請自行預訂付款。不含餐食，可事先訂餐。",
       "luxurySub": "全包：機場接送、專車、飯店、每一餐、門票與導遊。您只要帶著行李。"
     },
     "budget": {
@@ -4846,6 +4846,7 @@
     "includes": {
       "title": "{style}方案",
       "note": "Halal Formosa Trip 的方案內容，以團隊報價為準。"
-    }
+    },
+    "suggestedStay": "建議住宿，請自行預訂"
   }
 }

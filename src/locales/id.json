@@ -4596,7 +4596,7 @@
       "standard": "Standar",
       "luxury": "Luxury",
       "backpackerSub": "Jalan sendiri dengan itinerary ini, naik transportasi umum. Perlu Halal Formosa Pro. Tidak ada booking atau tour guide dari kami.",
-      "standardSub": "Hotel, transportasi dan tiket sudah termasuk. Makan belum termasuk, tapi bisa dipesan dulu.",
+      "standardSub": "Transportasi, tiket dan tour guide kami urus. Hotel hanya disarankan; kamu pesan dan bayar sendiri. Makan belum termasuk, tapi bisa dipesan dulu.",
       "luxurySub": "Semua termasuk: jemput bandara, kendaraan pribadi, hotel, semua makan, tiket dan tour guide. Tinggal angkat koper."
     },
     "budget": {
@@ -4802,6 +4802,7 @@
     "includes": {
       "title": "Paket {style}",
       "note": "Isi paket Halal Formosa Trip. Tim memastikannya di penawaran."
-    }
+    },
+    "suggestedStay": "saran, pesan sendiri"
   }
 }
