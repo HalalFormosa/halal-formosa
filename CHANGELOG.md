@@ -30,6 +30,9 @@
 - **See who uses your offers.** Offer results and Insights now show claimers and redeemers by nationality, as totals only, once there are enough of them.
 - **Country names follow your language** in business Insights.
 - **Community managers can run their community store:** its settings, products and new listings, not only orders, drops and posts.
+- **Seller applications can be sent again.** Submitting the form showed an error about the LINE ID and nothing was sent.
+- **No fee box on new products.** Buyers pay sellers directly, so the form no longer shows a 30% platform fee or an estimated payout.
+- **The upload section is called "Halal proof"** in every language, because nobody verifies these files.
 
 ## 2.2.0
 
