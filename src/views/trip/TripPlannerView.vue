@@ -120,7 +120,7 @@
               <p v-if="meals.split" class="small">{{ $t('planner.package.split', { n: SEATS_PER_SITTING }) }}</p>
               <p class="small">{{ $t('planner.package.breakfast') }}</p>
               <p class="small"><strong>{{ deadlineText('meals') }}</strong></p>
-              <ion-button v-if="!luxury && open.meals !== 'closed'" fill="clear" size="small" color="medium" @click="answers.meals = false">{{ $t('planner.package.remove') }}</ion-button>
+              <ion-button v-if="!allIn && open.meals !== 'closed'" fill="clear" size="small" color="medium" @click="answers.meals = false">{{ $t('planner.package.remove') }}</ion-button>
             </div>
 
             <ion-button v-if="!backpacker && isGroup && !meals && open.meals !== 'closed' && !plan.stayAtAirport" expand="block" fill="outline" shape="round" color="carrot" @click="answers.meals = true">
@@ -167,7 +167,7 @@
                 <span class="what">
                   <strong>{{ title(stop) }}</strong>
                   <span v-if="stop.place?.gold" class="gold">★ Gold Partner</span>
-                  <small v-if="stop.kind === 'stay'">{{ $t('planner.kind.stay') }} · {{ $t('planner.checkInFrom', { time: formatTime(CHECK_IN) }) }}<template v-if="!luxury"> · {{ $t('planner.suggestedStay') }}</template></small>
+                  <small v-if="stop.kind === 'stay'">{{ $t('planner.kind.stay') }} · {{ $t('planner.checkInFrom', { time: formatTime(CHECK_IN) }) }}<template v-if="backpacker"> · {{ $t('planner.suggestedStay') }}</template></small>
                   <small v-else-if="stop.kind === 'checkOut'">{{ stop.hotel?.name }} · {{ $t('planner.checkOutBy', { time: formatTime(CHECK_OUT) }) }}</small>
                   <small v-else-if="stop.kind === 'bags'">{{ $t('planner.kind.bags') }} · {{ $t('planner.checkInFrom', { time: formatTime(CHECK_IN) }) }}</small>
                   <small v-else-if="stop.kind === 'event'">{{ $t('planner.kind.event') }}</small>
@@ -342,6 +342,8 @@ const isGroup = computed(() => answers.people in GROUP_RANGE)
 const luxury = computed(() => !answers.layover && answers.style === 'luxury')
 // Backpackers travel on their own with the itinerary: nothing is booked or guided for them.
 const backpacker = computed(() => !answers.layover && answers.style === 'backpacker')
+// Standard and Luxury come with the hotel, lunch and dinner.
+const allIn = computed(() => !answers.layover && (answers.style === 'standard' || answers.style === 'luxury'))
 const intercityChoices = computed<Intercity[]>(() => {
   if (isGroup.value && !backpacker.value) return luxury.value ? ['bus', 'hsr'] : ['bus']
   return luxury.value ? ['hsr'] : ['train', 'hsr']
@@ -356,7 +358,7 @@ const local = computed(() => localChoices.value.find((c) => c === answers.ride) 
 const beyondTaipei = computed(() => stayCities.value.some((c) => c !== 'taipei'))
 const vehicle = computed(() => (plan.value && !plan.value.stayAtAirport ? vehicleFor(answers.people, plan.value.local) : null))
 const meals = computed(() => {
-  if (!plan.value || plan.value.stayAtAirport || backpacker.value || !(luxury.value || answers.meals) || !isGroup.value) return null
+  if (!plan.value || plan.value.stayAtAirport || backpacker.value || !(allIn.value || answers.meals) || !isGroup.value) return null
   const days = mealDays(plan.value)
   const lunch = days.filter((d) => d.lunch !== undefined).length
   const dinner = days.filter((d) => d.dinner !== undefined).length
@@ -449,7 +451,7 @@ function eventSummary(e: TripEvent) {
 }
 
 const steps = computed<Step[]>(() => {
-  const group: Step[] = luxury.value || backpacker.value ? ['shipping'] : isGroup.value ? ['guide', 'meals', 'shipping'] : ['guide', 'shipping']
+  const group: Step[] = luxury.value || backpacker.value ? ['shipping'] : isGroup.value && !allIn.value ? ['guide', 'meals', 'shipping'] : ['guide', 'shipping']
   const list: Step[] = answers.layover
       ? ['kind', 'date', 'people', ...group, 'themes', 'must']
       : ['kind', 'date', 'people', 'style', ...group, 'budget', 'city',

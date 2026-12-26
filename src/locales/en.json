@@ -4643,7 +4643,7 @@
       "standard": "Standard",
       "luxury": "Luxury",
       "backpackerSub": "You travel on your own with this itinerary, using public transport. Needs Halal Formosa Pro. Nothing is booked or guided for you.",
-      "standardSub": "Transport, tickets and a guide arranged. We suggest hotels; you book and pay them yourself. Meals are not included, but can be ordered ahead.",
+      "standardSub": "Hotel with breakfast, lunch and dinner, transport, tickets and a guide are included.",
       "luxurySub": "All in: airport pickup, private vehicle, hotel, every meal, tickets and a guide. Just carry your suitcase."
     },
     "budget": {
