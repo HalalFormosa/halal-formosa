@@ -1641,7 +1641,8 @@
       "addPhoto": "写真を追加",
       "photoFailed": "写真を送信できませんでした。もう一度お試しください。",
       "archivedToast": "チャットをアーカイブしました",
-      "unarchivedToast": "チャットを一覧に戻しました"
+      "unarchivedToast": "チャットを一覧に戻しました",
+      "photoLimit": "このチャットで写真を{n}枚送信しました。1人あたりの上限です。"
     },
     "payNow": "今すぐ支払う",
     "verifyingPayment": "支払いを確認しています...",

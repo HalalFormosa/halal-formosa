@@ -1641,7 +1641,8 @@
       "addPhoto": "Thêm ảnh",
       "photoFailed": "Không gửi được ảnh. Hãy thử lại.",
       "archivedToast": "Đã lưu trữ cuộc trò chuyện",
-      "unarchivedToast": "Cuộc trò chuyện đã trở lại danh sách"
+      "unarchivedToast": "Cuộc trò chuyện đã trở lại danh sách",
+      "photoLimit": "Bạn đã gửi {n} ảnh trong cuộc trò chuyện này, mức tối đa cho mỗi người."
     },
     "payNow": "Thanh toán ngay",
     "verifyingPayment": "Đang xác minh thanh toán...",

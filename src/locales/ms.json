@@ -1633,7 +1633,8 @@
       "addPhoto": "Tambah foto",
       "photoFailed": "Foto tidak dapat dihantar. Cuba lagi.",
       "archivedToast": "Sembang diarkibkan",
-      "unarchivedToast": "Sembang kembali ke senarai"
+      "unarchivedToast": "Sembang kembali ke senarai",
+      "photoLimit": "Anda sudah menghantar {n} foto dalam sembang ini, had bagi setiap orang."
     },
     "admin": {
       "products": "Urus Produk"

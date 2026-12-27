@@ -2306,7 +2306,8 @@
       "addPhoto": "添加照片",
       "photoFailed": "照片无法发送，请重试。",
       "archivedToast": "聊天已归档",
-      "unarchivedToast": "聊天已回到列表"
+      "unarchivedToast": "聊天已回到列表",
+      "photoLimit": "您在此聊天已发送 {n} 张照片，已达每人上限。"
     },
     "payNow": "立即付款",
     "verifyingPayment": "正在验证付款...",

@@ -2867,7 +2867,8 @@
       "addPhoto": "Add a photo",
       "photoFailed": "The photo could not be sent. Try again.",
       "archivedToast": "Chat archived",
-      "unarchivedToast": "Chat is back in your list"
+      "unarchivedToast": "Chat is back in your list",
+      "photoLimit": "You've sent {n} pictures in this chat, the most each person can send."
     },
     "payNow": "Pay Now",
     "verifyingPayment": "Verifying Payment...",

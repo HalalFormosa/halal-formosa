@@ -5,6 +5,17 @@ const BUCKET = 'chat-images'
 const MAX_EDGE = 1280
 /** The bucket refuses anything bigger; a normal photo comes out near 200 KB. */
 const MAX_BYTES = 1024 * 1024
+/** Pictures each person can send in one chat. The database enforces the same number. */
+export const CHAT_PICTURE_LIMIT = 3
+
+/** How many pictures this person has sent in a chat. Asked of the server: the screen may not have every message. */
+export async function countChatPictures(conversationId: string, userId: string): Promise<number> {
+  const { count } = await supabase.from('store_chat_messages')
+    .select('id', { count: 'exact', head: true })
+    .eq('conversation_id', conversationId)
+    .like('image_url', `${conversationId}/${userId}/%`)
+  return count ?? 0
+}
 
 /** The size a picture is drawn at: never enlarged, longest edge at most 1280 px. */
 export function fitWithin(width: number, height: number, max = MAX_EDGE): { width: number; height: number } {

@@ -1641,7 +1641,8 @@
       "addPhoto": "사진 추가",
       "photoFailed": "사진을 보내지 못했습니다. 다시 시도해 주세요.",
       "archivedToast": "채팅을 보관했습니다",
-      "unarchivedToast": "채팅이 목록으로 돌아왔습니다"
+      "unarchivedToast": "채팅이 목록으로 돌아왔습니다",
+      "photoLimit": "이 채팅에서 사진 {n}장을 보냈습니다. 1인당 한도입니다."
     },
     "payNow": "지금 결제",
     "verifyingPayment": "결제 확인 중...",

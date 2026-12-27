@@ -1641,7 +1641,8 @@
       "addPhoto": "Magdagdag ng larawan",
       "photoFailed": "Hindi naipadala ang larawan. Subukan ulit.",
       "archivedToast": "Na-archive ang chat",
-      "unarchivedToast": "Bumalik na sa listahan ang chat"
+      "unarchivedToast": "Bumalik na sa listahan ang chat",
+      "photoLimit": "Nakapagpadala ka na ng {n} larawan sa chat na ito, ang pinakamarami sa bawat tao."
     },
     "payNow": "Magbayad na",
     "verifyingPayment": "Bine-verify ang Pagbabayad...",

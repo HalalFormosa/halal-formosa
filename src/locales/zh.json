@@ -2347,7 +2347,8 @@
       "addPhoto": "加入照片",
       "photoFailed": "照片無法傳送，請再試一次。",
       "archivedToast": "聊天已封存",
-      "unarchivedToast": "聊天已回到列表"
+      "unarchivedToast": "聊天已回到列表",
+      "photoLimit": "您在此聊天已傳送 {n} 張照片，已達每人上限。"
     },
     "payNow": "立即支付",
     "verifyingPayment": "正在驗證付款...",

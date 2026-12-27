@@ -81,6 +81,20 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('chat-images', 'chat-images', false, 1048576, array['image/jpeg'])
 on conflict (id) do nothing;
 
+-- Each person can send at most 3 pictures in a chat, so a chat holds 6. They are counted in a function
+-- because a policy on storage.objects can't read storage.objects itself. The app uses the same number.
+create or replace function public.mp_chat_picture_count(p_folder text)
+returns integer
+language sql stable security definer
+set search_path = ''
+as $$
+  select count(*)::int from storage.objects o
+   where o.bucket_id = 'chat-images' and o.name like p_folder || '/%';
+$$;
+
+revoke all on function public.mp_chat_picture_count(text) from public, anon;
+grant execute on function public.mp_chat_picture_count(text) to authenticated;
+
 -- Path: <conversation id>/<sender id>/<file>. Only the two people in the chat (and admins) reach it.
 drop policy if exists "chat_images_participants_read" on storage.objects;
 create policy "chat_images_participants_read" on storage.objects
@@ -97,6 +111,7 @@ create policy "chat_images_participants_add" on storage.objects
   with check (bucket_id = 'chat-images'
     and not public.mp_is_guest()
     and (storage.foldername(name))[2] = auth.uid()::text
+    and public.mp_chat_picture_count((storage.foldername(name))[1] || '/' || auth.uid()::text) < 3
     and exists (select 1 from public.store_chat_conversations c
                  where c.id::text = (storage.foldername(name))[1]
                    and auth.uid() in (c.buyer_id, c.store_user_id)));

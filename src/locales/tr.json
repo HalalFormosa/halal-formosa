@@ -1641,7 +1641,8 @@
       "addPhoto": "Fotoğraf ekle",
       "photoFailed": "Fotoğraf gönderilemedi. Tekrar deneyin.",
       "archivedToast": "Sohbet arşivlendi",
-      "unarchivedToast": "Sohbet listenize geri döndü"
+      "unarchivedToast": "Sohbet listenize geri döndü",
+      "photoLimit": "Bu sohbette {n} fotoğraf gönderdiniz; kişi başına en fazlası bu."
     },
     "payNow": "Şimdi Öde",
     "verifyingPayment": "Ödeme Doğrulanıyor...",

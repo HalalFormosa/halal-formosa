@@ -2544,7 +2544,8 @@
       "addPhoto": "Tambah foto",
       "photoFailed": "Foto tidak terkirim. Coba lagi.",
       "archivedToast": "Obrolan diarsipkan",
-      "unarchivedToast": "Obrolan kembali ke daftar"
+      "unarchivedToast": "Obrolan kembali ke daftar",
+      "photoLimit": "Anda sudah mengirim {n} foto di obrolan ini, batas untuk tiap orang."
     },
     "admin": {
       "products": "Kelola Produk"

@@ -95,8 +95,8 @@
     <!-- Input bar -->
     <ion-footer class="chat-footer" v-if="!isUnderConstruction">
       <div class="input-bar">
-        <label class="photo-btn" :aria-label="$t('store.chat.addPhoto')">
-          <input type="file" accept="image/*" :disabled="sendingPhoto" @change="sendPhoto" />
+        <label :class="['photo-btn', { full: picturesFull }]" :aria-label="$t('store.chat.addPhoto')" @click="onPhotoTap">
+          <input type="file" accept="image/*" :disabled="sendingPhoto || picturesFull" @change="sendPhoto" />
           <ion-spinner v-if="sendingPhoto" name="dots" />
           <ion-icon v-else :icon="imageOutline" />
         </label>
@@ -131,7 +131,7 @@ import {
   toastController, actionSheetController
 } from '@ionic/vue'
 import { sendOutline, chatbubblesOutline, constructOutline, ellipsisVertical, imageOutline, archiveOutline, arrowUndoOutline } from 'ionicons/icons'
-import { chatImageUrls, uploadChatImage } from '@/utils/chatImages'
+import { CHAT_PICTURE_LIMIT, chatImageUrls, countChatPictures, uploadChatImage } from '@/utils/chatImages'
 import AppHeader from '@/components/AppHeader.vue'
 import { pushOrBack } from '@/utils/pushOrBack'
 import { visibleHeader } from '@/utils/toastAnchor'
@@ -180,6 +180,20 @@ async function chatToast(message: string, color = 'danger') {
   await toast.present()
 }
 
+const picturesSent = ref(0)
+const picturesFull = computed(() => picturesSent.value >= CHAT_PICTURE_LIMIT)
+const sayPicturesFull = () => chatToast(t('store.chat.photoLimit', { n: CHAT_PICTURE_LIMIT }), 'medium')
+
+async function refreshPictureCount() {
+  picturesSent.value = await countChatPictures(conversationId.value, currentUserId.value)
+}
+
+function onPhotoTap(e: Event) {
+  if (!picturesFull.value) return
+  e.preventDefault()
+  void sayPicturesFull()
+}
+
 async function sendPhoto(e: Event) {
   const input = e.target as HTMLInputElement
   const file = input.files?.[0]
@@ -187,6 +201,8 @@ async function sendPhoto(e: Event) {
   if (!file || sendingPhoto.value) return
   sendingPhoto.value = true
   try {
+    await refreshPictureCount() // one may have gone from another device
+    if (picturesFull.value) return await sayPicturesFull()
     const path = await uploadChatImage(conversationId.value, currentUserId.value, file)
     const result = await sendMessage(conversationId.value, PHOTO_TEXT, path)
     if (!result?.success) await chatToast(t('store.chat.photoFailed'))
@@ -391,6 +407,7 @@ function scrollToBottom() {
 // Auto-scroll when new messages arrive
 watch(() => messages.value.length, () => {
   void loadPictures()
+  void refreshPictureCount()
   nextTick(scrollToBottom)
   // A new order or status card arrived: refresh the order statuses the cards show.
   const last = messages.value[messages.value.length - 1]
@@ -694,5 +711,6 @@ onUnmounted(unsubscribe)
 }
 .photo-btn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; color: var(--ion-color-carrot); font-size: 24px; cursor: pointer; }
 .photo-btn input { display: none; }
+.photo-btn.full { opacity: 0.4; }
 .msg-image { max-width: 220px; max-height: 260px; border-radius: 12px; display: block; }
 </style>
