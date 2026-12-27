@@ -1629,7 +1629,19 @@
       "aboutProduct": "이 제품에 대해 채팅하기",
       "today": "오늘",
       "yesterday": "어제",
-      "customer": "Customer"
+      "customer": "Customer",
+      "buying": "구매",
+      "selling": "판매",
+      "archive": "채팅 보관",
+      "unarchive": "보관 해제",
+      "archived": "보관함 ({n})",
+      "noArchived": "보관한 채팅이 없습니다",
+      "backToChats": "채팅 목록으로",
+      "options": "채팅 옵션",
+      "addPhoto": "사진 추가",
+      "photoFailed": "사진을 보내지 못했습니다. 다시 시도해 주세요.",
+      "archivedToast": "채팅을 보관했습니다",
+      "unarchivedToast": "채팅이 목록으로 돌아왔습니다"
     },
     "payNow": "지금 결제",
     "verifyingPayment": "결제 확인 중...",
@@ -1897,7 +1909,9 @@
       "bought": "구매함",
       "rateTitle": "주문 평가하기",
       "rateBody": "평가는 다른 구매자에게 도움이 됩니다.",
-      "rate": "평가"
+      "rate": "평가",
+      "remindTitle": "받은 상품 평가하기",
+      "remindBody": "{n}개의 주문이 리뷰를 기다리고 있습니다 | {n}개의 주문이 리뷰를 기다리고 있습니다"
     },
     "payment": {
       "cash": "현금 (직접 결제)",
@@ -2015,7 +2029,6 @@
       "rejectBody": "구매자에게 이유를 알려주세요. 예: 품절.",
       "reasonPlaceholder": "사유",
       "tellBuyer": "구매자가 이 메모를 보게 됩니다.",
-      "cancelPaid": "이 주문은 결제 완료로 표시되어 있어 월 한도에 계속 포함됩니다. 작성한 사유는 구매자에게 표시됩니다.",
       "needText": "구매자에게 보낼 짧은 메모를 작성해 주세요.",
       "confirm": "확인",
       "confirmPayment": "입금 확인",
@@ -2274,7 +2287,8 @@
       "badDates": "종료 시간은 시작 시간보다 늦어야 합니다.",
       "needMode": "주문 방법을 하나 이상 선택하세요.",
       "needItems": "앱 내 주문을 위해 메뉴 항목을 하나 이상 선택하세요.",
-      "needSetup": "먼저 상점 설정에서 구매자의 결제 및 수령 방법을 선택하세요."
+      "needSetup": "먼저 상점 설정에서 구매자의 결제 및 수령 방법을 선택하세요.",
+      "inAppAlways": "메뉴 상품을 선택하면 구매자는 언제나 앱에서 주문할 수 있습니다. 다음 방법도 함께 제공할 수 있습니다:"
     },
     "sellerPosts": {
       "title": "Reels 게시물",
@@ -2302,7 +2316,12 @@
       "delete": "삭제",
       "deleteTitle": "이 게시물을 삭제할까요?",
       "badVideo": "Instagram 릴스 또는 게시물, TikTok 동영상 링크를 사용하세요.",
-      "needMedia": "사진 또는 동영상 링크를 추가하세요."
+      "needMedia": "사진 또는 동영상 링크를 추가하세요.",
+      "undo": "실행 취소",
+      "undone": "Reels에서 게시물을 삭제했습니다",
+      "againTitle": "이미 Reels에 있습니다. 다시 게시할까요?",
+      "needPhoto": "먼저 사진을 추가한 뒤 게시해 주세요.",
+      "postProduct": "Reels에 게시"
     },
     "chatOrder": {
       "title": "주문",
@@ -2357,7 +2376,7 @@
       "sales": "매출",
       "used": "{used} / {max}",
       "usedMoney": "NT${used} / NT${max}",
-      "hint": "동시에 진행 중인 사전 주문: {open}건. 상품 수와 매출은 이번 달에 들어온 모든 주문을 배송비 제외로 집계합니다. 거절된 주문과 결제 완료 표시 전에 취소된 주문은 포함되지 않습니다. 매월 1일에 다시 시작됩니다.",
+      "hint": "동시에 열 수 있는 예약 주문: {open}개. 상품 수와 매출에는 완료된 주문(구매자가 ‘받았어요’를 누른 후)만 포함되며 배송비는 제외됩니다. 매월 1일에 다시 시작됩니다.",
       "full": "이번 달 무료 한도에 도달하여 1일까지 구매자는 앱에서 새 주문을 보낼 수 없습니다. 이미 받은 주문에는 영향이 없습니다. 더 높은 한도가 필요하면 Halal Formosa에 문의하세요.",
       "itemsLeft": "이 상점은 이번 달 앱에서 {n}개 더 받을 수 있습니다. | 이 상점은 이번 달 앱에서 {n}개 더 받을 수 있습니다."
     },

@@ -225,8 +225,8 @@
            wrapper divs above, the slot assignment silently no-ops (native
            shadow DOM only slots direct light-DOM children) and it scrolls
            with the grid instead of staying put like Search/Explore's FABs. -->
-      <ion-fab v-if="isAdmin" vertical="bottom" horizontal="end" slot="fixed" class="admin-add-fab">
-        <ion-fab-button color="carrot" @click="navigateToAdminAdd">
+      <ion-fab v-if="isAdmin || sellerStores.length" vertical="bottom" horizontal="end" slot="fixed" class="admin-add-fab">
+        <ion-fab-button color="carrot" :aria-label="$t('addProduct.title')" @click="navigateToAddProduct">
           <ion-icon :icon="addOutline" />
         </ion-fab-button>
       </ion-fab>
@@ -390,6 +390,7 @@ import StoreEmptyShop from '@/components/store/StoreEmptyShop.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { notifyFetchError } from '@/utils/offlineFeedback'
 import { isAdmin } from '@/composables/userProfile'
+import { useSellerStores } from '@/composables/useSellerStores'
 import { useStoreCart } from '@/composables/useStoreCart'
 import { useStoreChat } from '@/composables/useStoreChat'
 import { ActivityLogService } from '@/services/ActivityLogService'
@@ -413,6 +414,8 @@ onIonViewDidEnter(() => {
 })
 
 const isUnderConstruction = computed(() => import.meta.env.VITE_STORE_UNDER_CONSTRUCTION === 'true')
+
+const { stores: sellerStores, loadStores: loadSellerStores } = useSellerStores()
 
 // Reels | Marketplace switch. Marketplace stays the default until Reels has posts; the choice is remembered.
 const STORE_MODE_KEY = 'hf_store_mode'
@@ -580,7 +583,7 @@ function navigateToMerchant(id: string) {
   router.push(`/store/merchant/${id}`)
 }
 
-function navigateToAdminAdd() {
+function navigateToAddProduct() {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
   router.push('/merchant/store/product/add')
 }
@@ -826,6 +829,7 @@ watch([sortBy, minPrice, maxPrice, stockOnly], () => {
 onMounted(async () => {
   ActivityLogService.log('store_page_open')
   initGlobalUnreadSubscription()
+  loadSellerStores().catch(() => {})
   await Promise.all([fetchCategories(), fetchBanners(), fetchProducts(true, false)])
   startAutoScroll()
 })
@@ -833,6 +837,8 @@ onMounted(async () => {
 onIonViewWillEnter(() => {
   // Silently refresh products to pick up changes like review counts
   fetchProducts(true, true)
+  // A seller approved while the app was open gets the add button without a restart.
+  loadSellerStores().catch(() => {})
 })
 
 onBeforeUnmount(() => {

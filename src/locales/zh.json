@@ -2335,7 +2335,19 @@
       "aboutProduct": "正在討論此商品",
       "today": "今天",
       "yesterday": "昨天",
-      "customer": "顧客"
+      "customer": "顧客",
+      "buying": "我買的",
+      "selling": "我賣的",
+      "archive": "封存聊天",
+      "unarchive": "取消封存",
+      "archived": "已封存（{n}）",
+      "noArchived": "沒有封存的聊天",
+      "backToChats": "回到聊天列表",
+      "options": "聊天選項",
+      "addPhoto": "加入照片",
+      "photoFailed": "照片無法傳送，請再試一次。",
+      "archivedToast": "聊天已封存",
+      "unarchivedToast": "聊天已回到列表"
     },
     "payNow": "立即支付",
     "verifyingPayment": "正在驗證付款...",
@@ -4200,7 +4212,9 @@
       "bought": "已購買",
       "rateTitle": "為訂單評分",
       "rateBody": "您的評分能幫助其他買家。",
-      "rate": "評分"
+      "rate": "評分",
+      "remindTitle": "為收到的商品評分",
+      "remindBody": "有 {n} 筆訂單等您評價 | 有 {n} 筆訂單等您評價"
     },
     "payment": {
       "cash": "現金（當面付款）",
@@ -4318,7 +4332,6 @@
       "rejectBody": "請告訴買家原因，例如已售完。",
       "reasonPlaceholder": "原因",
       "tellBuyer": "買家會看到這則備註。",
-      "cancelPaid": "這筆訂單已標記為已付款，因此仍會計入您的每月額度。買家會看到您填寫的原因。",
       "needText": "請為買家寫一則簡短的備註。",
       "confirm": "確認",
       "confirmPayment": "已收到款項",
@@ -4577,7 +4590,8 @@
       "badDates": "結束時間必須晚於開始時間。",
       "needMode": "請至少選擇一種訂購方式。",
       "needItems": "App 內訂購請至少勾選一個菜單品項。",
-      "needSetup": "請先在商店設定中選擇買家的付款與取貨方式。"
+      "needSetup": "請先在商店設定中選擇買家的付款與取貨方式。",
+      "inAppAlways": "勾選菜單品項後，買家一定可以在 App 內下單。也可以同時提供以下方式："
     },
     "sellerPosts": {
       "title": "短片貼文",
@@ -4605,7 +4619,12 @@
       "delete": "刪除",
       "deleteTitle": "要刪除這則貼文嗎？",
       "badVideo": "請使用 Instagram 短片或貼文的連結，或 TikTok 影片連結。",
-      "needMedia": "請新增照片或影片連結。"
+      "needMedia": "請新增照片或影片連結。",
+      "undo": "復原",
+      "undone": "已從 Reels 移除貼文",
+      "againTitle": "這個已經在 Reels 上了，要再發一次嗎？",
+      "needPhoto": "請先加一張照片，再發布。",
+      "postProduct": "發布到 Reels"
     },
     "chatOrder": {
       "title": "訂單",
@@ -4660,7 +4679,7 @@
       "sales": "銷售額",
       "used": "{used} / {max}",
       "usedMoney": "NT${used} / NT${max}",
-      "hint": "同時進行的預購：{open}。商品數與銷售額會計入本月所有已下的訂單（不含運費）。已婉拒的訂單，以及在標記為已付款前取消的訂單，都不計入。每月 1 日重新計算。",
+      "hint": "可同時開放的預購：{open}。件數與銷售額只計算已完成的訂單（買家按下「已收到」後），不含運費。每月 1 日重新計算。",
       "full": "您已達到本月的免費上限，因此買家要到 1 日才能再透過 App 送出新訂單。已有的訂單不受影響。如需更高額度，請聯絡 Halal Formosa。",
       "itemsLeft": "這間商店本月還能透過 App 再接受 {n} 件商品。"
     },

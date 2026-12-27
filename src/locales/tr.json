@@ -1629,7 +1629,19 @@
       "aboutProduct": "Bu ürün hakkında sohbet etmek",
       "today": "Bugün",
       "yesterday": "Dün",
-      "customer": "Customer"
+      "customer": "Customer",
+      "buying": "Aldıklarım",
+      "selling": "Sattıklarım",
+      "archive": "Sohbeti arşivle",
+      "unarchive": "Arşivden çıkar",
+      "archived": "Arşivlenenler ({n})",
+      "noArchived": "Arşivlenmiş sohbet yok",
+      "backToChats": "Sohbetlere dön",
+      "options": "Sohbet seçenekleri",
+      "addPhoto": "Fotoğraf ekle",
+      "photoFailed": "Fotoğraf gönderilemedi. Tekrar deneyin.",
+      "archivedToast": "Sohbet arşivlendi",
+      "unarchivedToast": "Sohbet listenize geri döndü"
     },
     "payNow": "Şimdi Öde",
     "verifyingPayment": "Ödeme Doğrulanıyor...",
@@ -1897,7 +1909,9 @@
       "bought": "Bunu satın aldı",
       "rateTitle": "Siparişini puanla",
       "rateBody": "Puanın diğer alıcılara yardımcı olur.",
-      "rate": "Puanla"
+      "rate": "Puanla",
+      "remindTitle": "Aldığınız siparişi puanlayın",
+      "remindBody": "{n} sipariş değerlendirmenizi bekliyor | {n} sipariş değerlendirmenizi bekliyor"
     },
     "payment": {
       "cash": "Nakit (yüz yüze ödeme)",
@@ -2015,7 +2029,6 @@
       "rejectBody": "Alıcıya nedenini söyleyin, örneğin tükendi.",
       "reasonPlaceholder": "Neden",
       "tellBuyer": "Alıcı bu notu görecek.",
-      "cancelPaid": "Bu sipariş ödendi olarak işaretlendi, bu yüzden aylık limitinize sayılmaya devam eder. Alıcı yazdığınız nedeni görecek.",
       "needText": "Lütfen alıcı için kısa bir not yazın.",
       "confirm": "Onayla",
       "confirmPayment": "Para alındı",
@@ -2274,7 +2287,8 @@
       "badDates": "Bitiş zamanı başlangıçtan sonra olmalıdır.",
       "needMode": "En az bir sipariş yolu seçin.",
       "needItems": "Uygulama içi siparişler için en az bir menü ürünü işaretleyin.",
-      "needSetup": "Önce Mağaza ayarlarında alıcıların nasıl ödeyeceğini ve siparişi nasıl alacağını seçin."
+      "needSetup": "Önce Mağaza ayarlarında alıcıların nasıl ödeyeceğini ve siparişi nasıl alacağını seçin.",
+      "inAppAlways": "Menü ürünlerini işaretlediğinizde alıcılar her zaman uygulamadan sipariş verebilir. Şunları da sunabilirsiniz:"
     },
     "sellerPosts": {
       "title": "Reels gönderileri",
@@ -2302,7 +2316,12 @@
       "delete": "Sil",
       "deleteTitle": "Bu gönderi silinsin mi?",
       "badVideo": "Bir Instagram reel'i veya gönderisi ya da TikTok videosu bağlantısı kullanın.",
-      "needMedia": "Bir fotoğraf veya video bağlantısı ekleyin."
+      "needMedia": "Bir fotoğraf veya video bağlantısı ekleyin.",
+      "undo": "Geri al",
+      "undone": "Gönderi Reels'ten kaldırıldı",
+      "againTitle": "Zaten Reels'te. Tekrar paylaşılsın mı?",
+      "needPhoto": "Önce bir fotoğraf ekleyin, sonra paylaşın.",
+      "postProduct": "Reels'te paylaş"
     },
     "chatOrder": {
       "title": "Sipariş ver",
@@ -2357,7 +2376,7 @@
       "sales": "Satışlar",
       "used": "{used} / {max}",
       "usedMoney": "NT${used} / NT${max}",
-      "hint": "Aynı anda açık ön siparişler: {open}. Ürünler ve satışlar, bu ay verilen her siparişi teslimat ücretleri hariç sayar. Reddedilen siparişler sayılmaz, ödendi olarak işaretlenmeden önce iptal edilen siparişler de sayılmaz. Ayın 1'inde yeniden başlar.",
+      "hint": "Aynı anda açık ön sipariş: {open}. Ürün ve satışa yalnızca tamamlanan siparişler sayılır (alıcı Teslim aldım'a dokunduktan sonra), teslimat ücreti hariç. Her ayın 1'inde yeniden başlar.",
       "full": "Bu ayın ücretsiz limitine ulaştınız, bu yüzden alıcılar ayın 1'ine kadar uygulamada yeni sipariş gönderemez. Mevcut siparişleriniz etkilenmez. Daha yüksek bir limite ihtiyacınız varsa Halal Formosa ile iletişime geçin.",
       "itemsLeft": "Bu mağaza bu ay uygulamada {n} ürün daha alabilir. | Bu mağaza bu ay uygulamada {n} ürün daha alabilir."
     },

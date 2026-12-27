@@ -219,6 +219,7 @@ import { useBackgroundRemoval } from '@/composables/useBackgroundRemoval'
 import { Capacitor } from '@capacitor/core'
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
 import { saveCameraDraft, clearCameraDraft, consumeCameraRestore } from '@/composables/useCameraRestore'
+import { openImageViewer } from '@/utils/openImageViewer'
 
 const { t, locale } = useI18n()
 const { resizeImage } = useImageResizer()
@@ -334,7 +335,8 @@ function isPdf(proof: string) {
 /** Links expire, so ask for a new one each time. */
 async function openProof(proof: string) {
   const url = (await halalProofUrls([proof]))[proof]
-  if (url) window.open(url, '_blank')
+  if (url && !isPdf(proof)) openImageViewer(url)
+  else if (url) window.open(url, '_blank')
   else showToast(t('marketplace.errors.generic'), 'danger')
 }
 

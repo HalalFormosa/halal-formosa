@@ -2294,7 +2294,19 @@
       "aboutProduct": "讨论这个产品",
       "today": "今天",
       "yesterday": "昨天",
-      "customer": "顾客"
+      "customer": "顾客",
+      "buying": "我买的",
+      "selling": "我卖的",
+      "archive": "归档聊天",
+      "unarchive": "取消归档",
+      "archived": "已归档（{n}）",
+      "noArchived": "没有归档的聊天",
+      "backToChats": "返回聊天列表",
+      "options": "聊天选项",
+      "addPhoto": "添加照片",
+      "photoFailed": "照片无法发送，请重试。",
+      "archivedToast": "聊天已归档",
+      "unarchivedToast": "聊天已回到列表"
     },
     "payNow": "立即付款",
     "verifyingPayment": "正在验证付款...",
@@ -3412,7 +3424,9 @@
       "bought": "已购买",
       "rateTitle": "为订单评分",
       "rateBody": "您的评分能帮助其他买家。",
-      "rate": "评分"
+      "rate": "评分",
+      "remindTitle": "为收到的商品评分",
+      "remindBody": "有 {n} 笔订单等您评价 | 有 {n} 笔订单等您评价"
     },
     "payment": {
       "cash": "现金（当面付款）",
@@ -3530,7 +3544,6 @@
       "rejectBody": "告诉买家原因，例如已售完。",
       "reasonPlaceholder": "原因",
       "tellBuyer": "买家会看到这条备注。",
-      "cancelPaid": "这笔订单已标记为已付款，因此仍计入您的每月额度。买家会看到您填写的原因。",
       "needText": "请为买家写一条简短的备注。",
       "confirm": "确认",
       "confirmPayment": "已收到款项",
@@ -3789,7 +3802,8 @@
       "badDates": "结束时间必须晚于开始时间。",
       "needMode": "请至少选择一种下单方式。",
       "needItems": "请至少勾选一个菜单项目，用于 App 内订单。",
-      "needSetup": "请先在商店设置中选择买家的付款与取货方式。"
+      "needSetup": "请先在商店设置中选择买家的付款与取货方式。",
+      "inAppAlways": "勾选菜单商品后，买家一定可以在 App 内下单。也可以同时提供以下方式："
     },
     "sellerPosts": {
       "title": "Reels 帖子",
@@ -3817,7 +3831,12 @@
       "delete": "删除",
       "deleteTitle": "要删除这个帖子吗？",
       "badVideo": "请使用 Instagram Reel 或帖子的链接，或 TikTok 视频的链接。",
-      "needMedia": "请添加照片或视频链接。"
+      "needMedia": "请添加照片或视频链接。",
+      "undo": "撤销",
+      "undone": "已从 Reels 移除帖子",
+      "againTitle": "这个已经在 Reels 上了，要再发一次吗？",
+      "needPhoto": "请先添加一张照片，再发布。",
+      "postProduct": "发布到 Reels"
     },
     "chatOrder": {
       "title": "下单",
@@ -3872,7 +3891,7 @@
       "sales": "销售额",
       "used": "{used} / {max}",
       "usedMoney": "NT${used} / NT${max}",
-      "hint": "同时开放的预购：{open}。商品和销售额会计入本月所有下达的订单（不含配送费）。被拒绝的订单不计入，标记为已付款前就取消的订单也不计入。每月 1 号重新计算。",
+      "hint": "可同时开放的预购：{open}。件数与销售额只计算已完成的订单（买家点“已收到”后），不含运费。每月 1 日重新计算。",
       "full": "您已达到本月的免费上限，因此买家在 1 号之前无法在 App 中发送新订单。您已有的订单不受影响。如需更高额度，请联系 Halal Formosa。",
       "itemsLeft": "这家商店本月还能通过 App 再接受 {n} 件商品。 | 这家商店本月还能通过 App 再接受 {n} 件商品。"
     },

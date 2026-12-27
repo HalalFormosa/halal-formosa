@@ -37,6 +37,9 @@
             <span class="meta">{{ formatDateTime(d.opens_at) }} – {{ formatDateTime(d.closes_at) }}</span>
             <span v-if="stores.length > 1" class="meta">{{ storeName(d.store_id) }}</span>
           </div>
+          <ion-button v-if="d.status === 'published' && ['open', 'upcoming'].includes(dropPhase(d))" fill="clear" size="small" color="carrot" :disabled="posting" :aria-label="$t('marketplace.sellerPosts.newForDrop')" @click.stop="postToReels({ dropId: d.id })">
+            <ion-icon :icon="imagesOutline" slot="icon-only" />
+          </ion-button>
           <span :class="['phase', dropPhase(d)]">{{ $t('marketplace.drop.phase.' + dropPhase(d)) }}</span>
         </div>
       </div>
@@ -51,10 +54,12 @@ import { onIonViewWillEnter, IonPage, IonHeader, IonContent, IonButton, IonIcon,
 import { addOutline, calendarOutline, imagesOutline } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
 import SellerPlanUsage from '@/components/store/SellerPlanUsage.vue'
+import { usePostToReels } from '@/composables/usePostToReels'
 import { supabase } from '@/plugins/supabaseClient'
 import { dropPhase, getManagedStores, getStorePlanUsage, type StorePlanUsage } from '@/services/MarketplaceService'
 
 const router = useRouter()
+const { posting, postToReels } = usePostToReels()
 const loading = ref(true)
 const stores = ref<any[]>([])
 const drops = ref<any[]>([])

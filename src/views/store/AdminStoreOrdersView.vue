@@ -316,6 +316,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { useEcpayLogistics } from '@/composables/useEcpayLogistics'
 import { useI18n } from 'vue-i18n'
+import { openImageViewer } from '@/utils/openImageViewer'
 
 const { t, locale } = useI18n()
 const { createLogisticsOrder, createHomeDeliveryOrder, printShippingLabel, logisticsLoading } = useEcpayLogistics()
@@ -570,7 +571,7 @@ async function moveOrder(order: any, next: string) {
     if (tracking === null) return
     opts.trackingNumber = tracking
   } else if (next === 'cancelled' || (order.status === 'payment_sent' && next === 'accepted')) {
-    const reason = await askText(actionLabel(order, next), t(next === 'cancelled' && order.paid_at ? 'marketplace.seller.cancelPaid' : 'marketplace.seller.tellBuyer'), t('marketplace.seller.reasonPlaceholder'), true)
+    const reason = await askText(actionLabel(order, next), t('marketplace.seller.tellBuyer'), t('marketplace.seller.reasonPlaceholder'), true)
     if (reason === null) return
     opts.note = reason
   }
@@ -588,7 +589,7 @@ async function moveOrder(order: any, next: string) {
 
 async function openProof(path: string) {
   const url = await paymentProofUrl(path)
-  if (url) window.open(url, '_blank')
+  if (url) openImageViewer(url)
   else toast(t('marketplace.errors.generic'), 'danger')
 }
 

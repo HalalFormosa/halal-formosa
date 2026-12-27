@@ -2855,7 +2855,19 @@
       "aboutProduct": "Chatting about this product",
       "today": "Today",
       "yesterday": "Yesterday",
-      "customer": "Customer"
+      "customer": "Customer",
+      "buying": "Buying",
+      "selling": "Selling",
+      "archive": "Archive chat",
+      "unarchive": "Unarchive chat",
+      "archived": "Archived ({n})",
+      "noArchived": "No archived chats",
+      "backToChats": "Back to chats",
+      "options": "Chat options",
+      "addPhoto": "Add a photo",
+      "photoFailed": "The photo could not be sent. Try again.",
+      "archivedToast": "Chat archived",
+      "unarchivedToast": "Chat is back in your list"
     },
     "payNow": "Pay Now",
     "verifyingPayment": "Verifying Payment...",
@@ -4196,7 +4208,9 @@
       "bought": "Bought this",
       "rateTitle": "Rate your order",
       "rateBody": "Your rating helps other buyers.",
-      "rate": "Rate"
+      "rate": "Rate",
+      "remindTitle": "Rate what you received",
+      "remindBody": "{n} order is waiting for your review | {n} orders are waiting for your review"
     },
     "payment": {
       "cash": "Cash (pay in person)",
@@ -4314,7 +4328,6 @@
       "rejectBody": "Tell the buyer why, for example sold out.",
       "reasonPlaceholder": "Reason",
       "tellBuyer": "The buyer will see this note.",
-      "cancelPaid": "This order is marked as paid, so it still counts toward your monthly limit. The buyer will see the reason you write.",
       "needText": "Please write a short note for the buyer.",
       "confirm": "Confirm",
       "confirmPayment": "Money received",
@@ -4573,7 +4586,8 @@
       "badDates": "The end time must be after the start time.",
       "needMode": "Choose at least one way to order.",
       "needItems": "Tick at least one menu item for in-app orders.",
-      "needSetup": "Choose how buyers pay and get their order in Store settings first."
+      "needSetup": "Choose how buyers pay and get their order in Store settings first.",
+      "inAppAlways": "Buyers can always order in the app when you tick menu items. You can also offer these:"
     },
     "sellerPosts": {
       "title": "Reels posts",
@@ -4601,7 +4615,12 @@
       "delete": "Delete",
       "deleteTitle": "Delete this post?",
       "badVideo": "Use a link to an Instagram reel or post, or a TikTok video.",
-      "needMedia": "Add a photo or a video link."
+      "needMedia": "Add a photo or a video link.",
+      "undo": "Undo",
+      "undone": "Post removed from Reels",
+      "againTitle": "Already in Reels. Post it again?",
+      "needPhoto": "Add a photo first, then post it.",
+      "postProduct": "Post to Reels"
     },
     "chatOrder": {
       "title": "Order",
@@ -4656,7 +4675,7 @@
       "sales": "Sales",
       "used": "{used} of {max}",
       "usedMoney": "NT${used} of NT${max}",
-      "hint": "Pre-orders open at the same time: {open}. Items and sales count every order placed this month, without delivery fees. Declined orders don't count, and neither do orders cancelled before they were marked as paid. It starts again on the 1st.",
+      "hint": "Pre-orders open at the same time: {open}. Items and sales count only completed orders (after the buyer taps Received), without delivery fees. It starts again on the 1st.",
       "full": "You reached this month's free limit, so buyers can't send new orders in the app until the 1st. Orders you already have are not affected. Contact Halal Formosa if you need a higher limit.",
       "itemsLeft": "This store can take {n} more item in the app this month. | This store can take {n} more items in the app this month."
     },

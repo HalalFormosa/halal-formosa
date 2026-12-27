@@ -168,7 +168,7 @@
             <p class="step-subtitle">{{ $t('merchant.register.hints.description') }}</p>
           </div>
           
-          <div class="innovative-field" :class="{ 'field-is-valid': form.store_description.trim().length >= 100 }">
+          <div class="innovative-field" :class="{ 'field-is-valid': form.store_description.trim().length >= DESCRIPTION_MIN }">
             <div class="field-icon-wrapper">
               <ion-icon :icon="informationCircleOutline" />
             </div>
@@ -182,10 +182,10 @@
                 :rows="4" 
                 :placeholder="$t('merchant.register.placeholders.description')" 
                 class="innovative-input" 
-                :minlength="100"
+                :minlength="DESCRIPTION_MIN"
               />
-              <p class="char-counter" :class="{ 'valid': form.store_description.trim().length >= 100 }">
-                {{ form.store_description.trim().length }} / 100
+              <p class="char-counter" :class="{ 'valid': form.store_description.trim().length >= DESCRIPTION_MIN }">
+                {{ form.store_description.trim().length }} / {{ DESCRIPTION_MIN }}
               </p>
             </div>
             <ion-icon :icon="checkmarkCircleOutline" class="field-valid-indicator" />
@@ -430,6 +430,8 @@ import router from '@/router'
 import { supabase } from '@/plugins/supabaseClient'
 import { useI18n } from 'vue-i18n'
 
+/** Shortest store description an application accepts. */
+const DESCRIPTION_MIN = 50
 const { t } = useI18n()
 
 onIonViewWillEnter(async () => {
@@ -549,7 +551,7 @@ const isStepValid = computed(() => {
   }
   if (currentStep.value === 2) return form.value.store_name.trim().length > 0
   if (currentStep.value === 3) return true // Address is optional but recommended
-  if (currentStep.value === 4) return form.value.store_description.trim().length >= 100
+  if (currentStep.value === 4) return form.value.store_description.trim().length >= DESCRIPTION_MIN
   if (currentStep.value === 5) return form.value.contact_phone.trim().length >= 8
   if (currentStep.value === 6) return sellerType.value !== 'business' || hasUbn.value !== null
   return true

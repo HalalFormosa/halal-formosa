@@ -2532,7 +2532,19 @@
       "online": "online",
       "offline": "offline",
       "activePrefix": "Aktif",
-      "customer": "Pelanggan"
+      "customer": "Pelanggan",
+      "buying": "Membeli",
+      "selling": "Menjual",
+      "archive": "Arsipkan obrolan",
+      "unarchive": "Keluarkan dari arsip",
+      "archived": "Diarsipkan ({n})",
+      "noArchived": "Tidak ada obrolan diarsipkan",
+      "backToChats": "Kembali ke obrolan",
+      "options": "Opsi obrolan",
+      "addPhoto": "Tambah foto",
+      "photoFailed": "Foto tidak terkirim. Coba lagi.",
+      "archivedToast": "Obrolan diarsipkan",
+      "unarchivedToast": "Obrolan kembali ke daftar"
     },
     "admin": {
       "products": "Kelola Produk"
@@ -4166,7 +4178,9 @@
       "bought": "Membeli produk ini",
       "rateTitle": "Nilai pesanan Anda",
       "rateBody": "Penilaian Anda membantu pembeli lain.",
-      "rate": "Nilai"
+      "rate": "Nilai",
+      "remindTitle": "Beri nilai pesanan yang diterima",
+      "remindBody": "{n} pesanan menunggu ulasan Anda | {n} pesanan menunggu ulasan Anda"
     },
     "payment": {
       "cash": "Tunai (bayar langsung)",
@@ -4284,7 +4298,6 @@
       "rejectBody": "Beri tahu pembeli alasannya, misalnya stok habis.",
       "reasonPlaceholder": "Alasan",
       "tellBuyer": "Pembeli akan melihat catatan ini.",
-      "cancelPaid": "Pesanan ini sudah ditandai dibayar, jadi tetap dihitung dalam batas bulanan Anda. Pembeli akan melihat alasan yang Anda tulis.",
       "needText": "Silakan tulis catatan singkat untuk pembeli.",
       "confirm": "Konfirmasi",
       "confirmPayment": "Uang diterima",
@@ -4543,7 +4556,8 @@
       "badDates": "Waktu selesai harus setelah waktu mulai.",
       "needMode": "Pilih minimal satu cara memesan.",
       "needItems": "Centang minimal satu item menu untuk pesanan di aplikasi.",
-      "needSetup": "Pilih dulu cara pembeli membayar dan menerima pesanan di Pengaturan toko."
+      "needSetup": "Pilih dulu cara pembeli membayar dan menerima pesanan di Pengaturan toko.",
+      "inAppAlways": "Pembeli selalu bisa memesan di aplikasi jika Anda mencentang item menu. Anda juga bisa menawarkan cara ini:"
     },
     "sellerPosts": {
       "title": "Postingan Reels",
@@ -4571,7 +4585,12 @@
       "delete": "Hapus",
       "deleteTitle": "Hapus postingan ini?",
       "badVideo": "Gunakan tautan reel atau postingan Instagram, atau video TikTok.",
-      "needMedia": "Tambahkan foto atau tautan video."
+      "needMedia": "Tambahkan foto atau tautan video.",
+      "undo": "Urungkan",
+      "undone": "Postingan dihapus dari Reels",
+      "againTitle": "Sudah ada di Reels. Posting lagi?",
+      "needPhoto": "Tambahkan foto dulu, lalu posting.",
+      "postProduct": "Posting ke Reels"
     },
     "chatOrder": {
       "title": "Pesanan",
@@ -4626,7 +4645,7 @@
       "sales": "Penjualan",
       "used": "{used} dari {max}",
       "usedMoney": "NT${used} dari NT${max}",
-      "hint": "Pre-order yang terbuka bersamaan: {open}. Produk dan penjualan menghitung setiap pesanan bulan ini, tanpa ongkos kirim. Pesanan yang ditolak tidak dihitung, begitu pula pesanan yang dibatalkan sebelum ditandai dibayar. Dimulai lagi pada tanggal 1.",
+      "hint": "Pre-order yang bisa dibuka bersamaan: {open}. Item dan penjualan hanya menghitung pesanan yang selesai (setelah pembeli mengetuk Diterima), tanpa ongkos kirim. Dihitung ulang setiap tanggal 1.",
       "full": "Anda mencapai batas gratis bulan ini, jadi pembeli tidak bisa mengirim pesanan baru di aplikasi sampai tanggal 1. Pesanan yang sudah ada tidak terpengaruh. Hubungi Halal Formosa jika Anda butuh batas lebih tinggi.",
       "itemsLeft": "Toko ini dapat menerima {n} produk lagi di aplikasi bulan ini. | Toko ini dapat menerima {n} produk lagi di aplikasi bulan ini."
     },

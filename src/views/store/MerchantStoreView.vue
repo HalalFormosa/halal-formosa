@@ -21,6 +21,12 @@
     </ion-header>
 
     <ion-content :fullscreen="true">
+      <ion-fab v-if="managesStore" vertical="bottom" horizontal="end" slot="fixed" class="store-add-fab">
+        <ion-fab-button color="carrot" :aria-label="$t('addProduct.title')" @click="router.push({ path: '/merchant/store/product/add', query: { store: store.id } })">
+          <ion-icon :icon="addOutline" />
+        </ion-fab-button>
+      </ion-fab>
+
       <div class="merchant-container">
         <!-- Store Profile Header -->
         <div class="store-profile-card">
@@ -238,18 +244,18 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
-import { dropPhase, timeLeft } from '@/services/MarketplaceService'
+import { dropPhase, getManagedStores, timeLeft } from '@/services/MarketplaceService'
 import { useRoute, useRouter } from 'vue-router'
 import {
   IonPage, IonHeader, IonContent, IonToolbar, IonButtons, IonBackButton,
   IonTitle, IonAvatar, IonIcon, IonButton, IonSkeletonText, IonPopover,
-  IonList, IonItem, IonLabel, IonModal, IonBadge, IonInput, IonToggle,
+  IonList, IonItem, IonLabel, IonModal, IonBadge, IonInput, IonToggle, IonFab, IonFabButton,
   onIonViewWillEnter
 } from '@ionic/vue'
 import {
   chatbubbleOutline, checkmarkCircleOutline, imageOutline, bagHandleOutline,
   settingsOutline, chevronDownOutline, checkmarkOutline, filterOutline,
-  closeOutline, shareOutline
+  closeOutline, shareOutline, addOutline
 } from 'ionicons/icons'
 import HalalProofLabel from '@/components/store/HalalProofLabel.vue'
 import { shareStore } from '@/utils/shareStoreLink'
@@ -329,6 +335,13 @@ const allCategories = computed(() => {
 const isOwner = computed(() => {
   if (!store.value || !currentUserId.value) return false
   return store.value.user_id === currentUserId.value
+})
+
+// Owners and community managers can add products straight from the store page.
+const managedIds = ref<string[]>([])
+const managesStore = computed(() => !!store.value && managedIds.value.includes(store.value.id))
+onIonViewWillEnter(() => {
+  getManagedStores().then(list => { managedIds.value = list.map(s => s.id) }).catch(() => {})
 })
 
 async function shareStoreLink() {
@@ -1055,4 +1068,5 @@ onIonViewWillEnter(() => {
 .drop-chip-text { display: flex; flex-direction: column; min-width: 0; }
 .drop-chip-text strong { font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .drop-chip-text small { font-size: 0.72rem; color: var(--ion-color-medium); }
+.store-add-fab { bottom: calc(16px + var(--ion-safe-area-bottom, 0px)); }
 </style>

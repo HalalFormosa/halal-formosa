@@ -21,7 +21,7 @@
           </ion-select>
 
           <label class="lbl">{{ $t('marketplace.sellerPosts.linkTo') }} *</label>
-          <ion-select v-model="draft.target" interface="popover" :placeholder="$t('marketplace.sellerPosts.pickTarget')">
+          <ion-select v-model="draft.target" interface="popover" :placeholder="$t('marketplace.sellerPosts.pickTarget')" @ionChange="prefill">
             <ion-select-option v-for="d in targetDrops" :key="'d:' + d.id" :value="'d:' + d.id">{{ $t('marketplace.sellerPosts.dropPrefix') }} {{ d.title }}</ion-select-option>
             <ion-select-option v-for="p in targetProducts" :key="'p:' + p.id" :value="'p:' + p.id">{{ p.name }}</ion-select-option>
           </ion-select>
@@ -87,7 +87,7 @@ import { addOutline, trashOutline, videocamOutline } from 'ionicons/icons'
 import { useI18n } from 'vue-i18n'
 import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
-import { SOCIAL_VIDEO_RE, getManagedStores, marketplaceErrorMessage, uploadStoreImage } from '@/services/MarketplaceService'
+import { SOCIAL_VIDEO_RE, getManagedStores, marketplaceErrorMessage, reelPostFrom, uploadStoreImage } from '@/services/MarketplaceService'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -124,8 +124,19 @@ async function openComposer(dropId?: string) {
     if (data) draft.store_id = data.store_id
   }
   await loadTargets()
-  if (dropId) draft.target = 'd:' + dropId
+  if (dropId) { draft.target = 'd:' + dropId; await prefill() }
   composing.value = true
+}
+
+/** Copies the description and photos of what was picked, without touching anything already written. */
+async function prefill() {
+  const [kind, id] = draft.target.split(':')
+  if (!id) return
+  const post = await reelPostFrom(kind === 'd' ? { dropId: id } : { productId: id }).catch(() => null)
+  if (!post || draft.target !== `${kind}:${id}`) return
+  draft.caption ||= post.caption || ''
+  draft.caption_zh ||= post.caption_zh || ''
+  if (!draft.images.length) draft.images = post.images
 }
 
 async function onPhoto(e: Event) {

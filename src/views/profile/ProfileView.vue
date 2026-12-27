@@ -672,7 +672,7 @@
             <span>{{ $t('store.cart') }}</span>
             <ion-badge v-if="cartCount > 0" color="danger">{{ cartCount }}</ion-badge>
           </button>
-          <button v-if="userEmail" type="button" class="hub-tile" data-testid="profile-chats" @click="$router.push(isAdmin ? '/admin/store/chat-inbox' : '/store/chat-inbox')">
+          <button v-if="userEmail" type="button" class="hub-tile" data-testid="profile-chats" @click="$router.push('/store/chat-inbox')">
             <ion-icon :icon="icons.chatbubblesOutline" />
             <span>{{ $t('store.chats') }}</span>
             <ion-badge v-if="unreadChats > 0" color="danger">{{ unreadChats }}</ion-badge>

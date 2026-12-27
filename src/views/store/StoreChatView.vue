@@ -16,7 +16,7 @@
           </div>
         </div>
         <ion-buttons slot="end">
-          <ion-button fill="clear">
+          <ion-button fill="clear" :aria-label="$t('store.chat.options')" data-testid="chat-options" @click="openOptions">
             <ion-icon :icon="ellipsisVertical" />
           </ion-button>
         </ion-buttons>
@@ -80,8 +80,8 @@
               <img :src="otherUser?.avatar_url || '/favicon-32x32.png'" />
             </ion-avatar>
             <div :class="['message-bubble', { 'mine': msg.sender_id === currentUserId }, { 'grouped': isGrouped(i) }]">
-              <p class="msg-text">{{ msg.message }}</p>
-              <img v-if="msg.image_url" :src="msg.image_url" class="msg-image" @click="openImage(msg.image_url!)" />
+              <p v-if="!(msg.image_url && msg.message === PHOTO_TEXT)" class="msg-text">{{ msg.message }}</p>
+              <img v-if="msg.image_url && imageSrc(msg.image_url)" :src="imageSrc(msg.image_url)" alt="" class="msg-image" data-testid="chat-picture" @click="openImage(imageSrc(msg.image_url))" />
               <div class="msg-footer">
                 <span class="msg-time">{{ formatTime(msg.created_at) }}</span>
               </div>
@@ -95,6 +95,11 @@
     <!-- Input bar -->
     <ion-footer class="chat-footer" v-if="!isUnderConstruction">
       <div class="input-bar">
+        <label class="photo-btn" :aria-label="$t('store.chat.addPhoto')">
+          <input type="file" accept="image/*" :disabled="sendingPhoto" @change="sendPhoto" />
+          <ion-spinner v-if="sendingPhoto" name="dots" />
+          <ion-icon v-else :icon="imageOutline" />
+        </label>
         <ion-textarea
           v-model="newMessage"
           :placeholder="$t('store.chat.typeMessage')"
@@ -123,9 +128,10 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   IonPage, IonHeader, IonContent, IonFooter, IonButton, IonIcon,
   IonTextarea, IonSpinner, IonAvatar, IonBackButton, IonToolbar, IonButtons, IonTitle,
-  toastController
+  toastController, actionSheetController
 } from '@ionic/vue'
-import { sendOutline, chatbubblesOutline, constructOutline, ellipsisVertical } from 'ionicons/icons'
+import { sendOutline, chatbubblesOutline, constructOutline, ellipsisVertical, imageOutline, archiveOutline, arrowUndoOutline } from 'ionicons/icons'
+import { chatImageUrls, uploadChatImage } from '@/utils/chatImages'
 import AppHeader from '@/components/AppHeader.vue'
 import { pushOrBack } from '@/utils/pushOrBack'
 import { visibleHeader } from '@/utils/toastAnchor'
@@ -133,6 +139,7 @@ import { supabase } from '@/plugins/supabaseClient'
 import { MERCHANT_STORE_PUBLIC_COLUMNS } from '@/utils/merchantStore'
 import { useStoreChat } from '@/composables/useStoreChat'
 import OrderChatCard from '@/components/store/OrderChatCard.vue'
+import { openImageViewer } from '@/utils/openImageViewer'
 import { useI18n } from 'vue-i18n'
 import dayjs from 'dayjs'
 
@@ -154,6 +161,65 @@ const productContext = ref<any>(null)
 const conversationId = ref('')
 const otherUser = ref<any>(null)
 const isSeller = ref(false)
+// Which side's archive flag this viewer may set; null for an admin reading someone else's chat.
+const archiveColumn = ref<'buyer_archived_at' | 'store_archived_at' | null>(null)
+const archived = ref(false)
+const sendingPhoto = ref(false)
+/** What a picture message says in the inbox preview. */
+const PHOTO_TEXT = '📷'
+const signed = ref<Record<string, string>>({})
+const imageSrc = (ref_: string) => (/^https?:/i.test(ref_) ? ref_ : signed.value[ref_] || '')
+
+async function loadPictures() {
+  const paths = messages.value.map(m => m.image_url).filter((p): p is string => !!p && !/^https?:/i.test(p) && !signed.value[p])
+  if (paths.length) signed.value = { ...signed.value, ...(await chatImageUrls(paths)) }
+}
+
+async function chatToast(message: string, color = 'danger') {
+  const toast = await toastController.create({ message, duration: 3000, color, position: 'top', positionAnchor: visibleHeader() })
+  await toast.present()
+}
+
+async function sendPhoto(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file || sendingPhoto.value) return
+  sendingPhoto.value = true
+  try {
+    const path = await uploadChatImage(conversationId.value, currentUserId.value, file)
+    const result = await sendMessage(conversationId.value, PHOTO_TEXT, path)
+    if (!result?.success) await chatToast(t('store.chat.photoFailed'))
+    else scrollToBottom()
+  } catch (err) {
+    console.warn('Chat picture failed', err)
+    await chatToast(t('store.chat.photoFailed'))
+  } finally {
+    sendingPhoto.value = false
+  }
+}
+
+async function setArchived(value: boolean) {
+  const { error } = await supabase.from('store_chat_conversations')
+    .update({ [archiveColumn.value!]: value ? new Date().toISOString() : null }).eq('id', conversationId.value)
+  if (error) return chatToast(t('marketplace.errors.generic'))
+  archived.value = value
+  await chatToast(value ? t('store.chat.archivedToast') : t('store.chat.unarchivedToast'), 'success')
+}
+
+async function openOptions() {
+  if (!archiveColumn.value) return
+  const sheet = await actionSheetController.create({
+    buttons: [
+      archived.value
+        ? { text: t('store.chat.unarchive'), icon: arrowUndoOutline, handler: () => { void setArchived(false) } }
+        : { text: t('store.chat.archive'), icon: archiveOutline, handler: () => { void setArchived(true) } },
+      { text: t('common.cancel'), role: 'cancel' },
+    ],
+  })
+  await sheet.present()
+}
+
 // Live status of the orders this chat's cards point at.
 const orders = ref<Record<string, any>>({})
 
@@ -193,6 +259,8 @@ async function init() {
     // Set header: show other party's name context
     const isBuyer = session.user.id === conv.buyer_id
     isSeller.value = !isBuyer
+    archiveColumn.value = isBuyer ? 'buyer_archived_at' : session.user.id === conv.store_user_id ? 'store_archived_at' : null
+    archived.value = !!(archiveColumn.value && conv[archiveColumn.value])
     headerTitle.value = isBuyer ? t('store.chat.title') : t('store.chat.customerChat')
     
     // Fetch other party info
@@ -274,7 +342,7 @@ function formatLastSeen(user: any) {
 }
 
 function openImage(url: string) {
-  window.open(url, '_blank')
+  openImageViewer(url)
 }
 
 function handleHeaderClick() {
@@ -322,6 +390,7 @@ function scrollToBottom() {
 
 // Auto-scroll when new messages arrive
 watch(() => messages.value.length, () => {
+  void loadPictures()
   nextTick(scrollToBottom)
   // A new order or status card arrived: refresh the order statuses the cards show.
   const last = messages.value[messages.value.length - 1]
@@ -623,4 +692,7 @@ onUnmounted(unsubscribe)
 .ion-palette-dark .header-avatar {
   border-color: var(--ion-color-step-300);
 }
+.photo-btn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; color: var(--ion-color-carrot); font-size: 24px; cursor: pointer; }
+.photo-btn input { display: none; }
+.msg-image { max-width: 220px; max-height: 260px; border-radius: 12px; display: block; }
 </style>

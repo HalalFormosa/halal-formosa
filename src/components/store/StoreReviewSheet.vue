@@ -42,6 +42,7 @@ import { closeOutline } from 'ionicons/icons'
 import { useI18n } from 'vue-i18n'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { marketplaceErrorMessage, saveReview, type MyReview } from '@/services/MarketplaceService'
+import { useUnreviewedOrders } from '@/composables/useUnreviewedOrders'
 
 const props = defineProps<{
   /** The product to rate; null keeps the sheet closed. */
@@ -75,6 +76,7 @@ async function submit() {
     await saveReview({ userId: props.userId, productId, rating: rating.value, comment: comment.value.trim() || null, existingId: props.existing?.id })
     ActivityLogService.log('store_review_saved', { product_id: productId, rating: rating.value, edit: isEdit })
     emit('saved', productId)
+    useUnreviewedOrders().refreshUnreviewed(true)
     emit('close')
     await toast(isEdit ? t('store.reviewUpdated') : t('store.reviewSubmitted'), 'success')
   } catch (err) {

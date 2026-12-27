@@ -1629,7 +1629,19 @@
       "aboutProduct": "Berbual tentang produk ini",
       "today": "Hari ini",
       "yesterday": "Semalam",
-      "customer": "Customer"
+      "customer": "Customer",
+      "buying": "Membeli",
+      "selling": "Menjual",
+      "archive": "Arkibkan sembang",
+      "unarchive": "Keluarkan daripada arkib",
+      "archived": "Diarkibkan ({n})",
+      "noArchived": "Tiada sembang diarkibkan",
+      "backToChats": "Kembali ke sembang",
+      "options": "Pilihan sembang",
+      "addPhoto": "Tambah foto",
+      "photoFailed": "Foto tidak dapat dihantar. Cuba lagi.",
+      "archivedToast": "Sembang diarkibkan",
+      "unarchivedToast": "Sembang kembali ke senarai"
     },
     "payNow": "Bayar Sekarang",
     "verifyingPayment": "Mengesahkan Pembayaran...",
@@ -1897,7 +1909,9 @@
       "bought": "Membeli produk ini",
       "rateTitle": "Nilaikan pesanan awda",
       "rateBody": "Penilaian awda membantu pembeli lain.",
-      "rate": "Nilai"
+      "rate": "Nilai",
+      "remindTitle": "Nilai pesanan yang diterima",
+      "remindBody": "{n} pesanan menunggu ulasan anda | {n} pesanan menunggu ulasan anda"
     },
     "payment": {
       "cash": "Tunai (bayar secara bersemuka)",
@@ -2015,7 +2029,6 @@
       "rejectBody": "Beritahu pembeli sebabnya, contohnya sudah habis dijual.",
       "reasonPlaceholder": "Sebab",
       "tellBuyer": "Pembeli akan melihat nota ini.",
-      "cancelPaid": "Pesanan ini ditanda sebagai dibayar, jadi ia masih dikira dalam had bulanan anda. Pembeli akan melihat sebab yang anda tulis.",
       "needText": "Sila tulis nota ringkas untuk pembeli.",
       "confirm": "Sahkan",
       "confirmPayment": "Wang diterima",
@@ -2274,7 +2287,8 @@
       "badDates": "Masa tamat mesti selepas masa mula.",
       "needMode": "Pilih sekurang-kurangnya satu cara memesan.",
       "needItems": "Tandakan sekurang-kurangnya satu item menu untuk pesanan dalam aplikasi.",
-      "needSetup": "Pilih dahulu cara pembeli membayar dan menerima pesanan dalam Tetapan kedai."
+      "needSetup": "Pilih dahulu cara pembeli membayar dan menerima pesanan dalam Tetapan kedai.",
+      "inAppAlways": "Pembeli sentiasa boleh memesan dalam aplikasi apabila anda menanda item menu. Anda juga boleh tawarkan cara ini:"
     },
     "sellerPosts": {
       "title": "Siaran Reels",
@@ -2302,7 +2316,12 @@
       "delete": "Padam",
       "deleteTitle": "Padam siaran ini?",
       "badVideo": "Gunakan pautan ke reel atau siaran Instagram, atau video TikTok.",
-      "needMedia": "Tambah foto atau pautan video."
+      "needMedia": "Tambah foto atau pautan video.",
+      "undo": "Buat asal",
+      "undone": "Siaran dibuang daripada Reels",
+      "againTitle": "Sudah ada dalam Reels. Siarkan lagi?",
+      "needPhoto": "Tambah foto dahulu, kemudian siarkan.",
+      "postProduct": "Siarkan ke Reels"
     },
     "chatOrder": {
       "title": "Pesan",
@@ -2357,7 +2376,7 @@
       "sales": "Jualan",
       "used": "{used} daripada {max}",
       "usedMoney": "NT${used} daripada NT${max}",
-      "hint": "Pra-pesanan dibuka serentak: {open}. Barang dan jualan mengira setiap pesanan yang dibuat bulan ini, tanpa bayaran penghantaran. Pesanan yang ditolak tidak dikira, begitu juga pesanan yang dibatalkan sebelum ditanda sebagai dibayar. Ia bermula semula pada hari pertama bulan.",
+      "hint": "Pra-pesanan yang boleh dibuka serentak: {open}. Item dan jualan hanya mengira pesanan yang selesai (selepas pembeli mengetik Diterima), tanpa caj penghantaran. Dikira semula pada 1 haribulan.",
       "full": "Anda telah mencapai had percuma bulan ini, jadi pembeli tidak boleh menghantar pesanan baharu dalam aplikasi sehingga hari pertama bulan. Pesanan yang sudah ada tidak terjejas. Hubungi Halal Formosa jika anda memerlukan had yang lebih tinggi.",
       "itemsLeft": "Kedai ini boleh menerima {n} barang lagi dalam aplikasi bulan ini. | Kedai ini boleh menerima {n} barang lagi dalam aplikasi bulan ini."
     },

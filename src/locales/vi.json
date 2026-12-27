@@ -1629,7 +1629,19 @@
       "aboutProduct": "Trò chuyện về sản phẩm này",
       "today": "Hôm nay",
       "yesterday": "Hôm qua",
-      "customer": "Customer"
+      "customer": "Customer",
+      "buying": "Mua",
+      "selling": "Bán",
+      "archive": "Lưu trữ cuộc trò chuyện",
+      "unarchive": "Bỏ lưu trữ",
+      "archived": "Đã lưu trữ ({n})",
+      "noArchived": "Không có cuộc trò chuyện lưu trữ",
+      "backToChats": "Quay lại trò chuyện",
+      "options": "Tùy chọn trò chuyện",
+      "addPhoto": "Thêm ảnh",
+      "photoFailed": "Không gửi được ảnh. Hãy thử lại.",
+      "archivedToast": "Đã lưu trữ cuộc trò chuyện",
+      "unarchivedToast": "Cuộc trò chuyện đã trở lại danh sách"
     },
     "payNow": "Thanh toán ngay",
     "verifyingPayment": "Đang xác minh thanh toán...",
@@ -1897,7 +1909,9 @@
       "bought": "Đã mua",
       "rateTitle": "Đánh giá đơn hàng",
       "rateBody": "Đánh giá của bạn giúp ích cho người mua khác.",
-      "rate": "Đánh giá"
+      "rate": "Đánh giá",
+      "remindTitle": "Đánh giá đơn đã nhận",
+      "remindBody": "{n} đơn hàng đang chờ bạn đánh giá | {n} đơn hàng đang chờ bạn đánh giá"
     },
     "payment": {
       "cash": "Tiền mặt (trả trực tiếp)",
@@ -2015,7 +2029,6 @@
       "rejectBody": "Cho người mua biết lý do, ví dụ: đã hết hàng.",
       "reasonPlaceholder": "Lý do",
       "tellBuyer": "Người mua sẽ thấy ghi chú này.",
-      "cancelPaid": "Đơn này đã được đánh dấu là đã thanh toán nên vẫn tính vào giới hạn hằng tháng của bạn. Người mua sẽ thấy lý do bạn viết.",
       "needText": "Vui lòng viết một ghi chú ngắn cho người mua.",
       "confirm": "Xác nhận",
       "confirmPayment": "Đã nhận tiền",
@@ -2274,7 +2287,8 @@
       "badDates": "Thời gian kết thúc phải sau thời gian bắt đầu.",
       "needMode": "Chọn ít nhất một cách đặt hàng.",
       "needItems": "Đánh dấu ít nhất một món trong thực đơn cho đơn trong ứng dụng.",
-      "needSetup": "Trước tiên hãy chọn cách người mua thanh toán và nhận hàng trong Cài đặt cửa hàng."
+      "needSetup": "Trước tiên hãy chọn cách người mua thanh toán và nhận hàng trong Cài đặt cửa hàng.",
+      "inAppAlways": "Khi bạn chọn món trong thực đơn, người mua luôn đặt được trong ứng dụng. Bạn cũng có thể thêm các cách này:"
     },
     "sellerPosts": {
       "title": "Bài đăng Reels",
@@ -2302,7 +2316,12 @@
       "delete": "Xóa",
       "deleteTitle": "Xóa bài đăng này?",
       "badVideo": "Dùng liên kết đến reel hoặc bài đăng Instagram, hoặc video TikTok.",
-      "needMedia": "Thêm ảnh hoặc liên kết video."
+      "needMedia": "Thêm ảnh hoặc liên kết video.",
+      "undo": "Hoàn tác",
+      "undone": "Đã gỡ bài khỏi Reels",
+      "againTitle": "Đã có trên Reels. Đăng lại chứ?",
+      "needPhoto": "Hãy thêm ảnh trước rồi đăng.",
+      "postProduct": "Đăng lên Reels"
     },
     "chatOrder": {
       "title": "Đặt hàng",
@@ -2357,7 +2376,7 @@
       "sales": "Doanh thu",
       "used": "{used} trên {max}",
       "usedMoney": "NT${used} trên NT${max}",
-      "hint": "Số đơn đặt trước mở cùng lúc: {open}. Sản phẩm và doanh thu tính mọi đơn đặt trong tháng này, không gồm phí giao hàng. Đơn bị từ chối không được tính, đơn bị hủy trước khi đánh dấu đã thanh toán cũng vậy. Bắt đầu lại vào ngày 1.",
+      "hint": "Số đợt đặt trước mở cùng lúc: {open}. Số món và doanh số chỉ tính đơn đã hoàn tất (sau khi người mua bấm Đã nhận), không gồm phí giao hàng. Tính lại từ ngày 1.",
       "full": "Bạn đã đạt giới hạn miễn phí của tháng này nên người mua không thể gửi đơn mới trong ứng dụng cho đến ngày 1. Các đơn bạn đã có không bị ảnh hưởng. Hãy liên hệ Halal Formosa nếu bạn cần giới hạn cao hơn.",
       "itemsLeft": "Cửa hàng này có thể nhận thêm {n} sản phẩm trong ứng dụng tháng này. | Cửa hàng này có thể nhận thêm {n} sản phẩm trong ứng dụng tháng này."
     },

@@ -1629,7 +1629,19 @@
       "aboutProduct": "Nakikipag-chat tungkol sa produktong ito",
       "today": "Ngayong araw",
       "yesterday": "Kahapon",
-      "customer": "Customer"
+      "customer": "Customer",
+      "buying": "Pagbili",
+      "selling": "Pagbenta",
+      "archive": "I-archive ang chat",
+      "unarchive": "Alisin sa archive",
+      "archived": "Naka-archive ({n})",
+      "noArchived": "Walang naka-archive na chat",
+      "backToChats": "Bumalik sa mga chat",
+      "options": "Mga opsyon sa chat",
+      "addPhoto": "Magdagdag ng larawan",
+      "photoFailed": "Hindi naipadala ang larawan. Subukan ulit.",
+      "archivedToast": "Na-archive ang chat",
+      "unarchivedToast": "Bumalik na sa listahan ang chat"
     },
     "payNow": "Magbayad na",
     "verifyingPayment": "Bine-verify ang Pagbabayad...",
@@ -1897,7 +1909,9 @@
       "bought": "Binili ito",
       "rateTitle": "I-rate ang order mo",
       "rateBody": "Nakakatulong ang rating mo sa ibang mamimili.",
-      "rate": "I-rate"
+      "rate": "I-rate",
+      "remindTitle": "I-rate ang natanggap mo",
+      "remindBody": "{n} order ang naghihintay ng iyong review | {n} order ang naghihintay ng iyong review"
     },
     "payment": {
       "cash": "Cash (bayad nang personal)",
@@ -2015,7 +2029,6 @@
       "rejectBody": "Sabihin sa mamimili kung bakit, halimbawa ubos na.",
       "reasonPlaceholder": "Dahilan",
       "tellBuyer": "Makikita ng mamimili ang tala na ito.",
-      "cancelPaid": "Minarkahan nang bayad ang order na ito, kaya nabibilang pa rin ito sa buwanang limitasyon mo. Makikita ng mamimili ang dahilang isusulat mo.",
       "needText": "Pakisulat ng maikling tala para sa mamimili.",
       "confirm": "Kumpirmahin",
       "confirmPayment": "Natanggap ang pera",
@@ -2274,7 +2287,8 @@
       "badDates": "Dapat pagkatapos ng simula ang oras ng pagtatapos.",
       "needMode": "Pumili ng kahit isang paraan ng pag-order.",
       "needItems": "Lagyan ng tsek ang kahit isang item sa menu para sa mga in-app order.",
-      "needSetup": "Piliin muna sa Mga setting ng tindahan kung paano magbabayad at tatanggap ng order ang mga mamimili."
+      "needSetup": "Piliin muna sa Mga setting ng tindahan kung paano magbabayad at tatanggap ng order ang mga mamimili.",
+      "inAppAlways": "Kapag may naka-tsek na item sa menu, laging makaka-order sa app ang mga bibili. Puwede mo ring ialok ang mga ito:"
     },
     "sellerPosts": {
       "title": "Mga Reels post",
@@ -2302,7 +2316,12 @@
       "delete": "Burahin",
       "deleteTitle": "Burahin ang post na ito?",
       "badVideo": "Gumamit ng link sa Instagram reel o post, o TikTok video.",
-      "needMedia": "Magdagdag ng larawan o video link."
+      "needMedia": "Magdagdag ng larawan o video link.",
+      "undo": "I-undo",
+      "undone": "Inalis ang post sa Reels",
+      "againTitle": "Nasa Reels na. I-post ulit?",
+      "needPhoto": "Magdagdag muna ng larawan bago i-post.",
+      "postProduct": "I-post sa Reels"
     },
     "chatOrder": {
       "title": "Umorder",
@@ -2357,7 +2376,7 @@
       "sales": "Benta",
       "used": "{used} sa {max}",
       "usedMoney": "NT${used} sa NT${max}",
-      "hint": "Mga pre-order na sabay na bukas: {open}. Binibilang ng mga item at benta ang bawat order na ginawa ngayong buwan, hindi kasama ang bayad sa delivery. Hindi binibilang ang mga tinanggihang order, pati ang mga order na kinansela bago minarkahang bayad na. Magsisimula ulit sa unang araw ng buwan.",
+      "hint": "Mga pre-order na sabay na bukas: {open}. Mga natapos na order lang ang binibilang sa items at benta (pagka-tap ng bumili sa Natanggap), hindi kasama ang delivery fee. Nagsisimula ulit tuwing ika-1.",
       "full": "Naabot mo na ang libreng limitasyon ngayong buwan, kaya hindi makakapagpadala ng bagong order sa app ang mga mamimili hanggang sa unang araw ng buwan. Hindi apektado ang mga order na mayroon ka na. Makipag-ugnayan sa Halal Formosa kung kailangan mo ng mas mataas na limitasyon.",
       "itemsLeft": "Makakatanggap pa ang tindahang ito ng {n} item sa app ngayong buwan. | Makakatanggap pa ang tindahang ito ng {n} item sa app ngayong buwan."
     },

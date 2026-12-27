@@ -53,6 +53,9 @@
                 <ion-button @click="toggleFeatured(product)">
                     <ion-icon :icon="product.is_featured ? star : starOutline" :color="product.is_featured ? 'warning' : 'medium'" />
                 </ion-button>
+                <ion-button v-if="product.is_active" :disabled="posting" :aria-label="$t('marketplace.sellerPosts.postProduct')" @click="postToReels({ productId: product.id })">
+                    <ion-icon :icon="imagesOutline" color="carrot" />
+                </ion-button>
                 <ion-button @click="$router.push(`/merchant/store/product/edit/${product.id}`)">
                     <ion-icon :icon="createOutline" color="primary" />
                 </ion-button>
@@ -79,14 +82,16 @@ import {
   IonItemOption, IonSelect, IonSelectOption, alertController, toastController
 } from '@ionic/vue'
 import {
-  addOutline, bagHandleOutline, createOutline, trashOutline, star, starOutline
+  addOutline, bagHandleOutline, createOutline, trashOutline, star, starOutline, imagesOutline
 } from 'ionicons/icons'
 import { supabase } from '@/plugins/supabaseClient'
 import { useI18n } from 'vue-i18n'
 import { useSellerStores } from '@/composables/useSellerStores'
+import { usePostToReels } from '@/composables/usePostToReels'
 
 const { t, locale } = useI18n()
 const { stores, storeId, loadStores } = useSellerStores()
+const { posting, postToReels } = usePostToReels()
 
 const products = ref<any[]>([])
 const loading = ref(true)

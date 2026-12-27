@@ -259,7 +259,7 @@ export function useStoreChat() {
 
     const { data, error } = await supabase
       .from('store_chat_conversations')
-      .select('buyer_unread, store_unread, buyer_id')
+      .select('*')
       .or(`buyer_id.eq.${session.user.id},store_user_id.eq.${session.user.id}`)
 
     if (error) {
@@ -269,6 +269,8 @@ export function useStoreChat() {
 
     totalUnreadCount.value = (data || []).reduce((sum, conv) => {
       const isBuyer = conv.buyer_id === session.user.id
+      // Archived chats are out of the way, so they don't count.
+      if (isBuyer ? conv.buyer_archived_at : conv.store_archived_at) return sum
       return sum + (isBuyer ? (conv.buyer_unread || 0) : (conv.store_unread || 0))
     }, 0)
   }

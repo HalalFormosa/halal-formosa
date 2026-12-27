@@ -35,7 +35,7 @@ const meters = computed(() => n.value ? [
 ] : [])
 
 // Whichever of items and sales is further along: that one stops new orders first.
-// 75% is also when the server sends the seller a notice (mp_after_order_items).
+// 75% is also when the server sends the seller a notice (mp_after_order_completed).
 const percent = computed(() => n.value
   ? Math.min(100, Math.floor(Math.max(n.value.items / n.value.max_items, Number(n.value.sales) / n.value.max_sales) * 100))
   : 0)

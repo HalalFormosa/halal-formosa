@@ -607,8 +607,7 @@ const routes: Array<RouteRecordRaw> = [
     {
         path: '/merchant/store/chat-inbox',
         name: 'MerchantStoreChatInbox',
-        component: () => import('@/views/store/AdminStoreChatInboxView.vue'),
-        meta: { requiresAuth: true, noAds: true }
+        redirect: { path: '/store/chat-inbox', query: { tab: 'selling' } }
     },
     {
         path: '/store/drop/:id',

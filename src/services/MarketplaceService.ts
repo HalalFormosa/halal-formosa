@@ -535,3 +535,36 @@ export async function getManagedStores(): Promise<any[]> {
   }
   return [...stores.values()]
 }
+
+export interface ReelTarget { dropId?: string; productId?: string }
+
+/**
+ * A Reels post filled in from what the seller already wrote: the description becomes the caption and the
+ * photos come from the pre-order's covers, else its menu, or from the product.
+ */
+export async function reelPostFrom(target: ReelTarget) {
+  const cap = (s: string | null | undefined) => s?.trim().slice(0, 1000) || null
+  if (target.dropId) {
+    const { data: drop, error } = await supabase.from('store_drops')
+      .select('store_id, description, description_zh, cover_images').eq('id', target.dropId).single()
+    if (error) throw error
+    let images: string[] = drop.cover_images || []
+    if (!images.length) {
+      const { data: items } = await supabase.from('store_drop_items')
+        .select('sort, store_products(images)').eq('drop_id', target.dropId).order('sort')
+      images = ((items || []) as any[]).map(i => i.store_products?.images?.[0]).filter(Boolean)
+    }
+    return {
+      store_id: drop.store_id as string, drop_id: target.dropId as string | null, product_id: null as string | null,
+      caption: cap(drop.description), caption_zh: cap(drop.description_zh), images: images.slice(0, 5),
+    }
+  }
+  const { data: product, error } = await supabase.from('store_products')
+    .select('store_id, description, description_zh, images').eq('id', target.productId!).single()
+  if (error) throw error
+  return {
+    store_id: product.store_id as string, drop_id: null as string | null, product_id: target.productId!,
+    caption: cap(product.description), caption_zh: cap(product.description_zh),
+    images: ((product.images || []) as string[]).slice(0, 5),
+  }
+}
