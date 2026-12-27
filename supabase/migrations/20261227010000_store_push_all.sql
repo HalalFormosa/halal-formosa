@@ -1,5 +1,8 @@
 -- A phone push for every buyer–seller message: chat messages people write, and every order step.
 -- Deploy the updated send-order-push function BEFORE applying this migration.
+-- trg_push_order_notification already calls the function for every store_ notice, so it is left as it is:
+-- the function decides which ones become a push, and narrowing it would stop the Discord notices for
+-- pre-order and plan limits.
 
 -- 'Payment confirmed', 'on the way' and 'transfer not found' had no notice at all.
 alter table public.notifications
@@ -42,14 +45,6 @@ create trigger trg_mp_notify_paid_shipped
         and ((new.status in ('paid', 'shipped') and old.status is distinct from new.status)
              or (old.status = 'payment_sent' and new.status = 'accepted')))
   execute function public.mp_notify_paid_shipped();
-
--- Every order notice becomes a push, not only new/accepted/declined.
-drop trigger if exists trg_push_order_notification on public.notifications;
-create trigger trg_push_order_notification
-  after insert on public.notifications
-  for each row
-  when (new.type like 'store\_order\_%')
-  execute function public.mp_push_order_notification();
 
 -- Messages people write. Order and status cards already push through the notice above.
 create or replace function public.mp_push_chat_message()
