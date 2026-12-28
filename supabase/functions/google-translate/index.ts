@@ -1,7 +1,7 @@
 // supabase/functions/google-translate/index.ts
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { bearerToken, guestRefusalBody, tokenClaimsAnonymous, GUEST_SCAN_UNAVAILABLE } from "../_shared/guestScan.ts";
+import { bearerToken, guestRefusalBody, limitGuestText, tokenClaimsAnonymous, GUEST_SCAN_UNAVAILABLE } from "../_shared/guestScan.ts";
 
 // Guest callers (anonymous users) are checked through the database (consume_guest_translate, service role):
 // at most 3 translations a day, and only after a counted guest scan today. Everyone else is unchanged.
@@ -54,6 +54,7 @@ Deno.serve(async (req) => {
   // Guest (anonymous user): verify the token, then let the database decide and count (fail closed).
   // The claim is read first only to skip this lookup for everyone else; a forged claim only refuses its sender.
   const token = bearerToken(req.headers);
+  let q = text;
   if (tokenClaimsAnonymous(token)) {
     if (!admin) {
       console.error("google-translate: no server key, guest refused");
@@ -71,6 +72,7 @@ Deno.serve(async (req) => {
         console.warn("google-translate: guest translation refused");
         return json(guestRefusalBody("attempts"), 429);
       }
+      q = limitGuestText(text);
     }
   }
 
@@ -78,7 +80,7 @@ Deno.serve(async (req) => {
     const res = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${apiKey}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ q: text, target, format: "text" }),
+      body: JSON.stringify({ q, target, format: "text" }),
     });
     const data = await res.json();
     if (data.error) {

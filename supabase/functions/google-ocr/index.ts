@@ -2,7 +2,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   bearerToken, cleanDeviceId, clientIp, guestRefusalBody, hashIp, tokenClaimsAnonymous,
-  GUEST_SCAN_UNAVAILABLE, type GuestReason,
+  GUEST_SCAN_UNAVAILABLE, limitGuestText, sendGuestPauseAlert, type GuestReason,
 } from "../_shared/guestScan.ts";
 console.info("🚀 google-ocr function deployed");
 
@@ -53,6 +53,7 @@ async function isAuthorizedCaller(req: Request): Promise<Caller> {
 // Guest scan (one free scan a day without an account). Salt for hashing the caller's network address; when it
 // is missing, guests are refused (fail closed) and members are not affected.
 const GUEST_IP_SALT = Deno.env.get("GUEST_IP_SALT") ?? "";
+const ALERT_WEBHOOK = Deno.env.get("DISCORD_WEBHOOK_URL_ALERTS") ?? Deno.env.get("DISCORD_WEBHOOK_URL") ?? "";
 
 let enforceCache = { value: false, at: 0 };
 async function authEnforced(): Promise<boolean> {
@@ -265,6 +266,8 @@ Deno.serve(async (req)=>{
         return json(guestRefusalBody(reason), 429);
       }
       guestHold = { user: caller.user.id, device, ipHash };
+      // This scan reached the hourly limit: guest scanning is now closed for the day.
+      if (verdict.paused_now === true) await sendGuestPauseAlert(ALERT_WEBHOOK, verdict.hourly, fetch);
     }
     console.log("🖼️ Image received (length):", imageBase64.length, "Translate:", translate);
     // Get Google Vision access token
@@ -323,7 +326,7 @@ Deno.serve(async (req)=>{
     let translatedText = "";
     if (translate && text.trim()) {
       console.log("🌍 Translating text...");
-      translatedText = await translateText(text);
+      translatedText = await translateText(guestHold ? limitGuestText(text) : text);
       console.log("✅ Translation complete.");
     }
 
