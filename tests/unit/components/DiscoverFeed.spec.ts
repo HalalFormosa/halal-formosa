@@ -15,6 +15,9 @@ const events = vi.hoisted(() => ({ list: [] as any[] }))
 vi.mock('@/services/EventsService', () => ({ EventsService: { listEvents: async () => events.list, coverUrl: (p: string) => p } }))
 vi.mock('@/components/discover/DiscoverEventCard.vue', () => ({ default: { props: ['event'], template: '<div class="event-stub">{{ event.id }}</div>' } }))
 vi.mock('@capacitor/share', () => ({ Share: { share: vi.fn() } }))
+const offers = vi.hoisted(() => ({ list: [] as any[] }))
+vi.mock('@/services/OfferService', () => ({ OfferService: { getFeedOffers: async () => offers.list } }))
+vi.mock('@/components/discover/DiscoverOfferCard.vue', () => ({ default: { props: ['offer'], template: '<div class="offer-stub">{{ offer.id }}</div>' } }))
 vi.mock('@/plugins/supabaseClient', () => ({ supabase: { auth: { getSession: vi.fn().mockResolvedValue({ data: { session: null } }) } } }))
 vi.mock('@/services/ActivityLogService', () => ({ ActivityLogService: { log: vi.fn() } }))
 const fetchFeed = vi.fn()
@@ -132,5 +135,42 @@ describe('DiscoverFeed', () => {
     const w = mountFeed(true); await flushPromises()
     expect(w.findAll('.event-stub').map((e) => e.text())).toEqual(['a'])
     events.list = []
+  })
+})
+
+describe('Gold partner offers in the feed', () => {
+  beforeEach(() => { offers.list = []; reels.list = []; events.list = [] })
+  // What follows each product: 'o' offer, 'e' event, 'r' reel, 'a' ad.
+  const extrasAfter = async (props: Record<string, unknown> = {}) => {
+    fetchFeed.mockResolvedValue(rows(26))
+    const w = mount(DiscoverFeed, { props: { adFree: false, ...props }, global: { stubs } }); await flushPromises()
+    const seq = w.findAll('.card, .offer-stub, .event-stub, .reel-stub, .ad').map(e => e.classes()[0])
+    const found: Record<number, string[]> = {}
+    let product = 0
+    for (const c of seq) { if (c === 'card') product++; else (found[product] ??= []).push(c) }
+    return found
+  }
+
+  it('comes after the first product, then every 12th, taking turns', async () => {
+    offers.list = [{ id: 'one' }, { id: 'two' }]
+    fetchFeed.mockResolvedValue(rows(26))
+    const w = mount(DiscoverFeed, { props: { adFree: true }, global: { stubs } }); await flushPromises()
+    expect(w.findAll('.offer-stub').map(e => e.text())).toEqual(['one', 'two', 'one'])
+    const found = await extrasAfter({ adFree: true })
+    expect(Object.keys(found).map(Number).filter(k => found[k].includes('offer-stub'))).toEqual([1, 13, 25])
+  })
+
+  it('is never stacked with an event, a reel or an ad', async () => {
+    offers.list = [{ id: 'one' }]
+    events.list = [1, 2, 3].map(id => ({ id, starts_at: '2099-01-01T00:00:00Z', community: {} }))
+    reels.list = [1, 2, 3].map(id => ({ id }))
+    const found = await extrasAfter()
+    expect(Object.values(found).every(extras => extras.length === 1)).toBe(true)
+  })
+
+  it('stays out while filtering', async () => {
+    offers.list = [{ id: 'one' }]
+    const found = await extrasAfter({ filters: { statuses: ['Halal'], categoryIds: [], storeIds: [], sort: 'recent' } })
+    expect(Object.values(found).flat()).not.toContain('offer-stub')
   })
 })

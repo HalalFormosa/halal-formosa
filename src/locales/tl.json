@@ -2398,5 +2398,13 @@
       "lowStock": "Paubos na",
       "leftN": "{n} na lang"
     }
+  },
+  "discover": {
+    "offer": {
+      "eyebrow": "Alok ng partner",
+      "places": "{count} na lugar",
+      "cta": "Kunin ang code mo",
+      "choose": "Aling lugar?"
+    }
   }
 }

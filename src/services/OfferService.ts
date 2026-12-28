@@ -14,6 +14,15 @@ export interface LocationOffer {
   image_url: string | null
 }
 
+/** One offer as the Discover feed shows it: the same offer at several branches is one card. */
+export interface FeedOffer {
+  id: string
+  title: string
+  partnerName: string
+  image: string | null
+  places: { id: number; name: string }[]
+}
+
 export interface OfferCode {
   code: string
   issued_at: string
@@ -250,6 +259,32 @@ export class OfferService {
     // An offer past its end date is no longer shown at all.
     const now = Date.now()
     return ((data ?? []) as LocationOffer[]).filter(o => !o.valid_until || new Date(o.valid_until).getTime() > now)
+  }
+
+  /** Running offers at Gold partners, for the Discover feed. Being shown there is a Gold benefit. */
+  static async getFeedOffers(): Promise<FeedOffer[]> {
+    const { data, error } = await supabase
+      .from('location_offers')
+      .select('id, location_id, title, discount_label, image_url, valid_from, valid_until, locations!inner(name, image, partners!inner(id, name, partner_tier))')
+      .eq('is_active', true)
+      .eq('locations.partners.partner_tier', 'gold')
+      .order('created_at', { ascending: true })
+    if (error) {
+      console.warn('[OfferService] getFeedOffers', error)
+      return []
+    }
+    const now = Date.now()
+    const cards = new Map<string, FeedOffer>()
+    for (const o of (data ?? []) as any[]) {
+      if (o.valid_from && Date.parse(o.valid_from) > now) continue
+      if (o.valid_until && Date.parse(o.valid_until) <= now) continue
+      const { name, image, partners: partner } = o.locations
+      const key = [partner.id, o.title, o.discount_label].join('|')
+      let card = cards.get(key)
+      if (!card) cards.set(key, card = { id: o.id, title: o.title, partnerName: partner.name, image: o.image_url ?? image, places: [] })
+      card.places.push({ id: o.location_id, name })
+    }
+    return [...cards.values()]
   }
 
   /** Whether the signed-in user can still get a code (free uses left, or Pro). */

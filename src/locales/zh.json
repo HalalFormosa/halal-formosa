@@ -4170,6 +4170,12 @@
       "intro": "你喜愛的一切，最新的在前。免費且無限制。",
       "empty": "還沒有喜愛的商品。在探索中連點兩下商品即可。"
     },
+    "offer": {
+      "eyebrow": "合作夥伴優惠",
+      "places": "{count} 家門市",
+      "cta": "領取優惠碼",
+      "choose": "選擇哪家門市？"
+    },
     "reel": {
       "eyebrow": "最新消息",
       "watchOn": "在 {platform} 觀看",

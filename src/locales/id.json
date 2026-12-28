@@ -4136,6 +4136,12 @@
       "intro": "Semua yang kamu sukai, terbaru dulu. Gratis dan tanpa batas.",
       "empty": "Belum ada yang disukai. Ketuk dua kali produk di Jelajah."
     },
+    "offer": {
+      "eyebrow": "Penawaran mitra",
+      "places": "{count} lokasi",
+      "cta": "Ambil kodemu",
+      "choose": "Lokasi yang mana?"
+    },
     "reel": {
       "eyebrow": "Terbaru",
       "watchOn": "Tonton di {platform}",

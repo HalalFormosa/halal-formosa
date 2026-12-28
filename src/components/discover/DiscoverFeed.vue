@@ -42,6 +42,9 @@
             @status="(st: string) => emit('status', st)"
           />
         </div>
+        <div v-if="offerAt(i)" class="feed-cell">
+          <discover-offer-card :offer="offerAt(i)!" />
+        </div>
         <div v-if="eventAt(i)" class="feed-cell">
           <discover-event-card :event="eventAt(i)!" />
         </div>
@@ -93,6 +96,8 @@ import DiscoverReelCard from '@/components/discover/DiscoverReelCard.vue'
 import { useRecentReels } from '@/composables/useRecentReels'
 import DiscoverEventCard from '@/components/discover/DiscoverEventCard.vue'
 import { useDiscoverEvents } from '@/composables/useDiscoverEvents'
+import DiscoverOfferCard from '@/components/discover/DiscoverOfferCard.vue'
+import { OfferService, type FeedOffer } from '@/services/OfferService'
 import DiscoveryQuestChip from '@/components/discover/DiscoveryQuestChip.vue'
 import DiscoveryQuestSheet from '@/components/discover/DiscoveryQuestSheet.vue'
 import DiscoverWhySheet from '@/components/discover/DiscoverWhySheet.vue'
@@ -108,6 +113,8 @@ const REEL_EVERY = 12
 // An upcoming event after the 2nd product, then every 12th: never right beside a sneak peek or an ad.
 const EVENT_FIRST = 2
 const EVENT_EVERY = 12
+// A Gold partner's offer after the 1st product, then every 12th, so it stays one swipe away.
+const OFFER_EVERY = 12
 
 const props = defineProps<{ immersive?: boolean; adFree: boolean; stores?: { id: string; name: string; logo_url?: string }[]; filters?: DiscoverFilters }>()
 
@@ -140,6 +147,14 @@ function eventAt(i: number) {
   const n = i + 1 - EVENT_FIRST
   return !filtered() && n >= 0 && n % EVENT_EVERY === 0 ? events.value[n / EVENT_EVERY] : undefined
 }
+const offers = ref<FeedOffer[]>([])
+/** The offer that follows the product at this position, if any; several take turns. */
+function offerAt(i: number) {
+  return !filtered() && i % OFFER_EVERY === 0 ? offers.value[(i / OFFER_EVERY) % offers.value.length] : undefined
+}
+async function loadOffers() {
+  try { offers.value = await OfferService.getFeedOffers() } catch { /* a bonus card: the feed works without it */ }
+}
 const overall = ref<{ seen: number; total: number } | null>(null)
 const overallPct = computed(() => (overall.value && overall.value.total > 0 ? Math.min(100, Math.round((overall.value.seen / overall.value.total) * 100)) : 0))
 async function refreshOverall() { overall.value = (await fetchDiscoverProgress()) ?? overall.value }
@@ -168,6 +183,7 @@ const observed = new Map<string, Element>()
 async function loadFirst() {
   void refreshOverall()
   void loadEvents()
+  void loadOffers()
   loading.value = true; error.value = false; done.value = false; page = 0; seed = taipeiSeed()
   try {
     const rows = await fetchDiscoverFeed(0, seed, props.filters)

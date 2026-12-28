@@ -257,7 +257,7 @@
             <PlaceUpcomingEvents :location-id="place?.id" />
 
             <!-- Partner-store discount codes (Pro perk) -->
-            <OfferCodeCard v-if="place?.id" :location-id="Number(place.id)" />
+            <OfferCodeCard v-if="place?.id" :location-id="Number(place.id)" :focus="route.query.offer === '1'" />
 
             <!-- Promotions and Menu Action Buttons -->
             <div v-if="activePromos.length > 0 || menuItems.length > 0" class="biz-actions-row ion-margin-vertical">

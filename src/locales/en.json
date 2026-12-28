@@ -4166,6 +4166,12 @@
       "intro": "Everything you loved, newest first. Free and unlimited.",
       "empty": "Nothing loved yet. Double-tap a product in Discover."
     },
+    "offer": {
+      "eyebrow": "Partner offer",
+      "places": "{count} places",
+      "cta": "Get your code",
+      "choose": "Which place?"
+    },
     "reel": {
       "eyebrow": "What's New",
       "watchOn": "Watch on {platform}",

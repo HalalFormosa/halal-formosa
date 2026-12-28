@@ -3913,5 +3913,13 @@
       "lowStock": "库存紧张",
       "leftN": "剩 {n}"
     }
+  },
+  "discover": {
+    "offer": {
+      "eyebrow": "合作伙伴优惠",
+      "places": "{count} 家门店",
+      "cta": "领取优惠码",
+      "choose": "选择哪家门店？"
+    }
   }
 }

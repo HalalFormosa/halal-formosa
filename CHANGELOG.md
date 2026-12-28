@@ -25,6 +25,7 @@
 - **Halal proof label.** Food products say whether the seller submitted halal proof. Halal Formosa has not reviewed it.
 - **Reviews from real buyers.** Only people who received a product can add a new review. Your receipt has a "Rate your order" prompt, and buyers' reviews show "Bought this".
 - **The free plan keeps its launch limits** of 4 pre-orders and 50 items a month. The cut planned for 1 April 2027 is cancelled.
+- **Gold partner offers in Discover.** A running offer at a Gold partner now appears after the first product, and takes you to the place to get your code.
 - **No ads on paid business plans.** Accounts with a Bronze, Silver or Gold plan including partner company accounts, see no banners, sponsored cards or Pro invitations. Pro features still need Pro.
 - **Smaller pre-order and post photos.** They are resized on your phone before upload.
 

@@ -2398,5 +2398,13 @@
       "lowStock": "Azalıyor",
       "leftN": "{n} kaldı"
     }
+  },
+  "discover": {
+    "offer": {
+      "eyebrow": "Ortak fırsatı",
+      "places": "{count} şube",
+      "cta": "Kodunu al",
+      "choose": "Hangi şube?"
+    }
   }
 }

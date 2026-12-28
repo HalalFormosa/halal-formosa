@@ -2398,5 +2398,13 @@
       "lowStock": "재고 부족",
       "leftN": "{n}개 남음"
     }
+  },
+  "discover": {
+    "offer": {
+      "eyebrow": "파트너 혜택",
+      "places": "지점 {count}곳",
+      "cta": "코드 받기",
+      "choose": "어느 지점인가요?"
+    }
   }
 }
