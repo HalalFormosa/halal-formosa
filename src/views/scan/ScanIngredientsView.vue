@@ -853,7 +853,7 @@ import AiExplanationTeaser from '@/components/scan/AiExplanationTeaser.vue'
 import GuestSignInCard from '@/components/scan/GuestSignInCard.vue'
 import ScanLimitsNotice from '@/components/scan/ScanLimitsNotice.vue'
 import { currentUser, guestUser } from '@/composables/userProfile'
-import { shouldFetchGuestScanStatus } from '@/utils/guestAwareness'
+import { guestScanUsedUp, shouldFetchGuestScanStatus } from '@/utils/guestAwareness'
 import { getGuestScanStatus, isGuestUser, type GuestScanStatus } from '@/services/GuestScanService'
 import {
   GUEST_LIMIT_LOGIN,
@@ -1206,6 +1206,14 @@ function handleGuestRefusal(refusal: GuestScanRefusal, source: string) {
   } else {
     showScanFailure('error')
   }
+}
+
+/** Sends a guest with no scan left to sign in before the camera opens. */
+function stopIfGuestScanUsed(): boolean {
+  if (!guestScanUsedUp(isGuest.value, guestScanStatus.value)) return false
+  ActivityLogService.log('guest_scan_blocked', { reason: 'used', source: 'before_photo' })
+  void router.push(GUEST_LIMIT_LOGIN)
+  return true
 }
 
 const isMovingToResults = ref(false)
@@ -1761,6 +1769,10 @@ async function handleConfirmCrop() {
     // results are ready, so it is the only loading indicator in this flow.
     await confirmCrop({ keepOverlay: true })
 
+    // Ask again after a guest's scan, so the next tap on the camera knows it is used up
+    // (the server gives it back when the photo had no text).
+    if (isGuest.value) void getGuestScanStatus().then((s) => { guestScanStatus.value = s })
+
     // 🕊 Ensure reflection shown minimum 3 seconds
     const reflectionElapsed = Date.now() - reflectionStart
 
@@ -1913,6 +1925,8 @@ function goToAddProduct() {
 function scanFromCamera() {
   ActivityLogService.log("scan_ingredients_start", {source: "camera"});
 
+  if (stopIfGuestScanUsed()) return
+
   if (!canScan.value) {
     ActivityLogService.log("scan_ingredients_limit_reached", {source: "camera"});
     showLimitSheet.value = true;
@@ -1954,6 +1968,8 @@ function scanFromCamera() {
 
 function scanFromGallery() {
   ActivityLogService.log("scan_ingredients_start", {source: "gallery"});
+
+  if (stopIfGuestScanUsed()) return
 
   if (!canScan.value) {
     ActivityLogService.log("scan_ingredients_limit_reached", {source: "gallery"});

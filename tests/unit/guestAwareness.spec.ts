@@ -34,7 +34,7 @@ import {
     pushExternalId,
     redirectToLoginOnSignOut,
     revenueCatAppUserId,
-    shouldFetchGuestScanStatus,
+    shouldFetchGuestScanStatus, guestScanUsedUp
 } from '@/utils/guestAwareness'
 import { ActivityLogService } from '@/services/ActivityLogService'
 
@@ -258,4 +258,26 @@ describe('activity log', () => {
         expect(row.user_id).toBeNull()
         expect(row.activity_detail).toEqual({ install_id: 'install-1' })
     })
+})
+
+describe('guestScanUsedUp: is a guest out of free scans before taking a photo', () => {
+  const used = { enabled: true, availableToday: false, perDay: 1 }
+  const free = { enabled: true, availableToday: true, perDay: 1 }
+
+  it('is true for a guest whose scan for today is used', () => {
+    expect(guestScanUsedUp(true, used)).toBe(true)
+  })
+
+  it('is false while the guest still has a scan', () => {
+    expect(guestScanUsedUp(true, free)).toBe(false)
+  })
+
+  it('never stops a member', () => {
+    expect(guestScanUsedUp(false, used)).toBe(false)
+  })
+
+  it('lets the server decide when the status is unknown or guest scans are off', () => {
+    expect(guestScanUsedUp(true, null)).toBe(false)
+    expect(guestScanUsedUp(true, { enabled: false, availableToday: false, perDay: 1 })).toBe(false)
+  })
 })

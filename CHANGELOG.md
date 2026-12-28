@@ -3,6 +3,7 @@
 ## 2.2.1
 
 ### Everyday
+- **Scan a label without signing in.** Guests get one free ingredient scan a day.
 - **The whole app is in Traditional Chinese and Indonesian,** apart from legal and admin screens.
 - **A quieter review prompt.** Asking about a visit is now a small banner at the top instead of a sheet from the bottom.
 - **The app now follows your phone's language** the first time you open it, until you pick a language in Settings. Simplified Chinese phones start in Traditional Chinese.
