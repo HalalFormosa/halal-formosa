@@ -4640,7 +4640,6 @@
       "reached": "Batas tercapai",
       "near": "Anda hampir mencapai batas: sisa {items} produk dan NT${sales}. Saat salah satunya habis, pembeli tidak bisa mengirim pesanan baru di aplikasi sampai tanggal 1. Hubungi Halal Formosa jika Anda butuh batas lebih tinggi.",
       "dropsUsed": "Anda sudah memakai semua pre-order untuk bulan ini.",
-      "trial": "Uji coba peluncuran sampai 31 Maret 2027: 4 pre-order dan 50 produk per bulan. Mulai 1 April, paket gratis adalah 2 pre-order dan 20 produk per bulan.",
       "drops": "Pre-order",
       "items": "Produk terjual",
       "sales": "Penjualan",

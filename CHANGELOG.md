@@ -24,6 +24,8 @@
 - **A useful store when it is empty.** You now see pre-orders, active shops and a "Sell with us" button. A search or filter with no results says so and offers to clear it.
 - **Halal proof label.** Food products say whether the seller submitted halal proof. Halal Formosa has not reviewed it.
 - **Reviews from real buyers.** Only people who received a product can add a new review. Your receipt has a "Rate your order" prompt, and buyers' reviews show "Bought this".
+- **The free plan keeps its launch limits** of 4 pre-orders and 50 items a month. The cut planned for 1 April 2027 is cancelled.
+- **Smaller pre-order and post photos.** They are resized on your phone before upload.
 
 ### Businesses and sellers
 - **Private halal proof.** Proof files added from this version on can only be opened by the store's owner, its community managers and our admins.

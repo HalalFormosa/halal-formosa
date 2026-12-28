@@ -2371,7 +2371,6 @@
       "reached": "Đã đạt giới hạn",
       "near": "Bạn sắp đạt giới hạn: còn {items} sản phẩm và NT${sales}. Khi một trong hai hết, người mua không thể gửi đơn mới trong ứng dụng cho đến ngày 1. Hãy liên hệ Halal Formosa nếu bạn cần giới hạn cao hơn.",
       "dropsUsed": "Bạn đã dùng hết số đơn đặt trước của tháng này.",
-      "trial": "Dùng thử ra mắt đến 31 tháng 3 năm 2027: 4 đơn đặt trước và 50 sản phẩm mỗi tháng. Từ 1 tháng 4, gói miễn phí là 2 đơn đặt trước và 20 sản phẩm mỗi tháng.",
       "drops": "Đặt trước",
       "items": "Sản phẩm đã bán",
       "sales": "Doanh thu",

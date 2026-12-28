@@ -4670,7 +4670,6 @@
       "reached": "Limit reached",
       "near": "You are close to your limit: {items} items and NT${sales} left. When either runs out, buyers can't send new orders in the app until the 1st. Contact Halal Formosa if you need a higher limit.",
       "dropsUsed": "You used all your pre-orders for this month.",
-      "trial": "Launch trial until 31 March 2027: 4 pre-orders and 50 items a month. From 1 April the free plan is 2 pre-orders and 20 items a month.",
       "drops": "Pre-orders",
       "items": "Items sold",
       "sales": "Sales",

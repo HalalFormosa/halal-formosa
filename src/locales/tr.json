@@ -2371,7 +2371,6 @@
       "reached": "Limite ulaşıldı",
       "near": "Limitinize yaklaştınız: {items} ürün ve NT${sales} kaldı. Biri tükendiğinde alıcılar ayın 1'ine kadar uygulamada yeni sipariş gönderemez. Daha yüksek bir limite ihtiyacınız varsa Halal Formosa ile iletişime geçin.",
       "dropsUsed": "Bu ayki tüm ön siparişlerinizi kullandınız.",
-      "trial": "31 Mart 2027'ye kadar lansman denemesi: ayda 4 ön sipariş ve 50 ürün. 1 Nisan'dan itibaren ücretsiz plan ayda 2 ön sipariş ve 20 üründür.",
       "drops": "Ön siparişler",
       "items": "Satılan ürünler",
       "sales": "Satışlar",

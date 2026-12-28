@@ -11,6 +11,7 @@
 import { isGoogleMapsUrl } from '@/utils/mapsLink'
 import { supabase } from '@/plugins/supabaseClient'
 import { i18n } from '@/i18n'
+import { useImageResizer } from '@/composables/useImageResizer'
 
 export type PaymentMethod = 'cash' | 'bank_transfer' | 'ecpay_cvs' | 'ecpay_online'
 export type DirectDeliveryMethod = 'pickup' | 'seller_delivery' | 'seller_ships' | 'cod_meetup'
@@ -509,7 +510,9 @@ export async function getMarketplaceReels(limit = 20, offset = 0): Promise<ReelP
 export const SOCIAL_VIDEO_RE = /^https:\/\/(www\.)?(instagram\.com\/(reel|reels|p)\/|tiktok\.com\/@[^/]+\/video\/|vt\.tiktok\.com\/|vm\.tiktok\.com\/)/i
 
 /** Images for drops and posts go to the public store_assets bucket under the uploader's folder. */
-export async function uploadStoreImage(userId: string, folder: string, file: File): Promise<string> {
+export async function uploadStoreImage(userId: string, folder: string, original: File): Promise<string> {
+  // Resized on the phone like product photos; a picture it can't decode goes up as it is.
+  const file = await useImageResizer().resizeImage(original, 1200, 0.8).catch(() => original)
   if (file.size > 5 * 1024 * 1024) throw new Error('image_too_big')
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'
   const path = `${userId}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`

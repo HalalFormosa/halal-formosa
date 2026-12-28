@@ -55,6 +55,8 @@ export function useImageResizer() {
         canvas.width = Math.min(w, maxWidth);
         canvas.height = canvas.width / ratio;
 
+        ctx.fillStyle = "#fff"; // JPEG has no transparency; unpainted pixels would come out black
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
 
         if ("close" in source) source.close();
