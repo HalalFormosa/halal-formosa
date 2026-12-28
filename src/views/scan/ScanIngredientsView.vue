@@ -1,15 +1,15 @@
 <template>
   <ion-page>
-    <ion-header ref="headerRef" :class="{ 'ion-no-border immersive-header': immersiveResults,'is-scrolled': immersiveResults && isScrolled, 'has-ads': isNative && !isDonor && currentStep === STEP_RESULTS, 'house-ad-top': adSlotCollapsed && currentStep === STEP_RESULTS }">
+    <ion-header ref="headerRef" :class="{ 'ion-no-border immersive-header': immersiveResults,'is-scrolled': immersiveResults && isScrolled, 'has-ads': isNative && !isAdFree && currentStep === STEP_RESULTS, 'house-ad-top': adSlotCollapsed && currentStep === STEP_RESULTS }">
       <!-- Native (mobile) AdMob banner - shown only on results step -->
-      <div v-if="isNative && !isDonor && currentStep === STEP_RESULTS" id="ad-space-scan-results" :style="adSpaceStyle(adSlotCollapsed)"></div>
+      <div v-if="isNative && !isAdFree && currentStep === STEP_RESULTS" id="ad-space-scan-results" :style="adSpaceStyle(adSlotCollapsed)"></div>
       <ad-remove-line space-id="ad-space-scan-results" />
       <!-- House-ad banner (web, or the real banner failed to fill / LevelPlay is
            disabled), like Trip/Store/Search — minus 'product' ads, since this
            IS the product/ingredient flow. Replaces the in-content native card
            that used to sit under the result actions. -->
       <HouseAdCard
-          v-if="!isDonor && currentStep === STEP_RESULTS && (!isNative || failedAdSpaceId === 'ad-space-scan-results')"
+          v-if="!isAdFree && currentStep === STEP_RESULTS && (!isNative || failedAdSpaceId === 'ad-space-scan-results')"
           variant="banner"
           exclude-kind="product"
       />
@@ -624,7 +624,7 @@
           :ocr-image-width="ocrImageWidth"
           :ocr-image-height="ocrImageHeight"
           :highlights="dangerousHighlights"
-          :ad-height="isNative && !isDonor && !adSlotCollapsed ? '93px' : '0px'"
+          :ad-height="isNative && !isAdFree && !adSlotCollapsed ? '93px' : '0px'"
           @close="showPhotoViewer = false"
       />
 
@@ -883,7 +883,7 @@ import useHighlightCache from '@/composables/useHighlightCache'
 import { extractIonColor, colorMeaning } from '@/utils/ingredientHelpers'
 import type { IngredientHighlight, BlacklistPattern } from "@/types/Ingredient";
 import useAISummary from '@/composables/useAISummary'
-import { isDonor } from "@/composables/useSubscriptionStatus";
+import { isDonor, isAdFree } from '@/composables/useSubscriptionStatus'
 import { failedAdSpaceId, useAdSlotCollapsed, adSpaceStyle } from '@/composables/useAdFallback'
 import { useCropperOcr } from "@/composables/useCropperOcr"
 import { Device } from '@capacitor/device'
@@ -1055,7 +1055,7 @@ onIonViewDidEnter(() => {
 })
 
 // Update banner when step changes
-watch([currentStep, isDonor], ([newStep, donorStatus]) => {
+watch([currentStep, isAdFree], ([newStep, donorStatus]) => {
   if (newStep === STEP_RESULTS && !donorStatus) {
     // Small delay to ensure DOM is updated with the ad slot
     setTimeout(() => {
@@ -1104,7 +1104,7 @@ const REWARDED_SCANS_ENABLED = false
 
 // Whether adding a product or location would still earn a scan today (capped per day).
 const canEarnToday = computed(() => canEarnMoreScans({ bonus: bonusScans.value }))
-const adSlotCollapsed = useAdSlotCollapsed('ad-space-scan-results', isDonor)
+const adSlotCollapsed = useAdSlotCollapsed('ad-space-scan-results', isAdFree)
 const dailyAdUses = ref(0);
 const loadingAd = ref(false);
 

@@ -44,7 +44,7 @@ vi.mock('@/composables/useDiscoveryQuest', () => ({ useDiscoveryQuest: () => ({ 
 vi.mock('@/components/ads/HouseAdNativeCard.vue', () => ({ default: { template: '<div />' } }))
 vi.mock('@/views/add-product/AddProductView.vue', () => ({ default: { template: '<div />' } }))
 vi.mock('@/composables/userProfile', () => ({ userRole: ref('') }))
-vi.mock('@/composables/useSubscriptionStatus', () => ({ isDonor: ref(true) }))
+vi.mock('@/composables/useSubscriptionStatus', () => ({ isDonor: ref(true), isAdFree: ref(true) }))
 vi.mock('@/composables/useAdFallback', () => ({ useAdSlotCollapsed: () => ref(false), adSpaceStyle: () => ({}) }))
 vi.mock('@/plugins/admob', () => ({ scheduleBannerUpdate: vi.fn() }))
 vi.mock('@/services/ActivityLogService', () => ({ ActivityLogService: { log: vi.fn().mockResolvedValue(undefined) } }))

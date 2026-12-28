@@ -11,12 +11,12 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Capacitor } from '@capacitor/core'
 import { loadedAdSpaceId } from '@/composables/useAdFallback'
-import { isDonor } from '@/composables/useSubscriptionStatus'
+import { isAdFree } from '@/composables/useSubscriptionStatus'
 import { openRemoveAds } from '@/utils/removeAds'
 
 const props = defineProps<{ spaceId: string }>()
 const { t } = useI18n()
-const show = computed(() => Capacitor.isNativePlatform() && !isDonor.value && loadedAdSpaceId.value === props.spaceId)
+const show = computed(() => Capacitor.isNativePlatform() && !isAdFree.value && loadedAdSpaceId.value === props.spaceId)
 
 function onTap() {
   void openRemoveAds('remove_ads_under_banner', t('profile.pro.nativeOnly'))

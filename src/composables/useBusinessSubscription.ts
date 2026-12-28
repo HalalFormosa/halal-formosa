@@ -1,6 +1,7 @@
 import { Purchases, type PurchasesPackage } from '@revenuecat/purchases-capacitor'
 import { Capacitor } from '@capacitor/core'
 import type { PlanTier } from '@/types/Business'
+import { noteStoreEntitlements } from '@/composables/useSubscriptionStatus'
 
 // Mapping of plan tiers to the corresponding RevenueCat offering IDs.
 export const TIER_OFFERINGS: Record<Exclude<PlanTier, 'free'>, string> = {
@@ -54,7 +55,9 @@ export function useBusinessSubscription() {
       const offering = offerings.all[TIER_OFFERINGS[tier]]
       if (offering) {
         const { RevenueCatUI } = await import('@revenuecat/purchases-capacitor-ui')
-        return await RevenueCatUI.presentPaywall({ offering })
+        const outcome = await RevenueCatUI.presentPaywall({ offering })
+        await getActiveTier() // a plan just bought removes ads straight away
+        return outcome
       }
       return { result: 'ERROR' }
     } catch (e) {
@@ -75,6 +78,7 @@ export function useBusinessSubscription() {
     try {
       const { customerInfo } = await Purchases.getCustomerInfo()
       const active = customerInfo.entitlements.active
+      noteStoreEntitlements(active)
       if (active[TIER_ENTITLEMENTS.gold]) return 'gold'
       if (active[TIER_ENTITLEMENTS.silver]) return 'silver'
       if (active[TIER_ENTITLEMENTS.bronze]) return 'bronze'

@@ -14,7 +14,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { isDonor } from '@/composables/useSubscriptionStatus'
+import { isDonor, hasPaidPlan } from '@/composables/useSubscriptionStatus'
 import { openRemoveAds } from '@/utils/removeAds'
 
 const props = withDefaults(defineProps<{
@@ -25,7 +25,8 @@ const props = withDefaults(defineProps<{
 
 const { t } = useI18n()
 const MARK = '/android-chrome-192x192.png'
-const benefits = computed(() => ['noAds', 'unlimitedScans', 'aiExplanation'].map(k => t('profile.pro.benefits.' + k)).join(' · '))
+// A paid plan already has no ads, so Pro isn't sold to it on that.
+const benefits = computed(() => ['noAds', 'unlimitedScans', 'aiExplanation'].filter(k => k !== 'noAds' || !hasPaidPlan.value).map(k => t('profile.pro.benefits.' + k)).join(' · '))
 
 function openPaywall() {
   void openRemoveAds(props.source, t('profile.pro.nativeOnly'))

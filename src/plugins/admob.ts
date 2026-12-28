@@ -1,7 +1,8 @@
 import { Capacitor } from '@capacitor/core'
 import { showLevelPlayBanner, destroyLevelPlayBanner } from '@/lib/levelplay'
-import { isDonor } from '@/composables/useSubscriptionStatus'
+import { isAdFree } from '@/composables/useSubscriptionStatus'
 import router from '@/router'
+import { watch } from 'vue'
 
 // Banners are now served through LevelPlay mediation (ironSource, with AdMob
 // wired in as one of its mediated networks) instead of the old AdMob-direct
@@ -13,7 +14,7 @@ export function scheduleBannerUpdate() {
     clearTimeout((window as any).__adT)
         ; (window as any).__adT = setTimeout(async () => {
             const r = router.currentRoute.value
-            const noAds = !!r.meta?.noAds || isDonor.value
+            const noAds = !!r.meta?.noAds || isAdFree.value
             const spaceId = r.meta?.adSpaceId as string | undefined
             const levelPlayAdId = r.meta?.levelPlayAdId as string | undefined
 
@@ -24,3 +25,6 @@ export function scheduleBannerUpdate() {
             await showLevelPlayBanner(levelPlayAdId, spaceId)
         }, 70)
 }
+
+// A plan found after the page loaded takes down the banner that is already up.
+watch(isAdFree, free => { if (free) scheduleBannerUpdate() })

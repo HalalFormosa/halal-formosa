@@ -364,7 +364,7 @@ import {
 } from '@ionic/vue'
 import { Capacitor } from '@capacitor/core'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
-import { isDonor } from "@/composables/useSubscriptionStatus"
+import { isAdFree } from '@/composables/useSubscriptionStatus'
 import { useAdSlotCollapsed, adSpaceStyle } from '@/composables/useAdFallback'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import { destroyLevelPlayBanner } from '@/lib/levelplay'
@@ -399,9 +399,9 @@ const { addItem, items: cartItems, cartCount, cartTotal } = useStoreCart()
 const { getOrCreateConversation, totalUnreadCount, initGlobalUnreadSubscription } = useStoreChat()
 
 const isNative = ref(Capacitor.isNativePlatform())
-const adSlotCollapsed = useAdSlotCollapsed('ad-space-store-detail', isDonor)
+const adSlotCollapsed = useAdSlotCollapsed('ad-space-store-detail', isAdFree)
 
-const showAds = computed(() => !isDonor.value)
+const showAds = computed(() => !isAdFree.value)
 
 onIonViewDidEnter(() => {
   scheduleBannerUpdate()

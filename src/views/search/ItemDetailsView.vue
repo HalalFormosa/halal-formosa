@@ -642,7 +642,7 @@ import {
 } from "ionicons/icons";
 import AddProductView from "@/views/add-product/AddProductView.vue";
 import { userRole } from '@/composables/userProfile'
-import { isDonor } from '@/composables/useSubscriptionStatus'
+import { isAdFree } from '@/composables/useSubscriptionStatus'
 import { useAdSlotCollapsed, adSpaceStyle } from '@/composables/useAdFallback'
 import { ActivityLogService } from "@/services/ActivityLogService";
 import { useDiscoveryQuest } from "@/composables/useDiscoveryQuest";
@@ -689,7 +689,7 @@ onIonViewWillLeave(() => { viewActive = false; cancelDwell() })
 
 const loading = ref(true)
 const isNative = ref(Capacitor.isNativePlatform())
-const adSlotCollapsed = useAdSlotCollapsed('ad-space-item-details', isDonor)
+const adSlotCollapsed = useAdSlotCollapsed('ad-space-item-details', isAdFree)
 const modules = [Pagination, Zoom];
 
 const showAllIngredients = ref(false)
@@ -792,7 +792,7 @@ const colorPriority: Record<string, number> = {
 
 // If this page should show ads (set meta accordingly), keep this true and include the slot.
 // If you used meta:{noAds:true} you can leave the slot out and keep showAds = false.
-const showAds = computed(() => !isDonor.value)
+const showAds = computed(() => !isAdFree.value)
 
 dayjs.extend(utc)
 dayjs.extend(timezone)

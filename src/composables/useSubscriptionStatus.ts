@@ -1,4 +1,4 @@
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { Purchases } from "@revenuecat/purchases-capacitor";
 import { Capacitor } from "@capacitor/core";
 import { supabase } from "@/plugins/supabaseClient";
@@ -16,6 +16,56 @@ const cachedStatus = localStorage.getItem(SUB_CACHE_KEY) === "true";
 const disableDevAds = import.meta.env.DEV && (import.meta.env.VITE_DISABLE_ADS === "true" || import.meta.env.VITE_DISABLE_ADS === "1");
 export const isDonor = ref(disableDevAds ? true : cachedStatus);
 export const lastSyncedEntitlement = ref<string | null>(null);
+
+// A paid business plan removes ads for the account that pays. It is not Pro: features stay behind isDonor.
+// Two answers, either is enough: the server's (covers web and plans set by an admin or partnership) and
+// RevenueCat's (knows about a purchase the moment it happens).
+const ACCOUNT_PLAN_CACHE_KEY = "account_paid_plan";
+const STORE_PLAN_CACHE_KEY = "rc_paid_plan";
+const PAID_TIERS = ["bronze", "silver", "gold"];
+export const accountHasPlan = ref(localStorage.getItem(ACCOUNT_PLAN_CACHE_KEY) === "true");
+const storeHasPlan = ref(localStorage.getItem(STORE_PLAN_CACHE_KEY) === "true");
+export const hasPaidPlan = computed(() => accountHasPlan.value || storeHasPlan.value);
+export const isAdFree = computed(() => isDonor.value || hasPaidPlan.value);
+let planGeneration = 0; // moves on sign-out, so a slow lookup can't bring the plan back
+
+type PlanRow = { tier: string; status: string; expires_at: string | null };
+const isLive = (p: PlanRow | null) => !!p && PAID_TIERS.includes(p.tier) && p.status === "active"
+    && (!p.expires_at || Date.parse(p.expires_at) > Date.now());
+
+/** A paid plan on this account: its own subscription, or one on a business it owns. A failed read changes nothing. */
+export async function refreshPaidPlan(userId: string) {
+    const asked = planGeneration;
+    const [own, owned] = await Promise.all([
+        supabase.from("business_subscriptions").select("tier, status, expires_at").eq("user_id", userId).maybeSingle(),
+        supabase.from("location_owners").select("location_id").eq("user_id", userId).eq("role", "owner"),
+    ]);
+    if (own.error || owned.error) return;
+    let active = isLive(own.data as PlanRow | null);
+    const ids = ((owned.data ?? []) as { location_id: number }[]).map(o => o.location_id);
+    if (!active && ids.length) {
+        const plans = await supabase.from("location_plans").select("tier, status, expires_at").in("location_id", ids);
+        if (plans.error) return;
+        active = ((plans.data ?? []) as PlanRow[]).some(isLive);
+    }
+    if (asked !== planGeneration) return;
+    accountHasPlan.value = active;
+    localStorage.setItem(ACCOUNT_PLAN_CACHE_KEY, String(active));
+}
+
+/** Records what RevenueCat says about business plans. */
+export function noteStoreEntitlements(active: Record<string, unknown>) {
+    storeHasPlan.value = PAID_TIERS.some(tier => !!active[`business_${tier}`]);
+    localStorage.setItem(STORE_PLAN_CACHE_KEY, String(storeHasPlan.value));
+}
+
+export function clearPaidPlan() {
+    planGeneration++;
+    accountHasPlan.value = false;
+    storeHasPlan.value = false;
+    localStorage.removeItem(ACCOUNT_PLAN_CACHE_KEY);
+    localStorage.removeItem(STORE_PLAN_CACHE_KEY);
+}
 
 // RevenueCat's last known answer for "Halal Formosa Pro" (null = never checked on this device).
 // Profile loads (user_profiles.donor_type) also write isDonor, and that row can lag behind a
@@ -63,6 +113,8 @@ export async function refreshSubscriptionStatus(options?: {
         const hasPro = Boolean(
             customerInfo.entitlements.active["Halal Formosa Pro"]
         );
+
+        noteStoreEntitlements(customerInfo.entitlements.active);
 
         // ✅ Update ref and cache
         isDonor.value = hasPro;

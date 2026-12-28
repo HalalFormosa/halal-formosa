@@ -107,7 +107,7 @@ import { ActivityLogService } from '@/services/ActivityLogService'
 import type { User } from '@supabase/supabase-js'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import {createOutline } from "ionicons/icons";
-import { isDonor } from "@/composables/useSubscriptionStatus";
+import { isAdFree } from '@/composables/useSubscriptionStatus'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 
 const user = ref<User | null>(null)
@@ -120,14 +120,14 @@ const safeContent = computed(() => DOMPurify.sanitize(newsItem.value?.content ??
 const authorProfile = ref<{ display_name: string | null; public_profile: boolean } | null>(null);
 const loading = ref(true);
 const isNative = ref(Capacitor.isNativePlatform())
-const adSlotCollapsed = useAdSlotCollapsed('ad-space-news-detail', isDonor)
+const adSlotCollapsed = useAdSlotCollapsed('ad-space-news-detail', isAdFree)
 
 const isScrolled = ref(false)
 const handleScroll = (ev: any) => {
   isScrolled.value = ev.detail.scrollTop > 80
 }
 
-const showAds = computed(() => !isDonor.value)
+const showAds = computed(() => !isAdFree.value)
 
 onIonViewDidEnter(() => {
   scheduleBannerUpdate()

@@ -28,7 +28,7 @@ import DiscoverFeed from '@/components/discover/DiscoverFeed.vue'
 
 const rows = (n: number, from = 0) => Array.from({ length: n }, (_, i) => ({ id: 'p' + (from + i), barcode: 'b' + (from + i), name: 'N' + (from + i), status: 'Halal' }))
 const stubs = { DiscoverPostCard: { name: 'DiscoverPostCard', emits: ['save'], template: '<div class="card"/>' }, DiscoveryQuestChip: true, DiscoveryQuestSheet: true, DiscoverWhySheet: true, SaveProductSheet: true, HouseAdNativeCard: { template: '<div class="ad"/>' } }
-const mountFeed = (isDonor = false) => mount(DiscoverFeed, { props: { isDonor }, global: { stubs } })
+const mountFeed = (adFree = false) => mount(DiscoverFeed, { props: { adFree }, global: { stubs } })
 
 beforeEach(() => { fetchFeed.mockReset(); push.mockReset() })
 

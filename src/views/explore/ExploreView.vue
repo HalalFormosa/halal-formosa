@@ -1,18 +1,18 @@
 <template>
   <ion-page :class="{ 'explore-nav': navActive }">
-    <ion-header ref="exploreHeaderRef" class="explore-header" :class="{ 'is-native': isNative && !isDonor, 'solid-bg': viewMode === 'list', 'house-ad-top': houseAdAtTop }">
+    <ion-header ref="exploreHeaderRef" class="explore-header" :class="{ 'is-native': isNative && !isAdFree, 'solid-bg': viewMode === 'list', 'house-ad-top': houseAdAtTop }">
       <!-- Native AdMob banner. When it fails and the house ad takes over,
            shrink the reserved 65px slot to just the status-bar inset so the
            house ad isn't pushed down by an empty gap. -->
-      <div v-if="isNative && !isDonor" id="ad-space-explore" :style="{ height: houseAdAtTop ? 'var(--ion-safe-area-top, 0px)' : '65px' }"></div>
+      <div v-if="isNative && !isAdFree" id="ad-space-explore" :style="{ height: houseAdAtTop ? 'var(--ion-safe-area-top, 0px)' : '65px' }"></div>
       <ad-remove-line space-id="ad-space-explore" />
       <!-- Floating fallback banner in map mode; a flush banner-style one in
            list mode so the reserved ad slot never sits empty when the real
            banner fails to fill or drops out mid-session — list mode also
            gets recurring native cards woven into the feed (see the
            list-mode v-for below), but that doesn't cover this top slot. -->
-      <HouseAdCard v-if="!isDonor && viewMode === 'map' && (!isNative || failedAdSpaceId === 'ad-space-explore')" variant="floating" />
-      <HouseAdCard v-if="!isDonor && viewMode === 'list' && (!isNative || failedAdSpaceId === 'ad-space-explore')" variant="banner" />
+      <HouseAdCard v-if="!isAdFree && viewMode === 'map' && (!isNative || failedAdSpaceId === 'ad-space-explore')" variant="floating" />
+      <HouseAdCard v-if="!isAdFree && viewMode === 'list' && (!isNative || failedAdSpaceId === 'ad-space-explore')" variant="banner" />
 
       <ion-toolbar class="header-search-toolbar">
         <!-- Search & Add Row -->
@@ -654,7 +654,7 @@
             <!-- Recurring native sponsored card, woven into the location
                  list every HOUSE_AD_NATIVE_INTERVAL places. -->
             <HouseAdNativeCard
-                v-if="!isDonor && (placeIndex + 1) % HOUSE_AD_NATIVE_INTERVAL === 0"
+                v-if="!isAdFree && (placeIndex + 1) % HOUSE_AD_NATIVE_INTERVAL === 0"
                 mode="location"
                 pro-turns
                 :slot="Math.floor(placeIndex / HOUSE_AD_NATIVE_INTERVAL)"
@@ -1246,7 +1246,7 @@ import { NAV_AVATAR_IDS, navAvatarPreview, type NavAvatarId } from '@/utils/navA
 import {ActivityLogService} from "@/services/ActivityLogService";
 import { OfferService } from "@/services/OfferService";
 
-import {isDonor} from "@/composables/useSubscriptionStatus";
+import { isDonor, isAdFree } from '@/composables/useSubscriptionStatus'
 import { isDark } from "@/composables/useTheme";
 import { useSavedLocations } from '@/composables/useSavedLocations';
 // Async so the modal (and ion-input behind it) is not part of the startup bundle;
@@ -1407,7 +1407,7 @@ let infiniteObserver: IntersectionObserver | null = null
 const isNative = ref(Capacitor.isNativePlatform())
 // True when the house-ad card is what's showing at the top (real banner
 // failed to fill) rather than the native AdMob banner overlay.
-const houseAdAtTop = computed(() => !isDonor.value && isNative.value && failedAdSpaceId.value === 'ad-space-explore')
+const houseAdAtTop = computed(() => !isAdFree.value && isNative.value && failedAdSpaceId.value === 'ad-space-explore')
 const loading = ref(true)
 const campusPartners = ref<{ id: string; name: string; slug: string }[]>([])
 const trendingPlaceIds = ref<number[]>([])
@@ -1445,7 +1445,7 @@ let headerObserver: ResizeObserver | null = null
 
 const fallbackListPaddingTop = computed(() => {
   let base = 90; // search row
-  if (isNative.value && !isDonor.value) base += 65; // Ad space
+  if (isNative.value && !isAdFree.value) base += 65; // Ad space
   if (!isSmallScreen.value) base += 60; // Categories
   if (campusPartners.value.length > 0) base += 50; // Campus bar
   return base;
@@ -2464,7 +2464,7 @@ const categoryImageMap = computed<Record<string, string>>(() => {
 const topOffset = computed(() => {
   let offset = 12; // base padding
 
-  if (isNative.value && !isDonor.value) {
+  if (isNative.value && !isAdFree.value) {
     offset += 120; // 👈 your AdMob height
   }
 

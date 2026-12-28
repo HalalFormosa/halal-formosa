@@ -18,18 +18,18 @@ export const loadedAdSpaceId = ref<string | null>(null)
 // status-bar padding (see `ion-header.house-ad-top` in theme/variables.css),
 // otherwise the status bar is cleared twice and a big empty gap shows up
 // around the house ad.
-export function useHouseAdAtTop(spaceId: string, isDonor: Ref<boolean>) {
+export function useHouseAdAtTop(spaceId: string, adFree: Ref<boolean>) {
     const native = Capacitor.isNativePlatform()
-    return computed(() => native && !isDonor.value && failedAdSpaceId.value === spaceId)
+    return computed(() => native && !adFree.value && failedAdSpaceId.value === spaceId)
 }
 
 // For pages with no house-ad fallback at the top (detail pages): the reserved
 // 65px slot is only worth keeping while a real banner has confirmed it loaded.
 // Anything else — failed, kill-switched, never reported, still loading —
 // leaves it collapsed so there's no empty strip above the hero image.
-export function useAdSlotCollapsed(spaceId: string, isDonor: Ref<boolean>) {
+export function useAdSlotCollapsed(spaceId: string, adFree: Ref<boolean>) {
     const native = Capacitor.isNativePlatform()
-    return computed(() => native && !isDonor.value && loadedAdSpaceId.value !== spaceId)
+    return computed(() => native && !adFree.value && loadedAdSpaceId.value !== spaceId)
 }
 
 // Style for the reserved ad-space div: the usual 65px slot (plus status-bar

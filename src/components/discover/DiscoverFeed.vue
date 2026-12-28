@@ -48,7 +48,7 @@
         <div v-if="reelAt(i)" class="feed-cell">
           <discover-reel-card :reel="reelAt(i)!" />
         </div>
-        <div v-if="!isDonor && (i + 1) % AD_EVERY === 0" class="feed-ad">
+        <div v-if="!adFree && (i + 1) % AD_EVERY === 0" class="feed-ad">
           <house-ad-native-card mode="reel" pro-turns :slot="Math.floor(i / AD_EVERY)" />
         </div>
       </template>
@@ -109,7 +109,7 @@ const REEL_EVERY = 12
 const EVENT_FIRST = 2
 const EVENT_EVERY = 12
 
-const props = defineProps<{ immersive?: boolean; isDonor: boolean; stores?: { id: string; name: string; logo_url?: string }[]; filters?: DiscoverFilters }>()
+const props = defineProps<{ immersive?: boolean; adFree: boolean; stores?: { id: string; name: string; logo_url?: string }[]; filters?: DiscoverFilters }>()
 
 function storeLogoFor(storeName?: string): string | null {
   if (!storeName || !props.stores?.length) return null

@@ -986,7 +986,7 @@ import {
 import { Capacitor } from '@capacitor/core'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import OfferCodeCard from '@/components/offers/OfferCodeCard.vue'
-import { isDonor } from "@/composables/useSubscriptionStatus"
+import { isAdFree } from '@/composables/useSubscriptionStatus'
 import { useAdSlotCollapsed, adSpaceStyle } from '@/composables/useAdFallback'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import {ref, onMounted, computed, nextTick, watch} from 'vue'
@@ -1187,9 +1187,9 @@ const isLoggedIn = ref(false)
 // Is this quick button switched on by the store's owner? (Everything is on by default.)
 const qc = (key: string) => !place.value?.hiddenQuickActions?.includes(key)
 const isNative = ref(Capacitor.isNativePlatform())
-const adSlotCollapsed = useAdSlotCollapsed('ad-space-place-detail', isDonor)
+const adSlotCollapsed = useAdSlotCollapsed('ad-space-place-detail', isAdFree)
 
-const showAds = computed(() => !isDonor.value)
+const showAds = computed(() => !isAdFree.value)
 
 onIonViewDidEnter(() => {
   scheduleBannerUpdate()

@@ -2,13 +2,13 @@
   <ion-page>
     <ion-header :class="{ 'house-ad-top': houseAdAtTop }">
       <!-- Native (mobile) AdMob banner -->
-      <div v-if="isNative && !isDonor" id="ad-space-store" :style="adSpaceStyle(houseAdAtTop)"></div>
+      <div v-if="isNative && !isAdFree" id="ad-space-store" :style="adSpaceStyle(houseAdAtTop)"></div>
       <ad-remove-line space-id="ad-space-store" />
       <!-- House-ad fallback banner (web, or the real banner failed to fill /
            LevelPlay is disabled), like Explore — minus the 'product' kind,
            since this IS the product store. The feed also gets recurring
            native cards (see HouseAdNativeCard below). -->
-      <HouseAdCard v-if="!isDonor && (!isNative || failedAdSpaceId === 'ad-space-store')" variant="banner" exclude-kind="product" />
+      <HouseAdCard v-if="!isAdFree && (!isNative || failedAdSpaceId === 'ad-space-store')" variant="banner" exclude-kind="product" />
 
     </ion-header>
 
@@ -26,7 +26,7 @@
 
       <!-- Search bar + chats/cart float over the content instead of sitting
            in their own ion-toolbar — matches Product/Trip's pattern. -->
-      <div :class="['header-main-actions', { 'in-reels': storeMode === 'reels', 'no-ads': isDonor }]" slot="fixed">
+      <div :class="['header-main-actions', { 'in-reels': storeMode === 'reels', 'no-ads': isAdFree }]" slot="fixed">
         <!-- Same row as Search: search button, Reels | Marketplace switch, then chats and cart. Tapping search opens the bar over the switch. -->
         <ion-button v-if="!storeSearchOpen" fill="clear" class="classic-action-btn" data-tour="store-search" :aria-label="$t('store.searchPlaceholder')" @click="openStoreSearch">
           <ion-icon :icon="searchOutline" />
@@ -62,7 +62,7 @@
         <rail-profile-button v-if="!storeSearchOpen" :dot="totalUnreadCount > 0 || (storeMode === 'reels' && cartCount > 0)" />
       </div>
 
-      <div :class="['store-view-wrapper', { 'in-reels': storeMode === 'reels', 'no-ads': isDonor }]" style="position: relative; min-height: 100%;">
+      <div :class="['store-view-wrapper', { 'in-reels': storeMode === 'reels', 'no-ads': isAdFree }]" style="position: relative; min-height: 100%;">
         <div class="store-container">
           <!-- Test Phase Disclaimer Banner -->
           <div v-if="isUnderConstruction" class="test-phase-banner" style="margin-bottom: 0;" data-tour="store-testing">
@@ -176,7 +176,7 @@
             <!-- Recurring native sponsored card, woven into the store feed
                  every HOUSE_AD_NATIVE_INTERVAL products. -->
             <HouseAdNativeCard
-                v-if="!isDonor && (productIndex + 1) % HOUSE_AD_NATIVE_INTERVAL === 0"
+                v-if="!isAdFree && (productIndex + 1) % HOUSE_AD_NATIVE_INTERVAL === 0"
                 mode="store"
                 pro-turns
                 :slot="Math.floor(productIndex / HOUSE_AD_NATIVE_INTERVAL)"
@@ -375,7 +375,7 @@ import TabTour, { type TabTourStepDef } from '@/components/tour/TabTour.vue'
 import { useTabTourReady } from '@/composables/useTabTourReady'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/useAdFallback'
-import { isDonor } from "@/composables/useSubscriptionStatus"
+import { isAdFree } from '@/composables/useSubscriptionStatus'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 import {
   cloudOfflineOutline, searchOutline, cartOutline, constructOutline,
@@ -406,7 +406,7 @@ const { execute: executeRecaptcha, isCaptchaEnabled } = useRecaptcha()
 
 // State
 const isNative = ref(Capacitor.isNativePlatform())
-const houseAdAtTop = useHouseAdAtTop('ad-space-store', isDonor)
+const houseAdAtTop = useHouseAdAtTop('ad-space-store', isAdFree)
 
 onIonViewDidEnter(() => {
   scheduleBannerUpdate()

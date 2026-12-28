@@ -3,7 +3,7 @@ import { supabase } from "@/plugins/supabaseClient";
 import { getMyPrivateProfile } from "@/services/PrivateProfileService";
 import { recordAppVersion } from "@/services/AppVersionService";
 import { ActivityLogService } from "@/services/ActivityLogService";
-import { isDonor, resolveIsDonor, clearRcProActive } from "./useSubscriptionStatus";
+import { isDonor, resolveIsDonor, clearRcProActive, refreshPaidPlan, clearPaidPlan } from "./useSubscriptionStatus";
 import { urlHostMatches } from "@/utils/urlHost"
 import { isMemberUser } from "@/utils/guestAwareness"
 
@@ -233,6 +233,8 @@ async function mirrorGoogleAvatar(userId: string, avatarUrl: string | null) {
 export async function loadUserProfile(userId: string) {
     profileLoaded.value = false // ⬅️ NEW (start)
 
+    void refreshPaidPlan(userId).catch(() => {}) // only decides ads, so the profile doesn't wait for it
+
     // Sensitive fields (birth date, nationality, gender, phone) come from a server function,
     // not from user_profiles, so they can be hidden from other users' queries.
     const privatePromise = getMyPrivateProfile()
@@ -363,6 +365,7 @@ export function resetUserProfileState() {
     isDonor.value = false
     localStorage.removeItem("user_pro_status")
     clearRcProActive()
+    clearPaidPlan()
 
     editDOB.value = null
     editNationality.value = null

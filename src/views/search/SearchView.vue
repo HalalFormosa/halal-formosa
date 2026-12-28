@@ -1,5 +1,5 @@
 <template>
-  <ion-page :class="searchMode === 'discover' ? ['discover-page', { 'discover-flush': isDonor }] : 'browse-page'">
+  <ion-page :class="searchMode === 'discover' ? ['discover-page', { 'discover-flush': isAdFree }] : 'browse-page'">
     <ion-header :class="{ 'house-ad-top': houseAdAtTop }">
       <!-- Native (mobile) banner ad — LevelPlay renders with isOverlap:true,
            so it draws on top of the WebView rather than pushing it down.
@@ -9,9 +9,9 @@
            takes the slot, like Explore — minus the 'product' kind, since
            this IS the product list. The feed also gets recurring native
            cards (see HouseAdNativeCard below). -->
-      <div v-if="isNative && !isDonor" id="ad-space-search" :style="adSpaceStyle(houseAdAtTop)"></div>
+      <div v-if="isNative && !isAdFree" id="ad-space-search" :style="adSpaceStyle(houseAdAtTop)"></div>
       <ad-remove-line space-id="ad-space-search" />
-      <HouseAdCard v-if="!isDonor && (!isNative || failedAdSpaceId === 'ad-space-search')" variant="banner" exclude-kind="product" />
+      <HouseAdCard v-if="!isAdFree && (!isNative || failedAdSpaceId === 'ad-space-search')" variant="banner" exclude-kind="product" />
 
       <app-header
           :title="
@@ -196,7 +196,7 @@
       <div class="mode-stage" :class="{ 'discover-shell': searchMode === 'discover' }">
         <Transition name="mode-left">
         <div v-if="searchMode === 'discover'" class="discover-wrap">
-          <discover-feed ref="discoverFeedRef" immersive :is-donor="isDonor" :stores="stores" :filters="discoverFilters" @store="filterToStore" @status="filterToStatus" @at-top="discoverAtTop = $event" />
+          <discover-feed ref="discoverFeedRef" immersive :ad-free="isAdFree" :stores="stores" :filters="discoverFilters" @store="filterToStore" @status="filterToStatus" @at-top="discoverAtTop = $event" />
         </div>
         </Transition>
 
@@ -593,7 +593,7 @@
                      every HOUSE_AD_NATIVE_INTERVAL products instead of a
                      separate banner slot. -->
                 <HouseAdNativeCard
-                    v-if="!isDonor && (productIndex + 1) % HOUSE_AD_NATIVE_INTERVAL === 0"
+                    v-if="!isAdFree && (productIndex + 1) % HOUSE_AD_NATIVE_INTERVAL === 0"
                     :mode="viewMode"
                     pro-turns
                     :slot="Math.floor(productIndex / HOUSE_AD_NATIVE_INTERVAL)"
@@ -727,7 +727,7 @@ import { setDiscoverStatusBar } from '@/plugins/systemBars'
 import { isDark as themeIsDark } from '@/composables/useTheme'
 import { useSearchMode } from '@/composables/useSearchMode'
 import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/useAdFallback'
-import {isDonor, refreshSubscriptionStatus} from "@/composables/useSubscriptionStatus";
+import { isDonor, isAdFree, refreshSubscriptionStatus } from '@/composables/useSubscriptionStatus'
 import {Purchases} from "@revenuecat/purchases-capacitor";
 import {getOptimizedImageUrl, onProductImageError, productThumbUrl} from "@/utils/imageHelpers";
 
@@ -806,7 +806,7 @@ const ingredientDictionary = ref<Record<string, string>>({})
 const infiniteScroll = ref<HTMLIonInfiniteScrollElement | null>(null)
 const suppressSortWatcher = ref(false)
 const isNative = ref(Capacitor.isNativePlatform())
-const houseAdAtTop = useHouseAdAtTop('ad-space-search', isDonor)
+const houseAdAtTop = useHouseAdAtTop('ad-space-search', isAdFree)
 
 const categoryIcons: Record<string, string> = {
   "Snacks": "🍿",
@@ -1109,9 +1109,9 @@ function syncImmersive() {
   // The path too: opening a page outside the tabs (store, profile) sends no leave event to this view
   const on = viewActive.value && route.path === '/search' && searchMode.value === 'discover'
   document.body.classList.toggle('discover-immersive', on)
-  void setDiscoverStatusBar(on, isDonor.value, themeIsDark.value)
+  void setDiscoverStatusBar(on, isAdFree.value, themeIsDark.value)
 }
-watch([viewActive, searchMode, isDonor, () => route.path], syncImmersive)
+watch([viewActive, searchMode, isAdFree, () => route.path], syncImmersive)
 onIonViewWillEnter(() => { viewActive.value = true })
 onIonViewWillLeave(() => { viewActive.value = false })
 onUnmounted(() => { document.body.classList.remove('discover-immersive'); void setDiscoverStatusBar(false, false, themeIsDark.value) })
