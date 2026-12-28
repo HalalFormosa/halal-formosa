@@ -227,7 +227,7 @@
           <!-- Recurring native sponsored card, woven into the trip feed
                every HOUSE_AD_NATIVE_INTERVAL trips. -->
           <!-- The trip list is short, so Pro has its own place here, after the second trip. -->
-          <pro-invite-card v-if="!isDonor && tripIndex === 1" source="pro_card_trip" />
+          <pro-invite-card v-if="!isAdFree && tripIndex === 1" source="pro_card_trip" />
           <HouseAdNativeCard
               v-if="!isAdFree && (tripIndex + 1) % HOUSE_AD_NATIVE_INTERVAL === 0"
               mode="trip"
@@ -261,7 +261,7 @@ import HouseAdCard from '@/components/ads/HouseAdCard.vue'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import ProInviteCard from '@/components/ads/ProInviteCard.vue'
 import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/useAdFallback'
-import { isDonor, isAdFree } from '@/composables/useSubscriptionStatus'
+import { isAdFree } from '@/composables/useSubscriptionStatus'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 
 import {

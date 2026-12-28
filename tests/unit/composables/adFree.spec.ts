@@ -10,12 +10,13 @@ import {
 } from '@/composables/useSubscriptionStatus'
 
 type Plan = { tier: string; status: string; expires_at: string | null }
-let db: { sub: Plan | null; owned: string[]; locations: Plan[]; error: unknown }
+let db: { sub: Plan | null; owned: string[]; locations: Plan[]; partners: (string | null)[]; error: unknown }
 
 ;(supabase as any).from = (table: string) => {
   const result = () => Promise.resolve({
     data: table === 'business_subscriptions' ? db.sub
       : table === 'location_owners' ? db.owned.map(location_id => ({ location_id }))
+      : table === 'partner_owners' ? db.partners.map(partner_tier => ({ partners: { partner_tier } }))
       : db.locations,
     error: db.error,
   })
@@ -29,7 +30,7 @@ const entitlements = (...names: string[]) => getCustomerInfo.mockResolvedValue({
 })
 
 beforeEach(() => {
-  db = { sub: null, owned: [], locations: [], error: null }
+  db = { sub: null, owned: [], locations: [], partners: [], error: null }
   getCustomerInfo.mockReset()
   clearPaidPlan()
   isDonor.value = false
@@ -54,6 +55,20 @@ describe('ad-free on a paid plan', () => {
     db.locations = [plan('gold')]
     await refreshPaidPlan('u1')
     expect(isAdFree.value).toBe(true)
+  })
+
+  // Partnerships can be recorded on the partner company alone, with no place of its own.
+  it.each(['bronze', 'silver', 'gold'])('is on for the account of a %s partner company', async tier => {
+    db.partners = [tier]
+    await refreshPaidPlan('u1')
+    expect(isAdFree.value).toBe(true)
+    expect(isDonor.value).toBe(false)
+  })
+
+  it('is off for a partner company without a tier', async () => {
+    db.partners = [null]
+    await refreshPaidPlan('u1')
+    expect(isAdFree.value).toBe(false)
   })
 
   it('ignores a plan that expired or is no longer active', async () => {

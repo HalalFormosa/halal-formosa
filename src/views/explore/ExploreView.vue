@@ -1057,7 +1057,7 @@
               </div>
             </div>
             <!-- Not a .modern-location-card, so the map never treats it as a place. -->
-            <div v-if="!isDonor && stripIndex === 2" class="map-pro-card">
+            <div v-if="!isAdFree && stripIndex === 2" class="map-pro-card">
               <pro-invite-card variant="tile" source="pro_card_map" />
             </div>
             </template>

@@ -33,15 +33,18 @@ type PlanRow = { tier: string; status: string; expires_at: string | null };
 const isLive = (p: PlanRow | null) => !!p && PAID_TIERS.includes(p.tier) && p.status === "active"
     && (!p.expires_at || Date.parse(p.expires_at) > Date.now());
 
-/** A paid plan on this account: its own subscription, or one on a business it owns. A failed read changes nothing. */
+/** A paid plan on this account: its own subscription, one on a business it owns, or a partnership. A failed read changes nothing. */
 export async function refreshPaidPlan(userId: string) {
     const asked = planGeneration;
-    const [own, owned] = await Promise.all([
+    const [own, owned, partnered] = await Promise.all([
         supabase.from("business_subscriptions").select("tier, status, expires_at").eq("user_id", userId).maybeSingle(),
         supabase.from("location_owners").select("location_id").eq("user_id", userId).eq("role", "owner"),
+        supabase.from("partner_owners").select("partners(partner_tier)").eq("user_id", userId),
     ]);
-    if (own.error || owned.error) return;
-    let active = isLive(own.data as PlanRow | null);
+    if (own.error || owned.error || partnered.error) return;
+    const companies = (partnered.data ?? []) as unknown as { partners: { partner_tier: string | null } | null }[];
+    let active = isLive(own.data as PlanRow | null)
+        || companies.some(c => PAID_TIERS.includes(c.partners?.partner_tier ?? ""));
     const ids = ((owned.data ?? []) as { location_id: number }[]).map(o => o.location_id);
     if (!active && ids.length) {
         const plans = await supabase.from("location_plans").select("tier, status, expires_at").in("location_id", ids);
