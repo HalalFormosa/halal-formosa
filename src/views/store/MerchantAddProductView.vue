@@ -223,7 +223,7 @@ import { openImageViewer } from '@/utils/openImageViewer'
 
 const { t, locale } = useI18n()
 const { resizeImage } = useImageResizer()
-const { removeAndAddWhiteBg, preloadAIModel } = useBackgroundRemoval()
+const { removeAndAddWhiteBg } = useBackgroundRemoval()
 const route = useRoute()
 const router = useRouter()
 
@@ -612,7 +612,6 @@ async function showToast(message: string, color: string) {
 }
 
 onMounted(async () => {
-  preloadAIModel() // Non-blocking async preload
   await fetchCategories()
   await loadStores()
   await fetchProduct()

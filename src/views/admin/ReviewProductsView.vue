@@ -1456,7 +1456,7 @@ const maxVisible = 5
 const loadingProducts = ref(true)
 const isUnmounted = ref(false)
 const { resizeImage } = useImageResizer();
-const { removeAndAddWhiteBg, preloadAIModel } = useBackgroundRemoval();
+const { removeAndAddWhiteBg } = useBackgroundRemoval();
 const stores = ref<any[]>([])
 
 // Image states
@@ -2276,7 +2276,6 @@ async function restoreProduct(id: string, ev?: Event) {
 }
 
 onMounted( async () => {
-  preloadAIModel(); // Non-blocking async preload
   const { data, error } = await supabase
       .from('ingredient_highlights')
       .select('keyword, keyword_zh, color')

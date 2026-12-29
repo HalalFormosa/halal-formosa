@@ -1380,7 +1380,7 @@ function removeBackPhoto() {
   originalBackPreview.value = null
   originalBackFile.value = null
 }
-const { removeAndAddWhiteBg, preloadAIModel, progressPercent, progressStatus } = useBackgroundRemoval()
+const { removeAndAddWhiteBg, progressPercent, progressStatus } = useBackgroundRemoval()
 
 async function cleanBackgroundImage(type: 'front' | 'back') {
   const previewRef = type === 'front' ? frontPreview : backPreview;
@@ -3103,10 +3103,6 @@ async function handleSubmit() {
     loading.value = false
   }
 }
-
-onMounted(() => {
-  preloadAIModel();
-})
 </script>
 
 <style scoped>
