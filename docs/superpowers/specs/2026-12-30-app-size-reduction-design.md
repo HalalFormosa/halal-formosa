@@ -1,6 +1,6 @@
 # Smaller app download: design
 
-Date: 2026-12-30. Status: steps 1-5 approved by owner, in progress on release/2.2.2. Optional steps not approved.
+Date: 2026-12-30. Status: steps 1-5 done on release/2.2.2, waiting for a real phone test and an iPhone build. Optional steps not approved.
 
 ## Intent and why
 Make the app smaller to download and install, and lighter to run, without breaking or removing anything.
@@ -45,3 +45,11 @@ What one arm64 Android phone downloads, compressed: about 46 MB.
 - Release build with shrinking on: emulator first, then the owner's phone before it ships. Sign-in, Live Scan,
   barcode, purchases, ads, push, maps, widgets.
 - iPhone build: on the Mac.
+
+## Results (2026-12-30)
+- arm64 phone download, compressed: 45.6 MB to 33.0 MB. App code 20.9 to 10.9 MB, web files and models 16.3 to 13.8 MB.
+- Upload bundle: 65.6 MB signed to 57.2 MB unsigned (4.4 MB of that is R8's mapping file, which phones do not download).
+- Cold start: no measurable change on an Android 11 emulator (medians 716 ms unshrunk, 768 ms shrunk, 12 starts each, noisy).
+- Emulator, Android 11 and 16: every native plugin has the same methods as 2.2.1 apart from the removed date picker.
+  Barcode, live text, reCAPTCHA, ads start-up, RevenueCat start-up and the paywall screen all ran.
+- Not covered by an emulator: Google / Apple sign-in, a real purchase, a delivered push, a shown ad, home-screen widgets.
