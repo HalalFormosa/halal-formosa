@@ -249,7 +249,7 @@ const resultColor = computed(() => {
   return 'medium'
 })
 
-const hintImage = ref('/hints/hints1.png')
+const hintImage = ref('/hints/hints1.webp')
 
 let stream: MediaStream | null = null
 
@@ -651,7 +651,7 @@ onMounted(() => {
   if (props.active) initCamera()
   // Pick a random hint image out of the 5 available
   const randomHint = Math.floor(Math.random() * 5) + 1
-  hintImage.value = `/hints/hints${randomHint}.png`
+  hintImage.value = `/hints/hints${randomHint}.webp`
 })
 
 onUnmounted(() => {

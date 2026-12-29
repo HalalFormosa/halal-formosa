@@ -274,7 +274,7 @@
             >
               <swiper-slide v-for="n in 5" :key="n" style="display:flex; align-items:center; justify-content:center; background:var(--ion-color-light);">
                 <img
-                    :src="`/hints/hints${n}.png`"
+                    :src="`/hints/hints${n}.webp`"
                     :alt="$t('ui.scanIngredients.tutorialHint', { n })"
                     style="max-width:100%; max-height:220px; object-fit:contain;"
                 />
