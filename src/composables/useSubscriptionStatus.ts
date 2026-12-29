@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
 import { Purchases } from "@revenuecat/purchases-capacitor";
 import { Capacitor } from "@capacitor/core";
-import { supabase } from "@/plugins/supabaseClient";
+import { supabase, invokeFunction } from "@/plugins/supabaseClient";
 import { withTimeout } from "@/plugins/RevenueCat";
 import { isDeviceOnline } from "@/utils/connectivity";
 import { isMemberSession } from "@/utils/guestAwareness";
@@ -138,10 +138,9 @@ export async function refreshSubscriptionStatus(options?: {
         if (syncAllowed) {
             console.log("🚀 [Sub] Calling sync-subscription Edge Function");
 
-            const { data, error } = await supabase.functions.invoke(
-                "sync-subscription",
-                { body: { customerInfo } }
-            )
+            // Not supabase.functions.invoke: the main client adds headers this function's CORS list
+            // refuses, so the browser dropped every call after the preflight.
+            const { data, error } = await invokeFunction("sync-subscription", { body: { customerInfo } })
 
             if (error) {
                 console.error("❌ [Sub] sync-subscription failed", error)

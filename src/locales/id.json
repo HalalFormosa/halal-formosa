@@ -1015,7 +1015,7 @@
       "report": "Laporkan",
       "no-item": "Produk tidak ditemukan",
       "viewMore": "Lihat Semua",
-      "viewLess": "Lihat Ringkas",
+      "viewLess": "Lihat Lebih Sedikit",
       "colorLegend": "Keterangan Warna",
       "relatedProducts": "Produk Terkait",
       "edit": "Ubah",
@@ -2602,7 +2602,7 @@
         "in_person": "Ketemuan langsung/Bayar di tempat"
       },
       "senderAddress": "Alamat Pengirim",
-      "senderAddressPlaceholder": "Sender Address Placeholder",
+      "senderAddressPlaceholder": "Alamat lengkap pengirim (untuk pengiriman ke rumah)",
       "senderInfo": "Info Pengirim",
       "senderInfoHint": "Sender Info Hint",
       "senderName": "Nama Pengirim",

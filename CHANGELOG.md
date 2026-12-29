@@ -15,7 +15,9 @@
 - **Distance to events,** and events on the same day are listed nearest first.
 - **Events map buttons.** The locate-me and add buttons sit where they do for places.
 - **Upcoming events in Discover.** Events from the next two weeks now appear between products, soonest first.
-- **Readable event links.** Shared event links now carry the event's name.
+- **Ready for readable event links.** This version can open links that carry the event's name. Shared links keep the long form until most people have updated.
+- **Pro status syncs again.** The app's subscription check was being blocked before it reached our server.
+- **Fixed unfinished text** in the seller screens and on the ingredient list's View Less button.
 - **Lighter first-run tour and launch.** The tour no longer keeps the phone busy, and the app reads less text before Home appears.
 - **Faster Explore map on slow connections.** The map now loads before the photos of the other place cards.
 - **Everyone's additions are reviewed.** New products and places now wait for review before they appear, including the ones our admins add.

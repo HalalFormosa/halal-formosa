@@ -735,7 +735,7 @@
       "report": "报告",
       "no-item": "没有找到产品",
       "viewMore": "查看全部",
-      "viewLess": "查看短片",
+      "viewLess": "收起",
       "colorLegend": "颜色图例",
       "relatedProducts": "相关产品",
       "edit": "编辑",
@@ -2358,7 +2358,7 @@
         "in_person": "亲自见面/货到付款"
       },
       "senderAddress": "寄件地址 / 攬件地址",
-      "senderAddressPlaceholder": "Sender Address Placeholder",
+      "senderAddressPlaceholder": "请输入完整寄件地址 (宅配揽件使用)",
       "senderInfo": "寄件人信息",
       "senderInfoHint": "Sender Info Hint",
       "senderName": "寄件人姓名",
