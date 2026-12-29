@@ -1,4 +1,5 @@
-// Pure planning for marketplace order pushes: turns one in-app notification row into a OneSignal message.
+// Pure planning for marketplace order and product rejection pushes: turns one in-app notification row into a
+// OneSignal message.
 // No network and no clock access, so it can be unit tested.
 
 export type Localized = Record<'en' | 'id' | 'ms' | 'zh' | 'zh-Hant' | 'zh-Hans', string>
@@ -20,6 +21,8 @@ export interface OrderPush {
   link: string
   /** Seconds the push stays valid if the phone is offline. */
   ttl: number
+  /** ISO time to deliver at; sent right away when absent. */
+  sendAfter?: string
 }
 
 /** Headings for the order steps after the seller's answer: English, Indonesian, Traditional and Simplified Chinese. */
@@ -107,6 +110,39 @@ export function planOrderPush(n: NotificationRow, nowMs: number): OrderPush | nu
     ),
     link,
     ttl: 24 * 3600,
+  }
+}
+
+const PRODUCT_EDIT_PATH = /^\/item\/[0-9A-Za-z-]{1,40}\?edit=true$/
+const TAIPEI_OFFSET_MS = 8 * 3600 * 1000
+
+/** Reviews also happen at night, and a rejection is not worth waking anyone: 22:00-08:00 Taiwan time waits until 08:00. */
+function afterQuietHours(nowMs: number): string | undefined {
+  const local = new Date(nowMs + TAIPEI_OFFSET_MS)
+  const hour = local.getUTCHours()
+  if (hour >= 8 && hour < 22) return undefined
+  const day = local.getUTCDate() + (hour >= 22 ? 1 : 0)
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), day, 8) - TAIPEI_OFFSET_MS).toISOString()
+}
+
+/** Tells a submitter why their product was not published, and opens it for editing. */
+export function planRejectionPush(n: NotificationRow, nowMs: number): OrderPush | null {
+  if (n.type !== 'product_rejected' || !n.user_id) return null
+  const age = nowMs - new Date(n.created_at).getTime()
+  if (!Number.isFinite(age) || age > MAX_AGE_MS || age < -60_000) return null
+  if (!n.action_path || !PRODUCT_EDIT_PATH.test(n.action_path)) return null
+
+  const reason = (n.body ?? '').trim()
+  return {
+    userId: n.user_id,
+    headings: localized("Your product isn't published yet", 'Produk Anda belum diterbitkan', '您的產品尚未發布', '您的产品尚未发布'),
+    // The reviewer writes the reason, so it is shown as written.
+    contents: reason
+      ? all(clip(reason, 200))
+      : localized('Tap to see what to change.', 'Ketuk untuk melihat yang perlu diubah.', '點擊查看需要修改的地方。', '点击查看需要修改的地方。'),
+    link: `myapp:/${n.action_path}`,
+    ttl: 3 * 24 * 3600,
+    sendAfter: afterQuietHours(nowMs),
   }
 }
 

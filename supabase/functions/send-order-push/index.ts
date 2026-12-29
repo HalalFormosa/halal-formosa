@@ -1,8 +1,8 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { planChatPush, planOrderPush, type NotificationRow, type OrderPush } from './message.ts'
+import { planChatPush, planOrderPush, planRejectionPush, type NotificationRow, type OrderPush } from './message.ts'
 import { planStoreDiscord, type StoreContext } from './discord.ts'
 
-// Marketplace order pushes. A database trigger (see the order_push migration) calls this with the id of a
+// Marketplace order pushes and product rejections. A database trigger (see the order_push migration) calls this with the id of a
 // new in-app notification. The recipient, text and link all come from that database row, never from the
 // caller, so a request can only ever wake the one person the notification was written for.
 // Auth: `x-cron-secret` header == CRON_SECRET, OR the secret key, OR a service-role bearer.
@@ -87,7 +87,7 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  const plan = planOrderPush(row as NotificationRow, Date.now())
+  const plan = planOrderPush(row as NotificationRow, Date.now()) ?? planRejectionPush(row as NotificationRow, Date.now())
   if (!plan) return json({ sent: false, reason: 'not_pushable', discord: !!discordText })
   if (dryRun) return json({ dry_run: true, discord: discordText, plan: { ...plan, userId: '(hidden)' } })
 
@@ -135,6 +135,7 @@ async function send(supabase: ReturnType<typeof createClient>, plan: OrderPush, 
       url: plan.link,
       priority: 10,
       ttl: plan.ttl,
+      ...(plan.sendAfter ? { send_after: plan.sendAfter } : {}),
       ...(collapseId ? { collapse_id: collapseId } : {}),
     }),
   })
