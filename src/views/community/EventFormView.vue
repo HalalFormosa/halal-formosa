@@ -139,6 +139,7 @@ import { useI18n } from 'vue-i18n'
 import { IonPage, IonHeader, IonContent, IonInput, IonTextarea, IonSelect, IonSelectOption, IonButton, IonIcon, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
 import { EventsService } from '@/services/EventsService'
+import { resolvedEventId } from '@/utils/eventLink'
 import { useEventsUi } from '@/composables/useEventsUi'
 import { prayersDuringEvent } from '@/utils/eventPrayer'
 import { usePrayerSettings } from '@/composables/usePrayerSettings'
@@ -207,7 +208,7 @@ async function load() {
   loading.value = true
   try {
     if (isEdit.value) {
-      const ev = await EventsService.getEventForEdit(String(route.params.id))
+      const ev = await EventsService.getEventForEdit(resolvedEventId(String(route.params.id)))
       if (!ev) { router.replace('/communities'); return }
       status.value = ev.status
       const c = await EventsService.communityBasics(ev.community_id)

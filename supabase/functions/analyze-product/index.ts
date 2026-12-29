@@ -48,7 +48,7 @@ function arrayBufferToBase64(buffer) {
   return btoa(binary);
 }
 function extractProductName(text) {
-  const normalized = text.replace(/：/g, ":").replace(/　/g, " ").replace(/\s+/g, " ").trim();
+  const normalized = text.replace(/：/g, ":").replace(/\u3000/g, " ").replace(/\s+/g, " ").trim();
   const clean = (s)=>s.replace(/[™®©]+/g, "").replace(/\*+$/g, "").trim();
   const m1 = /(product\s*name|product|name|item|品名|品項)\s*:?(.+?)(?=\s*(ingredients?\s*:|$|[.;\n\r]))/i.exec(normalized);
   if (m1?.[2]) {

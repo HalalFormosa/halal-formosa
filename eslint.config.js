@@ -19,6 +19,10 @@ export default defineConfigWithVueTs(
             '**/android/**',
             '**/node_modules/**',
             '**/App_Backup/**',
+            // gitignored working folders
+            '.claude/**',
+            'temp/**',
+            'scratch/**',
             '.idea/**',
             '.vscode/**',
             '.DS_Store'

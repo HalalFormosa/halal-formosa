@@ -22,13 +22,26 @@ export interface OrderPush {
   ttl: number
 }
 
+/** Headings for the order steps after the seller's answer: English, Indonesian, Traditional and Simplified Chinese. */
+const STEPS: Record<string, [string, string, string, string]> = {
+  store_order_payment_sent: ['Transfer to check', 'Transfer perlu dicek', '請確認轉帳', '请确认转账'],
+  store_order_payment_not_found: ['Transfer not found', 'Transfer tidak ditemukan', '查無轉帳', '查无转账'],
+  store_order_paid: ['Payment confirmed', 'Pembayaran dikonfirmasi', '付款已確認', '付款已确认'],
+  store_order_ready: ['Your order is ready', 'Pesanan Anda sudah siap', '您的訂單已備妥', '您的订单已备好'],
+  store_order_shipped: ['Your order is on the way', 'Pesanan Anda sedang dikirim', '您的訂單已出貨', '您的订单已发货'],
+  store_order_delivered: ['Did you get your order?', 'Sudah terima pesanan Anda?', '收到訂單了嗎？', '收到订单了吗？'],
+  store_order_completed: ['Order completed', 'Pesanan selesai', '訂單完成', '订单完成'],
+  store_order_cancelled: ['Order cancelled', 'Pesanan dibatalkan', '訂單已取消', '订单已取消'],
+}
+
 /** The only notification types that become a phone push. */
-export const PUSH_TYPES = new Set(['store_order_new', 'store_order_accepted', 'store_order_rejected'])
+export const PUSH_TYPES = new Set(['store_order_new', 'store_order_accepted', 'store_order_rejected', ...Object.keys(STEPS)])
 
 /** A notification older than this is never pushed (a retry or replay must not wake someone hours later). */
 export const MAX_AGE_MS = 10 * 60 * 1000
 
-const CHAT_PATH = /^\/store\/chat\/[0-9a-f-]{36}$/i
+/** The only places a push may open. */
+const APP_PATH = /^\/(store\/chat\/[0-9a-f-]{36}|store\/my-orders(\?order=[0-9a-f-]{36})?|merchant\/store\/(orders|sales))$/i
 const NEW_PREFIX = 'New order from '
 const ACCEPTED_SUFFIX = ' accepted your order'
 const DECLINED_SUFFIX = ' declined your order'
@@ -47,7 +60,7 @@ export function planOrderPush(n: NotificationRow, nowMs: number): OrderPush | nu
   if (!n.user_id) return null
   const age = nowMs - new Date(n.created_at).getTime()
   if (!Number.isFinite(age) || age > MAX_AGE_MS || age < -60_000) return null
-  if (!n.action_path || !CHAT_PATH.test(n.action_path)) return null
+  if (!n.action_path || !APP_PATH.test(n.action_path)) return null
 
   const link = `myapp:/${n.action_path}`
   const title = n.title ?? ''
@@ -70,6 +83,13 @@ export function planOrderPush(n: NotificationRow, nowMs: number): OrderPush | nu
     }
   }
 
+  const step = STEPS[n.type]
+  if (step) {
+    // The title and body name the store or buyer and say what happened.
+    const line = clip([title, body].filter(Boolean).join(': ') || step[0], 200)
+    return { userId: n.user_id, headings: localized(...step), contents: all(line), link, ttl: 24 * 3600 }
+  }
+
   const accepted = n.type === 'store_order_accepted'
   const suffix = accepted ? ACCEPTED_SUFFIX : DECLINED_SUFFIX
   const store = title.endsWith(suffix) ? title.slice(0, -suffix.length) : ''
@@ -86,6 +106,42 @@ export function planOrderPush(n: NotificationRow, nowMs: number): OrderPush | nu
       '点击即可在聊天中查看详情。',
     ),
     link,
+    ttl: 24 * 3600,
+  }
+}
+
+export interface ChatMessageRow {
+  id: string
+  conversation_id: string
+  sender_id: string
+  message: string
+  image_url: string | null
+  kind: string | null
+  created_at: string
+}
+
+export interface ChatParties {
+  buyer_id: string
+  store_user_id: string
+}
+
+/** A push to the other person in the chat for a message somebody wrote. */
+export function planChatPush(m: ChatMessageRow, c: ChatParties, senderName: string | null, nowMs: number): OrderPush | null {
+  if ((m.kind ?? 'text') !== 'text') return null
+  const age = nowMs - new Date(m.created_at).getTime()
+  if (!Number.isFinite(age) || age > MAX_AGE_MS || age < -60_000) return null
+  if (m.sender_id !== c.buyer_id && m.sender_id !== c.store_user_id) return null
+  const userId = m.sender_id === c.buyer_id ? c.store_user_id : c.buyer_id
+  if (!userId || userId === m.sender_id) return null
+  const name = clip((senderName ?? '').trim() || 'Halal Formosa', 80)
+  const text = m.message.trim()
+  return {
+    userId,
+    headings: all(name),
+    contents: m.image_url && (!text || text === '📷')
+      ? localized('📷 Photo', '📷 Foto', '📷 照片')
+      : all(clip(text, 200)),
+    link: `myapp://store/chat/${m.conversation_id}`,
     ttl: 24 * 3600,
   }
 }

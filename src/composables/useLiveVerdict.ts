@@ -12,6 +12,9 @@ import { extractCoreProductName, pickBestProductMatch } from '@/utils/productNam
 import { LiveIngredientGate, findIngredientHeaders } from '@/utils/liveIngredientGate'
 import { cropFrameToRegion, mapViewBoxToImage, scanRegionInView } from '@/utils/liveScanRegion'
 import { LiveHighlightTracker, type LiveVerdict } from '@/utils/liveVerdictTracker'
+import { i18n } from '@/i18n'
+
+const t = (key: string, params: Record<string, unknown> = {}) => i18n.global.t(key, params)
 
 const ACTIVE_CLASS = 'live-verdict-active'
 const TRANSLATE_TIMEOUT_MS = 8000
@@ -117,7 +120,7 @@ export default function useLiveVerdict(options: { getViewSize?: () => { width: n
         try {
             if (!allHighlights.value.length) await fetchHighlightsWithCache()
             if (!allHighlights.value.length) {
-                error.value = 'Ingredient list is not available yet. Check your connection and try again.'
+                error.value = t('ui.liveVerdict.ingredientListIsNotAvailableYet')
                 return
             }
             const matchFrame = createLiveMatcher(allHighlights.value)
@@ -125,7 +128,7 @@ export default function useLiveVerdict(options: { getViewSize?: () => { width: n
             let perm = await LiveText.checkPermissions()
             if (perm.camera !== 'granted') perm = await LiveText.requestPermissions()
             if (perm.camera !== 'granted') {
-                error.value = 'Camera permission is needed to read labels.'
+                error.value = t('ui.liveVerdict.cameraPermissionIsNeededToRead')
                 return
             }
 
@@ -163,7 +166,7 @@ export default function useLiveVerdict(options: { getViewSize?: () => { width: n
         } catch (e) {
             console.error('[LiveVerdict] start failed', e)
             await stop()
-            error.value = 'Could not start the camera.'
+            error.value = t('ui.liveVerdict.couldNotStartTheCamera')
         } finally {
             starting.value = false
         }

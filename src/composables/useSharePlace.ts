@@ -3,6 +3,10 @@ import { Share } from '@capacitor/share'
 import { Filesystem, Directory } from '@capacitor/filesystem'
 import { Clipboard } from '@capacitor/clipboard'
 import { blobToBase64, loadImageFromUrl, roundRect } from '@/utils/imageHelpers'
+import { i18n } from '@/i18n'
+import { shareMapsUrl } from '@/utils/mapsLink'
+
+const t = (key: string, params: Record<string, unknown> = {}) => i18n.global.t(key, params)
 
 export interface PlaceShareOptions {
     name: string
@@ -10,6 +14,8 @@ export interface PlaceShareOptions {
     imageUrl?: string
     lat: number
     lng: number
+    address?: string | null
+    google_maps_url?: string | null
 }
 
 /** Share text CTA (same spirit as Halal Formosa style) */
@@ -103,7 +109,7 @@ export default function useSharePlace() {
         // === 🍽️ Category ===
         ctx.font = '400 36px system-ui, -apple-system, Segoe UI, Roboto'
         ctx.fillStyle = '#ffb84d'
-        ctx.fillText(opts.type || 'Halal Location', cardX + 48, textStartY + 45, cardW - 48)
+        ctx.fillText(opts.type || t('ui.share.halalLocation'), cardX + 48, textStartY + 45, cardW - 48)
 
         // === 🕌 Footer (simple copyright style) ===
         const year = new Date().getFullYear()
@@ -116,10 +122,9 @@ export default function useSharePlace() {
     }
 
     /** 🕋 Share the location with image + text */
-    /** 🕋 Share the location with image + text */
     async function sharePlace(opts: PlaceShareOptions) {
-        const mapUrl = `maps.google.com/?q=${opts.lat},${opts.lng}`
-        const text = `${opts.name} (${opts.type || 'Halal Location'})\n📍 Navigate: ${mapUrl}\n\n${shareCTA.trim()}`
+        const mapUrl = shareMapsUrl(opts)
+        const text = `${opts.name} (${opts.type || t('ui.share.halalLocation')})\n📍 Navigate: ${mapUrl}\n\n${shareCTA.trim()}`
 
         try {
             // === 🧠 Platform check ===
@@ -144,7 +149,7 @@ export default function useSharePlace() {
                     title: opts.name,
                     text, // clickable Google Maps link
                     files: [uri],
-                    dialogTitle: 'Share place',
+                    dialogTitle: t('ui.share.sharePlace'),
                 })
                 return
             }
@@ -174,7 +179,7 @@ export default function useSharePlace() {
     async function copyText(text: string) {
         try {
             await Clipboard.write({ string: text })
-            alert('📋 Copied place info to clipboard!')
+            alert(t('ui.share.copiedPlaceInfoToClipboard'))
         } catch (err) {
             console.warn('Clipboard copy failed', err)
         }

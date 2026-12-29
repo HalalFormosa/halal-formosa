@@ -1,3 +1,5 @@
+import { i18n } from '@/i18n'
+const t = (key: string) => i18n.global.t(key)
 import { ref, computed } from 'vue'
 import { supabase } from '@/plugins/supabaseClient'
 import dayjs from 'dayjs'
@@ -24,7 +26,7 @@ export interface Mission {
 const missions = ref<Mission[]>([
     {
         id: 'open_app',
-        label: 'Opening App',
+        get label() { return t('missionNames.open_app') },
         required: 1,
         current: 0,
         points: 5,
@@ -33,7 +35,7 @@ const missions = ref<Mission[]>([
     },
     {
         id: 'scan_ingredients',
-        label: 'Scan Ingredients',
+        get label() { return t('missionNames.scan_ingredients') },
         required: 1,
         current: 0,
         points: 5,
@@ -42,7 +44,7 @@ const missions = ref<Mission[]>([
     },
     {
         id: 'scan_barcode',
-        label: 'Scan Barcode',
+        get label() { return t('missionNames.scan_barcode') },
         required: 1,
         current: 0,
         points: 5,
@@ -51,7 +53,7 @@ const missions = ref<Mission[]>([
     },
     {
         id: 'find_muslim_friendly',
-        label: 'Find Muslim-friendly product',
+        get label() { return t('missionNames.find_muslim_friendly') },
         required: 1,
         current: 0,
         points: 5,
@@ -60,7 +62,7 @@ const missions = ref<Mission[]>([
     },
     {
         id: 'view_place_details',
-        label: 'Check location details',
+        get label() { return t('missionNames.view_place_details') },
         required: 1,
         current: 0,
         points: 5,
@@ -70,7 +72,7 @@ const missions = ref<Mission[]>([
     {
         // Counts the products opened today (the Discovery Quest). Its XP is paid by the quest itself at 3, 6 and 10: 5 + 5 + 10.
         id: 'discover_products',
-        label: 'Discover products',
+        get label() { return t('missionNames.discover_products') },
         required: 10,
         current: 0,
         points: 20,
@@ -79,7 +81,7 @@ const missions = ref<Mission[]>([
     },
     {
         id: 'add_product',
-        label: 'Add A New Product',
+        get label() { return t('missionNames.add_product') },
         required: 1,
         current: 0,
         points: 10,
@@ -88,7 +90,7 @@ const missions = ref<Mission[]>([
     },
     {
         id: 'review_place',
-        label: 'Review a Location',
+        get label() { return t('missionNames.review_place') },
         required: 1,
         current: 0,
         points: 10,

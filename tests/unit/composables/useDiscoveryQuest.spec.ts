@@ -10,7 +10,7 @@ vi.mock('@/composables/usePoints', () => ({ fireConfetti: () => confetti() }))
 const record = vi.fn()
 const getProgress = vi.fn()
 vi.mock('@/services/DiscoverService', () => ({
-  DISCOVERY_DWELL_MS: 3000,
+  DISCOVERY_DWELL_MS: 1500,
   recordProductDiscovery: (...a: unknown[]) => record(...a),
   getDiscoveryProgress: () => getProgress(),
 }))
@@ -24,16 +24,16 @@ beforeEach(() => { vi.useFakeTimers(); record.mockReset(); getProgress.mockReset
 afterEach(() => vi.useRealTimers())
 
 describe('useDiscoveryQuest', () => {
-  it('records nothing when the user leaves before 3 s', async () => {
+  it('records nothing when the user leaves before 1.5 s', async () => {
     const q = useDiscoveryQuest()
-    q.startDwell('p1'); await vi.advanceTimersByTimeAsync(2900); q.cancelDwell(); await vi.advanceTimersByTimeAsync(5000)
+    q.startDwell('p1'); await vi.advanceTimersByTimeAsync(1400); q.cancelDwell(); await vi.advanceTimersByTimeAsync(5000)
     expect(record).not.toHaveBeenCalled()
   })
 
-  it('records once after 3 s and shows the award briefly', async () => {
+  it('records once after 1.5 s and shows the award briefly', async () => {
     record.mockResolvedValue(result())
     const q = useDiscoveryQuest()
-    q.startDwell('p1'); await vi.advanceTimersByTimeAsync(3000)
+    q.startDwell('p1'); await vi.advanceTimersByTimeAsync(1500)
     expect(record).toHaveBeenCalledTimes(1)
     expect(q.progress.value.countToday).toBe(3)
     expect(q.lastAward.value?.xp).toBe(5)
@@ -44,14 +44,14 @@ describe('useDiscoveryQuest', () => {
   it('a product already counted today awards nothing', async () => {
     record.mockResolvedValue(result({ isNew: false, awardedNow: 0 }))
     const q = useDiscoveryQuest()
-    q.startDwell('p1'); await vi.advanceTimersByTimeAsync(3000)
+    q.startDwell('p1'); await vi.advanceTimersByTimeAsync(1500)
     expect(q.lastAward.value).toBeNull()
   })
 
   it('reaching 10 fires confetti once', async () => {
     record.mockResolvedValue(result({ countToday: 10, awardedNow: 10, milestonesHit: [3, 6, 10] }))
     const q = useDiscoveryQuest()
-    q.startDwell('p1'); await vi.advanceTimersByTimeAsync(3000)
+    q.startDwell('p1'); await vi.advanceTimersByTimeAsync(1500)
     expect(confetti).toHaveBeenCalledTimes(1)
   })
 

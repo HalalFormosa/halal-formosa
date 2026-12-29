@@ -364,7 +364,7 @@ const executeDeleteAccount = async () => {
 
     const alert = await alertController.create({
       header: t('settings.deleteAccount'),
-      message: t('settings.deleteAccountSuccess') || 'Your account has been successfully deleted.',
+      message: t('settings.deleteAccountSuccess') || t('ui.settings.yourAccountHasBeenSuccessfullyDeleted'),
       buttons: ['OK']
     })
     await alert.present()
@@ -373,8 +373,8 @@ const executeDeleteAccount = async () => {
   } catch (err: any) {
     ActivityLogService.log('account_delete_failed', { error_message: err?.message })
     const alert = await alertController.create({
-      header: 'Error',
-      message: err.message || 'Failed to delete account. Please try again.',
+      header: t('ui.settings.error'),
+      message: err.message || t('ui.settings.failedToDeleteAccountPleaseTry'),
       buttons: ['OK']
     })
     await alert.present()
@@ -426,7 +426,7 @@ const triggerTestPush = async () => {
     }
   } catch (err: any) {
     const toast = await toastController.create({
-      message: `❌ Failed to trigger push: ${err.message || 'Error'}`,
+      message: `❌ Failed to trigger push: ${err.message || t('ui.settings.error')}`,
       duration: 3000,
       color: 'danger'
     })

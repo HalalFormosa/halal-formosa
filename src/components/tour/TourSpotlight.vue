@@ -10,7 +10,10 @@
       <div class="tour-dim" :style="{ top: rect.top + 'px', left: rect.left + rect.width + 'px', right: 0, height: rect.height + 'px' }" />
       <div
           class="tour-ring"
-          :style="{ top: rect.top + 'px', left: rect.left + 'px', width: rect.width + 'px', height: rect.height + 'px' }"
+          :style="{
+            top: rect.top + 'px', left: rect.left + 'px', width: rect.width + 'px', height: rect.height + 'px',
+            '--pulse-x': 1 + (2 * PULSE_PX) / rect.width, '--pulse-y': 1 + (2 * PULSE_PX) / rect.height,
+          }"
       />
       <div ref="bubbleEl" class="tour-bubble" :style="{ top: pos.top + 'px', left: pos.left + 'px' }">
         <p class="tour-step">{{ stepLabel }}</p>
@@ -48,6 +51,7 @@ const emit = defineEmits<{
 }>()
 
 const PAD = 6
+const PULSE_PX = 14 // how far the pulse travels out from the ring, on every side
 const FIND_EVERY_MS = 100
 const FIND_ATTEMPTS = 6 // about 600 ms, then the step is skipped forward
 
@@ -152,6 +156,17 @@ onBeforeUnmount(() => {
   border: 2px solid #e67e22;
   border-radius: 16px;
   pointer-events: none;
+}
+
+/* The pulse only changes transform and opacity, so the phone moves a ready-made layer. An animated
+   box-shadow repaints the dimmed screen on every frame for as long as the tour is open. */
+.tour-ring::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  box-sizing: border-box;
+  border: 4px solid rgba(230, 126, 34, 0.75);
+  border-radius: inherit;
   animation: tour-pulse 1.6s ease-out infinite;
 }
 
@@ -215,11 +230,11 @@ onBeforeUnmount(() => {
 }
 
 @keyframes tour-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(230, 126, 34, 0.55); }
-  100% { box-shadow: 0 0 0 14px rgba(230, 126, 34, 0); }
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(var(--pulse-x, 1.1), var(--pulse-y, 1.1)); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tour-ring { animation: none; }
+  .tour-ring::after { animation: none; opacity: 0; }
 }
 </style>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-// @ts-ignore - plain ESM script without type declarations
+// @ts-expect-error - plain ESM script without type declarations
 import { nativeVersionOf, updateGradle, updateXcodeProject, updateEnv } from '../../../scripts/update-native-version.js'
 
 const gradle = (name: string, code: number, eol = '\n') =>

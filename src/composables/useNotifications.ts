@@ -3,6 +3,9 @@ import { supabase } from '@/plugins/supabaseClient'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { isMemberSession } from '@/utils/guestAwareness'
 import type { RealtimeChannel } from '@supabase/supabase-js'
+import { i18n } from '@/i18n'
+
+const t = (key: string, params: Record<string, unknown> = {}) => i18n.global.t(key, params)
 
 export interface AppNotification {
   id: string
@@ -54,33 +57,33 @@ const ITEM_THRESHOLD = 5
 const CATEGORY_CONFIG: CategoryConfig[] = [
   {
     category: 'products', table: 'products', dateColumn: 'approved_at', approvedOnly: true,
-    label: 'New products added', actionPath: '/search',
+    get label() { return t('ui.notify.newProductsAdded') }, actionPath: '/search',
     selectFields: 'id, name, barcode, photo_front_url',
-    mapItem: (row) => ({ id: row.id, title: row.name || 'New product', image: row.photo_front_url, actionPath: `/item/${row.barcode}` })
+    mapItem: (row) => ({ id: row.id, title: row.name || t('ui.notify.newProduct'), image: row.photo_front_url, actionPath: `/item/${row.barcode}` })
   },
   {
     category: 'locations', table: 'locations', dateColumn: 'approved_at', approvedOnly: true,
-    label: 'New places added', actionPath: '/explore',
+    get label() { return t('ui.notify.newPlacesAdded') }, actionPath: '/explore',
     selectFields: 'id, name, image',
-    mapItem: (row) => ({ id: String(row.id), title: row.name || 'New place', image: row.image, actionPath: `/place/${row.id}` })
+    mapItem: (row) => ({ id: String(row.id), title: row.name || t('ui.notify.newPlace'), image: row.image, actionPath: `/place/${row.id}` })
   },
   {
     category: 'news', table: 'news', dateColumn: 'created_at',
-    label: 'New announcements', actionPath: '/news',
+    get label() { return t('ui.notify.newAnnouncements') }, actionPath: '/news',
     selectFields: 'id, title, header_image',
-    mapItem: (row) => ({ id: row.id, title: row.title || 'New announcement', image: row.header_image, actionPath: `/news/${row.id}` })
+    mapItem: (row) => ({ id: row.id, title: row.title || t('ui.notify.newAnnouncement'), image: row.header_image, actionPath: `/news/${row.id}` })
   },
   {
     category: 'trips', table: 'trips', dateColumn: 'created_at', activeOnly: true,
-    label: 'New trips available', actionPath: '/trip',
+    get label() { return t('ui.notify.newTripsAvailable') }, actionPath: '/trip',
     selectFields: 'id, title, cover_url',
-    mapItem: (row) => ({ id: row.id, title: row.title || 'New trip', image: row.cover_url, actionPath: '/trip' })
+    mapItem: (row) => ({ id: row.id, title: row.title || t('ui.notify.newTrip'), image: row.cover_url, actionPath: '/trip' })
   },
   {
     category: 'store', table: 'store_products', dateColumn: 'created_at', activeOnly: true,
-    label: 'New store items', actionPath: '/store',
+    get label() { return t('ui.notify.newStoreItems') }, actionPath: '/store',
     selectFields: 'id, name, images',
-    mapItem: (row) => ({ id: row.id, title: row.name || 'New store item', image: row.images?.[0] || null, actionPath: `/store/product/${row.id}` })
+    mapItem: (row) => ({ id: row.id, title: row.name || t('ui.notify.newStoreItem'), image: row.images?.[0] || null, actionPath: `/store/product/${row.id}` })
   },
 ]
 

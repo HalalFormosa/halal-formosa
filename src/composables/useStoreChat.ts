@@ -2,6 +2,9 @@ import { ref, computed } from 'vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import type { RealtimeChannel } from '@supabase/supabase-js'
+import { i18n } from '@/i18n'
+
+const t = (key: string, params: Record<string, unknown> = {}) => i18n.global.t(key, params)
 
 export interface ChatMessage {
   id: string
@@ -116,7 +119,7 @@ export function useStoreChat() {
    */
   async function sendMessage(conversationId: string, text: string, imageUrl?: string) {
     const { data: { session } } = await supabase.auth.getSession()
-    if (!session || !text.trim()) return { success: false, error: 'No session' }
+    if (!session || !text.trim()) return { success: false, error: t('ui.chat.noSession') }
 
     sending.value = true
     const { error: insertError } = await supabase
@@ -256,7 +259,7 @@ export function useStoreChat() {
 
     const { data, error } = await supabase
       .from('store_chat_conversations')
-      .select('buyer_unread, store_unread, buyer_id')
+      .select('*')
       .or(`buyer_id.eq.${session.user.id},store_user_id.eq.${session.user.id}`)
 
     if (error) {
@@ -266,6 +269,8 @@ export function useStoreChat() {
 
     totalUnreadCount.value = (data || []).reduce((sum, conv) => {
       const isBuyer = conv.buyer_id === session.user.id
+      // Archived chats are out of the way, so they don't count.
+      if (isBuyer ? conv.buyer_archived_at : conv.store_archived_at) return sum
       return sum + (isBuyer ? (conv.buyer_unread || 0) : (conv.store_unread || 0))
     }, 0)
   }

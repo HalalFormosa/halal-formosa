@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { placeTypeLabel } from '@/utils/dbLabels'
 import { computed } from 'vue'
 import {
   IonIcon, IonChip, IonLabel, IonSkeletonText
@@ -81,7 +82,7 @@ const regularCategories = computed(() =>
     <div class="filter-section">
       <h3 class="filter-section-title">
         <ion-icon :icon="swapVerticalOutline" />
-        {{ $t('search.filters.sort') || 'Sort' }}
+        {{ $t('search.filters.sort') || $t('ui.filters.sort') }}
       </h3>
       <div class="category-bar">
         <template v-for="opt in sortOptions" :key="opt.key">
@@ -150,7 +151,7 @@ const regularCategories = computed(() =>
             {{ categoryIconMap[cat.name] }}
           </span>
           <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
-          <ion-label>{{ cat.name }}</ion-label>
+          <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
         </ion-chip>
       </div>
     </div>
@@ -223,7 +224,7 @@ const regularCategories = computed(() =>
     <div v-if="govPartnerCategories.length > 0" class="filter-section">
       <h3 class="filter-section-title">
         <ion-icon :icon="businessOutline" />
-        Government Partners
+        {{ $t('ui.filters.governmentPartners') }}
       </h3>
       <div class="category-bar campus-bar">
         <ion-chip
@@ -239,7 +240,7 @@ const regularCategories = computed(() =>
             {{ categoryIconMap[cat.name] }}
           </span>
           <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
-          <ion-label>{{ cat.name }}</ion-label>
+          <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
         </ion-chip>
       </div>
     </div>

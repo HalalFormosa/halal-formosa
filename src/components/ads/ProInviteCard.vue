@@ -1,7 +1,8 @@
 <template>
   <!-- Our own invitation to Pro. It takes a turn in the sponsor spots, so lists carry no extra cards.
-       It has no "Remove ads" link: the card itself opens the paywall. -->
-  <button v-if="!isDonor" type="button" :class="['pro-invite', 'pro-invite--' + variant]" @click.stop="openPaywall">
+       It has no "Remove ads" link: the card itself opens the paywall.
+       Hidden from anyone who is already ad-free: to someone who pays, it reads as one more ad. -->
+  <button v-if="!isAdFree" type="button" :class="['pro-invite', 'pro-invite--' + variant]" @click.stop="openPaywall">
     <img class="pro-invite-mark" :src="MARK" alt="" />
     <span class="pro-invite-text">
       <strong>{{ $t('profile.pro.title') }}</strong>
@@ -14,7 +15,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { isDonor } from '@/composables/useSubscriptionStatus'
+import { isAdFree } from '@/composables/useSubscriptionStatus'
 import { openRemoveAds } from '@/utils/removeAds'
 
 const props = withDefaults(defineProps<{

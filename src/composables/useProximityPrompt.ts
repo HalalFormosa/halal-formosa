@@ -55,6 +55,16 @@ const QUERY_DISTANCE_THRESHOLD_M = 75
 const QUERY_TIME_THRESHOLD_MS = 5 * 60 * 1000 // 5 minutes
 const DWELL_RADIUS_M = 150
 const DWELL_TIME_THRESHOLD_MS = 3 * 60 * 1000 // 3 minutes
+// At most one review nudge a day, so it never feels like nagging when someone hops between places.
+const NUDGE_COOLDOWN_MS = 24 * 60 * 60 * 1000
+const NUDGE_LAST_KEY = 'visit_nudge_last_shown'
+
+export function nudgeOnCooldown(now = Date.now()): boolean {
+  try {
+    const last = Number(localStorage.getItem(NUDGE_LAST_KEY) || 0)
+    return last > 0 && now - last < NUDGE_COOLDOWN_MS
+  } catch { return false }
+}
 
 export function useProximityPrompt() {
   const { userLocation } = useLocation()
@@ -248,8 +258,12 @@ export function useProximityPrompt() {
                 }
               }
               
-              // Trigger in-app prompt
-              currentPrompt.value = closest
+              // Show the nudge, unless one was already shown in the last 24 hours.
+              // The visit itself is still recorded above.
+              if (!nudgeOnCooldown(now)) {
+                try { localStorage.setItem(NUDGE_LAST_KEY, String(now)) } catch { /* private mode */ }
+                currentPrompt.value = closest
+              }
             }
           }
         } else {

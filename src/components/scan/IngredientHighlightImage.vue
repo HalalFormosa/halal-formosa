@@ -15,7 +15,7 @@
       <img
           ref="imgRef"
           :src="src"
-          alt="Cropped ingredients"
+          :alt="$t('ui.autoScan.croppedIngredients')"
           :class="imgClass"
           draggable="false"
           @load="onLoad"

@@ -17,7 +17,7 @@ vi.mock('@ionic/vue', () => {
     alertController: {
       create: vi.fn(async (o: any) => {
         ui.alerts.push(o)
-        return { present: () => { ui.reason === null ? o.buttons.find((b: any) => b.role === 'cancel').handler() : o.buttons.find((b: any) => b.role !== 'cancel').handler(ui.reason) } }
+        return { present: () => { if (ui.reason === null) o.buttons.find((b: any) => b.role === 'cancel').handler(); else o.buttons.find((b: any) => b.role !== 'cancel').handler(ui.reason) } }
       }),
     },
     toastController: { create: vi.fn(async (o: any) => { ui.toasts.push(o.message); return { present: vi.fn() } }) },

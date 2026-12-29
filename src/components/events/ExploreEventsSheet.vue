@@ -11,8 +11,10 @@
         <!-- over the map: one swipe-sideways strip of slim cards (date tile already says the day), like the places strip.
              List view has room for everything, grouped by day -->
         <p v-if="full" class="day">{{ g.label }}</p>
-        <div v-for="e in g.items" :key="e.id" class="slide">
-          <EventCard :event="e" :compact="!full" />
+        <!-- v-reveal: the same pop-in as the place cards -->
+        <div v-for="e in g.items" :key="e.id" v-reveal class="slide">
+          <EventCard v-if="full" :event="e" :distance-km="distanceTo?.(e)" />
+          <EventStripCard v-else :event="e" :focus="focus" :distance-km="distanceTo?.(e)" />
         </div>
       </section>
     </div>
@@ -24,9 +26,11 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { IonSpinner, IonButton } from '@ionic/vue'
 import EventCard from '@/components/events/EventCard.vue'
+import EventStripCard from '@/components/events/EventStripCard.vue'
+import { vReveal } from '@/directives/reveal'
 import type { EventListItem } from '@/types/Events'
 
-const props = defineProps<{ events: EventListItem[]; loading: boolean; failed: boolean; filtered: boolean; full?: boolean }>()
+const props = defineProps<{ events: EventListItem[]; loading: boolean; failed: boolean; filtered: boolean; full?: boolean; focus?: (e: EventListItem) => void; distanceTo?: (e: EventListItem) => number | undefined }>()
 defineEmits<{ all: [] }>()
 const { locale } = useI18n()
 
@@ -38,7 +42,9 @@ const groups = computed(() => {
     if (!map.has(key)) map.set(key, { key, label: d.toLocaleDateString(locale.value, { weekday: 'long', month: 'long', day: 'numeric' }), items: [] })
     map.get(key)!.items.push(e)
   }
-  return [...map.values()]
+  // Within a day, the nearest first. Unknown distances go last; with none known the start order stays.
+  const km = (e: EventListItem) => props.distanceTo?.(e) ?? Number.MAX_VALUE
+  return [...map.values()].map(g => ({ ...g, items: [...g.items].sort((a, b) => km(a) - km(b)) }))
 })
 </script>
 
@@ -63,7 +69,6 @@ const groups = computed(() => {
 .strip .scroll::-webkit-scrollbar { display: none; }
 .strip .scroll section.flat { display: contents; }
 .strip .slide { flex: 0 0 85vw; max-width: 380px; display: flex; scroll-snap-align: center; scroll-snap-stop: always; }
-.strip .slide :deep(.event-card) { box-shadow: var(--card-shadow-hover); background-color: var(--card-bg); color: var(--ion-text-color, #000); }
 .strip .msg { flex: 0 0 auto; margin: 0 auto; padding: 10px 16px; border-radius: 16px; background: var(--card-bg); border: 1px solid var(--card-border); }
 @media (min-width: 768px) { .strip .slide { flex-basis: 350px; } }
 .msg { margin: 10px 0; text-align: center; color: var(--ion-color-medium); }

@@ -96,7 +96,7 @@ const localActiveStores = computed({
     <div class="filter-section">
       <h3 class="filter-section-title">
         <ion-icon :icon="swapVerticalOutline"/>
-        {{ $t('search.filters.sort') || 'Sort' }}
+        {{ $t('search.filters.sort') || $t('ui.filters.sort') }}
       </h3>
       <div class="category-bar">
         <template v-for="opt in sortOptions" :key="opt.key">

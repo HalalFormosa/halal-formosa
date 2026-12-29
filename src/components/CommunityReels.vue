@@ -38,7 +38,7 @@
               :src="reel.thumbnail_url || reel.media_url" 
               class="discover-img reel-img" 
               loading="lazy"
-              alt="Reel thumbnail"
+              :alt="$t('ui.reels.reelThumbnail')"
               @error="handleImageError"
             />
 
@@ -76,7 +76,7 @@
         <!-- No Content State -->
         <div v-if="reels && reels.length === 0" class="no-reels">
           <ion-icon :icon="videocamOutline" />
-          <p>{{ $t('home.noReels') || 'No recent content found.' }}</p>
+          <p>{{ $t('home.noReels') || $t('ui.reels.noRecentContentFound') }}</p>
         </div>
       </div>
     </ion-card-content>
@@ -92,6 +92,9 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import utc from 'dayjs/plugin/utc'
 import timezone from 'dayjs/plugin/timezone'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 // Configure dayjs
 dayjs.extend(utc)
@@ -182,7 +185,7 @@ const handleImageError = (event: Event) => {
 const openReel = async (reel: Reel) => {
   if (reel.isMultiPlatform) {
     const actionSheet = await actionSheetController.create({
-      header: 'Watch on Original Platform',
+      header: t('ui.reels.watchOnOriginalPlatform'),
       cssClass: 'reels-action-sheet',
       buttons: [
         {
@@ -202,7 +205,7 @@ const openReel = async (reel: Reel) => {
           }
         },
         {
-          text: 'Cancel',
+          text: t('ui.reels.cancel'),
           role: 'cancel'
         }
       ]

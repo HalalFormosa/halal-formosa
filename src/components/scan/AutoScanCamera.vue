@@ -14,7 +14,7 @@
     <!-- UI Overlay (Controls & Feedback) -->
     <div class="scanner-ui-overlay">
       <div class="top-controls">
-        <span class="scanner-title">{{ $t('scanIngredients.autoScan.title', 'Auto Capture') }}</span>
+        <span class="scanner-title">{{ $t('scanIngredients.autoScan.title') }}</span>
         <div class="top-controls-actions">
           <div v-if="scanStatus" class="scan-count-chip" :class="{ 'scan-count-empty': scanStatus.remaining <= 0 }">
             <ion-icon :icon="scanOutline" />
@@ -41,7 +41,7 @@
             v-if="phase === 'searching'"
             :src="hintImage"
             class="hint-overlay"
-            alt="Hint overlay"
+            :alt="$t('ui.autoScan.hintOverlay')"
           />
 
           <div class="scan-line" v-if="phase !== 'result'"></div>
@@ -107,10 +107,10 @@
 
         <div class="live-result-actions">
           <button class="live-btn secondary" @click.stop="resetLiveScan">
-            {{ $t('scanIngredients.autoScan.scanAgain', 'Scan Again') }}
+            {{ $t('scanIngredients.autoScan.scanAgain') }}
           </button>
           <button class="live-btn primary" @click.stop="viewDetails">
-            {{ $t('scanIngredients.autoScan.viewDetails', 'View Details') }}
+            {{ $t('scanIngredients.autoScan.viewDetails') }}
           </button>
         </div>
       </div>
@@ -122,7 +122,7 @@
         </div>
 
         <div class="tips">
-          {{ $t('scanIngredients.autoScan.hint', 'Position ingredients inside the frame') }}
+          {{ $t('scanIngredients.autoScan.hint') }}
         </div>
       </div>
 
@@ -173,7 +173,7 @@ const canvasRef = ref<HTMLCanvasElement | null>(null)
 const scanAreaRef = ref<HTMLDivElement | null>(null)
 const scanning = ref(false)
 const isDetected = ref(false)
-const statusMessage = ref(t('scanIngredients.autoScan.status.init', 'Initializing HD Camera...'))
+const statusMessage = ref(t('scanIngredients.autoScan.status.init'))
 // Today's usage/limit shown in the top-controls chip, kept in sync with the
 // same daily-cap check startAnalysis already runs before each detection.
 const scanStatus = ref<ScanStatus | null>(null)
@@ -352,7 +352,7 @@ async function initCamera() {
   if (stream) return;
 
   console.log('📸 [AutoScan] Requesting HD camera access...');
-  statusMessage.value = t('scanIngredients.autoScan.status.connecting', 'Connecting HD Camera...')
+  statusMessage.value = t('scanIngredients.autoScan.status.connecting')
   refreshScanStatus()
 
   try {
@@ -380,13 +380,13 @@ async function initCamera() {
       // Log actual resolution received
       console.log(`✅ [AutoScan] Video started: ${videoRef.value.videoWidth}x${videoRef.value.videoHeight}`);
       
-      statusMessage.value = t('scanIngredients.autoScan.status.searching', 'Searching for ingredients...')
+      statusMessage.value = t('scanIngredients.autoScan.status.searching')
       scanning.value = true
       startAnalysis()
     }
   } catch (err: any) {
     console.error('❌ [AutoScan] Camera access failed:', err)
-    emit('error', 'Could not access camera. Please check permissions.')
+    emit('error', t('ui.autoScan.couldNotAccessCameraPleaseCheck'))
   }
 }
 
@@ -449,7 +449,7 @@ async function startAnalysis() {
     )
 
     try {
-      statusMessage.value = t('scanIngredients.autoScan.status.scanning', 'AI Scanning...')
+      statusMessage.value = t('scanIngredients.autoScan.status.scanning')
 
       const base64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1]
 
@@ -505,7 +505,7 @@ async function startAnalysis() {
         // no further keyword-position cropping needed.
         handleLiveDetection(canvas)
       } else {
-        statusMessage.value = t('scanIngredients.autoScan.status.notFound', 'Ingredients not found, keep holding...')
+        statusMessage.value = t('scanIngredients.autoScan.status.notFound')
       }
     } catch (e) {
       console.warn('⚠️ [AutoScan] AI Analysis failed', e)
@@ -549,7 +549,7 @@ async function handleLiveDetection(canvas: HTMLCanvasElement) {
   if (phase.value !== 'searching') return
   phase.value = 'analyzing'
   isDetected.value = true
-  statusMessage.value = t('scanIngredients.autoScan.status.analyzing', 'Reading ingredients...')
+  statusMessage.value = t('scanIngredients.autoScan.status.analyzing')
 
   try {
     await Haptics.impact({ style: ImpactStyle.Medium })
@@ -586,7 +586,7 @@ async function handleLiveDetection(canvas: HTMLCanvasElement) {
 
     lastResult.value = payload
     phase.value = 'result'
-    statusMessage.value = t('scanIngredients.autoScan.status.found', 'Ingredients Found!')
+    statusMessage.value = t('scanIngredients.autoScan.status.found')
 
     await triggerResultHaptics(payload.autoStatus)
 
@@ -613,7 +613,7 @@ async function handleLiveDetection(canvas: HTMLCanvasElement) {
     console.warn('⚠️ [AutoScan] Live analysis failed, resuming scan:', e)
     phase.value = 'searching'
     isDetected.value = false
-    statusMessage.value = t('scanIngredients.autoScan.status.notFound', 'Ingredients not found, keep holding...')
+    statusMessage.value = t('scanIngredients.autoScan.status.notFound')
   }
 }
 
@@ -623,7 +623,7 @@ function resetLiveScan() {
   phase.value = 'searching'
   isDetected.value = false
   lastResult.value = null
-  statusMessage.value = t('scanIngredients.autoScan.status.searching', 'Searching for ingredients...')
+  statusMessage.value = t('scanIngredients.autoScan.status.searching')
 }
 
 function viewDetails() {

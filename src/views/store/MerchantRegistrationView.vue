@@ -168,7 +168,7 @@
             <p class="step-subtitle">{{ $t('merchant.register.hints.description') }}</p>
           </div>
           
-          <div class="innovative-field" :class="{ 'field-is-valid': form.store_description.trim().length >= 100 }">
+          <div class="innovative-field" :class="{ 'field-is-valid': form.store_description.trim().length >= DESCRIPTION_MIN }">
             <div class="field-icon-wrapper">
               <ion-icon :icon="informationCircleOutline" />
             </div>
@@ -182,10 +182,10 @@
                 :rows="4" 
                 :placeholder="$t('merchant.register.placeholders.description')" 
                 class="innovative-input" 
-                :minlength="100"
+                :minlength="DESCRIPTION_MIN"
               />
-              <p class="char-counter" :class="{ 'valid': form.store_description.trim().length >= 100 }">
-                {{ form.store_description.trim().length }} / 100
+              <p class="char-counter" :class="{ 'valid': form.store_description.trim().length >= DESCRIPTION_MIN }">
+                {{ form.store_description.trim().length }} / {{ DESCRIPTION_MIN }}
               </p>
             </div>
             <ion-icon :icon="checkmarkCircleOutline" class="field-valid-indicator" />
@@ -430,6 +430,8 @@ import router from '@/router'
 import { supabase } from '@/plugins/supabaseClient'
 import { useI18n } from 'vue-i18n'
 
+/** Shortest store description an application accepts. */
+const DESCRIPTION_MIN = 50
 const { t } = useI18n()
 
 onIonViewWillEnter(async () => {
@@ -522,13 +524,13 @@ const { notifyEvent } = useNotifier()
 // Country Selection State (OTP is disabled, but we keep code for formatting)
 const selectedCountryCode = ref('+886')
 const countryCodes = [
-  { name: 'Taiwan', code: '+886' },
-  { name: 'Indonesia', code: '+62' },
-  { name: 'Malaysia', code: '+60' },
-  { name: 'Vietnam', code: '+84' },
-  { name: 'Philippines', code: '+63' },
-  { name: 'Thailand', code: '+66' },
-  { name: 'US', code: '+1' },
+  { get name() { return t('ui.merchantRegistration.taiwan') }, code: '+886' },
+  { get name() { return t('ui.merchantRegistration.indonesia') }, code: '+62' },
+  { get name() { return t('ui.merchantRegistration.malaysia') }, code: '+60' },
+  { get name() { return t('ui.merchantRegistration.vietnam') }, code: '+84' },
+  { get name() { return t('ui.merchantRegistration.philippines') }, code: '+63' },
+  { get name() { return t('ui.merchantRegistration.thailand') }, code: '+66' },
+  { get name() { return t('ui.merchantRegistration.us') }, code: '+1' },
 ]
 
 const form = ref({
@@ -549,7 +551,7 @@ const isStepValid = computed(() => {
   }
   if (currentStep.value === 2) return form.value.store_name.trim().length > 0
   if (currentStep.value === 3) return true // Address is optional but recommended
-  if (currentStep.value === 4) return form.value.store_description.trim().length >= 100
+  if (currentStep.value === 4) return form.value.store_description.trim().length >= DESCRIPTION_MIN
   if (currentStep.value === 5) return form.value.contact_phone.trim().length >= 8
   if (currentStep.value === 6) return sellerType.value !== 'business' || hasUbn.value !== null
   return true
@@ -629,7 +631,7 @@ async function submitApplication() {
     ActivityLogService.log('merchant_registration_success')
   } catch (error: any) {
     const toast = await toastController.create({
-      message: error.message || 'Error submitting application.',
+      message: error.message || t('ui.merchantRegistration.errorSubmittingApplication'),
       duration: 3000,
       color: 'danger',
       position: 'bottom'

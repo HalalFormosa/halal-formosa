@@ -6,6 +6,9 @@ import wasmUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threa
 import loaderUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url';
 import { useImageResizer } from '@/composables/useImageResizer';
 import { MODEL_SIZE, rgbaToTensorData, predictionToAlpha, alphaToRgba } from '@/utils/bgRemoval';
+import { i18n } from '@/i18n'
+
+const t = (key: string, params: Record<string, unknown> = {}) => i18n.global.t(key, params)
 
 // On-device background removal: U²-Net "u2netp" (~4.6 MB, shipped in /public/models) run with
 // onnxruntime-web (MIT). See THIRD_PARTY_NOTICES.md for model attribution.
@@ -134,7 +137,7 @@ export function useBackgroundRemoval() {
   ): Promise<{ file: File; previewUrl: string }> {
     isProcessing.value = true;
     progressPercent.value = 10;
-    progressStatus.value = 'Optimizing image for AI...';
+    progressStatus.value = t('ui.background.optimizingImageForAi');
 
     try {
       const inputBlob = await getOptimizedSource(source);
@@ -142,17 +145,17 @@ export function useBackgroundRemoval() {
       const width = img.naturalWidth || img.width;
       const height = img.naturalHeight || img.height;
 
-      progressStatus.value = 'Loading AI model...';
+      progressStatus.value = t('ui.background.loadingAiModel');
       progressPercent.value = 25;
       await getSession();
 
-      progressStatus.value = 'Removing background via AI...';
+      progressStatus.value = t('ui.background.removingBackgroundViaAi');
       progressPercent.value = 45;
       // Yield to the browser event loop before WASM locks the main thread
       await new Promise(r => setTimeout(r, 50));
       const alpha = await predictMask(img);
 
-      progressStatus.value = 'Applying white background...';
+      progressStatus.value = t('ui.background.applyingWhiteBackground');
       progressPercent.value = 85;
 
       // Mask at model size -> scaled up to the photo size and used to cut out the subject
@@ -187,7 +190,7 @@ export function useBackgroundRemoval() {
       const file = new File([jpegBlob], fileName, { type: 'image/jpeg' });
       const previewUrl = canvas.toDataURL('image/jpeg', 0.92);
 
-      progressStatus.value = 'Complete!';
+      progressStatus.value = t('ui.background.complete');
       progressPercent.value = 100;
       return { file, previewUrl };
     } catch (error) {

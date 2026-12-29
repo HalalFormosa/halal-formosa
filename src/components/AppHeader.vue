@@ -61,7 +61,7 @@
       <ion-button fill="clear" @click="navigateToProfile" class="profile-button">
         <template v-if="isAuthenticated && profilePic">
           <div class="profile-img-wrapper">
-            <img :src="profilePic" alt="Profile" class="toolbar-profile-img" />
+            <img :src="profilePic" :alt="$t('ui.app.profile')" class="toolbar-profile-img" />
           </div>
         </template>
         <template v-else>
@@ -100,6 +100,7 @@ withDefaults(defineProps<{
   centerTitle: false,
   showNotifications: true
 })
+import { useUnreviewedOrders } from '@/composables/useUnreviewedOrders'
 
 const isAuthenticated = ref(false)
 const profilePic = ref<string | null>(null)
@@ -115,7 +116,9 @@ const { allCompleted: dailyMissionsCompleted, claimedBonus } = useDailyMissions(
 // (MainView.vue keeps the underlying mission state fresh app-wide via
 // fetchProgress()).
 const dailyMissionNudgePending = computed(() => !dailyMissionsCompleted.value || !claimedBonus.value)
-const displayBadgeCount = computed(() => totalUnreadCount.value + (dailyMissionNudgePending.value ? 1 : 0))
+// Orders waiting for a review count too.
+const { unreviewedCount, refreshUnreviewed } = useUnreviewedOrders()
+const displayBadgeCount = computed(() => totalUnreadCount.value + unreviewedCount.value + (dailyMissionNudgePending.value ? 1 : 0))
 
 function navigateToProfile() {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
@@ -130,6 +133,7 @@ function navigateToNotifications() {
 // A guest (anonymous scan session) sees the sign-in button, like a visitor
 function applySession(session: any) {
   isAuthenticated.value = isMemberSession(session)
+  refreshUnreviewed().catch(() => {})
   profilePic.value = isAuthenticated.value ? session?.user?.user_metadata?.avatar_url || null : null
 }
 

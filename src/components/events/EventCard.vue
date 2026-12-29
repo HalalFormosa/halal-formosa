@@ -14,7 +14,10 @@
       </span>
       <!-- compact: the kind of event and the venue's name only; the full address, host and tags are on the event page -->
       <span v-if="compact" class="where"><template v-if="category">{{ $t(`events.category.${category}`) }}<template v-if="venueName"> · </template></template>{{ venueName }}</span>
-      <span v-else-if="event.venue_text" class="where">{{ event.venue_text }}</span>
+      <template v-else>
+        <span v-if="distanceKm !== undefined" class="where" data-testid="card-distance">{{ distanceKm.toFixed(2) }} {{ $t('ui.explore.km') }}</span>
+        <span v-if="event.venue_text" class="where">{{ event.venue_text }}</span>
+      </template>
       <span v-if="!compact" class="host">{{ event.community.name }}</span>
       <span v-if="!compact || event.sponsor" class="tags">
         <span v-if="!compact && category" class="chip">{{ $t(`events.category.${category}`) }}</span>
@@ -30,6 +33,7 @@
 </template>
 
 <script setup lang="ts">
+import { eventPath } from '@/utils/eventLink'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -37,7 +41,7 @@ import EventCover from '@/components/events/EventCover.vue'
 import { eventTiming } from '@/composables/useExploreEvents'
 import type { EventListItem } from '@/types/Events'
 
-const props = defineProps<{ event: EventListItem; compact?: boolean }>()
+const props = defineProps<{ event: EventListItem; compact?: boolean; distanceKm?: number }>()
 const router = useRouter()
 const { locale } = useI18n()
 
@@ -56,7 +60,7 @@ const category = computed(() => (props.event.category === 'other' ? null : props
 const venueName = computed(() => props.event.venue_text?.split(',')[0])
 
 function open() {
-  router.push(`/event/${props.event.id}`)
+  router.push(eventPath(props.event))
 }
 </script>
 

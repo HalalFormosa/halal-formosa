@@ -282,7 +282,7 @@ import { fetchAdLove, setAdLove } from '@/services/DiscoverService'
 import RailProfileButton from '@/components/discover/RailProfileButton.vue'
 import ProInviteCard from '@/components/ads/ProInviteCard.vue'
 import { openRemoveAds } from '@/utils/removeAds'
-import { isDonor } from '@/composables/useSubscriptionStatus'
+import { isAdFree } from '@/composables/useSubscriptionStatus'
 import {
   useHouseAds,
   getHouseAdAtOffset,
@@ -336,7 +336,7 @@ const EXCLUDE_KIND_BY_MODE: Record<typeof props.mode, HouseAdKind | undefined> =
   reel: 'product',
 }
 
-const proTurn = computed(() => !!props.proTurns && !isDonor.value && props.slot % 3 === 1)
+const proTurn = computed(() => !!props.proTurns && !isAdFree.value && props.slot % 3 === 1)
 
 function onRemoveAds() {
   void openRemoveAds('remove_ads_' + props.mode, t('profile.pro.nativeOnly'))

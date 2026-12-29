@@ -11,6 +11,7 @@
 import { isGoogleMapsUrl } from '@/utils/mapsLink'
 import { supabase } from '@/plugins/supabaseClient'
 import { i18n } from '@/i18n'
+import { useImageResizer } from '@/composables/useImageResizer'
 
 export type PaymentMethod = 'cash' | 'bank_transfer' | 'ecpay_cvs' | 'ecpay_online'
 export type DirectDeliveryMethod = 'pickup' | 'seller_delivery' | 'seller_ships' | 'cod_meetup'
@@ -169,6 +170,44 @@ export function buyerCancelOrder(orderId: string, reason?: string | null) {
 }
 
 // ---------- Seller ----------
+
+const PROOF_BUCKET = 'halal-proofs'
+const LEGACY_PROOF = 'legacy:'
+const isPrivateProof = (ref: string) => !ref.startsWith(LEGACY_PROOF) && !/^https?:/i.test(ref)
+
+/** Uploads halal proof to the private bucket; returns the reference to keep in store_products.halal_proof. */
+export async function uploadHalalProof(storeId: string, file: File): Promise<string> {
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'
+  const path = `${storeId}/${Date.now()}_${Math.random().toString(36).slice(2, 10)}.${ext}`
+  const { error } = await supabase.storage.from(PROOF_BUCKET).upload(path, file, { contentType: file.type || undefined })
+  if (error) throw error
+  return path
+}
+
+/**
+ * Links for proof references, by reference. Private files get a link that works for 10 minutes;
+ * `legacy:<id>` is a public link that an app before 2.2.1 saved. Only the store's managers and admins get any.
+ */
+export async function halalProofUrls(refs: string[]): Promise<Record<string, string>> {
+  const urls: Record<string, string> = {}
+  const paths = refs.filter(isPrivateProof)
+  const legacy = refs.filter((r) => r.startsWith(LEGACY_PROOF)).map((r) => r.slice(LEGACY_PROOF.length))
+  const [signed, old] = await Promise.all([
+    paths.length ? supabase.storage.from(PROOF_BUCKET).createSignedUrls(paths, 600) : null,
+    legacy.length ? supabase.from('store_product_legacy_proofs').select('id, url').in('id', legacy) : null,
+  ])
+  for (const f of signed?.data ?? []) if (f.path && f.signedUrl) urls[f.path] = f.signedUrl
+  for (const row of old?.data ?? []) urls[LEGACY_PROOF + row.id] = row.url
+  return urls
+}
+
+/** Deletes private proof files that no product uses any more. Old public files can only be deleted by an admin. */
+export async function deleteHalalProof(refs: string[]): Promise<void> {
+  const paths = refs.filter(isPrivateProof)
+  if (!paths.length) return
+  const { error } = await supabase.storage.from(PROOF_BUCKET).remove(paths)
+  if (error) console.warn('Could not delete halal proof files', error)
+}
 
 export function merchantDecideOrder(orderId: string, accept: boolean, note?: string | null) {
   return rpc<string>('merchant_decide_order', { p_order_id: orderId, p_accept: accept, p_note: note || null })
@@ -342,6 +381,101 @@ export function timeLeft(to: string, now = Date.now()) {
   return `${Math.max(1, m)}m`
 }
 
+// ---------- Empty shop: what to show while no products are listed ----------
+
+export interface PublicStore {
+  id: string
+  name: string
+  name_zh: string | null
+  description: string | null
+  description_zh: string | null
+  logo_url: string | null
+  seller_type: string | null
+}
+
+export async function getActiveStores(limit = 12): Promise<PublicStore[]> {
+  const { data, error } = await supabase
+    .from('merchant_stores')
+    .select('id, name, name_zh, description, description_zh, logo_url, seller_type')
+    .eq('is_active', true)
+    .order('created_at')
+    .limit(limit)
+  if (error) throw error
+  return (data || []) as PublicStore[]
+}
+
+export interface PublicDrop {
+  id: string
+  title: string
+  title_zh: string | null
+  cover_images: string[] | null
+  opens_at: string
+  closes_at: string
+  status: string
+  merchant_stores: { name: string; name_zh: string | null } | null
+}
+
+/** Pre-orders that are open now or open later, soonest first. */
+export async function getPublicDrops(limit = 6): Promise<PublicDrop[]> {
+  const { data, error } = await supabase
+    .from('store_drops')
+    .select('id, title, title_zh, cover_images, opens_at, closes_at, status, merchant_stores(name, name_zh)')
+    .eq('status', 'published')
+    .gt('closes_at', new Date().toISOString())
+    .order('opens_at')
+    .limit(limit)
+  if (error) throw error
+  return (data || []) as unknown as PublicDrop[]
+}
+
+// ---------- Reviews ----------
+
+/** An order counts as received once it is completed: the buyer tapped Received, or the seller closed it 3 days after handover. */
+export const RECEIVED_STATUS = 'completed'
+
+export interface MyReview { id: string; product_id: string; rating: number; comment: string | null }
+
+/** The signed-in user's own reviews of these products. */
+export async function getMyReviews(userId: string, productIds: string[]): Promise<MyReview[]> {
+  if (!productIds.length) return []
+  const { data, error } = await supabase
+    .from('store_product_reviews')
+    .select('id, product_id, rating, comment')
+    .eq('user_id', userId)
+    .in('product_id', productIds)
+  if (error) throw error
+  return (data || []) as MyReview[]
+}
+
+/** True when the user has a received order with this product. Only decides what to show: the database checks it again. */
+export async function hasReceivedProduct(userId: string, productId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('store_order_items')
+    .select('id, store_orders!inner(id)')
+    .eq('product_id', productId)
+    .eq('store_orders.user_id', userId)
+    .eq('store_orders.status', RECEIVED_STATUS)
+    .limit(1)
+  if (error) throw error
+  return (data || []).length > 0
+}
+
+/** Adds a review, or updates the user's existing one. Throws 'review_needs_received_order' when the database refuses a new one. */
+export async function saveReview(input: { userId: string; productId: string; rating: number; comment: string | null; existingId?: string | null }): Promise<void> {
+  const { userId, productId, rating, comment, existingId } = input
+  if (existingId) {
+    const { error } = await supabase
+      .from('store_product_reviews')
+      .update({ rating, comment, updated_at: new Date().toISOString() })
+      .eq('id', existingId)
+    if (error) throw error
+    return
+  }
+  const { error } = await supabase.from('store_product_reviews').insert({ product_id: productId, user_id: userId, rating, comment })
+  // 42501: the row was refused by the insert policy.
+  if (error) throw error.code === '42501' ? new Error('review_needs_received_order') : error
+}
+
 // ---------- Reels (promo posts) ----------
 
 export interface ReelPost {
@@ -376,7 +510,9 @@ export async function getMarketplaceReels(limit = 20, offset = 0): Promise<ReelP
 export const SOCIAL_VIDEO_RE = /^https:\/\/(www\.)?(instagram\.com\/(reel|reels|p)\/|tiktok\.com\/@[^/]+\/video\/|vt\.tiktok\.com\/|vm\.tiktok\.com\/)/i
 
 /** Images for drops and posts go to the public store_assets bucket under the uploader's folder. */
-export async function uploadStoreImage(userId: string, folder: string, file: File): Promise<string> {
+export async function uploadStoreImage(userId: string, folder: string, original: File): Promise<string> {
+  // Resized on the phone like product photos; a picture it can't decode goes up as it is.
+  const file = await useImageResizer().resizeImage(original, 1200, 0.8).catch(() => original)
   if (file.size > 5 * 1024 * 1024) throw new Error('image_too_big')
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'
   const path = `${userId}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
@@ -401,4 +537,37 @@ export async function getManagedStores(): Promise<any[]> {
     for (const s of (data || []) as any[]) stores.set(s.id, s)
   }
   return [...stores.values()]
+}
+
+export interface ReelTarget { dropId?: string; productId?: string }
+
+/**
+ * A Reels post filled in from what the seller already wrote: the description becomes the caption and the
+ * photos come from the pre-order's covers, else its menu, or from the product.
+ */
+export async function reelPostFrom(target: ReelTarget) {
+  const cap = (s: string | null | undefined) => s?.trim().slice(0, 1000) || null
+  if (target.dropId) {
+    const { data: drop, error } = await supabase.from('store_drops')
+      .select('store_id, description, description_zh, cover_images').eq('id', target.dropId).single()
+    if (error) throw error
+    let images: string[] = drop.cover_images || []
+    if (!images.length) {
+      const { data: items } = await supabase.from('store_drop_items')
+        .select('sort, store_products(images)').eq('drop_id', target.dropId).order('sort')
+      images = ((items || []) as any[]).map(i => i.store_products?.images?.[0]).filter(Boolean)
+    }
+    return {
+      store_id: drop.store_id as string, drop_id: target.dropId as string | null, product_id: null as string | null,
+      caption: cap(drop.description), caption_zh: cap(drop.description_zh), images: images.slice(0, 5),
+    }
+  }
+  const { data: product, error } = await supabase.from('store_products')
+    .select('store_id, description, description_zh, images').eq('id', target.productId!).single()
+  if (error) throw error
+  return {
+    store_id: product.store_id as string, drop_id: null as string | null, product_id: target.productId!,
+    caption: cap(product.description), caption_zh: cap(product.description_zh),
+    images: ((product.images || []) as string[]).slice(0, 5),
+  }
 }

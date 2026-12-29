@@ -10,7 +10,7 @@
               <ion-label>{{ $t('master.published') }}</ion-label>
             </ion-segment-button>
             <ion-segment-button value="pending">
-              <ion-label>Pending</ion-label>
+              <ion-label>{{ $t('ui.mySubmissions.pending') }}</ion-label>
             </ion-segment-button>
           </ion-segment>
         </div>
@@ -38,7 +38,7 @@
       <template v-else>
         <div v-if="locations.length === 0" class="empty-state">
           <ion-icon :icon="viewMode === 'published' ? icons.locationOutline : icons.timeOutline" class="empty-icon" />
-          <h3>{{ viewMode === 'published' ? $t('profile.myLocations.noLocations') : 'No pending locations' }}</h3>
+          <h3>{{ viewMode === 'published' ? $t('profile.myLocations.noLocations') : $t('ui.mySubmissions.noPendingLocations') }}</h3>
           <ion-button color="carrot" @click="$router.push('/explore/add')">
             {{ $t('main.add') }}
           </ion-button>
@@ -54,7 +54,7 @@
               class="contribution-item"
             >
               <ion-thumbnail slot="start">
-                <img :src="location.image || '/placeholders/place.svg'" alt="Location Image" />
+                <img :src="location.image || '/placeholders/place.svg'" :alt="$t('ui.mySubmissions.locationImage')" />
               </ion-thumbnail>
               <ion-label>
                 <h3 class="location-name">{{ location.name }}</h3>
@@ -67,11 +67,11 @@
                     :color="location.approved ? 'success' : (location.is_rejected ? 'danger' : 'warning')"
                     class="approval-badge"
                   >
-                    {{ location.approved ? $t('master.published') : (location.is_rejected ? 'Rejected' : 'Pending') }}
+                    {{ location.approved ? $t('master.published') : (location.is_rejected ? $t('ui.mySubmissions.rejected') : $t('ui.mySubmissions.pending')) }}
                   </ion-badge>
                 </div>
                 <p v-if="location.is_rejected && location.rejection_reason" class="rejection-reason-text" style="color: var(--ion-color-danger); font-size: 0.85rem; margin-top: 4px; margin-bottom: 4px; font-weight: 500;">
-                  <strong>Reason:</strong> {{ location.rejection_reason }}
+                  <strong>{{ $t('ui.mySubmissions.reason') }}</strong> {{ location.rejection_reason }}
                 </p>
                 <p class="address-text">{{ location.address }}</p>
                 <p class="date-text">{{ formatDate(location.created_at) }}</p>

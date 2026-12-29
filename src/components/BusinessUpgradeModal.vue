@@ -30,14 +30,14 @@
             </thead>
             <tbody>
               <tr v-for="row in CMP_ROWS" :key="row.label">
-                <td class="cmp-feat">{{ row.label }}</td>
+                <td class="cmp-feat">{{ $t(`business.plan.compare.${row.label}`) }}</td>
                 <td
                   v-for="c in displayPlans" :key="c.tier"
                   class="cmp-cell" :class="{ recommended: c.recommended }"
                 >
                   <ion-icon v-if="row.values[c.tier] === true" :icon="checkmarkCircle" class="cmp-yes" />
                   <span v-else-if="row.values[c.tier] === false" class="cmp-no">–</span>
-                  <span v-else class="cmp-val">{{ row.values[c.tier] }}</span>
+                  <span v-else class="cmp-val">{{ cellText(row.values[c.tier]) }}</span>
                 </td>
               </tr>
             </tbody>
@@ -101,17 +101,20 @@ const PLAN_CARDS: { tier: PlanCardTier; name: string; recommended?: boolean }[] 
 
 // Feature comparison matrix. `true`/`false` render as check / dash; strings render
 // as-is. Kept in sync with app_config `business_plan_features`.
-const CMP_ROWS: { label: string; values: Record<PlanCardTier, string | boolean> }[] = [
-  { label: 'Branches',              values: { bronze: '2', silver: '5', gold: '10' } },
-  { label: 'Photos',                values: { bronze: '3', silver: '8', gold: '20' } },
-  { label: 'Menu showcase',         values: { bronze: false, silver: '30 items', gold: '60 items' } },
-  { label: 'Promotions',            values: { bronze: '1', silver: '3', gold: '10' } },
-  { label: 'Standard analytics',    values: { bronze: true, silver: true, gold: true } },
-  { label: 'Audience & peak times', values: { bronze: false, silver: true, gold: true } },
-  { label: 'Funnel & benchmarking', values: { bronze: false, silver: false, gold: true } },
-  { label: 'Top search terms',      values: { bronze: false, silver: false, gold: true } },
-  { label: 'Weekly email + CSV',    values: { bronze: false, silver: false, gold: true } },
+const CMP_ROWS: { label: string; values: Record<PlanCardTier, string | boolean | number> }[] = [
+  { label: 'branches', values: { bronze: '2', silver: '5', gold: '10' } },
+  { label: 'photos', values: { bronze: '3', silver: '8', gold: '20' } },
+  { label: 'menu', values: { bronze: false, silver: 30, gold: 60 } },
+  { label: 'promotions', values: { bronze: '1', silver: '3', gold: '10' } },
+  { label: 'analytics', values: { bronze: true, silver: true, gold: true } },
+  { label: 'audience', values: { bronze: false, silver: true, gold: true } },
+  { label: 'funnel', values: { bronze: false, silver: false, gold: true } },
+  { label: 'searchTerms', values: { bronze: false, silver: false, gold: true } },
+  { label: 'weekly', values: { bronze: false, silver: false, gold: true } },
 ]
+
+// Numbers are item counts.
+const cellText = (v: string | boolean | number) => typeof v === 'number' ? t('business.plan.compare.items', { count: v }) : v
 
 // Placeholder prices for the admin "Preview paywall" (live prices come from the store).
 const PREVIEW_PRICES: Record<PlanCardTier, string> = { bronze: 'NT$490', silver: 'NT$990', gold: 'NT$1,490' }

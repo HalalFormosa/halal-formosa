@@ -1,15 +1,15 @@
 <template>
   <ion-page>
-    <ion-header ref="headerRef" :class="{ 'ion-no-border immersive-header': immersiveResults,'is-scrolled': immersiveResults && isScrolled, 'has-ads': isNative && !isDonor && currentStep === STEP_RESULTS, 'house-ad-top': adSlotCollapsed && currentStep === STEP_RESULTS }">
+    <ion-header ref="headerRef" :class="{ 'ion-no-border immersive-header': immersiveResults,'is-scrolled': immersiveResults && isScrolled, 'has-ads': isNative && !isAdFree && currentStep === STEP_RESULTS, 'house-ad-top': adSlotCollapsed && currentStep === STEP_RESULTS }">
       <!-- Native (mobile) AdMob banner - shown only on results step -->
-      <div v-if="isNative && !isDonor && currentStep === STEP_RESULTS" id="ad-space-scan-results" :style="adSpaceStyle(adSlotCollapsed)"></div>
+      <div v-if="isNative && !isAdFree && currentStep === STEP_RESULTS" id="ad-space-scan-results" :style="adSpaceStyle(adSlotCollapsed)"></div>
       <ad-remove-line space-id="ad-space-scan-results" />
       <!-- House-ad banner (web, or the real banner failed to fill / LevelPlay is
            disabled), like Trip/Store/Search — minus 'product' ads, since this
            IS the product/ingredient flow. Replaces the in-content native card
            that used to sit under the result actions. -->
       <HouseAdCard
-          v-if="!isDonor && currentStep === STEP_RESULTS && (!isNative || failedAdSpaceId === 'ad-space-scan-results')"
+          v-if="!isAdFree && currentStep === STEP_RESULTS && (!isNative || failedAdSpaceId === 'ad-space-scan-results')"
           variant="banner"
           exclude-kind="product"
       />
@@ -245,7 +245,7 @@
               @click="watchAdForExtraScans"
           >
             <ion-spinner v-if="loadingAd" name="crescent" style="zoom: 0.6; margin-right: 8px;"></ion-spinner>
-            <span>🎁 {{ loadingAd ? 'Loading Ad...' : $t('scanIngredients.limit.bonus') }}</span>
+            <span>🎁 {{ loadingAd ? $t('ui.scanIngredients.loadingAd') : $t('scanIngredients.limit.bonus') }}</span>
           </ion-button>
 
           <!-- Contribution quota tip -->
@@ -257,7 +257,7 @@
         <!-- Hero Header -->
         <div class="ion-text-center">
           <p class="hero-desc">
-            {{ $t('scanIngredients.tips.content') || 'Capture the ingredients list to see their halal status in seconds.' }}
+            {{ $t('scanIngredients.tips.content') || $t('ui.scanIngredients.captureTheIngredientsListToSee') }}
           </p>
         </div>
 
@@ -275,7 +275,7 @@
               <swiper-slide v-for="n in 5" :key="n" style="display:flex; align-items:center; justify-content:center; background:var(--ion-color-light);">
                 <img
                     :src="`/hints/hints${n}.png`"
-                    :alt="`Tutorial hint ${n}`"
+                    :alt="$t('ui.scanIngredients.tutorialHint', { n })"
                     style="max-width:100%; max-height:220px; object-fit:contain;"
                 />
               </swiper-slide>
@@ -546,7 +546,7 @@
 
                 <!-- Highlights -->
                 <div v-if="ingredientHighlights.length" class="highlights-preview ion-padding">
-                  <div class="highlights-title">{{ $t('scanIngredients.scan.highlights') || 'Detected Ingredients' }}</div>
+                  <div class="highlights-title">{{ $t('scanIngredients.scan.highlights') || $t('ui.scanIngredients.detectedIngredients') }}</div>
                   <div class="chip-group">
                     <ion-chip
                         v-for="(h, idx) in visibleFlagged"
@@ -598,7 +598,7 @@
             </ion-button>
             <ion-button fill="solid" color="carrot" style="flex: 1; height: 48px;" @click="clearAll">
               <ion-icon slot="start" :icon="refreshOutline" />
-              {{ $t('scanIngredients.scan.clear') || 'Scan Again' }}
+              {{ $t('scanIngredients.scan.clear') || $t('ui.scanIngredients.scanAgain') }}
             </ion-button>
           </div>
 
@@ -624,7 +624,7 @@
           :ocr-image-width="ocrImageWidth"
           :ocr-image-height="ocrImageHeight"
           :highlights="dangerousHighlights"
-          :ad-height="isNative && !isDonor && !adSlotCollapsed ? '93px' : '0px'"
+          :ad-height="isNative && !isAdFree && !adSlotCollapsed ? '93px' : '0px'"
           @close="showPhotoViewer = false"
       />
 
@@ -853,7 +853,7 @@ import AiExplanationTeaser from '@/components/scan/AiExplanationTeaser.vue'
 import GuestSignInCard from '@/components/scan/GuestSignInCard.vue'
 import ScanLimitsNotice from '@/components/scan/ScanLimitsNotice.vue'
 import { currentUser, guestUser } from '@/composables/userProfile'
-import { shouldFetchGuestScanStatus } from '@/utils/guestAwareness'
+import { guestScanUsedUp, shouldFetchGuestScanStatus } from '@/utils/guestAwareness'
 import { getGuestScanStatus, isGuestUser, type GuestScanStatus } from '@/services/GuestScanService'
 import {
   GUEST_LIMIT_LOGIN,
@@ -883,7 +883,7 @@ import useHighlightCache from '@/composables/useHighlightCache'
 import { extractIonColor, colorMeaning } from '@/utils/ingredientHelpers'
 import type { IngredientHighlight, BlacklistPattern } from "@/types/Ingredient";
 import useAISummary from '@/composables/useAISummary'
-import { isDonor } from "@/composables/useSubscriptionStatus";
+import { isDonor, isAdFree } from '@/composables/useSubscriptionStatus'
 import { failedAdSpaceId, useAdSlotCollapsed, adSpaceStyle } from '@/composables/useAdFallback'
 import { useCropperOcr } from "@/composables/useCropperOcr"
 import { Device } from '@capacitor/device'
@@ -1055,7 +1055,7 @@ onIonViewDidEnter(() => {
 })
 
 // Update banner when step changes
-watch([currentStep, isDonor], ([newStep, donorStatus]) => {
+watch([currentStep, isAdFree], ([newStep, donorStatus]) => {
   if (newStep === STEP_RESULTS && !donorStatus) {
     // Small delay to ensure DOM is updated with the ad slot
     setTimeout(() => {
@@ -1104,7 +1104,7 @@ const REWARDED_SCANS_ENABLED = false
 
 // Whether adding a product or location would still earn a scan today (capped per day).
 const canEarnToday = computed(() => canEarnMoreScans({ bonus: bonusScans.value }))
-const adSlotCollapsed = useAdSlotCollapsed('ad-space-scan-results', isDonor)
+const adSlotCollapsed = useAdSlotCollapsed('ad-space-scan-results', isAdFree)
 const dailyAdUses = ref(0);
 const loadingAd = ref(false);
 
@@ -1206,6 +1206,14 @@ function handleGuestRefusal(refusal: GuestScanRefusal, source: string) {
   } else {
     showScanFailure('error')
   }
+}
+
+/** Sends a guest with no scan left to sign in before the camera opens. */
+function stopIfGuestScanUsed(): boolean {
+  if (!guestScanUsedUp(isGuest.value, guestScanStatus.value)) return false
+  ActivityLogService.log('guest_scan_blocked', { reason: 'used', source: 'before_photo' })
+  void router.push(GUEST_LIMIT_LOGIN)
+  return true
 }
 
 const isMovingToResults = ref(false)
@@ -1717,7 +1725,7 @@ async function watchAdForExtraScans() {
     });
   } catch (error) {
     console.error("AdMob Error in watchAdForExtraScans:", error);
-    setError(t('scanIngredients.errors.adFailed') || 'Could not load rewarded ad. Please try again.');
+    setError(t('scanIngredients.errors.adFailed') || t('ui.scanIngredients.couldNotLoadRewardedAdPlease'));
   } finally {
     loadingAd.value = false;
   }
@@ -1760,6 +1768,10 @@ async function handleConfirmCrop() {
     // Keep the scan animation (finished check + reflection) on screen until the
     // results are ready, so it is the only loading indicator in this flow.
     await confirmCrop({ keepOverlay: true })
+
+    // Ask again after a guest's scan, so the next tap on the camera knows it is used up
+    // (the server gives it back when the photo had no text).
+    if (isGuest.value) void getGuestScanStatus().then((s) => { guestScanStatus.value = s })
 
     // 🕊 Ensure reflection shown minimum 3 seconds
     const reflectionElapsed = Date.now() - reflectionStart
@@ -1913,6 +1925,8 @@ function goToAddProduct() {
 function scanFromCamera() {
   ActivityLogService.log("scan_ingredients_start", {source: "camera"});
 
+  if (stopIfGuestScanUsed()) return
+
   if (!canScan.value) {
     ActivityLogService.log("scan_ingredients_limit_reached", {source: "camera"});
     showLimitSheet.value = true;
@@ -1954,6 +1968,8 @@ function scanFromCamera() {
 
 function scanFromGallery() {
   ActivityLogService.log("scan_ingredients_start", {source: "gallery"});
+
+  if (stopIfGuestScanUsed()) return
 
   if (!canScan.value) {
     ActivityLogService.log("scan_ingredients_limit_reached", {source: "gallery"});
@@ -2093,14 +2109,14 @@ async function handleAutoDetected(result: any) {
       showScanFailure(isNetworkError(err) ? 'offline' : 'error')
 
       await ActivityLogService.log("scan_ingredients_error", {
-        error: err.message || "Auto OCR failed",
+        error: err.message || t('ui.scanIngredients.autoOcrFailed'),
         source: "auto_scan",
         offline: isNetworkError(err)
       });
 
       await logIngredientScan({
         source: "camera",
-        errorMessage: err.message || 'Auto OCR failed',
+        errorMessage: err.message || t('ui.scanIngredients.autoOcrFailed'),
         startTime: ocrStartTime.value
       })
 

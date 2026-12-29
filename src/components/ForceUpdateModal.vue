@@ -14,9 +14,9 @@
         </svg>
       </div>
 
-      <h1 class="title">{{ $t('update.required_title') || 'Update Required' }}</h1>
+      <h1 class="title">{{ $t('update.required_title') || $t('ui.forceUpdate.updateRequired') }}</h1>
       <p class="description">
-        {{ $t('update.required_message') || 'A new version of Halal Formosa is available. Please update to continue using the app and enjoy the latest features and security improvements.' }}
+        {{ $t('update.required_message') || $t('ui.forceUpdate.aNewVersionOfHalalFormosa') }}
       </p>
 
       <div class="version-info" v-if="currentVersion && minVersion">
@@ -26,7 +26,7 @@
       </div>
 
       <ion-button expand="block" color="primary" class="update-button" @click="handleUpdate">
-        {{ $t('update.button') || 'Update Now' }}
+        {{ $t('update.button') || $t('ui.forceUpdate.updateNow') }}
       </ion-button>
     </div>
   </ion-modal>

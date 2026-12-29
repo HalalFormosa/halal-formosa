@@ -98,3 +98,14 @@ export function guestBlockedFromRoute(
     if (meta.guestScan || path === '/scan' || path.startsWith('/scan/')) return false
     return true
 }
+
+/**
+ * A guest whose free scan is used is told before taking another photo, not after. Anything
+ * unknown (no answer yet, guest scans switched off) is left to the server, which decides anyway.
+ */
+export function guestScanUsedUp(
+    isGuest: boolean,
+    status: { enabled: boolean; availableToday: boolean } | null,
+): boolean {
+    return isGuest && status?.enabled === true && status.availableToday === false
+}

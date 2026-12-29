@@ -563,7 +563,7 @@ async function handlePrintLabel(body: any) {
   // CVS print label (existing logic)
   const subType = CVS_SUBTYPE_MAP[order.delivery_method] || ''
 
-  let printUrl = ''
+  let printUrl: string
   const params: Record<string, any> = {
     MerchantID: config.merchantId,
     AllPayLogisticsID: order.logistics_id,

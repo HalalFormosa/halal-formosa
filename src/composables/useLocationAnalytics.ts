@@ -15,6 +15,8 @@ export interface BusinessAnalytics {
   }
   // advanced+
   nationalities?: { code: string; count: number }[]
+  /** Visitors in groups too small to name (under 5 people). */
+  nationalities_other?: number
   gender?: { gender: string; count: number }[]
   peak_dow?: Record<string, number>
   peak_hour?: Record<string, number>

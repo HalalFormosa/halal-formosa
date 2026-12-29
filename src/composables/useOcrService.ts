@@ -19,7 +19,7 @@ export function useOcrService(options: Parameters<typeof useOcrPipeline>[0]) {
             await pipeline.runOcr(file)
 
             // ✅ Patch pipeline refs automatically (UI will update)
-            pipeline.productName.value = pipeline.productName.value || "Unknown Product"
+            pipeline.productName.value = pipeline.productName.value || 'Unknown Product'
             pipeline.ingredientsTextZh.value = pipeline.ingredientsTextZh.value || ""
             pipeline.ingredientsText.value = pipeline.ingredientsText.value || ""
             pipeline.ingredientHighlights.value = pipeline.ingredientHighlights.value || []

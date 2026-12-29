@@ -27,7 +27,7 @@
         <label class="upload-label">{{ $t('newsAdmin.headerImage') }}</label>
         <input type="file" accept="image/*" @change="handleHeaderImage" />
         <div v-if="headerPreview" class="image-preview">
-          <img :src="headerPreview" alt="Header Preview" />
+          <img :src="headerPreview" :alt="$t('ui.news.headerPreview')" />
         </div>
       </div>
 
@@ -226,7 +226,7 @@ async function submitArticle() {
         .eq('id', editingId.value);
 
     if (updateError) {
-      errorMsg.value = '❌ Failed to update: ' + updateError.message;
+      errorMsg.value = t('ui.news.failedToUpdate') + updateError.message;
       showErrorToast.value = true;
       loading.value = false;
       return;
@@ -255,7 +255,7 @@ async function submitArticle() {
         .single();
 
     if (insertError || !insertResult) {
-      errorMsg.value = '❌ ' + (insertError?.message || 'Insert failed.');
+      errorMsg.value = '❌ ' + (insertError?.message || t('ui.news.insertFailed'));
       showErrorToast.value = true;
       loading.value = false;
       return;

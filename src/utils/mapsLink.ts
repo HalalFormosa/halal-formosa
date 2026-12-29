@@ -28,6 +28,16 @@ export function placeMapsUrl(p: { name: string; address?: string | null; lat: nu
 }
 
 /**
+ * The link to send to someone: the same place the Navigate button opens, with a saved address-bar
+ * link (hundreds of characters) cut down to Google's short form of the same listing.
+ */
+export function shareMapsUrl(p: Parameters<typeof placeMapsUrl>[0]): string {
+    const url = placeMapsUrl(p)
+    const listing = url.match(/\/maps\/place\/.*!1s0x[0-9a-f]+:0x([0-9a-f]+)/i)
+    return listing ? `https://www.google.com/maps?cid=${BigInt(`0x${listing[1]}`)}` : url
+}
+
+/**
  * Maps link for an event venue. Saved coordinates win; events made without the map picker (the admin tool, for example)
  * only have the venue text, so that is searched instead. No coordinates and no text: no link.
  */

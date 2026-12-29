@@ -61,7 +61,7 @@
                 :src="reel.thumbnail_url || reel.media_url" 
                 class="main-media image"
                 :class="{ 'dimmed': isLimited[reel.id] }"
-                alt="Reel content"
+                :alt="$t('ui.fullReels.reelContent')"
               />
             </div>
 
@@ -69,8 +69,8 @@
             <div v-if="isLimited[reel.id]" class="limit-overlay fade-in">
               <div class="limit-box">
                 <ion-icon :icon="lockClosedOutline" class="lock-icon" />
-                <h3>{{ $t('home.previewLimit') || 'Preview Finished' }}</h3>
-                <p>{{ $t('home.previewLimitDesc') || 'Watch the full video on the original platform' }}</p>
+                <h3>{{ $t('home.previewLimit') || $t('ui.fullReels.previewFinished') }}</h3>
+                <p>{{ $t('home.previewLimitDesc') || $t('ui.fullReels.watchTheFullVideoOnThe') }}</p>
                 
                 <template v-if="reel.isMultiPlatform">
                   <div class="multi-limit-stack">
@@ -81,7 +81,7 @@
                       @click="openUrl(reel.permalink_ig, 'instagram', reel.id)"
                     >
                       <ion-icon :icon="logoInstagram" slot="start" />
-                      Watch on Instagram
+                      {{ $t('ui.fullReels.watchOnInstagram') }}
                     </ion-button>
                     <ion-button 
                       expand="block" 
@@ -90,7 +90,7 @@
                       @click="openUrl(reel.permalink_tt, 'tiktok', reel.id)"
                     >
                       <ion-icon :icon="logoTiktok" slot="start" />
-                      Watch on TikTok
+                      {{ $t('ui.fullReels.watchOnTiktok') }}
                     </ion-button>
                   </div>
                 </template>
@@ -103,7 +103,7 @@
                   @click="openExternal(reel)"
                 >
                   <ion-icon :icon="reel.platform === 'tiktok' ? logoTiktok : logoInstagram" slot="start" />
-                  {{ $t('home.watchFull') || 'Watch Full Video' }}
+                  {{ $t('home.watchFull') || $t('ui.fullReels.watchFullVideo') }}
                 </ion-button>
                 
                 <ion-button 
@@ -113,7 +113,7 @@
                   size="small"
                 >
                   <ion-icon :icon="refreshOutline" slot="start" />
-                  {{ $t('common.replay') || 'Replay Preview' }}
+                  {{ $t('common.replay') || $t('ui.fullReels.replayPreview') }}
                 </ion-button>
               </div>
             </div>
@@ -183,7 +183,7 @@
                   class="external-link-btn-premium"
                   @click="openExternal(reel)"
                 >
-                  {{ $t('home.viewOriginal') || 'View Original' }}
+                  {{ $t('home.viewOriginal') || $t('ui.fullReels.viewOriginal') }}
                   <ion-icon :icon="openOutline" slot="end" />
                 </ion-button>
               </div>

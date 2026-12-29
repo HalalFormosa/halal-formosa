@@ -33,6 +33,17 @@
           </ion-item>
         </div>
 
+        <!-- Orders the buyer received and hasn't rated yet. -->
+        <div v-if="unreviewedCount" class="feed-section">
+          <ion-item button class="notif-item mission-item" data-testid="review-reminder" @click="openReviews">
+            <ion-icon slot="start" :icon="icons.starOutline" class="notif-icon color-carrot" />
+            <ion-label>
+              <h3 class="notif-title">{{ t('marketplace.review.remindTitle') }}</h3>
+              <p class="notif-body">{{ t('marketplace.review.remindBody', { n: unreviewedCount }, unreviewedCount) }}</p>
+            </ion-label>
+          </ion-item>
+        </div>
+
         <!-- Aggregate cards: categories with more new items than the threshold -->
         <div v-if="aggregateBadges.length > 0" class="category-grid">
           <div
@@ -119,14 +130,15 @@ import { computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   IonPage, IonHeader, IonContent, IonSpinner, IonList, IonItem,
-  IonLabel, IonIcon, IonButton, IonThumbnail
+  IonLabel, IonIcon, IonButton, IonThumbnail, onIonViewWillEnter
 } from '@ionic/vue';
 import {
   notificationsOutline, notificationsOffOutline, checkmarkCircleOutline,
   closeCircleOutline, chatbubbleEllipsesOutline, cubeOutline, locationOutline,
-  newspaperOutline, compassOutline, bagHandleOutline, flashOutline, giftOutline
+  newspaperOutline, compassOutline, bagHandleOutline, flashOutline, giftOutline, starOutline
 } from 'ionicons/icons';
 import AppHeader from '@/components/AppHeader.vue';
+import { useUnreviewedOrders } from '@/composables/useUnreviewedOrders';
 import { useI18n } from 'vue-i18n';
 import { useNotifications, type AppNotification, type CategoryBadge, type BroadcastCategory, type CategoryItem } from '@/composables/useNotifications';
 import { useDailyMissions } from '@/composables/useDailyMissions';
@@ -149,7 +161,14 @@ const {
 
 const { allCompleted: dailyMissionsCompleted, claimedBonus: dailyBonusClaimed, requestOpenMissionsModal } = useDailyMissions();
 
-const icons = { notificationsOutline, notificationsOffOutline, flashOutline, giftOutline };
+const icons = { notificationsOutline, notificationsOffOutline, flashOutline, giftOutline, starOutline };
+
+const { unreviewedIds, unreviewedCount, refreshUnreviewed } = useUnreviewedOrders();
+onIonViewWillEnter(() => { refreshUnreviewed(true); });
+/** One order goes straight to its rating card, several to the list with the red dots. */
+function openReviews() {
+  router.push(unreviewedIds.value.length === 1 ? '/store/receipt/' + unreviewedIds.value[0] : '/store/my-orders');
+}
 
 const visibleBadges = computed(() => categoryBadges.value.filter(b => b.count > 0));
 // Small counts get listed as individual items instead of a vague "N new X" card.
@@ -173,7 +192,7 @@ const newItemEntries = computed<NewItemEntry[]>(() => {
 
 const hasAnyContent = computed(() =>
   personalNotifications.value.length > 0 || visibleBadges.value.length > 0 ||
-  !dailyMissionsCompleted.value || !dailyBonusClaimed.value
+  !dailyMissionsCompleted.value || !dailyBonusClaimed.value || unreviewedCount.value > 0
 );
 
 function openDailyMissions() {

@@ -67,7 +67,8 @@
 
         <div class="card">
           <label class="lbl">{{ $t('marketplace.sellerDrops.howToOrder') }}</label>
-          <div v-for="m in DROP_ORDER_MODES" :key="m" class="mode-row">
+          <p class="hint">{{ $t('marketplace.sellerDrops.inAppAlways') }}</p>
+          <div v-for="m in EXTRA_ORDER_MODES" :key="m" class="mode-row">
             <ion-checkbox :checked="form.order_modes.includes(m)" @ionChange="toggleMode(m, $event.detail.checked)" label-placement="end" justify="start">
               <span class="mode-name">{{ $t('marketplace.sellerDrops.mode.' + m) }}</span>
               <span class="mode-desc">{{ $t('marketplace.sellerDrops.mode.' + m + '_desc') }}</span>
@@ -79,7 +80,7 @@
           </template>
           <p v-if="form.order_modes.includes('group')" class="hint">{{ $t('marketplace.sellerDrops.groupNote') }}</p>
           <!-- What the buyer's order says in the chat. Empty = the store's own message. -->
-          <template v-if="form.order_modes.includes('in_app')">
+          <template v-if="hasMenu">
             <label class="lbl">{{ $t('marketplace.settings.orderTemplate') }}</label>
             <ion-textarea v-model="form.order_template" :rows="3" :maxlength="500" :auto-grow="true" :placeholder="DEFAULT_ORDER_TEMPLATE" />
             <p class="hint">{{ $t('marketplace.settings.orderTemplateHelp') }}</p>
@@ -111,7 +112,7 @@
           <ion-button v-if="form.status === 'draft' || isNew" expand="block" fill="outline" color="carrot" :disabled="saving" @click="save('draft')">
             {{ $t('marketplace.sellerDrops.saveDraft') }}
           </ion-button>
-          <ion-button v-if="!isNew && form.status === 'published'" expand="block" fill="outline" color="carrot" @click="router.push({ path: '/merchant/store/posts/new', query: { drop: dropId } })">
+          <ion-button v-if="!isNew && form.status === 'published'" expand="block" fill="outline" color="carrot" :disabled="posting" @click="postToReels({ dropId })">
             <ion-icon :icon="imagesOutline" slot="start" />
             {{ $t('marketplace.sellerPosts.newForDrop') }}
           </ion-button>
@@ -137,6 +138,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import SellerPlanUsage from '@/components/store/SellerPlanUsage.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { DROP_ORDER_MODES, DEFAULT_ORDER_TEMPLATE, dropPhase, getManagedStores, getStorePlanUsage, marketplaceErrorMessage, storeTakesOrders, uploadStoreImage, type StorePlanUsage } from '@/services/MarketplaceService'
+import { usePostToReels } from '@/composables/usePostToReels'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -170,6 +172,11 @@ watch(() => form.store_id, async id => {
   if (form.store_id === id) plan.value = usage
 })
 
+// A pre-order with a menu always takes in-app orders; the form and the group are extras.
+const EXTRA_ORDER_MODES = DROP_ORDER_MODES.filter(m => m !== 'in_app')
+const hasMenu = computed(() => Object.values(picked).some(Boolean))
+const orderModes = computed(() => DROP_ORDER_MODES.filter(m => (m === 'in_app' ? hasMenu.value : form.order_modes.includes(m))))
+const { posting, postToReels } = usePostToReels()
 const phase = computed(() => (form.opens_at && form.closes_at ? dropPhase({ status: form.status, opens_at: fromLocal(form.opens_at)!, closes_at: fromLocal(form.closes_at)! }) : 'draft'))
 
 /** ISO string -> value for <input type="datetime-local"> in the phone's time zone. */
@@ -226,10 +233,9 @@ function validate(status: string): string | null {
   if (!form.opens_at || !form.closes_at) return t('marketplace.sellerDrops.needDates')
   if (new Date(form.closes_at) <= new Date(form.opens_at)) return t('marketplace.sellerDrops.badDates')
   if (form.fulfil_starts_at && form.fulfil_ends_at && new Date(form.fulfil_ends_at) < new Date(form.fulfil_starts_at)) return t('marketplace.sellerDrops.badDates')
-  if (form.order_modes.length === 0) return t('marketplace.sellerDrops.needMode')
+  if (orderModes.value.length === 0) return t('marketplace.sellerDrops.needItems')
   if (form.order_modes.includes('form') && !/^https:\/\/\S+$/.test(form.form_url.trim())) return t('marketplace.group.badUrl')
-  if (status === 'published' && form.order_modes.includes('in_app') && !Object.values(picked).some(Boolean)) return t('marketplace.sellerDrops.needItems')
-  if (status === 'published' && form.order_modes.includes('in_app') && !storeTakesOrders(stores.value.find(s => s.id === form.store_id))) return t('marketplace.sellerDrops.needSetup')
+  if (status === 'published' && hasMenu.value && !storeTakesOrders(stores.value.find(s => s.id === form.store_id))) return t('marketplace.sellerDrops.needSetup')
   return null
 }
 
@@ -245,7 +251,7 @@ async function save(status: 'draft' | 'published') {
     opens_at: fromLocal(form.opens_at), closes_at: fromLocal(form.closes_at),
     fulfil_starts_at: fromLocal(form.fulfil_starts_at), fulfil_ends_at: fromLocal(form.fulfil_ends_at),
     fulfil_note: form.fulfil_note.trim() || null, area_note: form.area_note.trim() || null,
-    order_modes: form.order_modes,
+    order_modes: orderModes.value,
     form_url: form.order_modes.includes('form') ? form.form_url.trim() : null,
     order_template: form.order_template.trim().slice(0, 500) || null,
     status,

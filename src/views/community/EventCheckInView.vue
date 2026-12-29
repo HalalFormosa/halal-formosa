@@ -51,6 +51,7 @@ import { Geolocation } from '@capacitor/geolocation'
 import AppHeader from '@/components/AppHeader.vue'
 import QrCanvas from '@/components/events/QrCanvas.vue'
 import { EventsService } from '@/services/EventsService'
+import { resolvedEventId } from '@/utils/eventLink'
 import { useEventsUi } from '@/composables/useEventsUi'
 import { useQrScanner } from '@/composables/useQrScanner'
 import { useClock } from '@/composables/useClock'
@@ -63,7 +64,7 @@ const { t, locale } = useI18n()
 const { showError } = useEventsUi()
 const { scanning, denied, start, stop } = useQrScanner('event-door-reader')
 
-const eventId = String(route.params.id)
+const eventId = resolvedEventId(String(route.params.id))
 const event = ref<EventDetail | null>(null)
 const busy = ref(false)
 const pass = ref('')

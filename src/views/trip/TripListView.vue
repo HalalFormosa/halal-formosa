@@ -5,13 +5,13 @@
     <ion-header :class="{ 'house-ad-top': houseAdAtTop }">
 
       <!-- Native (mobile) AdMob banner -->
-      <div v-if="isNative && !isDonor" id="ad-space-trip" :style="adSpaceStyle(houseAdAtTop)"></div>
+      <div v-if="isNative && !isAdFree" id="ad-space-trip" :style="adSpaceStyle(houseAdAtTop)"></div>
       <ad-remove-line space-id="ad-space-trip" />
       <!-- House-ad fallback banner (web, or the real banner failed to fill /
            LevelPlay is disabled), like Explore — minus the 'trip' kind,
            since this IS the trip list. The feed also gets recurring native
            cards (see HouseAdNativeCard below). -->
-      <HouseAdCard v-if="!isDonor && (!isNative || failedAdSpaceId === 'ad-space-trip')" variant="banner" exclude-kind="trip" />
+      <HouseAdCard v-if="!isAdFree && (!isNative || failedAdSpaceId === 'ad-space-trip')" variant="banner" exclude-kind="trip" />
 
       <!-- Top App Header -->
       <app-header
@@ -51,10 +51,10 @@
       >
         <ion-header class="ion-no-border">
           <ion-toolbar>
-            <ion-title>{{ $t('common.filter') || 'Filter' }}</ion-title>
+            <ion-title>{{ $t('common.filter') || $t('ui.trips.filter') }}</ion-title>
             <ion-buttons slot="end">
               <ion-button v-if="hasActiveFilters" @click="clearFilters" color="carrot" class="modal-reset-btn">
-                {{ $t('common.reset') || 'RESET' }}
+                {{ $t('common.reset') || $t('ui.trips.reset') }}
               </ion-button>
               <ion-button @click="isFilterModalOpen = false">
                 <ion-icon :icon="closeOutline" />
@@ -227,9 +227,9 @@
           <!-- Recurring native sponsored card, woven into the trip feed
                every HOUSE_AD_NATIVE_INTERVAL trips. -->
           <!-- The trip list is short, so Pro has its own place here, after the second trip. -->
-          <pro-invite-card v-if="!isDonor && tripIndex === 1" source="pro_card_trip" />
+          <pro-invite-card v-if="!isAdFree && tripIndex === 1" source="pro_card_trip" />
           <HouseAdNativeCard
-              v-if="!isDonor && (tripIndex + 1) % HOUSE_AD_NATIVE_INTERVAL === 0"
+              v-if="!isAdFree && (tripIndex + 1) % HOUSE_AD_NATIVE_INTERVAL === 0"
               mode="trip"
               :slot="Math.floor(tripIndex / HOUSE_AD_NATIVE_INTERVAL)"
           />
@@ -261,7 +261,7 @@ import HouseAdCard from '@/components/ads/HouseAdCard.vue'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import ProInviteCard from '@/components/ads/ProInviteCard.vue'
 import { failedAdSpaceId, useHouseAdAtTop, adSpaceStyle } from '@/composables/useAdFallback'
-import { isDonor } from "@/composables/useSubscriptionStatus"
+import { isAdFree } from '@/composables/useSubscriptionStatus'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 
 import {
@@ -308,7 +308,7 @@ const tripTourReady = useTabTourReady(computed(() => isFilterModalOpen.value))
 const activeCategoryIds = ref<number[]>([])
 const sortBy = ref<'recent' | 'views'>('recent')
 const isNative = ref(Capacitor.isNativePlatform())
-const houseAdAtTop = useHouseAdAtTop('ad-space-trip', isDonor)
+const houseAdAtTop = useHouseAdAtTop('ad-space-trip', isAdFree)
 const { execute: executeRecaptcha, isCaptchaEnabled } = useRecaptcha()
 
 // Same tier weighting as Home's partner rotation, so "featured first" reads

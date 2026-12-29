@@ -73,7 +73,7 @@
         </div>
       </article>
     </div>
-    <div v-if="!isDonor && (i + 1) % PRO_EVERY === 0" class="reel-slide">
+    <div v-if="!isAdFree && (i + 1) % PRO_EVERY === 0" class="reel-slide">
       <pro-invite-card variant="reel" source="pro_card_store_reels" />
     </div>
     </template>
@@ -84,7 +84,7 @@
 import { ref, reactive, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import ProInviteCard from '@/components/ads/ProInviteCard.vue'
-import { isDonor } from '@/composables/useSubscriptionStatus'
+import { isAdFree } from '@/composables/useSubscriptionStatus'
 import { IonButton, IonIcon, IonSkeletonText } from '@ionic/vue'
 import { storefrontOutline, playCircleOutline, locationOutline, flagOutline, sparklesOutline, shareOutline } from 'ionicons/icons'
 import { useI18n } from 'vue-i18n'

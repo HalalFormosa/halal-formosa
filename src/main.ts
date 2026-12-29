@@ -16,7 +16,7 @@ import { isDeviceOnline, onConnectivityRestored } from '@/utils/connectivity'
 import { completeAuthCallback } from '@/services/authCallback'
 import { holdSignInUntil } from '@/composables/useSignInProgress'
 import { initLevelPlay } from '@/lib/levelplay'
-import { i18n, initialLocaleReady, savedLocale } from '@/i18n'
+import { i18n, initialLocaleReady, loadLaterMessages, savedLocale } from '@/i18n'
 import '@ionic/vue/css/core.css'
 import '@ionic/vue/css/normalize.css'
 import '@ionic/vue/css/structure.css'
@@ -733,6 +733,8 @@ async function bootstrap() {
         hideSplash();
         // After the first frame is on screen
         requestAnimationFrame(() => setTimeout(loadPwaElements, 0));
+        // The rest of the text, once Home has settled (another page opened sooner loads it itself)
+        setTimeout(() => { void loadLaterMessages() }, 2000);
     });
 
     // 2️⃣ Background initialization (Native Plugins & Heavy Data)

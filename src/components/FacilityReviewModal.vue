@@ -88,7 +88,7 @@
             @click="selectedRating = 0"
             class="clear-rating-btn"
           >
-            {{ $t('common.clear') || 'Clear' }}
+            {{ $t('common.clear') || $t('ui.facilityReview.clear') }}
           </ion-button>
         </div>
       </div>
@@ -213,7 +213,7 @@ const loadExistingReview = async () => {
   await checkOwnership()
   if (isOwnerOfLocation.value) {
     const toast = await toastController.create({
-      message: t('business.reviews.ownerCannotReview') || 'Owners are not allowed to review their own business',
+      message: t('business.reviews.ownerCannotReview') || t('ui.facilityReview.ownersAreNotAllowedToReview'),
       duration: 3000,
       color: 'warning'
     })
@@ -278,7 +278,7 @@ const notifyContributionsChannel = async () => {
 
   const stars = selectedRating.value > 0
     ? `${'★'.repeat(selectedRating.value)}${'☆'.repeat(5 - selectedRating.value)} (${selectedRating.value}/5)`
-    : 'No rating given'
+    : t('ui.facilityReview.noRatingGiven')
 
   const reviewer = editDisplayName.value || currentUser.value?.email || 'Anonymous'
 
@@ -316,7 +316,7 @@ const toggleRating = (star: number) => {
 const handleSubmit = async () => {
   if (!currentUser.value?.id) {
     const toast = await toastController.create({
-      message: t('common.loginRequired') || 'Please log in to submit a review',
+      message: t('common.loginRequired') || t('ui.facilityReview.pleaseLogInToSubmitA'),
       duration: 2000,
       color: 'warning'
     })
@@ -380,7 +380,7 @@ const handleSubmit = async () => {
     console.error('[FacilityReviewModal] Submit failed', err)
     ActivityLogService.log('location_review_failed', { id: props.locationId, error_message: err?.message })
     const toast = await toastController.create({
-      message: `❌ Error: ${err.message || 'Failed to submit review'}`,
+      message: t('ui.facilityReview.error', { message: err.message || t('ui.facilityReview.failedToSubmitReview') }),
       duration: 3000,
       color: 'danger'
     })

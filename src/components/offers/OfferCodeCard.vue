@@ -1,5 +1,5 @@
 <template>
-  <div v-if="offers.length" class="offer-list">
+  <div v-if="offers.length" ref="list" class="offer-list">
     <div v-for="offer in offers" :key="offer.id" class="offer-card" :class="{ revealed: codes[offer.id], 'has-image': offer.image_url }">
       <div class="offer-head">
         <!-- The picture takes the place of the little tag icon, as a bigger block on the left -->
@@ -17,7 +17,7 @@
 
       <!-- Revealed code -->
       <div v-if="codes[offer.id]" class="offer-code-box">
-        <img v-if="qr[offer.id]" :src="qr[offer.id]" alt="QR code" class="offer-qr" />
+        <img v-if="qr[offer.id]" :src="qr[offer.id]" :alt="$t('ui.offer.qrCode')" class="offer-qr" />
         <div class="offer-code">{{ codes[offer.id]!.code }}</div>
         <p class="offer-hint">
           {{ $t('offers.showAtCounter') }}
@@ -88,7 +88,9 @@ import { isDonor } from '@/composables/useSubscriptionStatus'
 import { presentProPaywall } from '@/utils/proPaywall'
 import { OfferService, OfferError, type LocationOffer, type OfferCode, type OfferStatus, type FollowStep } from '@/services/OfferService'
 
-const props = defineProps<{ locationId: number }>()
+/** focus: the person came to get a code (from Discover), so bring the offer into view. */
+const props = defineProps<{ locationId: number; focus?: boolean }>()
+const list = ref<HTMLElement | null>(null)
 const { t, locale } = useI18n()
 
 const offers = ref<LocationOffer[]>([])
@@ -184,6 +186,11 @@ async function onFollow(offer: LocationOffer, step: FollowStep) {
 }
 
 watch(() => props.locationId, load, { immediate: true })
+
+// Waits for the page to finish sliding in: scrolling during the transition can shift the page sideways.
+watch(() => !!props.focus && offers.value.length > 0, ready => {
+  if (ready) setTimeout(() => list.value?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 600)
+})
 
 // Keep the button label right after logging in/out.
 const { data: authSub } = supabase.auth.onAuthStateChange((_e, session) => {

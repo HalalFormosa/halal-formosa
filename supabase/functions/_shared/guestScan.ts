@@ -71,3 +71,33 @@ export function tokenClaimsAnonymous(token: string): boolean {
 export function bearerToken(headers: Headers): string {
   return (headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '').trim()
 }
+
+// A guest's text is cut to this length before it is sent to translation. Real ingredient lists are far
+// shorter (99% of them under 900 characters), and the label text used for the verdict is never cut.
+export const GUEST_MAX_TEXT_CHARS = 1500
+
+export function limitGuestText(text: string): string {
+  return text.slice(0, GUEST_MAX_TEXT_CHARS)
+}
+
+// Tells the owner that the spike guard closed guest scanning. Never throws: an alert that cannot be
+// sent must not fail the scan.
+export async function sendGuestPauseAlert(webhook: string, hourly: unknown, send: typeof fetch): Promise<void> {
+  if (!webhook) {
+    console.error('guest scan paused, but no Discord webhook is set')
+    return
+  }
+  const content = `⏸️ Guest scanning paused for today: ${Number(hourly) || 'too many'} guest scans within one hour. ` +
+    'It reopens at 08:00 Taipei time. To reopen now, clear guest_scan_paused_day and raise guest_scan_hourly_limit.'
+  try {
+    const res = await send(webhook, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content }),
+      signal: AbortSignal.timeout(3000),
+    })
+    if (!res.ok) console.error('guest scan pause alert failed:', res.status)
+  } catch (e) {
+    console.error('guest scan pause alert failed:', e)
+  }
+}

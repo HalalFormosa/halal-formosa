@@ -10,7 +10,7 @@
               <ion-label>{{ $t('master.published') }}</ion-label>
             </ion-segment-button>
             <ion-segment-button value="pending">
-              <ion-label>Pending</ion-label>
+              <ion-label>{{ $t('ui.mySubmissions.pending') }}</ion-label>
             </ion-segment-button>
           </ion-segment>
         </div>
@@ -38,7 +38,7 @@
       <template v-else>
         <div v-if="products.length === 0" class="empty-state">
           <ion-icon :icon="viewMode === 'published' ? icons.bagHandleOutline : icons.timeOutline" class="empty-icon" />
-          <h3>{{ viewMode === 'published' ? $t('profile.myProducts.noProducts') : 'No pending products' }}</h3>
+          <h3>{{ viewMode === 'published' ? $t('profile.myProducts.noProducts') : $t('ui.mySubmissions.noPendingProducts') }}</h3>
           <ion-button color="carrot" @click="$router.push('/add')">
             {{ $t('main.add') }}
           </ion-button>
@@ -54,7 +54,7 @@
               class="contribution-item"
             >
               <ion-thumbnail slot="start">
-                <img :src="product.photo_front_url || '/placeholders/product.svg'" alt="Product Image" />
+                <img :src="product.photo_front_url || '/placeholders/product.svg'" :alt="$t('ui.mySubmissions.productImage')" />
               </ion-thumbnail>
               <ion-label>
                 <h3 class="product-name">{{ product.name }}</h3>
@@ -63,18 +63,18 @@
                     size="small" 
                     :class="getStatusClass(product.status)"
                   >
-                    {{ product.status || 'Unknown' }}
+                    {{ product.status || $t('ui.mySubmissions.unknown') }}
                   </ion-chip>
                   
                   <ion-badge 
                     :color="product.approved ? 'success' : (product.is_rejected ? 'danger' : 'warning')"
                     class="approval-badge"
                   >
-                    {{ product.approved ? $t('master.published') : (product.is_rejected ? 'Rejected' : 'Pending') }}
+                    {{ product.approved ? $t('master.published') : (product.is_rejected ? $t('ui.mySubmissions.rejected') : $t('ui.mySubmissions.pending')) }}
                   </ion-badge>
                 </div>
                 <p v-if="product.is_rejected && product.rejection_reason" class="rejection-reason-text" style="color: var(--ion-color-danger); font-size: 0.85rem; margin-top: 4px; margin-bottom: 4px; font-weight: 500;">
-                  <strong>Reason:</strong> {{ product.rejection_reason }}
+                  <strong>{{ $t('ui.mySubmissions.reason') }}</strong> {{ product.rejection_reason }}
                 </p>
                 <p class="date-text">{{ formatDate(product.created_at) }}</p>
               </ion-label>

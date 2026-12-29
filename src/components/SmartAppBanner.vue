@@ -12,7 +12,7 @@
           </div>
           <div class="app-text">
             <h4>Halal Formosa</h4>
-            <p>{{ $t('main.betterInApp') || 'Better experience in our app!' }}</p>
+            <p>{{ $t('main.betterInApp') || $t('ui.appBanner.betterExperienceInOurApp') }}</p>
             <div class="rating">
               <ion-icon v-for="i in 5" :key="i" :icon="star" class="star" />
               <span>(4.9)</span>
@@ -21,7 +21,7 @@
         </div>
 
         <a :href="storeUrl" class="get-btn" @click="logClick">
-          {{ $t('main.getApp') || 'GET' }}
+          {{ $t('main.getApp') || $t('ui.appBanner.get') }}
         </a>
       </div>
     </div>

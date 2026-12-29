@@ -224,7 +224,7 @@
                 <ion-input
                     v-model="selectedLocation.google_maps_url"
                     label-placement="floating"
-                    label="Google Maps link (exact listing, optional)"
+                    :label="$t('admin.mapsLink')"
                     placeholder="https://maps.app.goo.gl/..."
                 ></ion-input>
               </ion-item>

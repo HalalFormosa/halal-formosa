@@ -22,21 +22,21 @@
 
         <!-- Only text inside this box is read; the verdict card at the bottom is never scanned. -->
         <div v-if="supported && running" class="scan-box" :class="'scan-box--' + verdictClass" :style="scanBoxStyle" aria-hidden="true">
-          <span class="scan-hint" :class="'scan-hint--' + verdictClass">{{ searching ? 'Find 成分 / 原料 and place it in the box' : verdict === 'scanning' ? 'Reading…' : verdict }}</span>
+          <span class="scan-hint" :class="'scan-hint--' + verdictClass">{{ searching ? $t('ui.liveVerdict.findAndPlaceItInThe') : verdict === 'scanning' ? $t('ui.liveVerdict.reading') : verdict }}</span>
         </div>
 
         <!-- Points at the ingredient heading so the user knows they are in the right place. -->
         <div v-for="(m, i) in headerBoxes" :key="'hdr' + i" class="hdr-box" :style="{ left: m.x + 'px', top: m.y + 'px', width: m.width + 'px', height: m.height + 'px' }"></div>
 
         <div class="top-bar">
-          <button class="round-btn" aria-label="Close" @click="close">
+          <button class="round-btn" :aria-label="$t('ui.liveVerdict.close')" @click="close">
             <ion-icon :icon="closeOutline" />
           </button>
           <div class="top-actions">
-            <button class="round-btn" aria-label="What is Live Scan?" @click="helpOpen = true">
+            <button class="round-btn" :aria-label="$t('ui.liveVerdict.whatIsLiveScan')" @click="helpOpen = true">
               <ion-icon :icon="helpCircleOutline" />
             </button>
-            <button v-if="running" class="round-btn" :aria-label="torchOn ? 'Turn torch off' : 'Turn torch on'" @click="toggleTorch">
+            <button v-if="running" class="round-btn" :aria-label="torchOn ? $t('ui.liveVerdict.turnTorchOff') : $t('ui.liveVerdict.turnTorchOn')" @click="toggleTorch">
               <ion-icon :icon="torchOn ? flashlight : flashlightOutline" />
             </button>
           </div>
@@ -44,41 +44,41 @@
 
         <div class="bottom-card" :class="'bottom-card--' + verdictClass">
           <template v-if="!supported">
-            <div class="verdict-title">Not available here</div>
-            <div class="verdict-sub">Live Scan needs the Halal Formosa app on your phone. Use Scan Ingredients on this device.</div>
+            <div class="verdict-title">{{ $t('ui.liveVerdict.notAvailableHere') }}</div>
+            <div class="verdict-sub">{{ $t('ui.liveVerdict.liveScanNeedsTheHalalFormosa') }}</div>
           </template>
           <template v-else-if="error">
-            <div class="verdict-title">Can't start</div>
+            <div class="verdict-title">{{ $t('ui.liveVerdict.canTStart') }}</div>
             <div class="verdict-sub">{{ error }}</div>
-            <ion-button size="small" color="carrot" class="retry" @click="start">Try again</ion-button>
+            <ion-button size="small" color="carrot" class="retry" @click="start">{{ $t('ui.liveVerdict.tryAgain') }}</ion-button>
           </template>
           <template v-else>
             <div class="product-row">
-              <span class="product-label">Product</span>
-              <span class="product-name" :class="{ 'product-name--pending': !productName }">{{ productName || (verdict === 'scanning' ? '—' : 'Looking for the product name…') }}</span>
+              <span class="product-label">{{ $t('ui.liveVerdict.product') }}</span>
+              <span class="product-name" :class="{ 'product-name--pending': !productName }">{{ productName || (verdict === 'scanning' ? '—' : $t('ui.liveVerdict.lookingForTheProductName')) }}</span>
               <span v-if="productNameEn" class="product-name-en">{{ productNameEn }}</span>
-              <span v-else-if="translatingName" class="product-name-en product-name-en--pending">Translating…</span>
+              <span v-else-if="translatingName" class="product-name-en product-name-en--pending">{{ $t('ui.liveVerdict.translating') }}</span>
             </div>
             <div class="verdict-title">{{ verdictTitle }}</div>
             <div class="verdict-sub">{{ verdictSub }}</div>
 
             <div v-if="showContributePrompt" class="contribute">
               <div v-if="contributeKind === 'missing'" class="contribute-text">
-                <strong>New to Halal Formosa?</strong> We don't have this product yet. Add it so others can scan it too.
+                <strong>{{ $t('ui.liveVerdict.newToHalalFormosa') }}</strong> {{ $t('ui.liveVerdict.weDonTHaveThisProduct') }}
               </div>
               <div v-else class="contribute-text">
-                <strong>Help the community.</strong> Add this product so others can scan it too.
+                <strong>{{ $t('ui.liveVerdict.helpTheCommunity') }}</strong> {{ $t('ui.liveVerdict.addThisProductSoOthersCan') }}
               </div>
               <div class="contribute-actions">
-                <ion-button size="small" color="carrot" @click="onContribute">Add this product</ion-button>
-                <ion-button size="small" fill="clear" color="light" @click="dismissPrompt">Not now</ion-button>
+                <ion-button size="small" color="carrot" @click="onContribute">{{ $t('ui.liveVerdict.addThisProduct') }}</ion-button>
+                <ion-button size="small" fill="clear" color="light" @click="dismissPrompt">{{ $t('ui.liveVerdict.notNow') }}</ion-button>
               </div>
-              <div class="contribute-note">Takes a photo of the label, then asks for the barcode.</div>
+              <div class="contribute-note">{{ $t('ui.liveVerdict.takesAPhotoOfTheLabel') }}</div>
               <div v-if="contributeError" class="contribute-error">{{ contributeError }}</div>
             </div>
           </template>
           <div class="disclaimer">
-            Reads the label on your phone and saves nothing. The product name is sent for translation when you are online. Not a certification.
+            {{ $t('ui.liveVerdict.readsTheLabelOnYourPhone') }}
           </div>
         </div>
 
@@ -107,6 +107,9 @@ import { LIVE_SCAN_REGION } from '@/utils/liveScanRegion'
 import { isDonor } from '@/composables/useSubscriptionStatus'
 import { presentProPaywall } from '@/utils/proPaywall'
 import { mapImageBoxToView, liveMatchKey, liveDisplayName, liveEnglishName } from '@/utils/liveVerdictMatcher'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const router = useRouter()
 const supported = isLiveVerdictSupported()
@@ -218,13 +221,13 @@ const verdictClass = computed(() => {
 const searching = computed(() => running.value && !ingredientsFound.value)
 
 const verdictTitle = computed(() => {
-  if (searching.value) return 'Find the ingredient list'
+  if (searching.value) return t('ui.liveVerdict.findTheIngredientList')
   return verdict.value === 'scanning' ? 'Reading the ingredients…' : verdict.value
 })
 
 const verdictSub = computed(() => {
   if (headerMarks.value.length && verdict.value === 'scanning') return 'Ingredient list found. Keep it inside the box.'
-  if (searching.value) return 'Move the label until the 成分 / 原料 heading is inside the box.'
+  if (searching.value) return t('ui.liveVerdict.moveTheLabelUntilTheHeading')
   switch (verdict.value) {
     case 'Haram':
     case 'Syubhah':
@@ -232,9 +235,9 @@ const verdictSub = computed(() => {
     case 'Muslim-friendly':
       return friendlyCount.value > 0
         ? `${friendlyCount.value} Muslim-friendly ingredient${friendlyCount.value === 1 ? '' : 's'} detected. None flagged so far.`
-        : 'None flagged so far. Move across the whole list to be sure.'
+        : t('ui.liveVerdict.noneFlaggedSoFarMoveAcross')
     default:
-      return running.value ? 'Hold steady so the text is sharp.' : 'Starting camera…'
+      return running.value ? t('ui.liveVerdict.holdSteadySoTheTextIs') : t('ui.liveVerdict.startingCamera')
   }
 })
 

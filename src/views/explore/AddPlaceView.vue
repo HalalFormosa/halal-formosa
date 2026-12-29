@@ -16,7 +16,7 @@
             <ion-icon :icon="locationOutline" v-if="currentStep <= 0" />
             <ion-icon :icon="checkmarkCircle" v-else />
           </div>
-          <span class="step-label">Location</span>
+          <span class="step-label">{{ $t('ui.addPlace.location') }}</span>
         </div>
         <div class="step-line" :class="{ active: currentStep >= 1 }"></div>
         <div class="step-item" :class="{ active: currentStep >= 1 }">
@@ -24,7 +24,7 @@
             <ion-icon :icon="cameraOutline" v-if="currentStep <= 1" />
             <ion-icon :icon="checkmarkCircle" v-else />
           </div>
-          <span class="step-label">Photos</span>
+          <span class="step-label">{{ $t('ui.addPlace.photos') }}</span>
         </div>
         <div class="step-line" :class="{ active: currentStep >= 2 }"></div>
         <div class="step-item" :class="{ active: currentStep >= 2 }">
@@ -32,14 +32,14 @@
             <ion-icon :icon="sparklesOutline" v-if="currentStep <= 2" />
             <ion-icon :icon="checkmarkCircle" v-else />
           </div>
-          <span class="step-label">Details</span>
+          <span class="step-label">{{ $t('ui.addPlace.details') }}</span>
         </div>
         <div class="step-line" :class="{ active: currentStep >= 3 }"></div>
         <div class="step-item" :class="{ active: currentStep >= 3 }">
           <div class="step-dot">
             <ion-icon :icon="checkmarkCircle" />
           </div>
-          <span class="step-label">Done</span>
+          <span class="step-label">{{ $t('ui.addPlace.done') }}</span>
         </div>
       </div>
     </ion-header>
@@ -50,7 +50,7 @@
       <div v-if="rejectionInfo" class="rejection-banner">
         <ion-icon :icon="closeCircleOutline" class="rejection-banner-icon" />
         <div class="rejection-banner-text">
-          <strong>This submission was rejected</strong>
+          <strong>{{ $t('ui.addPlace.thisSubmissionWasRejected') }}</strong>
           <p>{{ rejectionInfo }}</p>
         </div>
       </div>
@@ -61,37 +61,37 @@
           <div class="lock-icon-wrapper" style="margin: 16px auto;">
             <ion-icon :icon="lockClosedOutline" style="font-size: 56px; color: var(--ion-color-carrot);" />
           </div>
-          <h2 style="font-weight: 700; font-size: 1.35rem; margin-top: 0; margin-bottom: 12px;">Daily Limit Reached</h2>
+          <h2 style="font-weight: 700; font-size: 1.35rem; margin-top: 0; margin-bottom: 12px;">{{ $t('ui.addPlace.dailyLimitReached') }}</h2>
           <p style="color: var(--ion-color-medium); line-height: 1.5; font-size: 0.95rem; margin-bottom: 24px; padding: 0 8px;">
-            You have reached your daily limit of 3 contributed locations.
+            {{ $t('ui.addPlace.youHaveReachedYourDailyLimit') }}
           </p>
 
           <div v-if="pendingApplicationExists">
             <div style="background: var(--ion-color-light); border-radius: 8px; padding: 12px; margin-bottom: 24px; text-align: left;">
               <span style="font-size: 13px; color: var(--ion-color-dark); font-weight: 600; display: flex; align-items: center; gap: 6px;">
-                ⏳ Application Pending Review
+                {{ $t('ui.addPlace.applicationPendingReview') }}
               </span>
               <p style="font-size: 12px; color: var(--ion-color-medium); margin-top: 4px; margin-bottom: 0; line-height: 1.4;">
-                We are currently reviewing your application to become a Dedicated Contributor. We will notify you once approved!
+                {{ $t('ui.addPlace.weAreCurrentlyReviewingYourApplication') }}
               </p>
             </div>
             <ion-button expand="block" color="carrot" @click="router.back()">
-              Go Back
+              {{ $t('ui.addPlace.goBack') }}
             </ion-button>
           </div>
 
           <div v-else-if="!applicationSubmitted">
             <div v-if="!applying">
               <p style="color: var(--ion-color-medium); line-height: 1.4; font-size: 0.85rem; margin-bottom: 20px; padding: 0 8px; font-style: italic;">
-                Want to contribute more locations to help the community? Apply to become a Dedicated Contributor!
+                {{ $t('ui.addPlace.wantToContributeMoreLocationsTo') }}
               </p>
               
               <div style="display: flex; flex-direction: column; gap: 8px;">
                 <ion-button expand="block" color="carrot" @click="applying = true">
-                  Apply to be a Dedicated Contributor
+                  {{ $t('ui.addPlace.applyToBeADedicatedContributor') }}
                 </ion-button>
                 <ion-button expand="block" fill="clear" color="medium" @click="router.back()">
-                  Go Back
+                  {{ $t('ui.addPlace.goBack') }}
                 </ion-button>
               </div>
             </div>
@@ -100,9 +100,9 @@
               <ion-item lines="none" style="--background: transparent; margin-bottom: 12px;">
                 <ion-textarea
                   v-model="applicationReason"
-                  label="Why do you want to contribute more locations?"
+                  :label="$t('ui.addPlace.whyDoYouWantToContribute')"
                   label-placement="stacked"
-                  placeholder="Tell us why you want to help the community (e.g. 'I want to add Halal places in my city' or 'I travel a lot around Taiwan and find many mosques/restaurants')."
+                  :placeholder="$t('ui.addPlace.tellUsWhyYouWantTo')"
                   :rows="4"
                   required
                   style="border: 1px solid var(--ion-color-light); border-radius: 8px; padding: 8px; font-size: 14px;"
@@ -112,10 +112,10 @@
               <div style="display: flex; gap: 8px; padding: 0 8px;">
                 <ion-button style="flex: 1;" color="carrot" :disabled="applicationLoading || !applicationReason.trim()" @click="submitApplication">
                   <ion-spinner v-if="applicationLoading" name="crescent" style="zoom: 0.6; margin-right: 8px;" />
-                  Submit
+                  {{ $t('ui.addPlace.submit') }}
                 </ion-button>
                 <ion-button style="flex: 1;" fill="outline" color="medium" @click="applying = false">
-                  Cancel
+                  {{ $t('ui.addPlace.cancel') }}
                 </ion-button>
               </div>
             </div>
@@ -123,13 +123,13 @@
           
           <div v-else>
             <p style="color: var(--ion-color-success); font-weight: 600; font-size: 1rem; margin-bottom: 12px;">
-              ✅ Application Submitted!
+              {{ $t('ui.addPlace.applicationSubmitted') }}
             </p>
             <p style="color: var(--ion-color-medium); line-height: 1.5; font-size: 0.90rem; margin-bottom: 24px; padding: 0 8px;">
-              Thank you! We will review your application to become a Dedicated Contributor and update your status soon.
+              {{ $t('ui.addPlace.thankYouWeWillReviewYour') }}
             </p>
             <ion-button expand="block" color="carrot" @click="router.back()">
-              Go Back
+              {{ $t('ui.addPlace.goBack') }}
             </ion-button>
           </div>
         </ion-card>
@@ -171,7 +171,7 @@
 
                 <ion-item lines="none">
                   <ion-input
-                      :value="selectedTypeName"
+                      :value="placeTypeLabel(selectedTypeName)"
                       label-placement="stacked"
                       readonly
                       required
@@ -228,7 +228,7 @@
               @click="currentStep = STEP_PHOTOS"
               :disabled="!form.name || !form.type_id || !form.address"
             >
-              Continue to Photos
+              {{ $t('ui.addPlace.continueToPhotos') }}
               <ion-icon slot="end" :icon="chevronForwardOutline" />
             </ion-button>
           </div>
@@ -242,7 +242,7 @@
 
               <div class="ion-text-center ion-padding-vertical">
                 <p style="color: var(--ion-color-medium); font-size: 14px;">
-                  Provide a clear photo of the place's storefront or interior.
+                  {{ $t('ui.addPlace.provideAClearPhotoOfThe') }}
                 </p>
               </div>
 
@@ -264,7 +264,7 @@
 
                 <!-- Preview -->
                 <div v-if="imagePreview" class="img-preview-wrap ion-padding-bottom">
-                  <img :src="imagePreview" alt="Preview" class="img-preview rounded-xl shadow-md"/>
+                  <img :src="imagePreview" :alt="$t('ui.addPlace.preview')" class="img-preview rounded-xl shadow-md"/>
                 </div>
               </ion-card>
             </div>
@@ -276,7 +276,7 @@
               @click="currentStep = STEP_DETAILS"
               :disabled="!imagePreview && !form.image"
             >
-              Final Details
+              {{ $t('ui.addPlace.finalDetails') }}
               <ion-icon slot="end" :icon="chevronForwardOutline" />
             </ion-button>
           </div>
@@ -285,7 +285,7 @@
           <div v-show="currentStep === STEP_DETAILS">
             <div class="ion-text-center ion-padding-vertical">
                <p style="color: var(--ion-color-medium); font-size: 14px;">
-                 Almost done! Add any extra information like contact details or opening hours.
+                 {{ $t('ui.addPlace.almostDoneAddAnyExtraInformation') }}
                </p>
             </div>
 
@@ -312,15 +312,15 @@
                       style="font-weight: 700; font-size: 16px; margin-bottom: 6px;"
                       :style="{ color: warningLevel === 'high' ? 'var(--ion-color-danger)' : 'var(--ion-color-warning-contrast)' }"
                     >
-                      {{ warningLevel === 'high' ? 'Potential Duplicate Found!' : 'Similar Place Nearby' }}
+                      {{ warningLevel === 'high' ? $t('ui.addPlace.potentialDuplicateFound') : $t('ui.addPlace.similarPlaceNearby') }}
                     </div>
                     <p
                       style="margin: 0 0 12px; font-size: 14px; line-height: 1.5;"
                       :style="{ color: warningLevel === 'high' ? 'var(--ion-color-danger-contrast)' : 'var(--ion-color-warning-contrast)' }"
                     >
                       {{ warningLevel === 'high'
-                        ? 'This location appears to already exist in our database. Please check if it\'s the same place before adding.'
-                        : 'There may be a similar place nearby. Please verify before adding.'
+                        ? $t('ui.addPlace.thisLocationAppearsToAlreadyExist')
+                        : $t('ui.addPlace.thereMayBeASimilarPlace')
                       }}
                     </p>
                     <div style="display: flex; flex-direction: column; gap: 8px;">
@@ -428,7 +428,7 @@
             </div>
 
             <!-- 🛠️ Section: Admin Controls -->
-            <div v-if="myRole === 'admin'" class="form-section">
+            <div v-if="myRole === 'admin' && isEditing" class="form-section">
               <ion-list-header><ion-label>{{ $t('admin.controls') }}</ion-label></ion-list-header>
               <ion-card class="input-card">
                 <ion-item lines="none">
@@ -465,7 +465,7 @@
           <ion-toolbar>
             <ion-title>{{ $t('addPlace.typeLabel') }}</ion-title>
             <ion-buttons slot="end">
-              <ion-button @click="showTypeModal = false">{{ $t('common.close') || 'Close' }}</ion-button>
+              <ion-button @click="showTypeModal = false">{{ $t('common.close') || $t('ui.addPlace.close') }}</ion-button>
             </ion-buttons>
           </ion-toolbar>
           <ion-toolbar>
@@ -484,7 +484,7 @@
               button
               @click="selectModalLocationType(lt)"
             >
-              <ion-label>{{ lt.name }}</ion-label>
+              <ion-label>{{ placeTypeLabel(lt.name) }}</ion-label>
               <ion-icon
                 v-if="form.type_id === lt.id"
                 :icon="checkmarkCircle"
@@ -493,14 +493,14 @@
               />
             </ion-item>
             <ion-item v-if="filteredModalLocationTypes.length === 0" lines="none">
-              <ion-label class="ion-text-center" color="medium">No types found</ion-label>
+              <ion-label class="ion-text-center" color="medium">{{ $t('ui.addPlace.noTypesFound') }}</ion-label>
             </ion-item>
           </ion-list>
         </ion-content>
       </ion-modal>
 
-      <!-- Review Notice for non-privileged users -->
-      <div v-if="checkedRole && myRole && !isPrivileged(myRole) && currentStep === STEP_DETAILS" class="ion-padding-horizontal">
+      <!-- Review Notice: every new place, and any edit by a non-admin -->
+      <div v-if="checkedRole && myRole && (!isEditing || myRole !== 'admin') && currentStep === STEP_DETAILS" class="ion-padding-horizontal">
         <ion-card
             color="light"
             class="ion-margin-bottom"
@@ -526,6 +526,7 @@
 </template>
 
 <script setup lang="ts">
+import { placeTypeLabel } from '@/utils/dbLabels'
 import OpeningHoursEditor from '@/components/OpeningHoursEditor.vue'
 import { emptyWeek, weekFromDb, weekFromGooglePeriods, weekToDb, type WeekShifts } from '@/utils/openingHours'
 import { uploadPlaceCardThumb } from '@/utils/placeThumbnail'
@@ -593,11 +594,13 @@ import {Geolocation} from '@capacitor/geolocation'
 import {usePoints} from "@/composables/usePoints";
 import {useNotifier} from "@/composables/useNotifier"
 import {watch} from 'vue'
+import {useI18n} from 'vue-i18n'
 import {useRoute} from 'vue-router'
 import {ActivityLogService} from "@/services/ActivityLogService";
 import { awardScanBonus, isContributionLimitReached } from '@/composables/useScanQuotaReward';
 
 const route = useRoute()
+const {t} = useI18n()
 const isEditing = computed(() => !!route.params.id)
 const rejectionInfo = ref<string | null>(null)
 const coordUpdateSource = ref<'address' | 'map' | 'manual' | 'init' | null>('init')
@@ -716,7 +719,6 @@ const router = useRouter()
 /* -------------------- Role Gate -------------------- */
 const checkedRole = ref(false)
 const locationTypes = ref<{ id: number; name: string }[]>([])
-const isPrivileged = (r: Role | null) => r === 'admin'
 
 type Role = 'admin' | 'contributor' | 'user'
 const myRole = ref<Role | null>(null)
@@ -738,11 +740,6 @@ const loadRole = async () => {
 
   myRole.value = !error ? ((data?.role ?? 'user') as Role) : 'user'
   checkedRole.value = true
-
-  // ✅ Default to approved if admin adding new place
-  if (myRole.value === 'admin' && !isEditing.value) {
-    form.value.approved = true
-  }
 }
 
 // Fetch from Supabase
@@ -1144,12 +1141,12 @@ const applyPhoto = async (webPath: string) => {
   try {
     const file = await resizeImageFromWebPath(webPath, `image-${safeBase}.jpg`, 1200, 0.8)
     if (file.size > MAX_BYTES) {
-      toast.value = {open: true, message: 'Image still too large after compression.', color: 'danger'}
+      toast.value = {open: true, message: t('addPlace.imageTooLarge'), color: 'danger'}
       return
     }
     setPreview(file)
   } catch (e: any) {
-    toast.value = {open: true, message: e?.message || 'Could not process image.', color: 'danger'}
+    toast.value = {open: true, message: e?.message || t('ui.addPlace.couldNotProcessImage'), color: 'danger'}
   }
 }
 
@@ -1443,7 +1440,7 @@ function convertOpeningHoursForEdit(dbHours: any) {
 async function resetForm() {
   saved.value = false
   coordUpdateSource.value = 'init' // don't geocode the address we are clearing
-  form.value = {...emptyForm(), approved: myRole.value === 'admin'}
+  form.value = emptyForm()
   currentStep.value = STEP_IDENTITY
   tagInput.value = ''
   isTagsManuallyEdited.value = false
@@ -1498,7 +1495,7 @@ const submitPlace = async () => {
   }
 
   if (!form.value.image && !pendingFile.value) {
-    toast.value = { open: true, message: 'Please select an image.', color: 'warning' }
+    toast.value = { open: true, message: t('ui.addPlace.pleaseSelectAnImage'), color: 'warning' }
     return
   }
 
@@ -1506,9 +1503,6 @@ const submitPlace = async () => {
   try {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) throw new Error('You must be logged in.')
-
-    // ✅ Decide auto-approval (for new places)
-    const autoApprove = isPrivileged(myRole.value)
 
     // delete old image if editing + new image selected
     if (isEditing.value && pendingFile.value && form.value.image) {
@@ -1543,7 +1537,10 @@ const submitPlace = async () => {
     }
 
     // ✅ Approval Logic
-    if (myRole.value === 'admin') {
+    if (!isEditing.value) {
+      // Every new place waits for review, admins' own included (the DB enforces it too).
+      payload.approved = false
+    } else if (myRole.value === 'admin') {
       // Admins manually control the toggle
       payload.approved = form.value.approved
       if (form.value.approved) {
@@ -1554,22 +1551,14 @@ const submitPlace = async () => {
         payload.approved_at = null
       }
     } else {
-      // For non-admins, new places use auto-approve logic, edits are always unapproved
-      if (!isEditing.value) {
-        payload.approved = autoApprove
-        payload.approved_by = autoApprove ? user.id : null
-        payload.approved_at = autoApprove ? new Date().toISOString() : null
-        payload.created_by = user.id
-      } else {
-        // Non-admin edits require new review
-        payload.approved = false
-        payload.approved_by = null
-        payload.approved_at = null
-        // Resubmitting after a rejection clears the flag so it reappears in
-        // the admin's pending queue instead of staying excluded as rejected.
-        payload.is_rejected = false
-        payload.rejection_reason = null
-      }
+      // Non-admin edits require new review
+      payload.approved = false
+      payload.approved_by = null
+      payload.approved_at = null
+      // Resubmitting after a rejection clears the flag so it reappears in
+      // the admin's pending queue instead of staying excluded as rejected.
+      payload.is_rejected = false
+      payload.rejection_reason = null
     }
 
     if (isEditing.value) {
@@ -1580,7 +1569,7 @@ const submitPlace = async () => {
 
       if (error) throw error
 
-      toast.value = { open: true, message: 'Place updated!', color: 'success' }
+      toast.value = { open: true, message: t('ui.addPlace.placeUpdated'), color: 'success' }
       
       await ActivityLogService.log("edit_place_success", {
         id: route.params.id,
@@ -1608,39 +1597,24 @@ const submitPlace = async () => {
 
         toast.value = {
           open: true,
-          message: payload.approved ? '✅ Place published!' : '✅ Place submitted and awaiting approval.',
+          message: t('ui.addPlace.placeSubmittedAndAwaitingApproval'),
           color: 'success',
         }
 
-        // ✅ Notification if approved
         const userEmail = user?.email || 'Unknown'
         const userName = user?.user_metadata?.name || user?.user_metadata?.full_name || 'Unknown'
+        const selectedType = locationTypes.value.find(t => t.id === form.value.type_id)
+        const placeTypeName = selectedType?.name || 'Halal Place'
 
-        if (payload.approved) {
-          const selectedType = locationTypes.value.find(t => t.id === form.value.type_id)
-          const placeTypeName = selectedType?.name || 'Halal Place'
-
-          await notifyEvent(
-              'new_place',
-              `🕌 New ${placeTypeName} Added!`,
-              `${form.value.name} (${placeTypeName})\nLat: ${form.value.lat}, Lng: ${form.value.lng}\nAdded by: ${userName} (${userEmail})`,
-              form.value.image ?? undefined,
-              { id: newPlace.id, lat: form.value.lat, lng: form.value.lng, isNative: true, added_by: userEmail, user_id: user?.id }
-          )
-        } else {
-          // 🔴 Non-admin → notify Discord and push to Admin accounts
-          const selectedType = locationTypes.value.find(t => t.id === form.value.type_id)
-          const placeTypeName = selectedType?.name || 'Halal Place'
-
-          await notifyEvent(
-              'location_needs_review',
-              `🔍 Location Needs Review`,
-              `${form.value.name} (${placeTypeName})\nAddress: ${form.value.address || 'N/A'}\nSubmitted by: ${userName} (${userEmail})\nAwaiting approval.`,
-              form.value.image ?? undefined,
-              { id: newPlace.id, lat: form.value.lat, lng: form.value.lng, isNative: true, added_by: userEmail, user_id: user?.id, target_role: 'admin' },
-              ['discord', 'onesignal']
-          )
-        }
+        // 🔔 Notify Discord and push to Admin accounts; the public announcement goes out on approval
+        await notifyEvent(
+            'location_needs_review',
+            `🔍 Location Needs Review`,
+            `${form.value.name} (${placeTypeName})\nAddress: ${form.value.address || 'N/A'}\nSubmitted by: ${userName} (${userEmail})\nAwaiting approval.`,
+            form.value.image ?? undefined,
+            { id: newPlace.id, lat: form.value.lat, lng: form.value.lng, isNative: true, added_by: userEmail, user_id: user?.id, target_role: 'admin' },
+            ['discord', 'onesignal']
+        )
 
         await awardAndCelebrate('add_place', 10000)
 
@@ -1656,7 +1630,7 @@ const submitPlace = async () => {
       }
 
       setTimeout(() => {
-        router.replace(payload.approved ? `/explore?focus=${newPlace.id}` : `/explore`)
+        router.replace('/explore')
       }, 500)
     }
 
@@ -1670,7 +1644,7 @@ const submitPlace = async () => {
       name: form.value.name,
       error_message: err?.message
     })
-    toast.value = { open: true, message: err.message || 'Failed to save.', color: 'danger' }
+    toast.value = { open: true, message: err.message || t('ui.addPlace.failedToSave'), color: 'danger' }
   } finally {
     submitting.value = false
   }

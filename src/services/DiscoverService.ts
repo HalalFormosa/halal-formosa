@@ -8,7 +8,7 @@ export const DISCOVER_PAGE_SIZE = 20
 export const LOVED_PAGE_SIZE = 50
 export const DISCOVERY_MILESTONES = [3, 6, 10] as const
 /** A product counts as discovered after its details have been open this long. */
-export const DISCOVERY_DWELL_MS = 3000
+export const DISCOVERY_DWELL_MS = 1500
 
 /** The Asia/Taipei calendar date as yyyymmdd. Seeds the feed order so it is stable for the whole day. */
 export function taipeiSeed(now: Date = new Date()): number {

@@ -7,8 +7,8 @@
 
       <div v-else-if="messages.length === 0" class="state-container">
         <ion-icon :icon="chatbubblesOutline" class="empty-icon" />
-        <p class="empty-text">{{ $t('profile.reports.noMessages') || 'No messages yet.' }}</p>
-        <p class="empty-hint">Start the conversation below</p>
+        <p class="empty-text">{{ $t('profile.reports.noMessages') || $t('ui.reportChat.noMessagesYet') }}</p>
+        <p class="empty-hint">{{ $t('ui.reportChat.startTheConversationBelow') }}</p>
       </div>
 
       <template v-else>
@@ -28,7 +28,7 @@
           <div class="bubble-col">
             <!-- Sender label (only for received, and only if different from previous) -->
             <div v-if="msg.sender_id !== currentUserId && showSenderLabel(idx)" class="sender-label">
-              <span :class="['sender-name', { 'sender-admin': msg.is_admin }]">{{ msg.is_admin ? 'Admin' : (msg.profiles?.display_name || 'Unknown') }}</span>
+              <span :class="['sender-name', { 'sender-admin': msg.is_admin }]">{{ msg.is_admin ? $t('ui.reportChat.admin') : (msg.profiles?.display_name || $t('ui.reportChat.unknown')) }}</span>
             </div>
 
             <div :class="['bubble', msg.sender_id === currentUserId ? 'bubble-mine' : 'bubble-theirs']">
@@ -58,7 +58,7 @@
         <textarea
           ref="textareaRef"
           v-model="newMessage"
-          :placeholder="$t('profile.reports.typeMessage') || 'Type a message...'"
+          :placeholder="$t('profile.reports.typeMessage') || $t('ui.reportChat.typeAMessage')"
           rows="1"
           class="msg-input"
           @input="autoGrow"
@@ -78,13 +78,13 @@
     <!-- Closed state -->
     <div v-else-if="status === 'resolved' || status === 'rejected'" class="chat-closed-bar">
       <ion-icon :icon="lockClosedOutline" />
-      <span>This conversation is closed.</span>
+      <span>{{ $t('ui.reportChat.thisConversationIsClosed') }}</span>
     </div>
 
     <!-- Pending state -->
     <div v-else-if="status === 'pending'" class="chat-closed-bar chat-pending">
       <ion-icon :icon="timeOutline" />
-      <span>Chat opens when admin starts reviewing.</span>
+      <span>{{ $t('ui.reportChat.chatOpensWhenAdminStartsReviewing') }}</span>
     </div>
   </div>
 </template>

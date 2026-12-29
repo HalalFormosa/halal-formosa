@@ -196,10 +196,10 @@
                 </ion-button>
 
                 <div class="location-img-wrapper">
-                  <img :src="saved.locations?.image || '/placeholders/place.svg'" alt="Location Image" />
+                  <img :src="saved.locations?.image || '/placeholders/place.svg'" :alt="$t('ui.saved.locationImage')" />
                 </div>
                 <div class="location-info">
-                  <span class="location-name">{{ saved.locations?.name || 'Unknown Location' }}</span>
+                  <span class="location-name">{{ saved.locations?.name || $t('ui.saved.unknownLocation') }}</span>
                   <ion-chip
                     v-if="saved.locations?.location_types?.name"
                     size="small"
@@ -223,10 +223,10 @@
                 lines="none"
               >
                 <ion-thumbnail slot="start" class="location-thumbnail">
-                  <img :src="saved.locations?.image || '/placeholders/place.svg'" alt="Location Image" />
+                  <img :src="saved.locations?.image || '/placeholders/place.svg'" :alt="$t('ui.saved.locationImage')" />
                 </ion-thumbnail>
                 <ion-label>
-                  <h3 class="location-list-name">{{ saved.locations?.name || 'Unknown Location' }}</h3>
+                  <h3 class="location-list-name">{{ saved.locations?.name || $t('ui.saved.unknownLocation') }}</h3>
                   <ion-chip
                     v-if="saved.locations?.location_types?.name"
                     size="small"
@@ -439,14 +439,14 @@ async function presentFolderOptions(folder: SavedLocationFolder) {
     header: folder.name,
     buttons: [
       {
-        text: t('savedLocations.renameFolder') || 'Rename Folder',
+        text: t('savedLocations.renameFolder') || t('ui.saved.renameFolder'),
         icon: createOutline,
         handler: () => {
           promptRenameFolder(folder);
         }
       },
       {
-        text: t('savedLocations.deleteFolder') || 'Delete Folder',
+        text: t('savedLocations.deleteFolder') || t('ui.saved.deleteFolder'),
         icon: trashOutline,
         role: 'destructive',
         handler: () => {
@@ -465,7 +465,7 @@ async function presentFolderOptions(folder: SavedLocationFolder) {
 
 async function promptRenameFolder(folder: SavedLocationFolder) {
   const alert = await alertController.create({
-    header: t('savedLocations.renameFolder') || 'Rename Folder',
+    header: t('savedLocations.renameFolder') || t('ui.saved.renameFolder'),
     inputs: [
       {
         name: 'folderName',
@@ -480,13 +480,13 @@ async function promptRenameFolder(folder: SavedLocationFolder) {
         role: 'cancel'
       },
       {
-        text: t('common.save') || 'Save',
+        text: t('common.save') || t('ui.saved.save'),
         handler: async (data) => {
           if (data.folderName && data.folderName.trim() !== '') {
             const success = await renameFolder(folder.id, data.folderName.trim());
             if (success) {
               const toast = await toastController.create({
-                message: t('savedLocations.renameSuccess') || 'Folder renamed successfully',
+                message: t('savedLocations.renameSuccess') || t('ui.saved.folderRenamedSuccessfully'),
                 duration: 2000,
                 color: 'success',
                 position: 'bottom'
@@ -503,12 +503,12 @@ async function promptRenameFolder(folder: SavedLocationFolder) {
 
 async function promptDeleteFolder(folder: SavedLocationFolder) {
   const alert = await alertController.create({
-    header: t('savedLocations.deleteFolder') || 'Delete Folder',
-    message: t('savedLocations.deleteConfirm') || `Are you sure you want to delete "${folder.name}"? This will also remove all saved items in it.`,
+    header: t('savedLocations.deleteFolder') || t('ui.saved.deleteFolder'),
+    message: t('savedLocations.deleteConfirm') || t('ui.saved.areYouSureYouWantTo', { name: folder.name }),
     buttons: [
       { text: t('common.cancel'), role: 'cancel' },
       {
-        text: t('common.delete') || 'Delete',
+        text: t('common.delete') || t('ui.saved.delete'),
         role: 'destructive',
         handler: async () => {
           const success = await deleteFolder(folder.id);
@@ -517,7 +517,7 @@ async function promptDeleteFolder(folder: SavedLocationFolder) {
               activeFolderId.value = null;
             }
             const toast = await toastController.create({
-              message: t('savedLocations.deleteSuccess') || 'Folder deleted successfully',
+              message: t('savedLocations.deleteSuccess') || t('ui.saved.folderDeletedSuccessfully'),
               duration: 2000,
               color: 'success',
               position: 'bottom'

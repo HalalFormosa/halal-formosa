@@ -25,10 +25,10 @@
                 <ion-input
                     v-model="editDisplayName"
                     label-placement="stacked"
-                    :label="$t('profile.editProfile.name') || 'Display Name'"
-                    :placeholder="$t('profile.editProfile.namePlaceholder') || 'Enter your display name...'"
+                    :label="$t('profile.editProfile.name') || $t('ui.editProfile.displayName')"
+                    :placeholder="$t('profile.editProfile.namePlaceholder') || $t('ui.editProfile.enterYourDisplayName')"
                     :maxlength="40"
-                    :helper-text="$t('profile.editProfile.nameRequiredHint') || 'Required — at least 1 character.'"
+                    :helper-text="$t('profile.editProfile.nameRequiredHint') || $t('ui.editProfile.requiredAtLeast1Character')"
                     :class="{ 'ion-invalid': fieldErrors.displayName, 'ion-touched': fieldErrors.displayName }"
                     :error-text="fieldErrors.displayName"
                     @ionInput="clearFieldError('displayName')"
@@ -42,7 +42,7 @@
             <ion-card-content>
               <template v-if="referralMode === 'applied'">
                 <p class="referral-status-line">
-                  ✅ {{ $t('profile.editProfile.referralApplied') || 'Referral code applied:' }}
+                  ✅ {{ $t('profile.editProfile.referralApplied') || $t('ui.editProfile.referralCodeApplied') }}
                   <strong>{{ referralAppliedCode }}</strong>
                 </p>
               </template>
@@ -53,13 +53,13 @@
               </template>
               <template v-else>
                 <p class="referral-prompt">
-                  {{ $t('profile.editProfile.referralPrompt') || 'Were you invited by someone?' }}
+                  {{ $t('profile.editProfile.referralPrompt') || $t('ui.editProfile.wereYouInvitedBySomeone') }}
                 </p>
 
                 <template v-if="referralMode === 'choose'">
                   <div class="button-row-onboarding">
                     <ion-button expand="block" fill="outline" color="carrot" @click="referralMode = 'code'">
-                      {{ $t('profile.editProfile.referralHaveCode') || 'I have a code' }}
+                      {{ $t('profile.editProfile.referralHaveCode') || $t('ui.editProfile.iHaveACode') }}
                     </ion-button>
                     <ion-button expand="block" fill="clear" color="medium" :disabled="referralSubmitting" @click="declineReferralCode">
                       {{ $t('profile.editProfile.referralNoCode') || "I don't have a referral code" }}
@@ -72,7 +72,7 @@
                     <ion-input
                         v-model="referralCodeInput"
                         label-placement="stacked"
-                        :label="$t('profile.editProfile.referralCodeLabel') || 'Referral code'"
+                        :label="$t('profile.editProfile.referralCodeLabel') || $t('ui.editProfile.referralCode')"
                         placeholder="HF7K2M"
                         :maxlength="6"
                         @ionInput="referralError = ''"
@@ -81,10 +81,10 @@
                   <p v-if="referralError" class="referral-error">{{ referralError }}</p>
                   <div class="button-row-onboarding">
                     <ion-button expand="block" color="carrot" shape="round" :disabled="!referralCodeInput.trim() || referralSubmitting" @click="applyReferralCodeInput">
-                      {{ $t('common.apply') || 'Apply' }}
+                      {{ $t('common.apply') || $t('ui.editProfile.apply') }}
                     </ion-button>
                     <ion-button v-if="!referralPrefilled" expand="block" fill="clear" color="medium" :disabled="referralSubmitting" @click="referralMode = 'choose'">
-                      {{ $t('common.back') || 'Back' }}
+                      {{ $t('common.back') || $t('ui.editProfile.back') }}
                     </ion-button>
                   </div>
                 </template>
@@ -135,7 +135,7 @@
 
           <div class="button-row-onboarding ion-padding">
             <ion-button expand="block" fill="clear" color="medium" :disabled="!referralChoiceMade" @click="skipOnboarding">
-              {{ $t('common.skip') || 'Skip' }}
+              {{ $t('common.skip') || $t('ui.editProfile.skip') }}
             </ion-button>
             <ion-button
                 expand="block"
@@ -159,7 +159,7 @@
             <img 
               :src="editAvatarUrl || currentUser?.user_metadata?.avatar_url || DEFAULT_AVATAR_PLACEHOLDER" 
               class="profile-avatar-img" 
-              alt="Profile Avatar"
+              :alt="$t('ui.editProfile.profileAvatar')"
             />
             <div class="camera-badge">
               <ion-icon :icon="cameraOutline" />
@@ -200,7 +200,7 @@
                   <ion-skeleton-text animated style="width:100px;height:16px;" />
                 </template>
                 <template v-else-if="selectedCountry">
-                  <img :src="selectedCountry.flags.png" style="width:24px; height:16px; margin-right:8px; border-radius: 2px;" alt="Country Flag" />
+                  <img :src="selectedCountry.flags.png" style="width:24px; height:16px; margin-right:8px; border-radius: 2px;" :alt="$t('ui.editProfile.countryFlag')" />
                   {{ selectedCountry.name.common }}
                 </template>
                 <template v-else>
@@ -231,9 +231,9 @@
                   v-model="editPhone"
                   type="tel"
                   label-placement="stacked"
-                  :label="$t('profile.editProfile.phone') || 'Phone Number'"
+                  :label="$t('profile.editProfile.phone') || $t('ui.editProfile.phoneNumber')"
                   :placeholder="$t('profile.editProfile.phonePlaceholder') || '09xxxxxxxx'"
-                  :helper-text="$t('profile.editProfile.phoneHint') || 'Used for store delivery notifications, never shared publicly.'"
+                  :helper-text="$t('profile.editProfile.phoneHint') || $t('ui.editProfile.usedForStoreDeliveryNotificationsNever')"
                   :class="{ 'ion-invalid': fieldErrors.phone, 'ion-touched': fieldErrors.phone }"
                   :error-text="fieldErrors.phone"
                   @ionInput="clearFieldError('phone')"
@@ -247,10 +247,10 @@
               <ion-input
                   v-model="editDisplayName"
                   label-placement="stacked"
-                  :label="$t('profile.editProfile.name') || 'Display Name'"
-                  :placeholder="$t('profile.editProfile.namePlaceholder') || 'Enter your display name...'"
+                  :label="$t('profile.editProfile.name') || $t('ui.editProfile.displayName')"
+                  :placeholder="$t('profile.editProfile.namePlaceholder') || $t('ui.editProfile.enterYourDisplayName')"
                   :maxlength="40"
-                  :helper-text="$t('profile.editProfile.nameRequiredHint') || 'Required — at least 1 character.'"
+                  :helper-text="$t('profile.editProfile.nameRequiredHint') || $t('ui.editProfile.requiredAtLeast1Character')"
                   :class="{ 'ion-invalid': fieldErrors.displayName, 'ion-touched': fieldErrors.displayName }"
                   :error-text="fieldErrors.displayName"
                   @ionInput="clearFieldError('displayName')"
@@ -345,7 +345,7 @@
           <ion-list lines="inset">
             <ion-item button @click="clearNationality">
               <ion-label style="color: var(--ion-color-medium)">
-                {{ $t('profile.editProfile.clearNationality') || 'Clear Nationality' }}
+                {{ $t('profile.editProfile.clearNationality') || $t('ui.editProfile.clearNationality') }}
               </ion-label>
             </ion-item>
             <ion-item
@@ -354,7 +354,7 @@
                 button
                 @click="selectCountry(c)"
             >
-              <img :src="c.flags.png" style="width:24px; height:16px; margin-right:8px; border-radius: 2px;"  alt="Country Flag"/>
+              <img :src="c.flags.png" style="width:24px; height:16px; margin-right:8px; border-radius: 2px;"  :alt="$t('ui.editProfile.countryFlag')"/>
               <ion-label>{{ c.name.common }}</ion-label>
             </ion-item>
           </ion-list>
@@ -464,15 +464,15 @@ function validateProfileFields(): boolean {
   // Display name — REQUIRED (at least one non-whitespace character)
   const name = (editDisplayName.value ?? '').trim();
   if (name.length < 1) {
-    errors.displayName = t('profile.editProfile.nameRequired') || 'Please enter a display name.';
+    errors.displayName = t('profile.editProfile.nameRequired') || t('ui.editProfile.pleaseEnterADisplayName');
   } else if (name.length > 40) {
-    errors.displayName = t('profile.editProfile.nameTooLong') || 'Display name must be 40 characters or fewer.';
+    errors.displayName = t('profile.editProfile.nameTooLong') || t('ui.editProfile.displayNameMustBe40Characters');
   }
 
   // Bio — optional; only validate if filled
   const bio = (editBio.value ?? '').trim();
   if (bio.length > 300) {
-    errors.bio = t('profile.editProfile.bioTooLong') || 'Bio must be 300 characters or fewer.';
+    errors.bio = t('profile.editProfile.bioTooLong') || t('ui.editProfile.bioMustBe300CharactersOr');
   }
 
   // Phone — optional; only validate if filled
@@ -480,7 +480,7 @@ function validateProfileFields(): boolean {
   if (rawPhone.length > 0) {
     const normalized = rawPhone.replace(/[\s\-()]/g, '');
     if (!/^\+?\d{7,15}$/.test(normalized)) {
-      errors.phone = t('profile.editProfile.phoneInvalid') || 'Enter a valid phone number (7–15 digits).';
+      errors.phone = t('profile.editProfile.phoneInvalid') || t('ui.editProfile.enterAValidPhoneNumber7');
     }
   }
 
@@ -489,9 +489,9 @@ function validateProfileFields(): boolean {
   if (dob) {
     const dobDate = new Date(dob);
     if (isNaN(dobDate.getTime())) {
-      errors.dob = t('profile.editProfile.dobInvalid') || 'Please enter a valid date of birth.';
+      errors.dob = t('profile.editProfile.dobInvalid') || t('ui.editProfile.pleaseEnterAValidDateOf');
     } else if (dobDate > new Date()) {
-      errors.dob = t('profile.editProfile.dobFuture') || 'Date of birth cannot be in the future.';
+      errors.dob = t('profile.editProfile.dobFuture') || t('ui.editProfile.dateOfBirthCannotBeIn');
     }
   }
 
@@ -641,7 +641,7 @@ async function submitReferralCode(code: string | null) {
     const { error } = await supabase.rpc('redeem_referral_code', { p_code: code });
     if (error && !/already recorded/i.test(error.message)) {
       ActivityLogService.log('referral_code_redeem_failed', { source: 'edit_profile', error_message: error.message });
-      referralError.value = error.message || (t('profile.editProfile.referralInvalid') as string) || 'Invalid referral code.';
+      referralError.value = error.message || (t('profile.editProfile.referralInvalid') as string) || t('ui.editProfile.invalidReferralCode');
       return;
     }
     referralChoiceMade.value = true;
@@ -819,7 +819,7 @@ async function saveProfile() {
     const toast = await toastController.create({
       message: messages.length === 1
         ? messages[0]
-        : (t('profile.editProfile.fixErrors') || 'Please fix the highlighted fields.'),
+        : (t('profile.editProfile.fixErrors') || t('ui.editProfile.pleaseFixTheHighlightedFields')),
       duration: 3000,
       position: 'bottom',
       color: 'danger'
@@ -833,7 +833,7 @@ async function saveProfile() {
   if (saveError) {
     ActivityLogService.log('profile_update_failed', { user_id: userId, error_message: saveError.message });
     const toast = await toastController.create({
-      message: (t('profile.editProfile.saveFailed') || 'Could not save your profile.')
+      message: (t('profile.editProfile.saveFailed') || t('ui.editProfile.couldNotSaveYourProfile'))
         + (saveError.message ? `: ${saveError.message}` : ''),
       duration: 4000,
       position: 'bottom',

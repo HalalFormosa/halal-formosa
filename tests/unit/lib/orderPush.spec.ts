@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { planOrderPush, MAX_AGE_MS, type NotificationRow } from '../../../supabase/functions/send-order-push/message'
+import { planChatPush, planOrderPush, MAX_AGE_MS, type ChatMessageRow, type NotificationRow } from '../../../supabase/functions/send-order-push/message'
 
 const NOW = Date.parse('2026-12-19T10:00:00Z')
 const CONV = '3f2b8c1e-1111-4222-8333-444455556666'
@@ -30,7 +30,16 @@ describe('planOrderPush', () => {
 
   it('ignores other notification types', () => {
     expect(planOrderPush(row({ type: 'product_approved' }), NOW)).toBeNull()
-    expect(planOrderPush(row({ type: 'store_order_completed' }), NOW)).toBeNull()
+    expect(planOrderPush(row({ type: 'store_drop_full' }), NOW)).toBeNull()
+  })
+
+  it('pushes every later order step, wherever the notice points inside the store', () => {
+    const paid = planOrderPush(row({ type: 'store_order_paid', title: 'Warung Ali confirmed your payment', body: 'Tap to see the order.', action_path: `/store/my-orders?order=${CONV}` }), NOW)!
+    expect(paid.headings.id).toBe('Pembayaran dikonfirmasi')
+    expect(paid.contents.en).toBe('Warung Ali confirmed your payment: Tap to see the order.')
+    expect(paid.link).toBe(`myapp://store/my-orders?order=${CONV}`)
+    expect(planOrderPush(row({ type: 'store_order_completed', action_path: '/merchant/store/sales' }), NOW)).not.toBeNull()
+    expect(planOrderPush(row({ type: 'store_order_payment_sent', action_path: '/merchant/store/orders' }), NOW)).not.toBeNull()
   })
 
   it('refuses stale notifications so a replay cannot wake anyone later', () => {
@@ -40,5 +49,32 @@ describe('planOrderPush', () => {
   it('only links to a chat path, never anything else', () => {
     expect(planOrderPush(row({ action_path: '/admin/users' }), NOW)).toBeNull()
     expect(planOrderPush(row({ action_path: null }), NOW)).toBeNull()
+  })
+})
+
+describe('planChatPush', () => {
+  const parties = { buyer_id: 'buyer-1', store_user_id: 'seller-1' }
+  const message = (extra: Partial<ChatMessageRow> = {}): ChatMessageRow => ({
+    id: 'm1', conversation_id: CONV, sender_id: 'buyer-1', message: 'Is it ready?', image_url: null,
+    kind: 'text', created_at: new Date(NOW - 5_000).toISOString(), ...extra,
+  })
+
+  it('goes to the other person, named after the sender, and opens the chat', () => {
+    const p = planChatPush(message(), parties, 'Aisha', NOW)!
+    expect(p.userId).toBe('seller-1')
+    expect(p.headings.en).toBe('Aisha')
+    expect(p.contents.en).toBe('Is it ready?')
+    expect(p.link).toBe(`myapp://store/chat/${CONV}`)
+    expect(planChatPush(message({ sender_id: 'seller-1' }), parties, 'Warung Ali', NOW)!.userId).toBe('buyer-1')
+  })
+
+  it('says "Photo" for a picture without text', () => {
+    expect(planChatPush(message({ message: '📷', image_url: 'x/y/z.jpg' }), parties, 'Aisha', NOW)!.contents.id).toBe('📷 Foto')
+  })
+
+  it('stays quiet for cards, old messages and outsiders', () => {
+    expect(planChatPush(message({ kind: 'status' }), parties, 'Aisha', NOW)).toBeNull()
+    expect(planChatPush(message({ created_at: new Date(NOW - MAX_AGE_MS - 1).toISOString() }), parties, 'Aisha', NOW)).toBeNull()
+    expect(planChatPush(message({ sender_id: 'someone' }), parties, 'Aisha', NOW)).toBeNull()
   })
 })

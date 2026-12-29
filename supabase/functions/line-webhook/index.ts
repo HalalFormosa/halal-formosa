@@ -27,13 +27,16 @@ const supabase = createClient(SUPABASE_URL, SECRET_KEY || LEGACY_SERVICE_ROLE);
 //  so only the user's own messages keep the session alive.)
 const CHAT_IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
 
-const LIMIT_MESSAGE = `⚠️ You've reached your daily limit of 3 analyses on LINE.\n\n📊 To check your usage stats, send @usage.\n\nTo continue analyzing without limits, please download the app or access our web version at:\n🌐 https://halalformosa.com`;
+// LINE is for messaging us; scanning belongs in the app. Each chat (a person, or a whole group) gets this many a day.
+const DAILY_LIMIT = 2;
+
+const LIMIT_MESSAGE = `⚠️ You've used your ${DAILY_LIMIT} scans on LINE for today.\n\nTo keep scanning, please use the Halal Formosa app:\n🤖 Android: https://play.google.com/store/apps/details?id=com.rcreative.halalformosa\n🍎 iPhone: https://apps.apple.com/app/id6771660859`;
 
 const MENU_MESSAGE = `👋 Halal Formosa\n\nReply with a number:\n1️⃣  Analyze a product image\n2️⃣  Chat with the developer\n\n📊 Send @usage to check your daily quota.\n🌐 https://halalformosa.com`;
 
 const ANALYZE_PROMPT = `📸 Please send the product image to analyze.`;
 
-const CHAT_MESSAGE = `💬 You're now connected with the developer. Type your message here and we'll reply directly — no image needed.\n\n(Send 1 or \"analyze\" anytime to switch back to image analysis.)`;
+const CHAT_MESSAGE = `💬 You're now connected with the developer. Type your message here and we'll reply directly — no image needed.\n\n(Send 1 or "analyze" anytime to switch back to image analysis.)`;
 
 /* ---------------- Signature verification ---------------- */
 // LINE signs every webhook call: x-line-signature = base64(HMAC-SHA256(channel secret, raw request body)).
@@ -242,9 +245,9 @@ async function handleEvents(events) {
     // Usage command works everywhere
     if (isUsageCmd) {
       const usage = await getDailyUsage(sourceKey);
-      const remaining = Math.max(0, 3 - usage);
+      const remaining = Math.max(0, DAILY_LIMIT - usage);
       const resetIn = getResetTime();
-      const msg = `📊 Usage Status (Today):\n- Used: ${usage}/3\n- Remaining: ${remaining}\n- Next reset in: ${resetIn}\n\n🌐 https://halalformosa.com`;
+      const msg = `📊 Usage Status (Today):\n- Used: ${usage}/${DAILY_LIMIT}\n- Remaining: ${remaining}\n- Next reset in: ${resetIn}\n\n🌐 https://halalformosa.com`;
       await replyMessage(event.replyToken, msg);
       continue;
     }
@@ -300,7 +303,7 @@ async function handleEvents(events) {
           continue;
         }
         const usage = await getDailyUsage(sourceKey);
-        if (usage >= 3) {
+        if (usage >= DAILY_LIMIT) {
           await replyMessage(event.replyToken, LIMIT_MESSAGE);
           continue;
         }
@@ -320,7 +323,7 @@ async function handleEvents(events) {
       await supabase.from("line_triggers").delete().eq("source_key", sourceKey);
 
       const usage = await getDailyUsage(sourceKey);
-      if (usage >= 3) {
+      if (usage >= DAILY_LIMIT) {
         await replyMessage(event.replyToken, LIMIT_MESSAGE);
         continue;
       }
@@ -370,7 +373,7 @@ async function runAnalysis(messageId) {
     console.log(`📦 analyze-product result: ${raw}`);
 
     let result = {};
-    try { result = JSON.parse(raw); } catch { }
+    try { result = JSON.parse(raw); } catch { /* not JSON: result stays empty */ }
     if (!apiRes.ok || result.error) return `❌ Analysis failed: ${result.error || "Unknown error"}`;
 
     const emoji = statusEmoji(result.status ?? "");

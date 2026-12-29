@@ -79,6 +79,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import QrCanvas from '@/components/events/QrCanvas.vue'
 import OrganizerTermsCard from '@/components/events/OrganizerTermsCard.vue'
 import { EventsService, eventErrorCode } from '@/services/EventsService'
+import { resolvedEventId } from '@/utils/eventLink'
 import { useEventsUi } from '@/composables/useEventsUi'
 import { useQrScanner } from '@/composables/useQrScanner'
 import { checkInOpensAt, doorPayload, eventDoorDeviceId, formatOpensAt, parsePassPayload } from '@/utils/eventQr'
@@ -89,7 +90,7 @@ const { t, locale } = useI18n()
 const { showError } = useEventsUi()
 const { scanning, denied, start, stop } = useQrScanner('event-pass-reader')
 
-const eventId = String(route.params.id)
+const eventId = resolvedEventId(String(route.params.id))
 const event = ref<EventDetail | null>(null)
 const code = ref('')
 const problem = ref('')

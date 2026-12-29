@@ -14,7 +14,7 @@
     <div v-show="showHistory" class="collapsible-content">
       <div class="timeline-wrapper">
         <div class="timeline" v-if="filteredLogs.length > 0">
-          <div v-for="(log, index) in displayedLogs" :key="log.id" class="timeline-item">
+          <div v-for="log in displayedLogs" :key="log.id" class="timeline-item">
             <div class="timeline-icon">
               <ion-avatar class="small-avatar">
                 <img :src="getAvatar(log)" alt="avatar" @error="handleImageError" />

@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { planOrderPush, type NotificationRow } from './message.ts'
+import { planChatPush, planOrderPush, type NotificationRow, type OrderPush } from './message.ts'
 import { planStoreDiscord, type StoreContext } from './discord.ts'
 
 // Marketplace order pushes. A database trigger (see the order_push migration) calls this with the id of a
@@ -53,14 +53,16 @@ Deno.serve(async (req: Request) => {
   if (!authorized) return new Response('Unauthorized', { status: 401 })
 
   let notificationId = ''
+  let messageId = ''
   try {
     const body = await req.json()
     notificationId = typeof body?.notification_id === 'string' ? body.notification_id : ''
+    messageId = typeof body?.message_id === 'string' ? body.message_id : ''
   } catch { /* handled below */ }
-  if (!/^[0-9a-f-]{36}$/i.test(notificationId)) return json({ error: 'bad_notification_id' }, 400)
-
   const supabase = createClient(SUPABASE_URL, SECRET_KEY || LEGACY_SERVICE_ROLE)
   const dryRun = new URL(req.url).searchParams.get('dry_run') === '1'
+  if (/^[0-9a-f-]{36}$/i.test(messageId)) return await chatPush(supabase, messageId, dryRun)
+  if (!/^[0-9a-f-]{36}$/i.test(notificationId)) return json({ error: 'bad_notification_id' }, 400)
 
   const { data: row, error } = await supabase
     .from('notifications')
@@ -89,6 +91,34 @@ Deno.serve(async (req: Request) => {
   if (!plan) return json({ sent: false, reason: 'not_pushable', discord: !!discordText })
   if (dryRun) return json({ dry_run: true, discord: discordText, plan: { ...plan, userId: '(hidden)' } })
 
+  return await send(supabase, plan, row.type)
+})
+
+/** A chat message somebody wrote: who gets it and what it says both come from the database. */
+async function chatPush(supabase: ReturnType<typeof createClient>, messageId: string, dryRun: boolean) {
+  const { data: m, error } = await supabase
+    .from('store_chat_messages')
+    .select('id, conversation_id, sender_id, message, image_url, kind, created_at, store_chat_conversations(buyer_id, store_user_id, merchant_stores(name))')
+    .eq('id', messageId)
+    .maybeSingle()
+  if (error) return json({ error: error.message }, 500)
+  const conv = (m as any)?.store_chat_conversations
+  if (!m || !conv) return json({ sent: false, reason: 'not_found' })
+
+  // The buyer sees the store's name; the seller sees the buyer's.
+  let name: string | null = conv.merchant_stores?.name ?? null
+  if ((m as any).sender_id === conv.buyer_id) {
+    const { data: profile } = await supabase.from('user_profiles').select('display_name').eq('id', conv.buyer_id).maybeSingle()
+    name = (profile as any)?.display_name ?? null
+  }
+  const plan = planChatPush(m as any, conv, name, Date.now())
+  if (!plan) return json({ sent: false, reason: 'not_pushable' })
+  if (dryRun) return json({ dry_run: true, plan: { ...plan, userId: '(hidden)' } })
+  // One notification per chat on the lock screen: a newer message replaces the older one.
+  return await send(supabase, plan, 'store_chat_message', `chat_${(m as any).conversation_id}`)
+}
+
+async function send(supabase: ReturnType<typeof createClient>, plan: OrderPush, type: string, collapseId?: string) {
   if (!ONESIGNAL_API_KEY || !ONESIGNAL_APP_ID) return json({ sent: false, reason: 'onesignal_not_configured' }, 500)
 
   const res = await fetch('https://api.onesignal.com/notifications', {
@@ -105,6 +135,7 @@ Deno.serve(async (req: Request) => {
       url: plan.link,
       priority: 10,
       ttl: plan.ttl,
+      ...(collapseId ? { collapse_id: collapseId } : {}),
     }),
   })
   const text = await res.text()
@@ -116,7 +147,7 @@ Deno.serve(async (req: Request) => {
     source: 'send-order-push',
     level: sent ? 'info' : 'warn',
     event: sent ? 'order_push_sent' : 'order_push_not_delivered',
-    detail: { type: row.type, status: res.status, onesignal_id: osId || null, response: sent ? undefined : text.slice(0, 300) },
+    detail: { type, status: res.status, onesignal_id: osId || null, response: sent ? undefined : text.slice(0, 300) },
   })
   return json({ sent, status: res.status, notification_id: osId || null }, sent ? 200 : 202)
-})
+}

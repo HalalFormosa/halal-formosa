@@ -38,6 +38,7 @@
           <div v-for="order in filteredOrders" :key="order.id" :id="'order-' + order.id" class="order-card" @click="toggleExpand(order.id)">
             <div class="order-header">
               <div class="order-id-col">
+                <span v-if="unreviewedIds.includes(order.id)" class="review-due"><i class="red-dot" />{{ $t('marketplace.review.rate') }}</span>
                 <span class="order-store" v-if="order.merchant_stores">
                   <ion-icon :icon="storefrontOutline" class="store-icon" />
                   {{ localized(order.merchant_stores.name_zh, order.merchant_stores.name) }}
@@ -233,7 +234,9 @@ import {
   ORDER_SELECT, ECPAY_ENABLED, buyerCancelOrder, buyerConfirmReceived, buyerMarkPaymentSent, getOrderPaymentDetails, marketplaceErrorMessage,
   uploadPaymentProof, type PaymentDetails
 } from '@/services/MarketplaceService'
+import { useUnreviewedOrders } from '@/composables/useUnreviewedOrders'
 
+const { unreviewedIds, refreshUnreviewed } = useUnreviewedOrders()
 const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
@@ -485,6 +488,7 @@ async function fetchOrders() {
     .limit(100)
   if (error) console.error('Orders load failed:', error.message)
   orders.value = data || []
+  refreshUnreviewed(true)
   // Refresh bank details for orders whose state changed.
   for (const k of Object.keys(bankDetails)) delete bankDetails[k]
   if (expandedId.value) {
@@ -858,4 +862,6 @@ onMounted(async () => {
 .spent-value { font-weight: 800; font-size: 1rem; color: var(--ion-text-color); font-variant-numeric: tabular-nums; }
 .spent-label { font-size: 0.7rem; color: var(--ion-color-medium); }
 .black-text { --color: #000; font-weight: 700; }
+.review-due { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; color: var(--ion-color-danger); }
+.red-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ion-color-danger); }
 </style>

@@ -122,7 +122,7 @@
           <SwiperSlide v-if="shown.photo_front_url">
             <img
                 :src="shown.photo_front_url"
-                alt="Front Image"
+                :alt="$t('ui.item.frontImage')"
                 style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;"
                 @click="openImageModal(0)"
                 @load="heroImageLoaded = true"
@@ -131,7 +131,7 @@
           <SwiperSlide v-if="shown.photo_back_url">
             <img
                 :src="shown.photo_back_url"
-                alt="Back Image"
+                :alt="$t('ui.item.backImage')"
                 style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;"
                 @click="openImageModal(1)"
             />
@@ -267,7 +267,7 @@
                         {{ item.partner.name }}
                       </div>
                       <div class="premium-verified-tag">
-                        {{ $t('home.partnerTier', { tier: (item.partner.partner_tier || '').toUpperCase() }) }} • {{ $t('partner.verifiedLabelShort') || 'Verified' }}
+                        {{ $t('home.partnerTier', { tier: (item.partner.partner_tier || '').toUpperCase() }) }} • {{ $t('partner.verifiedLabelShort') || $t('ui.item.verified') }}
                       </div>
                     </div>
                   </div>
@@ -308,7 +308,7 @@
                           {{ c.partner.name }}
                         </div>
                         <div class="premium-verified-tag">
-                          {{ $t('home.partnerTier', { tier: (c.partner.partner_tier || '').toUpperCase() }) }} • {{ $t('partner.verifiedLabelShort') || 'Verified' }}
+                          {{ $t('home.partnerTier', { tier: (c.partner.partner_tier || '').toUpperCase() }) }} • {{ $t('partner.verifiedLabelShort') || $t('ui.item.verified') }}
                         </div>
                       </div>
                   </div>
@@ -500,12 +500,12 @@
         >
           <SwiperSlide v-if="shown?.photo_front_url">
             <div class="swiper-zoom-container">
-              <img :src="shown.photo_front_url" alt="Front Image" />
+              <img :src="shown.photo_front_url" :alt="$t('ui.item.frontImage')" />
             </div>
           </SwiperSlide>
           <SwiperSlide v-if="shown?.photo_back_url">
             <div class="swiper-zoom-container">
-              <img :src="shown.photo_back_url" alt="Back Image" />
+              <img :src="shown.photo_back_url" :alt="$t('ui.item.backImage')" />
             </div>
           </SwiperSlide>
         </Swiper>
@@ -642,7 +642,7 @@ import {
 } from "ionicons/icons";
 import AddProductView from "@/views/add-product/AddProductView.vue";
 import { userRole } from '@/composables/userProfile'
-import { isDonor } from '@/composables/useSubscriptionStatus'
+import { isAdFree } from '@/composables/useSubscriptionStatus'
 import { useAdSlotCollapsed, adSpaceStyle } from '@/composables/useAdFallback'
 import { ActivityLogService } from "@/services/ActivityLogService";
 import { useDiscoveryQuest } from "@/composables/useDiscoveryQuest";
@@ -689,7 +689,7 @@ onIonViewWillLeave(() => { viewActive = false; cancelDwell() })
 
 const loading = ref(true)
 const isNative = ref(Capacitor.isNativePlatform())
-const adSlotCollapsed = useAdSlotCollapsed('ad-space-item-details', isDonor)
+const adSlotCollapsed = useAdSlotCollapsed('ad-space-item-details', isAdFree)
 const modules = [Pagination, Zoom];
 
 const showAllIngredients = ref(false)
@@ -774,7 +774,7 @@ const shown = computed<ShownProduct | null>(() => {
   }
 })
 const categoryName = computed(() => item.value ? item.value.product_categories?.name : preview.value?.category)
-// A product counts as discovered once its details stay open 3 s; the product may load after the page is already showing.
+// A product counts as discovered once its details stay open for DISCOVERY_DWELL_MS; the product may load after the page is already showing.
 watch(() => item.value?.id, (id) => { if (id && viewActive) startDwell(id) })
 const showImageModal = ref(false)
 const activeImageIndex = ref(0)
@@ -792,7 +792,7 @@ const colorPriority: Record<string, number> = {
 
 // If this page should show ads (set meta accordingly), keep this true and include the slot.
 // If you used meta:{noAds:true} you can leave the slot out and keep showAds = false.
-const showAds = computed(() => !isDonor.value)
+const showAds = computed(() => !isAdFree.value)
 
 dayjs.extend(utc)
 dayjs.extend(timezone)
@@ -1270,7 +1270,7 @@ async function loadProductData() {
 
     // The one query that decides "found" vs "not found" — resolves on its
     // own so that signal reaches the user as fast as possible.
-    let { data: prodData, error: prodError } = await supabase
+    const productResult = await supabase
         .from('products')
         .select(`
           *,
@@ -1283,6 +1283,8 @@ async function loadProductData() {
         `)
         .eq('barcode', barcode)
         .maybeSingle()
+    let prodData = productResult.data
+    const prodError = productResult.error
 
     // This barcode might have been merged into another product — before
     // treating it as genuinely unknown, check whether it now resolves to a
