@@ -928,7 +928,7 @@
                             fill="clear"
                             size="small"
                             color="carrot"
-                            @click.stop="sharePlace({ name: visibleMapLocations[0].name, type: visibleMapLocations[0].type, imageUrl: visibleMapLocations[0].image || '/placeholders/place.svg', lat: visibleMapLocations[0].position.lat, lng: visibleMapLocations[0].position.lng })"
+                            @click.stop="sharePlace({ name: visibleMapLocations[0].name, type: visibleMapLocations[0].type, imageUrl: visibleMapLocations[0].image || '/placeholders/place.svg', lat: visibleMapLocations[0].position.lat, lng: visibleMapLocations[0].position.lng, address: visibleMapLocations[0].address, google_maps_url: visibleMapLocations[0].google_maps_url })"
                             class="icon-btn"
                           >
                             <ion-icon :icon="shareSocialOutline" />
@@ -1032,7 +1032,7 @@
                           fill="clear" 
                           size="small" 
                           color="carrot" 
-                          @click.stop="sharePlace({ name: place.name, type: place.type, imageUrl: place.image || '/placeholders/place.svg', lat: place.position.lat, lng: place.position.lng })"
+                          @click.stop="sharePlace({ name: place.name, type: place.type, imageUrl: place.image || '/placeholders/place.svg', lat: place.position.lat, lng: place.position.lng, address: place.address, google_maps_url: place.google_maps_url })"
                           class="icon-btn"
                         >
                           <ion-icon :icon="shareSocialOutline" />
@@ -3613,7 +3613,9 @@ const bindInfoWindowActions = (place: Place) => {
       type: place.type,
       imageUrl: place.image || '/placeholders/place.svg',
       lat: place.position.lat,
-      lng: place.position.lng
+      lng: place.position.lng,
+      address: place.address,
+      google_maps_url: place.google_maps_url
     })
   })
 

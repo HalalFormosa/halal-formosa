@@ -16,6 +16,7 @@
 - **Events map buttons.** The locate-me and add buttons sit where they do for places.
 - **Upcoming events in Discover.** Events from the next two weeks now appear between products, soonest first.
 - **Ready for readable event links.** This version can open links that carry the event's name. Shared links keep the long form until most people have updated.
+- **Sharing a place sends its Google Maps link,** the same one Navigate opens, instead of bare coordinates.
 - **Pro status syncs again.** The app's subscription check was being blocked before it reached our server.
 - **Fixed unfinished text** in the seller screens and on the ingredient list's View Less button.
 - **Lighter first-run tour and launch.** The tour no longer keeps the phone busy, and the app reads less text before Home appears.

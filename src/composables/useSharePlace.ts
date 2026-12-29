@@ -4,6 +4,7 @@ import { Filesystem, Directory } from '@capacitor/filesystem'
 import { Clipboard } from '@capacitor/clipboard'
 import { blobToBase64, loadImageFromUrl, roundRect } from '@/utils/imageHelpers'
 import { i18n } from '@/i18n'
+import { shareMapsUrl } from '@/utils/mapsLink'
 
 const t = (key: string, params: Record<string, unknown> = {}) => i18n.global.t(key, params)
 
@@ -13,6 +14,8 @@ export interface PlaceShareOptions {
     imageUrl?: string
     lat: number
     lng: number
+    address?: string | null
+    google_maps_url?: string | null
 }
 
 /** Share text CTA (same spirit as Halal Formosa style) */
@@ -119,9 +122,8 @@ export default function useSharePlace() {
     }
 
     /** 🕋 Share the location with image + text */
-    /** 🕋 Share the location with image + text */
     async function sharePlace(opts: PlaceShareOptions) {
-        const mapUrl = `maps.google.com/?q=${opts.lat},${opts.lng}`
+        const mapUrl = shareMapsUrl(opts)
         const text = `${opts.name} (${opts.type || t('ui.share.halalLocation')})\n📍 Navigate: ${mapUrl}\n\n${shareCTA.trim()}`
 
         try {
