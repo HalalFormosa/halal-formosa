@@ -23,7 +23,9 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled false
+            // Removes unused code and resources. Rules and reasons: proguard-rules.pro and res/raw/keep.xml.
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }

@@ -1,21 +1,21 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Release builds remove code and resources nobody uses (minifyEnabled + shrinkResources in build.gradle).
+# Cautious on purpose: Capacitor and Cordova find plugins by name at run time, so nothing is renamed, and
+# proguard-android.txt (not the -optimize variant) means nothing is rewritten.
+-dontobfuscate
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Readable crash reports, and the attributes that run-time lookups need.
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions,SourceFile,LineNumberTable
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Our own plugins and widgets.
+-keep class com.rcreative.halalformosa.** { *; }
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Capacitor and Cordova bridges. The plugin list is a JSON / XML file, so R8 cannot see these uses.
+-keep class com.getcapacitor.** { *; }
+-keep class org.apache.cordova.** { *; }
+-keep class com.onesignal.cordova.** { *; }
+
+# capacitor-levelplay-ads names a consumer-rules.pro that is missing from its npm package.
+-keep class com.capacitor.plugins.levelplay.** { *; }
+# Consent SDKs it can use but we don't ship (package.json: levelplay.consentProvider = custom).
+-dontwarn com.inmobi.**
+-dontwarn com.usercentrics.**
