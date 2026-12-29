@@ -1174,6 +1174,7 @@ import { useRouter, useRoute } from 'vue-router';
 import type { IngredientHighlight } from '@/types/Ingredient'
 import StoreLogoBar from "@/components/StoreLogoBar.vue";
 import IngredientHighlightImage from '@/components/scan/IngredientHighlightImage.vue'
+import { saveProductEdit } from '@/services/productEdit'
 import { ActivityLogService } from "@/services/ActivityLogService";
 
 const { notifyEvent } = useNotifier();
@@ -1766,31 +1767,7 @@ watch([autoStatus, productName, ingredientsText], ([newStatus, newName, newIngre
 
 // ✅ Fetch highlights & blacklist once when component mounts
 onMounted(async () => {
-  // Ensure userRole/isAdmin is populated so admin-only controls render on load
-  const { data: { user: currentAuthUser } } = await supabase.auth.getUser()
-  if (currentAuthUser) {
-    const { data: roleRow } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', currentAuthUser.id)
-        .single()
-    setUserRole(currentAuthUser.id, roleRow?.role || 'user')
-  }
-
-  const [highlightsResult, blacklistResult] = await Promise.all([
-    supabase.from('ingredient_highlights').select('keyword, keyword_zh, color'),
-    supabase.from('ingredient_blacklist').select('pattern').eq('is_active', true)
-  ]);
-
-  if (!highlightsResult.error && highlightsResult.data) {
-    allHighlights.value = highlightsResult.data;
-  }
-  if (blacklistResult.error || !blacklistResult.data) {
-    console.warn('Blacklist fetch failed or empty');
-  } else {
-    blacklistPatterns.value = blacklistResult.data.map((row) => new RegExp(row.pattern, 'i'));
-  }
-
+  // First, so someone sent here to replace a photo is not left looking at an empty form
   if (props.editProduct) {
     form.value = {
       barcode: props.editProduct.barcode,
@@ -1818,7 +1795,34 @@ onMounted(async () => {
     if (linkedStores) {
       form.value.store_ids = linkedStores.map(s => s.store_id)
     }
+  }
+
+  // Ensure userRole/isAdmin is populated so admin-only controls render on load
+  const { data: { user: currentAuthUser } } = await supabase.auth.getUser()
+  if (currentAuthUser) {
+    const { data: roleRow } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', currentAuthUser.id)
+        .single()
+    setUserRole(currentAuthUser.id, roleRow?.role || 'user')
+  }
+
+  const [highlightsResult, blacklistResult] = await Promise.all([
+    supabase.from('ingredient_highlights').select('keyword, keyword_zh, color'),
+    supabase.from('ingredient_blacklist').select('pattern').eq('is_active', true)
+  ]);
+
+  if (!highlightsResult.error && highlightsResult.data) {
+    allHighlights.value = highlightsResult.data;
+  }
+  if (blacklistResult.error || !blacklistResult.data) {
+    console.warn('Blacklist fetch failed or empty');
   } else {
+    blacklistPatterns.value = blacklistResult.data.map((row) => new RegExp(row.pattern, 'i'));
+  }
+
+  if (!props.editProduct) {
     // ⚡ Handle pre-filled barcode from query params (e.g. from ItemDetails lookup fail)
     if (route.query.barcode) {
       form.value.barcode = String(route.query.barcode)
@@ -2965,7 +2969,7 @@ async function handleSubmit() {
         : null
 
       // UPDATE product
-      await supabase.from("products").update({
+      await saveProductEdit(props.editProduct.id, {
         ...productData,
         photo_front_url: frontUrl,
         photo_back_url: backUrl,
@@ -2977,7 +2981,7 @@ async function handleSubmit() {
         approved_at: finalApprovedAt,
         is_rejected: false,
         rejection_reason: null
-      }).eq("id", props.editProduct.id)
+      })
 
       // 🟢 Always replace stores
       await saveProductStores(

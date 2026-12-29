@@ -1466,9 +1466,16 @@ onIonViewWillEnter(async () => {
   if (reentry) auditLogRef.value?.fetchLogs()
 
   // Deep-linked here from a rejection notification to fix and resubmit.
-  if (route.query.edit === 'true' && canEdit.value) {
-    showEditModal.value = true
-    router.replace({ path: route.path, query: {} })
+  if (route.query.edit === 'true') {
+    // The product can be on screen before the account has loaded, and canEdit needs both.
+    if (!userId.value) {
+      const { data: { user } } = await supabase.auth.getUser()
+      userId.value = user?.id ?? null
+    }
+    if (canEdit.value) {
+      showEditModal.value = true
+      router.replace({ path: route.path, query: {} })
+    }
   }
 })
 
