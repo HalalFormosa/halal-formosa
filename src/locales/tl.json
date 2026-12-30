@@ -2406,5 +2406,13 @@
       "cta": "Kunin ang code mo",
       "choose": "Aling lugar?"
     }
+  },
+  "popularBarcode": {
+    "badge": "Sikat na produkto",
+    "title": "Maraming naghahanap nito",
+    "message": "Gusto mo bang idagdag ito sa database?",
+    "bonus": "Makakakuha ka ng +{xp} XP kapag naaprubahan.",
+    "action": "Idagdag sa database",
+    "limitPass": "Maaari mo pa rin itong idagdag kahit naka-3 ambag ka na ngayong araw."
   }
 }

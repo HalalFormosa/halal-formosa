@@ -137,6 +137,15 @@
       </div>
 
       <div v-else>
+        <!-- Popular missing barcode: shown until the label photo has been read -->
+        <ion-card v-if="popular?.popular && currentStep <= STEP_OCR && !immersiveResults" class="popular-note">
+          <ion-card-content>
+            <strong>{{ $t('popularBarcode.title') }}</strong>
+            <p v-if="popular.bonus">{{ $t('popularBarcode.bonus', { xp: popular.bonus }) }}</p>
+            <p v-if="limitPass">{{ $t('popularBarcode.limitPass') }}</p>
+          </ion-card-content>
+        </ion-card>
+
         <!-- 🔹 OCR Loading Overlay (WOW Factor) -->
         <!-- Stable host: ion-modal below moves itself out of this parent when it opens, so a bare v-if
              right before it made Vue insertBefore a node that was no longer a child (NotFoundError). -->
@@ -234,11 +243,11 @@
               <div class="ion-padding-vertical ion-text-center">
                 <div style="font-size: 48px; margin-bottom: 12px;">🔍</div>
                 <h2 style="font-weight: 700; margin-bottom: 8px;">{{ $t('addProduct.scanBarcodeTitle') || $t('ui.addProduct.findProduct') }}</h2>
-                <p style="color: var(--ion-color-medium); font-size: 14px; margin-bottom: 24px;">
+                <p v-if="!limitPass" style="color: var(--ion-color-medium); font-size: 14px; margin-bottom: 24px;">
                   {{ $t('addProduct.scanBarcodeDesc') || $t('ui.addProduct.scanTheBarcodeOnTheProduct') }}
                 </p>
 
-                <div style="display: flex; gap: 10px;">
+                <div v-if="!limitPass" style="display: flex; gap: 10px;">
                   <ion-button
                     expand="block"
                     fill="solid"
@@ -280,12 +289,13 @@
                           @ionFocus="liftAboveKeyboard"
                           v-model="form.barcode"
                           required
+                          :readonly="!!limitPass"
                           type="tel"
                           inputmode="numeric"
                           pattern="[0-9]*"
                           :maxlength="14"
                           :minlength="8"
-                          clear-input
+                          :clear-input="!limitPass"
                           label-placement="floating"
                           :placeholder="$t('addProduct.barcodePlaceholder')"
                           class="ion-margin-vertical"
@@ -915,7 +925,7 @@
             :duration="1500"
             color="success"
             position="bottom"
-            @did-dismiss="showToast = false"
+            @did-dismiss="onSuccessToastDismiss"
             style="margin-bottom: 100px"
         ></ion-toast>
 
@@ -1135,6 +1145,7 @@ import { isDonor } from '@/composables/useSubscriptionStatus';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { extractIonColor, colorMeaning } from '@/utils/ingredientHelpers'
 import { isValidBarcodeFormat } from '@/utils/barcodeValidator'
+import { checkPopularBarcode, type PopularBarcode } from '@/services/PopularBarcodeService'
 import { pickAndDecodeBarcodeFromGallery } from '@/composables/useBarcodeImageScan'
 import BarcodeScanOverlay from '@/components/scan/BarcodeScanOverlay.vue'
 
@@ -1204,6 +1215,17 @@ function enableManualIngredients() {
 }
 
 const limitReached = ref(false)
+const limitPass = ref<string | null>(null)
+const popular = ref<PopularBarcode | null>(null)
+
+/** After a submission made on the pass, the daily limit applies again. */
+function onSuccessToastDismiss() {
+  showToast.value = false
+  if (limitPass.value && !form.value.barcode) {
+    limitPass.value = null
+    limitReached.value = true
+  }
+}
 const todayScanCount = ref(0)
 const bonusScans = ref(0)
 const canScan = computed(() => {
@@ -1309,7 +1331,17 @@ async function submitApplication() {
 }
 
 onIonViewWillEnter(async () => {
-  limitReached.value = await isContributionLimitReached()
+  let reached = await isContributionLimitReached()
+  // At the daily limit only a popular missing barcode gets through, and only that barcode.
+  limitPass.value = null
+  const wanted = String(route.query.barcode ?? '')
+  if (reached && !props.editProduct && wanted && (await checkPopularBarcode(wanted)).popular) {
+    limitPass.value = wanted
+    form.value.barcode = wanted
+    scanning.value = false
+    reached = false
+  }
+  limitReached.value = reached
   await loadTodayScanCount()
   await restoreBonusFromSupabase()
   if (limitReached.value) {
@@ -2142,6 +2174,7 @@ async function checkBarcodeExists(barcode: string) {
 
 watch(() => form.value.barcode, async (newBarcode) => {
   console.log("🔍 Barcode watcher triggered with:", newBarcode);
+  popular.value = null;
   if (!newBarcode) {
     barcodeValid.value = null;
     barcodeMessage.value = "";
@@ -2192,6 +2225,11 @@ watch(() => form.value.barcode, async (newBarcode) => {
     // 3️⃣ If format is valid and it doesn't exist in our DB, mark it as valid!
     barcodeValid.value = true;
     barcodeMessage.value = t('ui.addProduct.validBarcode');
+    if (!props.editProduct) {
+      void checkPopularBarcode(newBarcode).then((answer) => {
+        if (form.value.barcode === newBarcode) popular.value = answer
+      })
+    }
 
     // Auto-advance to next step
     if (currentStep.value === STEP_BARCODE) {
@@ -2868,6 +2906,8 @@ async function handleSubmit() {
       barcode
     } = form.value
 
+    if (limitPass.value && barcode !== limitPass.value) return setError(t('ui.addProduct.youHaveReachedYourDailyLimit'))
+
     if (!isValidBarcodeFormat(form.value.barcode)) {
       setError(t('ui.addProduct.invalidBarcodeFormat'));
       loading.value = false;
@@ -3106,6 +3146,16 @@ async function handleSubmit() {
 </script>
 
 <style scoped>
+.popular-note {
+  margin: 0 0 8px;
+  border: 1px solid var(--ion-color-carrot);
+  box-shadow: none;
+}
+
+.popular-note p {
+  margin: 4px 0 0;
+}
+
 .rejection-banner {
   display: flex;
   align-items: flex-start;

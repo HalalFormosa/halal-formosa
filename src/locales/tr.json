@@ -2406,5 +2406,13 @@
       "cta": "Kodunu al",
       "choose": "Hangi şube?"
     }
+  },
+  "popularBarcode": {
+    "badge": "Popüler ürün",
+    "title": "Bu ürünü birçok kişi arıyor",
+    "message": "Veritabanına eklemek ister misiniz?",
+    "bonus": "Onaylandığında +{xp} XP kazanırsınız.",
+    "action": "Veritabanına ekle",
+    "limitPass": "Bugünkü 3 katkıdan sonra bile bu ürünü ekleyebilirsiniz."
   }
 }

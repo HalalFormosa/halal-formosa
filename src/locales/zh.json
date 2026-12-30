@@ -5465,7 +5465,16 @@
     "ar": "阿拉伯文",
     "tr": "土耳其文"
   },
+  "popularBarcode": {
+    "badge": "熱門商品",
+    "title": "很多人正在找這個商品",
+    "message": "要把它加入資料庫嗎？",
+    "bonus": "通過審核後可獲得 +{xp} XP。",
+    "action": "加入資料庫",
+    "limitPass": "即使今天已貢獻 3 次，仍可新增此商品。"
+  },
   "pointActions": {
+    "popular_barcode_bonus": "熱門商品獎勵",
     "add_product": "新增商品",
     "add_place": "新增地點",
     "create_news": "發布公告",

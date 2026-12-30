@@ -2662,5 +2662,13 @@
       "cta": "Dapatkan kod anda",
       "choose": "Lokasi yang mana?"
     }
+  },
+  "popularBarcode": {
+    "badge": "Produk popular",
+    "title": "Ramai orang mencari produk ini",
+    "message": "Mahu tambahkannya ke pangkalan data?",
+    "bonus": "Anda dapat +{xp} XP apabila diluluskan.",
+    "action": "Tambah ke pangkalan data",
+    "limitPass": "Produk ini boleh ditambah walaupun selepas 3 sumbangan hari ini."
   }
 }

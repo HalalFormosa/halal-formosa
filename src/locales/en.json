@@ -5461,7 +5461,16 @@
     "ar": "Arabic",
     "tr": "Turkish"
   },
+  "popularBarcode": {
+    "badge": "Popular product",
+    "title": "Many people are looking for this one",
+    "message": "Would you like to add it to the database?",
+    "bonus": "You earn +{xp} XP when it is approved.",
+    "action": "Add it to the database",
+    "limitPass": "You can add this one even after today’s 3 contributions."
+  },
   "pointActions": {
+    "popular_barcode_bonus": "Popular product bonus",
     "add_product": "Adding Product",
     "add_place": "Adding Place",
     "create_news": "Creating News",

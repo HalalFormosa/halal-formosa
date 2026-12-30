@@ -2406,5 +2406,13 @@
       "cta": "Nhận mã của bạn",
       "choose": "Địa điểm nào?"
     }
+  },
+  "popularBarcode": {
+    "badge": "Sản phẩm được quan tâm",
+    "title": "Nhiều người đang tìm sản phẩm này",
+    "message": "Bạn có muốn thêm vào cơ sở dữ liệu không?",
+    "bonus": "Bạn nhận +{xp} XP khi được duyệt.",
+    "action": "Thêm vào cơ sở dữ liệu",
+    "limitPass": "Bạn vẫn thêm được sản phẩm này dù đã đủ 3 đóng góp hôm nay."
   }
 }

@@ -5465,7 +5465,16 @@
     "ar": "Arab",
     "tr": "Turki"
   },
+  "popularBarcode": {
+    "badge": "Produk populer",
+    "title": "Banyak orang mencari produk ini",
+    "message": "Mau menambahkannya ke database?",
+    "bonus": "Kamu dapat +{xp} XP setelah disetujui.",
+    "action": "Tambahkan ke database",
+    "limitPass": "Produk ini tetap bisa ditambahkan walau sudah 3 kontribusi hari ini."
+  },
   "pointActions": {
+    "popular_barcode_bonus": "Bonus produk populer",
     "add_product": "Menambah Produk",
     "add_place": "Menambah Tempat",
     "create_news": "Membuat Berita",

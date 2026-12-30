@@ -541,11 +541,20 @@
            <div class="icon-circle">
              <ion-icon :icon="sparklesOutline" color="carrot" />
            </div>
-           <h2 class="modal-title">{{ $t('scanIngredients.scan.contributionPrompt.title') }}</h2>
+           <h2 class="modal-title">
+             {{ popular?.popular ? $t('popularBarcode.badge') : $t('scanIngredients.scan.contributionPrompt.title') }}
+           </h2>
         </div>
 
         <div class="modal-body">
-          <p class="main-message">
+          <p v-if="popular?.popular" class="main-message">
+            <strong>{{ barcode }}</strong>
+            <br><br>
+            {{ $t('popularBarcode.title') }}. {{ $t('popularBarcode.message') }}
+            <template v-if="popular.bonus"> {{ $t('popularBarcode.bonus', { xp: popular.bonus }) }}</template>
+          </p>
+
+          <p v-else class="main-message">
             {{ $t('search.details.no-item') }}: <strong>{{ barcode }}</strong>.
             <br><br>
             {{ $t('scanIngredients.scan.contributionPrompt.message', { name: barcode, status: $t('search.status.Unknown') }) }}
@@ -560,9 +569,9 @@
         </div>
 
         <div class="modal-footer">
-          <ion-button expand="block" color="carrot" class="action-btn" @click="() => { showContributionPrompt = false; goToAddProduct(); }">
+          <ion-button expand="block" color="carrot" class="action-btn" @click="addFromPrompt">
             <ion-icon slot="start" :icon="addOutline" />
-            {{ $t('scanIngredients.scan.contributionPrompt.action') }}
+            {{ popular?.popular ? $t('popularBarcode.action') : $t('scanIngredients.scan.contributionPrompt.action') }}
           </ion-button>
           <ion-button expand="block" fill="clear" color="medium" @click="dismissContributionPrompt">
             {{ $t('scanIngredients.scan.contributionPrompt.skip') }}
@@ -617,6 +626,7 @@ import { Capacitor } from '@capacitor/core'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { isGuestUser } from '@/services/GuestScanService'
+import { checkPopularBarcode, type PopularBarcode } from '@/services/PopularBarcodeService'
 import {Swiper, SwiperSlide} from "swiper/vue";
 import {Pagination, Zoom} from "swiper/modules";
 import 'swiper/css'
@@ -653,6 +663,7 @@ import { useSavedItems } from '@/composables/useSavedItems'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 
 const showContributionPrompt = ref(false) // Added state
+const popular = ref<PopularBarcode | null>(null)
 const auditLogRef = ref<InstanceType<typeof AuditHistoryLog> | null>(null)
 
 const showEditModal = ref(false)
@@ -864,8 +875,20 @@ function goToAddProduct() {
   })
 }
 
+// Closing the modal also fires didDismiss, which must not send a user who chose "add" to the product list.
+let addingFromPrompt = false
+function addFromPrompt() {
+  addingFromPrompt = true
+  showContributionPrompt.value = false
+  goToAddProduct()
+}
+
 function dismissContributionPrompt() {
   showContributionPrompt.value = false
+  if (addingFromPrompt) {
+    addingFromPrompt = false
+    return
+  }
   // Skipping here means there's no item to show behind the modal — send the
   // user back to the product list instead of stranding them on a blank page.
   ionRouter.navigate('/search', 'back', 'replace')
@@ -1434,7 +1457,9 @@ async function loadProductData() {
       // Product not found in database -> Show contribution prompt
       preview.value = null
       ActivityLogService.log('product_not_found', { barcode })
+      addingFromPrompt = false
       showContributionPrompt.value = true
+      void checkPopularBarcode(barcode).then((answer) => { popular.value = answer })
       loading.value = false
       await nextTick()
       scheduleBannerUpdate()
