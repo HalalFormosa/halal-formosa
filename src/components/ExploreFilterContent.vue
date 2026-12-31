@@ -34,6 +34,8 @@ const props = withDefaults(defineProps<{
   activeTag: string | null
   hasDeliveryFilter: boolean
   hasOfferFilter?: boolean
+  showPartnerFilter?: boolean
+  hasPartnerFilter?: boolean
   loadingCategories: boolean
   categoryIconMap: Record<string, any>
   categoryImageMap: Record<string, string>
@@ -51,6 +53,7 @@ defineEmits<{
   (e: 'toggleTag', slug: string): void
   (e: 'toggleDelivery'): void
   (e: 'toggleOffer'): void
+  (e: 'togglePartner'): void
   (e: 'clearFilters'): void
   (e: 'update:sortBy', value: SortOption): void
 }>()
@@ -190,6 +193,25 @@ const regularCategories = computed(() =>
         >
           <ion-icon :icon="ticketOutline" class="category-icon" />
           <ion-label>{{ $t('explore.discountFilter') }}</ion-label>
+        </ion-chip>
+      </div>
+    </div>
+
+    <!-- PREVIEW ONLY: places credited to an organisation -->
+    <div v-if="showPartnerFilter" class="filter-section">
+      <h3 class="filter-section-title">
+        <ion-icon :icon="businessOutline" />
+        Added by Partner
+      </h3>
+      <div class="category-bar">
+        <ion-chip
+            class="modern-category-chip"
+            :class="{ active: hasPartnerFilter }"
+            style="--cat-color: var(--ion-color-carrot); --cat-bg: var(--ion-color-carrot);"
+            @click="$emit('togglePartner')"
+        >
+          <img src="https://www.islamtaiwan.com/icons/app-icon-transparent-bg.png" class="category-image" alt="" />
+          <ion-label>IslamTaiwan</ion-label>
         </ion-chip>
       </div>
     </div>

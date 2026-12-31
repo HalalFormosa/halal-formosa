@@ -167,17 +167,6 @@
           :style="{ transformOrigin: quickBarOrigin }"
         >
           <div class="quick-filters-scroll">
-            <!-- PREVIEW ONLY: places that came from IslamTaiwan -->
-            <ion-chip
-              v-if="partnerPreview"
-              class="quick-filter-chip partner-filter-chip"
-              :class="{ active: hasPartnerFilter }"
-              :style="{ '--cat-color': 'var(--ion-color-carrot)', '--cat-bg': hasPartnerFilter ? 'var(--ion-color-carrot)' : 'rgba(255, 122, 0, 0.15)' }"
-              @click="togglePartnerFilter"
-            >
-              <img src="https://www.islamtaiwan.com/icons/app-icon-transparent-bg.png" class="category-image" alt="" />
-              <ion-label>IslamTaiwan</ion-label>
-            </ion-chip>
             <ion-chip
               v-for="cat in visibleCategories.slice(0, 4)"
               :key="'quick-' + cat.id"
@@ -219,17 +208,6 @@
           <!-- Category bar row -->
           <div class="category-bar-row mode-enter">
             <div v-show="!loadingCategories" class="category-bar scrollable" ref="desktopCategoryBar">
-              <!-- PREVIEW ONLY: places that came from IslamTaiwan -->
-            <ion-chip
-              v-if="partnerPreview"
-              class="modern-category-chip partner-filter-chip"
-              :class="{ active: hasPartnerFilter }"
-              :style="{ '--cat-color': 'var(--ion-color-carrot)', '--cat-bg': hasPartnerFilter ? 'var(--ion-color-carrot)' : 'rgba(255, 122, 0, 0.15)' }"
-              @click="togglePartnerFilter"
-            >
-              <img src="https://www.islamtaiwan.com/icons/app-icon-transparent-bg.png" class="category-image" alt="" />
-              <ion-label>IslamTaiwan</ion-label>
-            </ion-chip>
               
               <ion-chip
                   v-if="activeTag && !isCampusTagSelected"
@@ -290,9 +268,9 @@
             </div>
 
             <ion-chip
-                v-if="activeCategoryIds.length || activeTag || hasDeliveryFilter || hasOfferFilter"
+                v-if="activeCategoryIds.length || activeTag || hasDeliveryFilter || hasOfferFilter || hasPartnerFilter"
                 class="clear-chip floating-clear"
-                @click="activeCategoryIds = []; activeTag = null; hasDeliveryFilter = false; hasOfferFilter = false; focusedPlaceId = null"
+                @click="activeCategoryIds = []; activeTag = null; hasDeliveryFilter = false; hasOfferFilter = false; hasPartnerFilter = false; focusedPlaceId = null"
             >
               <ion-icon :icon="closeCircleOutline" style="margin-right: 4px; font-size: 16px;" />
               {{ $t('common.clear') }}
@@ -1121,7 +1099,7 @@
         <ion-toolbar>
           <ion-title>{{ $t('common.filter') || $t('ui.explore.filter') }}</ion-title>
           <ion-buttons slot="end">
-            <ion-button v-if="activeFiltersCount > 0" @click="() => { activeCategoryIds = []; activeTag = null; hasDeliveryFilter = false; hasOfferFilter = false; focusedPlaceId = null; }" color="carrot" class="modal-reset-btn">
+            <ion-button v-if="activeFiltersCount > 0" @click="() => { activeCategoryIds = []; activeTag = null; hasDeliveryFilter = false; hasOfferFilter = false; hasPartnerFilter = false; focusedPlaceId = null; }" color="carrot" class="modal-reset-btn">
               {{ $t('common.reset') || $t('ui.explore.reset') }}
             </ion-button>
           </ion-buttons>
@@ -1135,6 +1113,8 @@
             :activeTag="activeTag"
             :hasDeliveryFilter="hasDeliveryFilter"
             :hasOfferFilter="hasOfferFilter"
+            :showPartnerFilter="partnerPreview"
+            :hasPartnerFilter="hasPartnerFilter"
             :loadingCategories="loadingCategories"
             :categoryIconMap="categoryIconMap"
             :categoryImageMap="categoryImageMap"
@@ -1145,7 +1125,8 @@
             @toggleTag="(slug) => { activeTag = (activeTag === slug ? null : slug); focusedPlaceId = null; }"
             @toggleDelivery="hasDeliveryFilter = !hasDeliveryFilter"
             @toggleOffer="hasOfferFilter = !hasOfferFilter"
-            @clearFilters="() => { activeCategoryIds = []; activeTag = null; hasDeliveryFilter = false; hasOfferFilter = false; focusedPlaceId = null; }"
+            @togglePartner="togglePartnerFilter"
+            @clearFilters="() => { activeCategoryIds = []; activeTag = null; hasDeliveryFilter = false; hasOfferFilter = false; hasPartnerFilter = false; focusedPlaceId = null; }"
             @update:sortBy="sortBy = $event"
         />
       </ion-content>
@@ -1316,7 +1297,7 @@ const activeCategoryIds = ref<number[]>([])
 const hasDeliveryFilter = ref(false)
 // Places that currently have an active discount code (tag on cards + "Has discount code" filter).
 const hasOfferFilter = ref(false)
-// PREVIEW ONLY: show just the places that came from IslamTaiwan. Never in a release.
+// PREVIEW ONLY: show just the places added by IslamTaiwan. Never in a release.
 const partnerPreview = import.meta.env.DEV || import.meta.env.VITE_PARTNER_PREVIEW === '1'
 const hasPartnerFilter = ref(false)
 const partnerIds = ref(new Set<number>())
@@ -1324,8 +1305,10 @@ async function togglePartnerFilter() {
   // Written out here so a release build drops the data file below.
   if (!(import.meta.env.DEV || import.meta.env.VITE_PARTNER_PREVIEW === '1')) return
   if (!hasPartnerFilter.value) {
-    const { default: data } = await import('@/dev/islamtaiwanPreview.json')
-    partnerIds.value = new Set<number>(data.cameFromThem)
+    // The places credited "Added by IslamTaiwan" (their account).
+    const { data, error } = await supabase.from('locations').select('id').eq('created_by', '5e87c6d6-48e1-4999-856d-755aa1522269')
+    if (error) return
+    partnerIds.value = new Set<number>(data.map(l => Number(l.id)))
   }
   hasPartnerFilter.value = !hasPartnerFilter.value
   focusedPlaceId.value = null
@@ -1599,7 +1582,7 @@ const handleResize = () => {
 }
 
 const activeFiltersCount = computed(() => {
-  return activeCategoryIds.value.length + (activeTag.value ? 1 : 0) + (hasDeliveryFilter.value ? 1 : 0) + (hasOfferFilter.value ? 1 : 0)
+  return activeCategoryIds.value.length + (activeTag.value ? 1 : 0) + (hasDeliveryFilter.value ? 1 : 0) + (hasOfferFilter.value ? 1 : 0) + (hasPartnerFilter.value ? 1 : 0)
 })
 
 // For You computed properties
