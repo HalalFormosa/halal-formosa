@@ -243,6 +243,9 @@
         </div>
       </ion-card>
 
+      <!-- === Products to scan: admins only until app_config 'home_missing_barcodes' says public === -->
+      <HomeMissingBarcodes ref="missingBarcodes" />
+
       <!-- === Events this week (hidden when there are none) === -->
       <HomeEventsRow />
 
@@ -827,6 +830,11 @@
       </LazySection>
 
 
+      <!-- === Learn about Islam: courses and articles from partners and communities === -->
+      <LazySection placeholderHeight="120px">
+        <LearnHomeRow />
+      </LazySection>
+
       <!-- === Insights Horizontal Scroll === -->
       <LazySection placeholderHeight="120px" rootMargin="1000px" @load="() => { fetchStats(); fetchLocationCategoryStats(); }">
       <div v-reveal class="insights-container">
@@ -1231,6 +1239,8 @@ import { productThumbUrl, onProductImageError } from '@/utils/imageHelpers'
 import DailyMissions from "@/components/DailyMissions.vue"
 import YearlySurveyCard from "@/components/survey/YearlySurveyCard.vue"
 import HomeEventsRow from "@/components/events/HomeEventsRow.vue"
+import HomeMissingBarcodes from "@/components/HomeMissingBarcodes.vue"
+import LearnHomeRow from "@/learn/LearnHomeRow.vue"
 import HomeCommunitiesRow from "@/components/events/HomeCommunitiesRow.vue"
 import ScanMilestoneSheet from "@/components/scan/ScanMilestoneSheet.vue"
 import { useScanMilestone } from "@/composables/useScanMilestone"
@@ -2945,9 +2955,12 @@ onIonViewDidLeave(() => {
   clearTourSettleTimer()
 })
 
+const missingBarcodes = ref<InstanceType<typeof HomeMissingBarcodes> | null>(null)
+
 onIonViewWillEnter(async () => {
   loadFavorites()
   ActivityLogService.log("home_page_open");
+  void missingBarcodes.value?.load() // a product just submitted drops off the list
 
   homeActive = true
   tourHomeActive.value = true

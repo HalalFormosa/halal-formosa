@@ -399,6 +399,10 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('@/views/admin/AnnouncementsAdminView.vue'),
         meta: { requiresAuth: true, requiresAdmin: true }
     },
+    { path: '/learn', component: () => import('@/learn/LearnListView.vue') },
+    { path: '/learn/course/:slug', component: () => import('@/learn/CourseView.vue'), meta: { noAds: true, noTabs: true } },
+    { path: '/learn/article/:slug', component: () => import('@/learn/ArticleView.vue'), meta: { noAds: true, noTabs: true } },
+    { path: '/learn/manage/:slug', component: () => import('@/learn/LearnFormView.vue'), meta: { requiresAuth: true, noAds: true, noTabs: true } },
     {
         path: '/admin/unknown-barcodes',
         component: () => import('@/views/admin/UnknownBarcodesView.vue'),

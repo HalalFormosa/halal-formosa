@@ -248,6 +248,13 @@
     "getApp": "LẤY"
   },
   "home": {
+    "missing": {
+      "title": "Sản phẩm cần quét",
+      "noName": "Chưa rõ tên",
+      "add": "Thêm",
+      "more": "Xem thêm",
+      "less": "Thu gọn"
+    },
     "title": "Formosa Halal",
     "scan": "Quét thành phần",
     "scanDesc": "Phân tích thành phần cho trạng thái Halal ngay lập tức",
@@ -2414,5 +2421,42 @@
     "bonus": "Bạn nhận +{xp} XP khi được duyệt.",
     "action": "Thêm vào cơ sở dữ liệu",
     "limitPass": "Bạn vẫn thêm được sản phẩm này dù đã đủ 3 đóng góp hôm nay."
+  },
+  "learn": {
+    "title": "Tìm hiểu về Hồi giáo",
+    "subtitle": "Khóa học, bài giảng và bài viết",
+    "courses": "Khóa học và bài giảng",
+    "articles": "Bài viết mới nhất",
+    "course": "Khóa học",
+    "article": "Bài viết",
+    "lessonsCount": "Số bài học: {n}",
+    "lessons": "Bài học",
+    "by": "Bởi {name}",
+    "sourcedFrom": "Nguồn: {name}",
+    "posted": "Đăng {time}",
+    "updated": "Cập nhật {time}",
+    "loadFailed": "Không tải được. Hãy kiểm tra kết nối rồi mở lại.",
+    "noVideo": "Bài học này không có video YouTube.",
+    "lessonResource": "Tài liệu bài học",
+    "openYouTube": "Mở trong YouTube",
+    "openLesson": "Mở bài học",
+    "original": "Xem bản gốc trên IslamTaiwan",
+    "communityTitle": "Khóa học và bài viết",
+    "add": "Thêm khóa học hoặc bài viết",
+    "inApp": "Trong ứng dụng",
+    "approve": "Duyệt",
+    "apiNote": "Các mục gắn nhãn \"API\" lấy từ trang web của bạn. Để sửa hoặc gỡ, hãy chỉnh trên trang web; ứng dụng sẽ cập nhật trong vòng một ngày:",
+    "showAll": "Xem tất cả ({n})",
+    "showLess": "Thu gọn",
+    "status": {
+      "pending": "Đang chờ duyệt",
+      "published": "Đã đăng",
+      "hidden": "Đã bị Halal Formosa ẩn"
+    },
+    "partner": {
+      "filter": "Đối tác cộng đồng",
+      "also": "Cũng có trên IslamTaiwan",
+      "visit": "Xem địa điểm này trên trang web của họ"
+    }
   }
 }

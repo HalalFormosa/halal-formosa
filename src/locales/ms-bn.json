@@ -248,6 +248,13 @@
     "getApp": "DAPATKAN"
   },
   "home": {
+    "missing": {
+      "title": "Produk untuk diimbas",
+      "noName": "Nama belum diketahui",
+      "add": "Tambah",
+      "more": "Tunjuk lagi",
+      "less": "Tunjuk kurang"
+    },
     "title": "Formosa Halal",
     "scan": "Imbas Bahan",
     "scanDesc": "Menganalisis ramuan untuk status Halal serta-merta",
@@ -2414,5 +2421,42 @@
     "bonus": "Anda dapat +{xp} XP apabila diluluskan.",
     "action": "Tambah ke pangkalan data",
     "limitPass": "Produk ini boleh ditambah walaupun selepas 3 sumbangan hari ini."
+  },
+  "learn": {
+    "title": "Belajar tentang Islam",
+    "subtitle": "Kursus, ceramah dan artikel",
+    "courses": "Kursus dan ceramah",
+    "articles": "Artikel terkini",
+    "course": "Kursus",
+    "article": "Artikel",
+    "lessonsCount": "Bilangan pelajaran: {n}",
+    "lessons": "Pelajaran",
+    "by": "Oleh {name}",
+    "sourcedFrom": "Sumber: {name}",
+    "posted": "Disiarkan {time}",
+    "updated": "Dikemas kini {time}",
+    "loadFailed": "Tidak dapat dimuatkan. Semak sambungan anda dan buka semula.",
+    "noVideo": "Pelajaran ini tiada video YouTube.",
+    "lessonResource": "Bahan pelajaran",
+    "openYouTube": "Buka di YouTube",
+    "openLesson": "Buka pelajaran",
+    "original": "Lihat yang asal di IslamTaiwan",
+    "communityTitle": "Kursus dan artikel",
+    "add": "Tambah kursus atau artikel",
+    "inApp": "Dalam aplikasi",
+    "approve": "Luluskan",
+    "apiNote": "Item bertanda \"API\" datang daripada laman web anda. Untuk mengubah atau memadamnya, sunting di sana; aplikasi akan mengikut dalam sehari:",
+    "showAll": "Tunjuk semua ({n})",
+    "showLess": "Tunjuk kurang",
+    "status": {
+      "pending": "Menunggu kelulusan",
+      "published": "Diterbitkan",
+      "hidden": "Disembunyikan oleh Halal Formosa"
+    },
+    "partner": {
+      "filter": "Rakan Komuniti",
+      "also": "Juga tersedia di IslamTaiwan",
+      "visit": "Lihat tempat ini di laman web mereka"
+    }
   }
 }

@@ -248,6 +248,13 @@
     "getApp": "얻다"
   },
   "home": {
+    "missing": {
+      "title": "스캔이 필요한 제품",
+      "noName": "이름 정보 없음",
+      "add": "추가",
+      "more": "더 보기",
+      "less": "접기"
+    },
     "title": "할랄 포모사",
     "scan": "성분 스캔",
     "scanDesc": "할랄 상태에 대한 성분을 즉시 분석합니다.",
@@ -2414,5 +2421,42 @@
     "bonus": "승인되면 +{xp} XP를 받아요.",
     "action": "데이터베이스에 추가",
     "limitPass": "오늘 기여 3회를 채웠어도 이 상품은 추가할 수 있어요."
+  },
+  "learn": {
+    "title": "이슬람 배우기",
+    "subtitle": "강좌, 강연, 글",
+    "courses": "강좌와 강연",
+    "articles": "최신 글",
+    "course": "강좌",
+    "article": "글",
+    "lessonsCount": "수업 {n}개",
+    "lessons": "수업",
+    "by": "작성: {name}",
+    "sourcedFrom": "출처: {name}",
+    "posted": "{time} 게시",
+    "updated": "{time} 업데이트",
+    "loadFailed": "불러올 수 없습니다. 연결을 확인하고 다시 열어 주세요.",
+    "noVideo": "이 수업에는 YouTube 영상이 없습니다.",
+    "lessonResource": "수업 자료",
+    "openYouTube": "YouTube에서 열기",
+    "openLesson": "수업 열기",
+    "original": "IslamTaiwan에서 원문 보기",
+    "communityTitle": "강좌와 글",
+    "add": "강좌 또는 글 추가",
+    "inApp": "앱 내",
+    "approve": "승인",
+    "apiNote": "\"API\" 표시 항목은 귀하의 웹사이트에서 가져온 것입니다. 수정하거나 삭제하려면 웹사이트에서 편집하세요. 하루 안에 앱에 반영됩니다:",
+    "showAll": "모두 보기 ({n})",
+    "showLess": "접기",
+    "status": {
+      "pending": "승인 대기 중",
+      "published": "게시됨",
+      "hidden": "Halal Formosa에서 숨김"
+    },
+    "partner": {
+      "filter": "커뮤니티 파트너",
+      "also": "IslamTaiwan에도 있습니다",
+      "visit": "해당 웹사이트에서 이 장소 보기"
+    }
   }
 }

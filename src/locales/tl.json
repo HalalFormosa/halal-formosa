@@ -248,6 +248,13 @@
     "getApp": "GET"
   },
   "home": {
+    "missing": {
+      "title": "Mga produktong i-scan",
+      "noName": "Hindi pa alam ang pangalan",
+      "add": "Idagdag",
+      "more": "Magpakita pa",
+      "less": "Bawasan"
+    },
     "title": "Halal Formosa",
     "scan": "I-scan ang mga sangkap",
     "scanDesc": "Agad na suriin ang mga sangkap para sa Halal status",
@@ -2414,5 +2421,42 @@
     "bonus": "Makakakuha ka ng +{xp} XP kapag naaprubahan.",
     "action": "Idagdag sa database",
     "limitPass": "Maaari mo pa rin itong idagdag kahit naka-3 ambag ka na ngayong araw."
+  },
+  "learn": {
+    "title": "Matuto tungkol sa Islam",
+    "subtitle": "Mga kurso, lektura at artikulo",
+    "courses": "Mga kurso at lektura",
+    "articles": "Pinakabagong artikulo",
+    "course": "Kurso",
+    "article": "Artikulo",
+    "lessonsCount": "Mga aralin: {n}",
+    "lessons": "Mga aralin",
+    "by": "Ni {name}",
+    "sourcedFrom": "Mula sa {name}",
+    "posted": "Na-post {time}",
+    "updated": "Na-update {time}",
+    "loadFailed": "Hindi ma-load. Tingnan ang koneksyon at buksan muli.",
+    "noVideo": "Walang YouTube video ang araling ito.",
+    "lessonResource": "Materyal ng aralin",
+    "openYouTube": "Buksan sa YouTube",
+    "openLesson": "Buksan ang aralin",
+    "original": "Tingnan ang orihinal sa IslamTaiwan",
+    "communityTitle": "Mga kurso at artikulo",
+    "add": "Magdagdag ng kurso o artikulo",
+    "inApp": "Nasa app",
+    "approve": "Aprubahan",
+    "apiNote": "Ang mga may tatak na \"API\" ay galing sa website mo. Para baguhin o alisin, i-edit doon at susunod ang app sa loob ng isang araw:",
+    "showAll": "Ipakita lahat ({n})",
+    "showLess": "Bawasan",
+    "status": {
+      "pending": "Naghihintay ng pag-apruba",
+      "published": "Naka-publish",
+      "hidden": "Itinago ng Halal Formosa"
+    },
+    "partner": {
+      "filter": "Mga Katuwang sa Komunidad",
+      "also": "Nasa IslamTaiwan din",
+      "visit": "Tingnan ang lugar na ito sa website nila"
+    }
   }
 }

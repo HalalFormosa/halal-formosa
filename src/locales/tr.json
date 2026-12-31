@@ -248,6 +248,13 @@
     "getApp": "ELDE ETMEK"
   },
   "home": {
+    "missing": {
+      "title": "Taranacak ürünler",
+      "noName": "Adı henüz bilinmiyor",
+      "add": "Ekle",
+      "more": "Daha fazla göster",
+      "less": "Daha az göster"
+    },
     "title": "Helal Formosa",
     "scan": "Malzemeleri Tara",
     "scanDesc": "Helal durumu için malzemeleri anında analiz edin",
@@ -2414,5 +2421,42 @@
     "bonus": "Onaylandığında +{xp} XP kazanırsınız.",
     "action": "Veritabanına ekle",
     "limitPass": "Bugünkü 3 katkıdan sonra bile bu ürünü ekleyebilirsiniz."
+  },
+  "learn": {
+    "title": "İslam'ı öğrenin",
+    "subtitle": "Kurslar, dersler ve makaleler",
+    "courses": "Kurslar ve dersler",
+    "articles": "Son makaleler",
+    "course": "Kurs",
+    "article": "Makale",
+    "lessonsCount": "Ders sayısı: {n}",
+    "lessons": "Dersler",
+    "by": "Hazırlayan: {name}",
+    "sourcedFrom": "Kaynak: {name}",
+    "posted": "Yayınlandı: {time}",
+    "updated": "Güncellendi: {time}",
+    "loadFailed": "Yüklenemedi. Bağlantınızı kontrol edip tekrar açın.",
+    "noVideo": "Bu derste YouTube videosu yok.",
+    "lessonResource": "Ders kaynağı",
+    "openYouTube": "YouTube'da aç",
+    "openLesson": "Dersi aç",
+    "original": "IslamTaiwan'da aslını görün",
+    "communityTitle": "Kurslar ve makaleler",
+    "add": "Kurs veya makale ekle",
+    "inApp": "Uygulamada",
+    "approve": "Onayla",
+    "apiNote": "\"API\" etiketli öğeler web sitenizden gelir. Değiştirmek veya kaldırmak için sitede düzenleyin; uygulama bir gün içinde güncellenir:",
+    "showAll": "Tümünü göster ({n})",
+    "showLess": "Daha az göster",
+    "status": {
+      "pending": "Onay bekliyor",
+      "published": "Yayında",
+      "hidden": "Halal Formosa tarafından gizlendi"
+    },
+    "partner": {
+      "filter": "Topluluk Ortakları",
+      "also": "IslamTaiwan'da da var",
+      "visit": "Bu yeri kendi sitelerinde görün"
+    }
   }
 }

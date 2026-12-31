@@ -1,0 +1,124 @@
+{
+ "courses": [
+  {
+   "title": "聖訓經講座合集",
+   "slug": "sheng-xun-jing-lectures",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1798628356/small_sheng_xun_jing_lectures_6b7adf59af.jpg",
+   "lessons": 10,
+   "languages": [
+    "chinese"
+   ]
+  },
+  {
+   "title": "齋月講座合集",
+   "slug": "ramadan-lectures",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1798628352/small_ramadan_lectures_2930ec0b81.jpg",
+   "lessons": 6,
+   "languages": [
+    "chinese"
+   ]
+  },
+  {
+   "title": "腦威四十聖訓簡明講解",
+   "slug": "forty-hadith-nawawi",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1798628347/small_forty_hadith_nawawi_d6cdc48f98.jpg",
+   "lessons": 38,
+   "languages": [
+    "chinese"
+   ]
+  },
+  {
+   "title": "真主的九十九個尊名系列",
+   "slug": "99-names-of-allah-series",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1798627965/small_99_names_of_allah_series_74e870c52a.jpg",
+   "lessons": 30,
+   "languages": [
+    "chinese"
+   ]
+  },
+  {
+   "title": "國權章導讀系列",
+   "slug": "surah-al-mulk-series",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1798627961/small_surah_al_mulk_series_ce3191f8ad.jpg",
+   "lessons": 29,
+   "languages": [
+    "chinese"
+   ]
+  },
+  {
+   "title": "拜功教法學系列",
+   "slug": "salah-fiqh-series",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1798627952/small_salah_fiqh_series_e9308aef52.jpg",
+   "lessons": 15,
+   "languages": [
+    "chinese"
+   ]
+  },
+  {
+   "title": "先知生平系列",
+   "slug": "seerah-series",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1747495987/small_maxresdefault_1_9f6fff2113.jpg",
+   "lessons": 31,
+   "languages": [
+    "chinese"
+   ]
+  },
+  {
+   "title": "朝覲訓練課程 Hajj Course",
+   "slug": "hajj-course",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1747474882/small_maxresdefault_ea2c10c599.jpg",
+   "lessons": 7,
+   "languages": [
+    "chinese",
+    "english"
+   ]
+  },
+  {
+   "title": "2024 新穆斯林基礎課程",
+   "slug": "2024-new-muslim-basic-course",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1746950952/small_thumbnail_3b880950e8.jpg",
+   "lessons": 9,
+   "languages": [
+    "chinese"
+   ]
+  }
+ ],
+ "articles": [
+  {
+   "title": "什麼是清真屠宰（Dhabīḥah）？信仰、倫理與動物福祉",
+   "slug": "what-is-halal-slaughter",
+   "type": "article",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1798635245/small_what_is_halal_slaughter_ae7e03c830.jpg"
+  },
+  {
+   "title": "為什麼伊斯蘭禁止「利息」（ribā）？現代房貸與投資怎麼辦？",
+   "slug": "why-does-islam-prohibit-riba-interest",
+   "type": "article",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1798635241/small_why_does_islam_prohibit_riba_interest_80d76711fc.jpg"
+  },
+  {
+   "title": "為什麼穆斯林一天要禮拜五次？不是已經在心裡信神就好了嗎？",
+   "slug": "why-do-muslims-pray-five-times-a-day",
+   "type": "article",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1798635238/small_why_do_muslims_pray_five_times_a_day_c698d53956.jpg"
+  },
+  {
+   "title": "為什麼今天的穆斯林世界似乎不再像黃金時代那樣領先？",
+   "slug": "why-is-the-muslim-world-no-longer-leading",
+   "type": "article",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1798635234/small_why_is_the_muslim_world_no_longer_leading_d8d78baacf.jpg"
+  },
+  {
+   "title": "台灣朝覲團抵達麥加，副朝圓滿完成",
+   "slug": "hajj-2025-taipei-grand-mosque-first-hajj-umrah-completion",
+   "type": "article",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1748695451/small_S_20291604_545cd95ff3.png"
+  },
+  {
+   "title": "台北清真寺首度組團朝覲　鄭平教長率領九人團啟程",
+   "slug": "hajj-2025-taipei-grand-mosque-first-hajj-2025052301",
+   "type": "article",
+   "image": "https://res.cloudinary.com/islam-taiwan/image/upload/v1747953984/small_taiwan_hajj_2025_1_ba2bb9defd.jpg"
+  }
+ ]
+}

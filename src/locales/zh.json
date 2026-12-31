@@ -336,6 +336,13 @@
     "getApp": "取得"
   },
   "home": {
+    "missing": {
+      "title": "待掃描商品",
+      "noName": "名稱未知",
+      "add": "新增",
+      "more": "顯示更多",
+      "less": "顯示較少"
+    },
     "title": "Halal Formosa",
     "scanMilestone": {
       "title": "您已掃描 {count} 項產品",
@@ -5518,5 +5525,70 @@
     "discover_products": "探索商品",
     "add_product": "新增一項商品",
     "review_place": "評論一個地點"
+  },
+  "learn": {
+    "title": "認識伊斯蘭",
+    "subtitle": "課程、講座與文章",
+    "courses": "課程與講座",
+    "articles": "最新文章",
+    "course": "課程",
+    "article": "文章",
+    "lessonsCount": "課堂數：{n}",
+    "lessons": "課堂",
+    "by": "作者：{name}",
+    "sourcedFrom": "來源：{name}",
+    "posted": "{time}發布",
+    "updated": "{time}更新",
+    "loadFailed": "無法載入，請檢查網路後再開啟一次。",
+    "noVideo": "這堂課沒有 YouTube 影片。",
+    "lessonResource": "課程資料",
+    "openYouTube": "在 YouTube 開啟",
+    "openLesson": "開啟課堂",
+    "original": "在 IslamTaiwan 查看原文",
+    "communityTitle": "課程與文章",
+    "add": "新增課程或文章",
+    "inApp": "站內",
+    "approve": "核准",
+    "apiNote": "標示「API」的項目來自你的網站。如需修改或移除，請在網站上編輯，應用程式會在一天內同步：",
+    "showAll": "顯示全部（{n}）",
+    "showLess": "顯示較少",
+    "status": {
+      "pending": "等待審核",
+      "published": "已發布",
+      "hidden": "已由 Halal Formosa 隱藏"
+    },
+    "partner": {
+      "filter": "社群夥伴",
+      "also": "IslamTaiwan 也有收錄",
+      "visit": "在他們的網站查看此地點"
+    },
+    "form": {
+      "managersOnly": "只有此社群的管理者可以新增課程和文章。",
+      "previewNote": "預覽。發布之前不會儲存任何內容。",
+      "untitled": "未命名",
+      "back": "返回編輯",
+      "publish": "發布",
+      "save": "儲存變更",
+      "title": "標題",
+      "description": "簡短說明",
+      "lessonsLabel": "課堂（每行一堂）：先寫課堂標題，再貼 YouTube 連結",
+      "lessonsExample": "第一課：什麼是伊斯蘭 https://youtu.be/...",
+      "articleExample": "在此撰寫，段落之間請空一行。",
+      "preview": "預覽",
+      "rights": "你的第一門課程和第一篇文章需經 Halal Formosa 審核後才會顯示。請只分享你有權使用的影片和文字。",
+      "apiHelp": "已經有自己的網站和許多課程？歡迎聯絡我們，了解如何透過 API 串接。",
+      "added": "已新增",
+      "edit": "編輯",
+      "delete": "刪除",
+      "deleteAsk": "要刪除嗎？",
+      "needLesson": "請至少新增一堂課。",
+      "maxLessons": "一門課程最多 60 堂課。",
+      "needLink": "第 {n} 堂課需要 YouTube 連結。",
+      "lessonNumber": "第 {n} 課",
+      "needArticle": "請先撰寫文章。",
+      "needTitle": "請輸入標題。",
+      "saveFailed": "無法儲存，請再試一次。",
+      "deleteFailed": "無法刪除，請再試一次。"
+    }
   }
 }

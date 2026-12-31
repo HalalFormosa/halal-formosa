@@ -320,6 +320,13 @@
     "getApp": "得到"
   },
   "home": {
+    "missing": {
+      "title": "待扫描商品",
+      "noName": "名称未知",
+      "add": "添加",
+      "more": "显示更多",
+      "less": "收起"
+    },
     "title": "清真福尔摩沙",
     "scan": "扫描成分",
     "scanDesc": "立即分析成分以获得清真状态",
@@ -3950,5 +3957,70 @@
     "bonus": "通过审核后可获得 +{xp} XP。",
     "action": "加入数据库",
     "limitPass": "即使今天已贡献 3 次，仍可添加此商品。"
+  },
+  "learn": {
+    "title": "认识伊斯兰",
+    "subtitle": "课程、讲座与文章",
+    "courses": "课程与讲座",
+    "articles": "最新文章",
+    "course": "课程",
+    "article": "文章",
+    "lessonsCount": "课时数：{n}",
+    "lessons": "课时",
+    "by": "作者：{name}",
+    "sourcedFrom": "来源：{name}",
+    "posted": "{time}发布",
+    "updated": "{time}更新",
+    "loadFailed": "无法加载，请检查网络后重新打开。",
+    "noVideo": "本课没有 YouTube 视频。",
+    "lessonResource": "课程资料",
+    "openYouTube": "在 YouTube 打开",
+    "openLesson": "打开课程",
+    "original": "在 IslamTaiwan 查看原文",
+    "communityTitle": "课程与文章",
+    "add": "添加课程或文章",
+    "inApp": "应用内",
+    "approve": "通过",
+    "apiNote": "标有“API”的项目来自你的网站。如需修改或删除，请在网站上编辑，应用会在一天内同步：",
+    "showAll": "显示全部（{n}）",
+    "showLess": "收起",
+    "status": {
+      "pending": "等待审核",
+      "published": "已发布",
+      "hidden": "已被 Halal Formosa 隐藏"
+    },
+    "partner": {
+      "filter": "社区伙伴",
+      "also": "IslamTaiwan 也有收录",
+      "visit": "在他们的网站查看此地点"
+    },
+    "form": {
+      "managersOnly": "只有此社区的管理者可以添加课程和文章。",
+      "previewNote": "预览。发布之前不会保存任何内容。",
+      "untitled": "未命名",
+      "back": "返回编辑",
+      "publish": "发布",
+      "save": "保存更改",
+      "title": "标题",
+      "description": "简短说明",
+      "lessonsLabel": "课时（每行一课）：先写课时标题，再贴 YouTube 链接",
+      "lessonsExample": "第一课：什么是伊斯兰 https://youtu.be/...",
+      "articleExample": "在此撰写，段落之间请空一行。",
+      "preview": "预览",
+      "rights": "你的第一门课程和第一篇文章需经 Halal Formosa 审核后才会显示。请只分享你有权使用的视频和文字。",
+      "apiHelp": "已经有自己的网站和许多课程？欢迎联系我们，了解如何通过 API 接入。",
+      "added": "已添加",
+      "edit": "编辑",
+      "delete": "删除",
+      "deleteAsk": "要删除吗？",
+      "needLesson": "请至少添加一课。",
+      "maxLessons": "一门课程最多 60 课。",
+      "needLink": "第 {n} 课需要 YouTube 链接。",
+      "lessonNumber": "第 {n} 课",
+      "needArticle": "请先撰写文章。",
+      "needTitle": "请输入标题。",
+      "saveFailed": "无法保存，请重试。",
+      "deleteFailed": "无法删除，请重试。"
+    }
   }
 }

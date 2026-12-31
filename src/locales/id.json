@@ -587,6 +587,13 @@
     "getApp": "BUKA"
   },
   "home": {
+    "missing": {
+      "title": "Produk untuk di-scan",
+      "noName": "Nama belum diketahui",
+      "add": "Tambah",
+      "more": "Lihat lebih banyak",
+      "less": "Lihat lebih sedikit"
+    },
     "title": "Halal Formosa",
     "scanMilestone": {
       "title": "Anda sudah scan {count} produk",
@@ -5518,5 +5525,70 @@
     "discover_products": "Jelajahi produk",
     "add_product": "Tambah Produk Baru",
     "review_place": "Ulas Lokasi"
+  },
+  "learn": {
+    "title": "Belajar tentang Islam",
+    "subtitle": "Kursus, kajian, dan artikel",
+    "courses": "Kursus dan kajian",
+    "articles": "Artikel terbaru",
+    "course": "Kursus",
+    "article": "Artikel",
+    "lessonsCount": "Jumlah pelajaran: {n}",
+    "lessons": "Pelajaran",
+    "by": "Oleh {name}",
+    "sourcedFrom": "Sumber: {name}",
+    "posted": "Diposting {time}",
+    "updated": "Diperbarui {time}",
+    "loadFailed": "Tidak bisa dimuat. Periksa koneksi lalu buka lagi.",
+    "noVideo": "Pelajaran ini tidak punya video YouTube.",
+    "lessonResource": "Materi pelajaran",
+    "openYouTube": "Buka di YouTube",
+    "openLesson": "Buka pelajaran",
+    "original": "Lihat aslinya di IslamTaiwan",
+    "communityTitle": "Kursus dan artikel",
+    "add": "Tambah kursus atau artikel",
+    "inApp": "Di aplikasi",
+    "approve": "Setujui",
+    "apiNote": "Item bertanda \"API\" berasal dari situs web kalian. Untuk mengubah atau menghapusnya, edit di sana; aplikasi akan mengikuti dalam sehari:",
+    "showAll": "Lihat semua ({n})",
+    "showLess": "Lihat lebih sedikit",
+    "status": {
+      "pending": "Menunggu persetujuan",
+      "published": "Terbit",
+      "hidden": "Disembunyikan Halal Formosa"
+    },
+    "partner": {
+      "filter": "Mitra Komunitas",
+      "also": "Juga tersedia di IslamTaiwan",
+      "visit": "Lihat tempat ini di situs mereka"
+    },
+    "form": {
+      "managersOnly": "Hanya pengelola komunitas ini yang bisa menambah kursus dan artikel.",
+      "previewNote": "Pratinjau. Belum ada yang disimpan sampai kamu terbitkan.",
+      "untitled": "Tanpa judul",
+      "back": "Kembali mengedit",
+      "publish": "Terbitkan",
+      "save": "Simpan perubahan",
+      "title": "Judul",
+      "description": "Deskripsi singkat",
+      "lessonsLabel": "Pelajaran, satu per baris: judul pelajaran, lalu tautan YouTube",
+      "lessonsExample": "Pelajaran 1: Apa itu Islam https://youtu.be/...",
+      "articleExample": "Tulis di sini. Beri satu baris kosong antar paragraf.",
+      "preview": "Pratinjau",
+      "rights": "Kursus pertama dan artikel pertama kalian diperiksa Halal Formosa sebelum tampil. Hanya bagikan video dan tulisan yang berhak kalian gunakan.",
+      "apiHelp": "Sudah punya situs web sendiri dengan banyak kursus? Hubungi kami untuk panduan teknis menghubungkannya lewat API.",
+      "added": "Sudah ditambahkan",
+      "edit": "Edit",
+      "delete": "Hapus",
+      "deleteAsk": "Hapus?",
+      "needLesson": "Tambahkan minimal satu pelajaran.",
+      "maxLessons": "Satu kursus maksimal 60 pelajaran.",
+      "needLink": "Pelajaran {n} butuh tautan YouTube.",
+      "lessonNumber": "Pelajaran {n}",
+      "needArticle": "Tulis artikelnya dulu.",
+      "needTitle": "Isi judulnya.",
+      "saveFailed": "Gagal menyimpan. Coba lagi.",
+      "deleteFailed": "Gagal menghapus. Coba lagi."
+    }
   }
 }

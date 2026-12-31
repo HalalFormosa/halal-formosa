@@ -726,6 +726,16 @@
               {{ $t('home.added') }} {{ fromNowToTaipei(place.created_at) }}
             </p>
 
+            <!-- The same place on our community partner's site -->
+            <a v-if="partnerLink" :href="partnerLink" target="_blank" rel="noopener" class="partner-source-card">
+              <img class="partner-source-icon" :src="ISLAMTAIWAN.logo" alt="" />
+              <span class="partner-source-text">
+                <strong>{{ $t('learn.partner.also') }}</strong>
+                <small>{{ $t('learn.partner.visit') }}</small>
+              </span>
+              <ion-icon :icon="chevronForwardOutline" class="partner-source-chevron" />
+            </a>
+
             <!-- Audit History Log (queried when scrolled near) -->
             <LazySection placeholder-height="1px">
               <AuditHistoryLog ref="auditLogRef" entityType="location" :entityId="place.id" :createdAt="place.created_at" />
@@ -964,6 +974,7 @@
 </template>
 
 <script setup lang="ts">
+import { ISLAMTAIWAN } from '@/learn/partner'
 import { placeTypeLabel } from '@/utils/dbLabels'
 import { pushOrBack } from '@/utils/pushOrBack'
 import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
@@ -1025,6 +1036,7 @@ import {
   logoFacebook,
   logoTiktok,
   globeOutline,
+  chevronForwardOutline,
   restaurantOutline,
   sendOutline
 } from 'ionicons/icons'
@@ -1613,6 +1625,14 @@ function loadIdKeyedDetails(locationId: string | number): Promise<void>[] {
   return [photos, menu, promos, fetchLocationCertifications(Number(locationId))]
 }
 
+const partnerLink = ref('')
+async function loadPartnerLink(id: string) {
+  partnerLink.value = ''
+  // Loaded only here, so the list of links is not part of the app's first download.
+  const { default: links } = await import('@/learn/islamtaiwanPlaces.json')
+  partnerLink.value = (links as Record<string, string>)[id] ?? ''
+}
+
 const loadPlace = async () => {
   const seq = ++loadSeq
   const rawId = Array.isArray(route.params.id) ? route.params.id[0] : route.params.id
@@ -1620,6 +1640,8 @@ const loadPlace = async () => {
     loading.value = false
     return
   }
+
+  void loadPartnerLink(String(rawId))
 
   // Re-entering (back from edit/claim) or refreshing after a review: keep the page on screen
   // while it refreshes. A new open starts from the card's preview, or the skeleton.
@@ -2488,6 +2510,36 @@ const scrollToReviews = () => {
 
 
 <style scoped>
+/* Partner source card. Flat card with a hairline border, per brand guidelines. */
+.partner-source-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 16px;
+  padding: 12px 14px;
+  min-height: 60px;
+  border-radius: 16px;
+  border: 1px solid rgba(127, 127, 127, 0.18);
+  background: var(--ion-card-background, #fff);
+  color: var(--ion-text-color, #000);
+  text-decoration: none;
+}
+.partner-source-card:active { background: rgba(230, 126, 34, 0.1); }
+.partner-source-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(127, 127, 127, 0.25);
+  background: #fff;
+  object-fit: contain;
+}
+.partner-source-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.partner-source-text strong { font-size: 14px; font-weight: 700; }
+.partner-source-text small { font-size: 12px; color: var(--ion-color-medium); }
+.partner-source-chevron { color: var(--ion-color-medium); font-size: 18px; flex-shrink: 0; }
+
 /* One column, one gap. Sections (child components included) bring no outer margin of their own. */
 .place-sections { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 20px; }
 .place-sections > * { margin-top: 0 !important; margin-bottom: 0 !important; }

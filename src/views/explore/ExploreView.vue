@@ -268,9 +268,9 @@
             </div>
 
             <ion-chip
-                v-if="activeCategoryIds.length || activeTag || hasDeliveryFilter || hasOfferFilter"
+                v-if="activeCategoryIds.length || activeTag || hasDeliveryFilter || hasOfferFilter || hasPartnerFilter"
                 class="clear-chip floating-clear"
-                @click="activeCategoryIds = []; activeTag = null; hasDeliveryFilter = false; hasOfferFilter = false; focusedPlaceId = null"
+                @click="activeCategoryIds = []; activeTag = null; hasDeliveryFilter = false; hasOfferFilter = false; hasPartnerFilter = false; focusedPlaceId = null"
             >
               <ion-icon :icon="closeCircleOutline" style="margin-right: 4px; font-size: 16px;" />
               {{ $t('common.clear') }}
@@ -1099,7 +1099,7 @@
         <ion-toolbar>
           <ion-title>{{ $t('common.filter') || $t('ui.explore.filter') }}</ion-title>
           <ion-buttons slot="end">
-            <ion-button v-if="activeFiltersCount > 0" @click="() => { activeCategoryIds = []; activeTag = null; hasDeliveryFilter = false; hasOfferFilter = false; focusedPlaceId = null; }" color="carrot" class="modal-reset-btn">
+            <ion-button v-if="activeFiltersCount > 0" @click="() => { activeCategoryIds = []; activeTag = null; hasDeliveryFilter = false; hasOfferFilter = false; hasPartnerFilter = false; focusedPlaceId = null; }" color="carrot" class="modal-reset-btn">
               {{ $t('common.reset') || $t('ui.explore.reset') }}
             </ion-button>
           </ion-buttons>
@@ -1113,6 +1113,7 @@
             :activeTag="activeTag"
             :hasDeliveryFilter="hasDeliveryFilter"
             :hasOfferFilter="hasOfferFilter"
+            :hasPartnerFilter="hasPartnerFilter"
             :loadingCategories="loadingCategories"
             :categoryIconMap="categoryIconMap"
             :categoryImageMap="categoryImageMap"
@@ -1123,7 +1124,8 @@
             @toggleTag="(slug) => { activeTag = (activeTag === slug ? null : slug); focusedPlaceId = null; }"
             @toggleDelivery="hasDeliveryFilter = !hasDeliveryFilter"
             @toggleOffer="hasOfferFilter = !hasOfferFilter"
-            @clearFilters="() => { activeCategoryIds = []; activeTag = null; hasDeliveryFilter = false; hasOfferFilter = false; focusedPlaceId = null; }"
+            @togglePartner="togglePartnerFilter"
+            @clearFilters="() => { activeCategoryIds = []; activeTag = null; hasDeliveryFilter = false; hasOfferFilter = false; hasPartnerFilter = false; focusedPlaceId = null; }"
             @update:sortBy="sortBy = $event"
         />
       </ion-content>
@@ -1160,6 +1162,7 @@
 
 
 <script setup lang="ts">
+import { ISLAMTAIWAN } from '@/learn/partner'
 import { placeTypeLabel } from '@/utils/dbLabels'
 import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import { vReveal } from '@/directives/reveal';
@@ -1294,6 +1297,23 @@ const activeCategoryIds = ref<number[]>([])
 const hasDeliveryFilter = ref(false)
 // Places that currently have an active discount code (tag on cards + "Has discount code" filter).
 const hasOfferFilter = ref(false)
+// Only the places added by our community partner, IslamTaiwan.
+const hasPartnerFilter = ref(false)
+const partnerIds = ref(new Set<number>())
+async function togglePartnerFilter() {
+  if (!hasPartnerFilter.value) {
+    const { data, error } = await supabase.from('locations').select('id').eq('created_by', ISLAMTAIWAN.userId)
+    if (error) return
+    partnerIds.value = new Set<number>(data.map(l => Number(l.id)))
+  }
+  hasPartnerFilter.value = !hasPartnerFilter.value
+  focusedPlaceId.value = null
+  if (!hasPartnerFilter.value) return
+  // Load and frame all of Taiwan, not just the part on screen.
+  const taiwan = { south: 21.8, west: 119.9, north: 25.4, east: 122.1 }
+  mapInstance?.fitBounds(taiwan)
+  await fetchLocations(taiwan)
+}
 const offerLocationIds = ref<Set<number>>(new Set())
 const hasOffer = (id: number | string) => offerLocationIds.value.has(Number(id))
 void OfferService.getLocationIdsWithActiveOffers().then(ids => { offerLocationIds.value = ids })
@@ -1558,7 +1578,7 @@ const handleResize = () => {
 }
 
 const activeFiltersCount = computed(() => {
-  return activeCategoryIds.value.length + (activeTag.value ? 1 : 0) + (hasDeliveryFilter.value ? 1 : 0) + (hasOfferFilter.value ? 1 : 0)
+  return activeCategoryIds.value.length + (activeTag.value ? 1 : 0) + (hasDeliveryFilter.value ? 1 : 0) + (hasOfferFilter.value ? 1 : 0) + (hasPartnerFilter.value ? 1 : 0)
 })
 
 // For You computed properties
@@ -4185,6 +4205,10 @@ const sortedLocations = computed(() => {
   // filter to places that have an active discount code
   if (hasOfferFilter.value) {
     base = base.filter(l => offerLocationIds.value.has(Number(l.id)))
+  }
+
+  if (hasPartnerFilter.value) {
+    base = base.filter(l => partnerIds.value.has(Number(l.id)))
   }
 
   // search only reflects the committed query — typing alone doesn't filter

@@ -336,6 +336,13 @@
     "getApp": "GET"
   },
   "home": {
+    "missing": {
+      "title": "Products to scan",
+      "noName": "Name not known yet",
+      "add": "Add",
+      "more": "Show more",
+      "less": "Show less"
+    },
     "title": "Halal Formosa",
     "scanMilestone": {
       "title": "You've scanned {count} products",
@@ -5514,5 +5521,70 @@
     "discover_products": "Discover products",
     "add_product": "Add A New Product",
     "review_place": "Review a Location"
+  },
+  "learn": {
+    "title": "Learn about Islam",
+    "subtitle": "Courses, lectures and articles",
+    "courses": "Courses and lectures",
+    "articles": "Latest articles",
+    "course": "Course",
+    "article": "Article",
+    "lessonsCount": "Lessons: {n}",
+    "lessons": "Lessons",
+    "by": "By {name}",
+    "sourcedFrom": "Sourced from {name}",
+    "posted": "Posted {time}",
+    "updated": "Updated {time}",
+    "loadFailed": "Could not load this. Check your connection and open it again.",
+    "noVideo": "This lesson has no YouTube video.",
+    "lessonResource": "Lesson resource",
+    "openYouTube": "Open in YouTube",
+    "openLesson": "Open lesson",
+    "original": "View the original on IslamTaiwan",
+    "communityTitle": "Courses and articles",
+    "add": "Add course or article",
+    "inApp": "In app",
+    "approve": "Approve",
+    "apiNote": "Items tagged \"API\" come from your website. To change or remove one, edit it there, and the app follows within a day:",
+    "showAll": "Show all ({n})",
+    "showLess": "Show less",
+    "status": {
+      "pending": "Waiting for approval",
+      "published": "Published",
+      "hidden": "Hidden by Halal Formosa"
+    },
+    "partner": {
+      "filter": "Community Partners",
+      "also": "Also available on IslamTaiwan",
+      "visit": "View this place on their website"
+    },
+    "form": {
+      "managersOnly": "Only this community's managers can add courses and articles.",
+      "previewNote": "Preview. Nothing is saved until you publish.",
+      "untitled": "Untitled",
+      "back": "Back to editing",
+      "publish": "Publish",
+      "save": "Save changes",
+      "title": "Title",
+      "description": "Short description",
+      "lessonsLabel": "Lessons, one per line: lesson title, then the YouTube link",
+      "lessonsExample": "Lesson 1: What is Islam https://youtu.be/...",
+      "articleExample": "Write here. Leave an empty line between paragraphs.",
+      "preview": "Preview",
+      "rights": "Your first course and first article are checked by Halal Formosa before they appear. Only share videos and writing you have the right to use.",
+      "apiHelp": "Already have your own website with many courses? Contact us for technical guidance on connecting it by API.",
+      "added": "Added",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteAsk": "Delete?",
+      "needLesson": "Add at least one lesson.",
+      "maxLessons": "A course can have up to 60 lessons.",
+      "needLink": "Lesson {n} needs a YouTube link.",
+      "lessonNumber": "Lesson {n}",
+      "needArticle": "Write the article first.",
+      "needTitle": "Add a title.",
+      "saveFailed": "Could not save. Try again.",
+      "deleteFailed": "Could not delete. Try again."
+    }
   }
 }

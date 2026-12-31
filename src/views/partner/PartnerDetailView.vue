@@ -103,12 +103,21 @@
               <ion-skeleton-text animated style="width:80%;height:14px;" />
             </template>
 
-            <p v-else class="body-description">
-              {{ body.about }}
-            </p>
+            <p v-else class="body-description" v-text="body.about"></p>
           </ion-card-content>
         </ion-card>
 
+
+        <ion-card v-if="body.slug === ISLAMTAIWAN.partnerSlug" button router-link="/learn">
+          <ion-card-content style="display: flex; align-items: center; gap: 12px;">
+            <img :src="body.logo || ''" alt="" style="width: 40px; height: 40px; border-radius: 10px; background: #fff; flex-shrink: 0;" />
+            <div style="flex: 1; text-align: left;">
+              <div style="font-size: 15px; font-weight: 800; color: var(--ion-color-dark);">{{ $t('learn.title') }}</div>
+              <div style="font-size: 12px; color: var(--hf-muted-text);">{{ $t('learn.subtitle') }}</div>
+            </div>
+            <span aria-hidden="true" style="font-size: 22px; color: var(--ion-color-carrot);">›</span>
+          </ion-card-content>
+        </ion-card>
 
         <partner-communities v-if="!loading && body.id" :partner-id="body.id" />
 
@@ -712,6 +721,7 @@
 import { pushOrBack } from '@/utils/pushOrBack'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { ISLAMTAIWAN } from '@/learn/partner'
 import {
   IonPage,
   IonContent,
@@ -1488,6 +1498,7 @@ onMounted(async () => {
 
 
 .body-description {
+  white-space: pre-line;
   font-size: 0.95rem;
   line-height: 1.6;
 }

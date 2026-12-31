@@ -63,6 +63,7 @@
           <a v-if="community.website" :href="community.website" target="_blank" rel="noopener" @click="track('website')">{{ $t('events.apply.website') }}</a>
         </div>
         <community-posts-row :community-id="community.id" />
+        <community-learn-section :community-id="community.id" :slug="community.slug" :can-manage="community.can_manage" />
 
         <div v-if="!community.can_manage && !community.is_managed" class="claim" data-testid="claim-card">
           <template v-if="community.my_claim_status === 'pending'">
@@ -109,6 +110,7 @@
 
 <script setup lang="ts">
 import { pushOrBack } from '@/utils/pushOrBack'
+import CommunityLearnSection from '@/learn/CommunityLearnSection.vue'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'

@@ -1,0 +1,12 @@
+.learn-text { font-size: 15px; line-height: 1.8; color: var(--ion-color-dark); overflow-wrap: anywhere; }
+.learn-text h2, .learn-text h3 { font-size: 17px; font-weight: 800; line-height: 1.4; margin: 24px 0 8px; }
+.learn-text a { color: var(--ion-color-carrot); }
+.learn-text img { max-width: 100%; border-radius: 12px; }
+.learn-text figure { margin: 16px 0; }
+.learn-text figcaption { font-size: 12px; color: var(--hf-muted-text); }
+.learn-text blockquote { margin: 16px 0 24px; padding: 4px 0; border-block: 1px solid var(--card-border); }
+.learn-text blockquote li strong { font-weight: inherit; }
+.learn-text p[dir="rtl"] { font-size: 20px; line-height: 2; }
+.learn-text table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 13px; }
+.learn-text th, .learn-text td { min-width: 110px; padding: 8px; border: 1px solid var(--card-border); text-align: left; vertical-align: top; }
+.learn-text iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; }

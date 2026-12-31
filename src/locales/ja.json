@@ -248,6 +248,13 @@
     "getApp": "得る"
   },
   "home": {
+    "missing": {
+      "title": "スキャンが必要な商品",
+      "noName": "商品名は未登録です",
+      "add": "追加",
+      "more": "もっと見る",
+      "less": "閉じる"
+    },
     "title": "ハラール フォルモサ",
     "scan": "スキャン成分",
     "scanDesc": "成分のハラールステータスを瞬時に分析",
@@ -2414,5 +2421,42 @@
     "bonus": "承認されると +{xp} XP を獲得できます。",
     "action": "データベースに追加",
     "limitPass": "今日の投稿が3件に達していても、この商品は追加できます。"
+  },
+  "learn": {
+    "title": "イスラームを学ぶ",
+    "subtitle": "講座、講義、記事",
+    "courses": "講座・講義",
+    "articles": "新着記事",
+    "course": "講座",
+    "article": "記事",
+    "lessonsCount": "レッスン数：{n}",
+    "lessons": "レッスン",
+    "by": "作成：{name}",
+    "sourcedFrom": "出典：{name}",
+    "posted": "{time}に投稿",
+    "updated": "{time}に更新",
+    "loadFailed": "読み込めませんでした。接続を確認して、もう一度開いてください。",
+    "noVideo": "このレッスンには YouTube 動画がありません。",
+    "lessonResource": "レッスン資料",
+    "openYouTube": "YouTube で開く",
+    "openLesson": "レッスンを開く",
+    "original": "IslamTaiwan で原文を見る",
+    "communityTitle": "講座と記事",
+    "add": "講座・記事を追加",
+    "inApp": "アプリ内",
+    "approve": "承認",
+    "apiNote": "「API」の項目はあなたのウェブサイトのものです。変更や削除はサイトで行うと、1日以内にアプリに反映されます：",
+    "showAll": "すべて表示（{n}）",
+    "showLess": "閉じる",
+    "status": {
+      "pending": "承認待ち",
+      "published": "公開中",
+      "hidden": "Halal Formosa が非表示にしました"
+    },
+    "partner": {
+      "filter": "コミュニティパートナー",
+      "also": "IslamTaiwan にも掲載",
+      "visit": "このお店を相手のサイトで見る"
+    }
   }
 }

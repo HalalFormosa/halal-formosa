@@ -24,6 +24,7 @@ vi.mock('vue-router', () => ({
 }))
 vi.mock('@/components/AppHeader.vue', () => ({ default: { template: '<header />' } }))
 vi.mock('@/components/events/CommunityPostsRow.vue', () => ({ default: { template: '<div />' } }))
+vi.mock('@/learn/CommunityLearnSection.vue', () => ({ default: { template: '<div />' } }))
 vi.mock('@/composables/useEventsUi', () => ({ useEventsUi: () => ({ showError, toast: vi.fn() }), formatEventWhen: () => '' }))
 vi.mock('@/plugins/supabaseClient', () => ({ supabase: { auth: { getSession: vi.fn() } } }))
 
