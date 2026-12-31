@@ -681,6 +681,11 @@ async function isGuestSessionNow(): Promise<boolean> {
 
 // PREVIEW ONLY: IslamTaiwan partner screens (dev server, or a test build with VITE_PARTNER_PREVIEW=1).
 if (import.meta.env.DEV || import.meta.env.VITE_PARTNER_PREVIEW === '1') {
+    // A test build has no address bar: FORMMIT's community page in the app opens its preview.
+    const community = routes.find(r => r.name === 'Community')
+    if (community && import.meta.env.VITE_PARTNER_PREVIEW === '1') {
+        community.beforeEnter = to => String(to.params.slug).startsWith('formmit-') ? '/dev/komunitas/formmit' : true
+    }
     routes.push({ path: '/dev/komunitas/:slug', component: () => import('@/views/community/CommunityView.vue'), beforeEnter: async () => { await (await import('@/dev/formmitPreview')).installFormmitPreview() }, meta: { noAds: true } })
     routes.push({ path: '/dev/partner-review', component: () => import('@/dev/PartnerReviewPreview.vue'), meta: { noAds: true, noTabs: true } })
     routes.push({ path: '/dev/community-learn/:slug', component: () => import('@/dev/CommunityLearnForm.vue'), meta: { requiresAuth: true, noAds: true, noTabs: true } })
