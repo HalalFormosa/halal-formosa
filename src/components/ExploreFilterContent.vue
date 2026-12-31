@@ -201,7 +201,7 @@ const regularCategories = computed(() =>
     <div v-if="showPartnerFilter" class="filter-section">
       <h3 class="filter-section-title">
         <ion-icon :icon="businessOutline" />
-        Added by Partner
+        Community Partners
       </h3>
       <div class="category-bar">
         <ion-chip
@@ -210,7 +210,7 @@ const regularCategories = computed(() =>
             style="--cat-color: var(--ion-color-carrot); --cat-bg: var(--ion-color-carrot);"
             @click="$emit('togglePartner')"
         >
-          <img src="https://www.islamtaiwan.com/icons/app-icon-transparent-bg.png" class="category-image" alt="" />
+          <img src="https://www.islamtaiwan.com/icons/app-icon-transparent-bg.png" class="category-image partner-logo" alt="" />
           <ion-label>IslamTaiwan</ion-label>
         </ion-chip>
       </div>
@@ -381,4 +381,6 @@ const regularCategories = computed(() =>
   object-fit: cover;
   flex-shrink: 0;
 }
+
+.category-image.partner-logo { background: #fff; object-fit: contain; }
 </style>
