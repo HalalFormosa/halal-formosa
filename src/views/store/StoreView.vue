@@ -1316,7 +1316,7 @@ onBeforeUnmount(() => {
 .featured-chip {
   position: absolute;
   top: 8px;
-  left: 8px;
+  right: 8px;
   font-size: 0.7rem;
   --padding-start: 6px;
   --padding-end: 6px;
