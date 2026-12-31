@@ -9,7 +9,6 @@
       </div>
     </ion-card-header>
     <ion-card-content>
-      <p class="intro">{{ $t('events.member.communitiesIntro') }}</p>
       <div class="scroller">
         <community-card v-for="c in communities" :key="c.id" :community="c" />
       </div>
@@ -40,7 +39,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.intro { margin: 0 0 10px; font-size: 0.82rem; color: var(--ion-color-medium); }
 .scroller { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
 .scroller { scrollbar-width: none; }
 .scroller::-webkit-scrollbar { display: none; }
