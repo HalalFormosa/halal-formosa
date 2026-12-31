@@ -7072,6 +7072,7 @@ body.map-swap .pin-wrapper { animation: pin-swap-in 0.32s cubic-bezier(0.34, 1.4
 .ion-palette-dark .search-row-container .nav-search-btn, .ion-palette-dark .search-row-container .explore-switch { background: rgba(20, 20, 22, 0.65); }
 /* Same height as a place card: a taller one stretches the whole strip. */
 .map-pro-card { flex: 0 0 240px; height: calc(var(--explore-card-height) + 2px); pointer-events: auto; }
-.map-pro-card :deep(.pro-invite) { gap: 6px; padding: 10px 14px; }
-.map-pro-card :deep(.pro-invite-mark) { width: 30px; height: 30px; }
+.map-pro-card .pro-invite.pro-invite--tile { gap: 10px; padding: 16px; }
+/* No room for the logo here: without it the text and button can breathe. */
+.map-pro-card .pro-invite .pro-invite-mark { display: none; }
 </style>
