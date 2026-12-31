@@ -3,11 +3,11 @@
 import { ref } from 'vue'
 
 export interface FormmitItem {
-  kind: 'course' | 'article'; title: string; detail: string; url: string; image: string | null; lessons: number; added: string
+  kind: 'course' | 'article'; title: string; detail: string; url: string; image: string | null; lessons: number; added: string; updated: string
 }
 
 const API = 'https://formmit.or.id/wp-json/wp/v2/'
-const KEY = 'preview-formmit-learn-2'
+const KEY = 'preview-formmit-learn-3'
 const FRESH_MS = 60 * 60 * 1000
 
 async function get(path: string): Promise<any[]> {
@@ -35,9 +35,9 @@ async function read(): Promise<FormmitItem[]> {
   return [
     ...courses.map(c => {
       const n = lessons.filter(l => l.link.startsWith(c.link)).length
-      return { kind: 'course' as const, title: text(c.title.rendered), detail: n ? `Kursus · ${n} pelajaran` : 'Kursus', url: c.link, image: picture(c), lessons: n, added: c.date }
+      return { kind: 'course' as const, title: text(c.title.rendered), detail: n ? `Kursus · ${n} pelajaran` : 'Kursus', url: c.link, image: picture(c), lessons: n, added: c.date_gmt + 'Z', updated: c.modified_gmt + 'Z' }
     }),
-    ...posts.map(p => ({ kind: 'article' as const, title: text(p.title.rendered), detail: 'Artikel', url: p.link, image: picture(p), lessons: 0, added: p.date })),
+    ...posts.map(p => ({ kind: 'article' as const, title: text(p.title.rendered), detail: 'Artikel', url: p.link, image: picture(p), lessons: 0, added: p.date_gmt + 'Z', updated: p.modified_gmt + 'Z' })),
   ]
 }
 

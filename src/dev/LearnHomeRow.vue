@@ -17,6 +17,7 @@
         <img :src="c.image || '/placeholders/image.svg'" alt="" loading="lazy" />
         <b>{{ c.title }}</b>
         <span class="by"><img :src="c.logo || '/placeholders/image.svg'" alt="" />By {{ c.by }} · {{ c.kind === 'course' ? `${c.lessons} lessons` : 'Article' }}</span>
+        <span>{{ postedAgo(c.at, c.updated) }}</span>
       </component>
     </div>
     </ion-card-content>
@@ -27,6 +28,7 @@
 import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle } from '@ionic/vue'
 import { computed } from 'vue'
 import { useLearnFeed } from './useLearnFeed'
+import { postedAgo } from './ago'
 const { items, reload } = useLearnFeed()
 void reload()
 // The latest additions from every source, courses and articles together.

@@ -4,7 +4,7 @@
     <h2>Kursus dan artikel</h2>
     <a v-for="t in formmitItems" :key="t.url" class="row theirs" :href="t.url" target="_blank" rel="noopener">
       <img :src="t.image || '/placeholders/image.svg'" alt="" loading="lazy" />
-      <span class="text"><b>{{ t.title }}</b><span>{{ t.detail }}</span></span>
+      <span class="text"><b>{{ t.title }}</b><span>{{ t.detail }}</span><span>{{ postedAgo(t.added, t.updated, 'id') }}</span></span>
     </a>
   </section>
   <section v-else-if="canManage || items.length || theirs.length" class="learn">
@@ -40,6 +40,7 @@ import { supabase } from '@/plugins/supabaseClient'
 import { listLearn, type LearnItem } from './communityLearn'
 import { useIslamTaiwanLearn } from './useIslamTaiwanLearn'
 import { useFormmitLearn } from './useFormmitLearn'
+import { postedAgo } from './ago'
 
 const props = defineProps<{ communityId: string; slug: string; canManage: boolean }>()
 const route = useRoute()

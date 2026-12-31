@@ -17,6 +17,7 @@
             <b>{{ c.title }}</b>
             <span v-if="c.kind === 'course'">{{ c.lessons }} lessons<template v-if="c.languages.length"> · {{ languageLabel(c.languages) }}</template></span>
             <span class="by"><img :src="c.logo || '/placeholders/image.svg'" alt="" />By {{ c.by }}</span>
+            <span>{{ postedAgo(c.at, c.updated) }}</span>
           </div>
         </component>
       </template>
@@ -29,6 +30,7 @@ import { computed } from 'vue'
 import { IonPage, IonHeader, IonContent, onIonViewWillEnter } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
 import { useLearnFeed } from './useLearnFeed'
+import { postedAgo } from './ago'
 
 const NAMES: Record<string, string> = { chinese: 'Chinese', english: 'English' }
 const languageLabel = (list: string[]) => list.map(l => NAMES[l] ?? l).join(' and ')

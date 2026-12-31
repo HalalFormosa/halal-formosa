@@ -15,6 +15,8 @@ export interface FeedItem {
   logo: string | null
   /** When the source published it. */
   at: string
+  /** When the source last changed it, if it says. */
+  updated?: string
   /** A screen in the app, or the source's own page. */
   to?: string
   href?: string
@@ -38,15 +40,15 @@ export function useLearnFeed() {
     })),
     ...theirs.value.courses.map(c => ({
       ...ISLAMTAIWAN, key: c.slug, kind: 'course' as const, title: c.title, image: c.image, lessons: c.lessons,
-      languages: c.languages, at: (c as { added?: string }).added ?? '', to: `/dev/partner-course/${c.slug}`,
+      languages: c.languages, at: (c as { added?: string }).added ?? '', updated: (c as { updated?: string }).updated, to: `/dev/partner-course/${c.slug}`,
     })),
     ...theirs.value.articles.map(a => ({
       ...ISLAMTAIWAN, key: a.slug, kind: 'article' as const, title: a.title, image: a.image, lessons: 0,
-      languages: [], at: (a as { added?: string }).added ?? '', to: `/dev/partner-article/${a.slug}`,
+      languages: [], at: (a as { added?: string }).added ?? '', updated: (a as { updated?: string }).updated, to: `/dev/partner-article/${a.slug}`,
     })),
     ...formmit.value.map(f => ({
       ...FORMMIT, key: f.url, kind: f.kind, title: f.title, image: f.image, lessons: f.lessons,
-      languages: [], at: f.added, href: f.url,
+      languages: [], at: f.added, updated: f.updated, href: f.url,
     })),
   ].sort((a, b) => Date.parse(b.at || '1970-01-01') - Date.parse(a.at || '1970-01-01')))
 
