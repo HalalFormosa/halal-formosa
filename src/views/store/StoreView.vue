@@ -145,6 +145,7 @@
                 <div v-else class="product-image-placeholder">
                   <ion-icon :icon="imageOutline" />
                 </div>
+                <StoreLogoBadge :src="product.merchant_stores?.logo_url" :name="product.merchant_stores?.name" />
                 <ion-chip v-if="product.is_featured" color="carrot" class="featured-chip">⭐</ion-chip>
                 <ion-chip v-if="product.stock_quantity <= 0" color="danger" class="stock-chip">
                   {{ $t('store.outOfStock') }}
@@ -386,6 +387,7 @@ import {
 import RailProfileButton from '@/components/discover/RailProfileButton.vue'
 import MarketplaceReels from '@/components/store/MarketplaceReels.vue'
 import HalalProofLabel from '@/components/store/HalalProofLabel.vue'
+import StoreLogoBadge from '@/components/store/StoreLogoBadge.vue'
 import StoreEmptyShop from '@/components/store/StoreEmptyShop.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { notifyFetchError } from '@/utils/offlineFeedback'
@@ -648,7 +650,7 @@ async function fetchBanners() {
 function buildQuery(from: number, to: number) {
   let query = supabase
     .from('store_products')
-    .select('*, merchant_stores(name)', { count: 'exact' })
+    .select('*, merchant_stores(name, logo_url)', { count: 'exact' })
     .eq('is_active', true)
 
   if (selectedCategory.value) {
