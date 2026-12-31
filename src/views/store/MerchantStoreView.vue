@@ -134,6 +134,7 @@
             @click="navigateToProduct(product.id)"
           >
             <div class="product-image-wrapper">
+              <StoreLogoBadge :src="store?.logo_url" :name="store?.name" />
               <img
                 v-if="product.images?.length"
                 :src="product.images[0]"
@@ -258,6 +259,7 @@ import {
   closeOutline, shareOutline, addOutline
 } from 'ionicons/icons'
 import HalalProofLabel from '@/components/store/HalalProofLabel.vue'
+import StoreLogoBadge from '@/components/store/StoreLogoBadge.vue'
 import { shareStore } from '@/utils/shareStoreLink'
 import { supabase } from '@/plugins/supabaseClient'
 import { MERCHANT_STORE_PUBLIC_COLUMNS } from '@/utils/merchantStore'
