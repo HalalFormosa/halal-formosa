@@ -52,18 +52,12 @@ import { useRoute } from 'vue-router'
 import { IonPage, IonHeader, IonContent, IonSpinner, onIonViewWillEnter, onIonViewWillLeave } from '@ionic/vue'
 import AppHeader from '@/components/AppHeader.vue'
 import { getLearn, isCommunityItem } from './communityLearn'
+import { readCopy } from './islamTaiwanCopy'
 
 interface Lesson {
   id: string; title: string; description: string | null; video_url: string | null
   duration: string | null; resource_title: string | null; resource_url: string | null; order: number | null
 }
-
-const API = 'https://islam-taiwan.herokuapp.com/graphql'
-const QUERY = `query ($slug: String!) {
-  videoCourses(where: { slug: $slug }) {
-    title video_lessons { id title description video_url duration resource_title resource_url order }
-  }
-}`
 
 const ISLAMTAIWAN = { name: 'IslamTaiwan', logo: 'https://www.islamtaiwan.com/icons/app-icon-transparent-bg.png' }
 const source = ref(ISLAMTAIWAN)
@@ -98,14 +92,7 @@ async function load(slug: string) {
     return
   }
   try {
-    const response = await fetch(API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: QUERY, variables: { slug } }),
-      signal: AbortSignal.timeout(20000),
-    })
-    const { data } = await response.json()
-    course.value = data?.videoCourses?.[0] ?? null
+    course.value = await readCopy('course', slug)
     failed.value = !course.value
   } catch (e) {
     console.warn('[IslamTaiwan preview] could not load the course', e)

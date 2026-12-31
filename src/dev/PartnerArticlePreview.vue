@@ -30,13 +30,9 @@ import { toHtml } from './articleHtml'
 import './articleText.css'
 import AppHeader from '@/components/AppHeader.vue'
 import { getLearn, isCommunityItem } from './communityLearn'
+import { readCopy } from './islamTaiwanCopy'
 
 const SITE = 'https://www.islamtaiwan.com'
-const API = 'https://islam-taiwan.herokuapp.com/graphql'
-const QUERY = `query ($slug: String!) {
-  contents(where: { slug: $slug }) { title content published_at image { url } }
-}`
-
 const ISLAMTAIWAN = { name: 'IslamTaiwan', logo: 'https://www.islamtaiwan.com/icons/app-icon-transparent-bg.png' }
 const source = ref(ISLAMTAIWAN)
 const route = useRoute()
@@ -60,14 +56,7 @@ async function load(slug: string) {
     return
   }
   try {
-    const response = await fetch(API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: QUERY, variables: { slug } }),
-      signal: AbortSignal.timeout(20000),
-    })
-    const { data } = await response.json()
-    article.value = data?.contents?.[0] ?? null
+    article.value = await readCopy('article', slug)
     failed.value = !article.value
   } catch (e) {
     console.warn('[IslamTaiwan preview] could not load the article', e)
