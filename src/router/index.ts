@@ -679,6 +679,15 @@ async function isGuestSessionNow(): Promise<boolean> {
     }
 }
 
+// PREVIEW ONLY: IslamTaiwan partner screens (dev server, or a test build with VITE_PARTNER_PREVIEW=1).
+if (import.meta.env.DEV || import.meta.env.VITE_PARTNER_PREVIEW === '1') {
+    routes.push({ path: '/dev/partner-review', component: () => import('@/dev/PartnerReviewPreview.vue'), meta: { noAds: true, noTabs: true } })
+    routes.push({ path: '/dev/community-learn/:slug', component: () => import('@/dev/CommunityLearnForm.vue'), meta: { requiresAuth: true, noAds: true, noTabs: true } })
+    routes.push({ path: '/dev/partner-learn', component: () => import('@/dev/PartnerLearnPreview.vue'), meta: { noAds: true, noTabs: true } })
+    routes.push({ path: '/dev/partner-course/:slug', component: () => import('@/dev/PartnerCoursePreview.vue'), meta: { noAds: true, noTabs: true } })
+    routes.push({ path: '/dev/partner-article/:slug', component: () => import('@/dev/PartnerArticlePreview.vue'), meta: { noAds: true, noTabs: true } })
+}
+
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes

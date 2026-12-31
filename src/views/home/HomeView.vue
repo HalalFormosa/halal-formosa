@@ -827,6 +827,9 @@
       </LazySection>
 
 
+      <!-- PREVIEW ONLY: IslamTaiwan lectures and classes. Never in a release. -->
+      <component :is="LearnHomeRow" v-if="LearnHomeRow" />
+
       <!-- === Insights Horizontal Scroll === -->
       <LazySection placeholderHeight="120px" rootMargin="1000px" @load="() => { fetchStats(); fetchLocationCategoryStats(); }">
       <div v-reveal class="insights-container">
@@ -1160,7 +1163,10 @@
 <script setup lang="ts">
 import { placeTypeLabel } from '@/utils/dbLabels'
 /* ---------------- Imports ---------------- */
-import {ref, nextTick, computed, onBeforeUnmount, watch, onMounted} from 'vue'
+import {ref, nextTick, computed, onBeforeUnmount, watch, onMounted, defineAsyncComponent} from 'vue'
+const LearnHomeRow = import.meta.env.DEV || import.meta.env.VITE_PARTNER_PREVIEW === '1'
+  ? defineAsyncComponent(() => import('@/dev/LearnHomeRow.vue'))
+  : null
 import { useI18n } from 'vue-i18n'
 import {
   IonPage, IonContent, IonCard, IonCardHeader, IonCardTitle,

@@ -198,6 +198,14 @@
               </button>
             </div>
 
+            <!-- PREVIEW ONLY: a closure that came from IslamTaiwan's sync -->
+            <div v-if="partnerClosed" class="muslim-friendly-disclaimer-card">
+              <div class="disclaimer-content">
+                <ion-icon :icon="alertCircleOutline" class="disclaimer-icon" />
+                <div class="disclaimer-text"><strong>Permanently closed.</strong> Updated by IslamTaiwan.</div>
+              </div>
+            </div>
+
             <!-- ⚠️ Combined Muslim-friendly Disclaimer Banner -->
             <div
                 v-if="isMuslimFriendly"
@@ -726,6 +734,17 @@
               {{ $t('home.added') }} {{ fromNowToTaipei(place.created_at) }}
             </p>
 
+            <!-- PREVIEW ONLY: partner credit -->
+            <a v-if="partnerLink" :href="partnerLink" target="_blank" rel="noopener" class="partner-source-card">
+              <!-- PREVIEW ONLY: the release build must bundle this logo, not load it from their site -->
+              <img class="partner-source-icon" src="https://www.islamtaiwan.com/icons/app-icon-transparent-bg.png" alt="" />
+              <span class="partner-source-text">
+                <strong>{{ partnerLabel }}</strong>
+                <small>{{ partnerLabel === 'View on IslamTaiwan' ? 'Opens their website' : 'View this place on their website' }}</small>
+              </span>
+              <ion-icon :icon="chevronForwardOutline" class="partner-source-chevron" />
+            </a>
+
             <!-- Audit History Log (queried when scrolled near) -->
             <LazySection placeholder-height="1px">
               <AuditHistoryLog ref="auditLogRef" entityType="location" :entityId="place.id" :createdAt="place.created_at" />
@@ -1025,6 +1044,7 @@ import {
   logoFacebook,
   logoTiktok,
   globeOutline,
+  chevronForwardOutline,
   restaurantOutline,
   sendOutline
 } from 'ionicons/icons'
@@ -1613,6 +1633,43 @@ function loadIdKeyedDetails(locationId: string | number): Promise<void>[] {
   return [photos, menu, promos, fetchLocationCertifications(Number(locationId))]
 }
 
+// PREVIEW ONLY: IslamTaiwan, from a local file. Nothing is written anywhere.
+const partnerLink = ref('')
+const partnerClosed = ref(false)
+const partnerLabel = ref('Also available on IslamTaiwan')
+
+async function loadPartnerPreview(rawId: string): Promise<boolean> {
+  partnerLink.value = ''
+  partnerClosed.value = false
+  partnerLabel.value = 'Also available on IslamTaiwan'
+  if (!(import.meta.env.DEV || import.meta.env.VITE_PARTNER_PREVIEW === '1')) return false
+  const { default: preview } = await import('@/dev/islamtaiwanPreview.json')
+  partnerLink.value = (preview.linked as Record<string, { url: string }>)[rawId]?.url ?? ''
+  // Places the owner added that IslamTaiwan also has: credit both.
+  const theirs = (preview.fromThem as Record<string, string>)[rawId]
+  if (theirs) {
+    partnerLink.value = theirs
+    partnerLabel.value = 'Also available on IslamTaiwan'
+  }
+  // Sample closure: place 92, checked on Google Maps as permanently closed.
+  partnerClosed.value = rawId === '92'
+  if (!rawId.startsWith('it-')) return false
+  const p = (preview.newPlaces as Record<string, { name: string; lat: number; lng: number; address: string; phone: string; url: string }>)[rawId.slice(3)]
+  if (!p) return false
+  place.value = {
+    id: 0, name: p.name, image: null, type: 'Muslim-friendly Restaurant', lat: p.lat, lng: p.lng,
+    address: p.address, phone: p.phone, approved: true, created_at: new Date().toISOString(),
+    location_types: null, tags: [], hiddenQuickActions: [],
+    author: { display_name: 'IslamTaiwan', public_profile: true },
+  } as unknown as PlaceDetail
+  partnerLink.value = p.url
+  partnerLabel.value = 'View on IslamTaiwan'
+  detailsReady.value = true
+  photosLoaded.value = true
+  loading.value = false
+  return true
+}
+
 const loadPlace = async () => {
   const seq = ++loadSeq
   const rawId = Array.isArray(route.params.id) ? route.params.id[0] : route.params.id
@@ -1620,6 +1677,8 @@ const loadPlace = async () => {
     loading.value = false
     return
   }
+
+  if (await loadPartnerPreview(String(rawId))) return
 
   // Re-entering (back from edit/claim) or refreshing after a review: keep the page on screen
   // while it refreshes. A new open starts from the card's preview, or the skeleton.
@@ -2488,6 +2547,36 @@ const scrollToReviews = () => {
 
 
 <style scoped>
+/* PREVIEW ONLY: partner source card. Flat card with a hairline border, per brand guidelines. */
+.partner-source-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 16px;
+  padding: 12px 14px;
+  min-height: 60px;
+  border-radius: 16px;
+  border: 1px solid rgba(127, 127, 127, 0.18);
+  background: var(--ion-card-background, #fff);
+  color: var(--ion-text-color, #000);
+  text-decoration: none;
+}
+.partner-source-card:active { background: rgba(230, 126, 34, 0.1); }
+.partner-source-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(127, 127, 127, 0.25);
+  background: #fff;
+  object-fit: contain;
+}
+.partner-source-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.partner-source-text strong { font-size: 14px; font-weight: 700; }
+.partner-source-text small { font-size: 12px; color: var(--ion-color-medium); }
+.partner-source-chevron { color: var(--ion-color-medium); font-size: 18px; flex-shrink: 0; }
+
 /* One column, one gap. Sections (child components included) bring no outer margin of their own. */
 .place-sections { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 20px; }
 .place-sections > * { margin-top: 0 !important; margin-bottom: 0 !important; }

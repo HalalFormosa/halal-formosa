@@ -167,6 +167,17 @@
           :style="{ transformOrigin: quickBarOrigin }"
         >
           <div class="quick-filters-scroll">
+            <!-- PREVIEW ONLY: places that came from IslamTaiwan -->
+            <ion-chip
+              v-if="partnerPreview"
+              class="quick-filter-chip partner-filter-chip"
+              :class="{ active: hasPartnerFilter }"
+              :style="{ '--cat-color': 'var(--ion-color-carrot)', '--cat-bg': hasPartnerFilter ? 'var(--ion-color-carrot)' : 'rgba(255, 122, 0, 0.15)' }"
+              @click="togglePartnerFilter"
+            >
+              <img src="https://www.islamtaiwan.com/icons/app-icon-transparent-bg.png" class="category-image" alt="" />
+              <ion-label>IslamTaiwan</ion-label>
+            </ion-chip>
             <ion-chip
               v-for="cat in visibleCategories.slice(0, 4)"
               :key="'quick-' + cat.id"
@@ -208,6 +219,17 @@
           <!-- Category bar row -->
           <div class="category-bar-row mode-enter">
             <div v-show="!loadingCategories" class="category-bar scrollable" ref="desktopCategoryBar">
+              <!-- PREVIEW ONLY: places that came from IslamTaiwan -->
+            <ion-chip
+              v-if="partnerPreview"
+              class="modern-category-chip partner-filter-chip"
+              :class="{ active: hasPartnerFilter }"
+              :style="{ '--cat-color': 'var(--ion-color-carrot)', '--cat-bg': hasPartnerFilter ? 'var(--ion-color-carrot)' : 'rgba(255, 122, 0, 0.15)' }"
+              @click="togglePartnerFilter"
+            >
+              <img src="https://www.islamtaiwan.com/icons/app-icon-transparent-bg.png" class="category-image" alt="" />
+              <ion-label>IslamTaiwan</ion-label>
+            </ion-chip>
               
               <ion-chip
                   v-if="activeTag && !isCampusTagSelected"
@@ -1294,6 +1316,25 @@ const activeCategoryIds = ref<number[]>([])
 const hasDeliveryFilter = ref(false)
 // Places that currently have an active discount code (tag on cards + "Has discount code" filter).
 const hasOfferFilter = ref(false)
+// PREVIEW ONLY: show just the places that came from IslamTaiwan. Never in a release.
+const partnerPreview = import.meta.env.DEV || import.meta.env.VITE_PARTNER_PREVIEW === '1'
+const hasPartnerFilter = ref(false)
+const partnerIds = ref(new Set<number>())
+async function togglePartnerFilter() {
+  // Written out here so a release build drops the data file below.
+  if (!(import.meta.env.DEV || import.meta.env.VITE_PARTNER_PREVIEW === '1')) return
+  if (!hasPartnerFilter.value) {
+    const { default: data } = await import('@/dev/islamtaiwanPreview.json')
+    partnerIds.value = new Set<number>(data.cameFromThem)
+  }
+  hasPartnerFilter.value = !hasPartnerFilter.value
+  focusedPlaceId.value = null
+  if (!hasPartnerFilter.value) return
+  // Load and frame all of Taiwan, not just the part on screen.
+  const taiwan = { south: 21.8, west: 119.9, north: 25.4, east: 122.1 }
+  mapInstance?.fitBounds(taiwan)
+  await fetchLocations(taiwan)
+}
 const offerLocationIds = ref<Set<number>>(new Set())
 const hasOffer = (id: number | string) => offerLocationIds.value.has(Number(id))
 void OfferService.getLocationIdsWithActiveOffers().then(ids => { offerLocationIds.value = ids })
@@ -4185,6 +4226,10 @@ const sortedLocations = computed(() => {
   // filter to places that have an active discount code
   if (hasOfferFilter.value) {
     base = base.filter(l => offerLocationIds.value.has(Number(l.id)))
+  }
+
+  if (hasPartnerFilter.value) {
+    base = base.filter(l => partnerIds.value.has(Number(l.id)))
   }
 
   // search only reflects the committed query — typing alone doesn't filter
