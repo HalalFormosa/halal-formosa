@@ -1,6 +1,13 @@
 <!-- PREVIEW ONLY: a community's courses and articles on its page. Admins approve the first ones here. -->
 <template>
-  <section v-if="canManage || items.length || theirs.length" class="learn">
+  <section v-if="formmit && formmitItems.length" class="learn">
+    <h2>Kursus dan artikel</h2>
+    <a v-for="t in formmitItems" :key="t.url" class="row theirs" :href="t.url" target="_blank" rel="noopener">
+      <img :src="t.image || '/placeholders/image.svg'" alt="" loading="lazy" />
+      <span class="text"><b>{{ t.title }}</b><span>{{ t.detail }}</span></span>
+    </a>
+  </section>
+  <section v-else-if="canManage || items.length || theirs.length" class="learn">
     <h2>Courses and articles</h2>
     <div v-for="item in items" :key="item.id" class="row">
       <router-link :to="`/dev/partner-${item.kind}/${item.id}`">
@@ -32,9 +39,12 @@ import { IonButton } from '@ionic/vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { listLearn, type LearnItem } from './communityLearn'
 import { useIslamTaiwanLearn } from './useIslamTaiwanLearn'
+import { useFormmitLearn } from './useFormmitLearn'
 
 const props = defineProps<{ communityId: string; slug: string; canManage: boolean }>()
 const route = useRoute()
+const formmit = computed(() => route.path.startsWith('/dev/komunitas/'))
+const formmitItems = formmit.value ? useFormmitLearn() : ref([])
 const items = ref<LearnItem[]>([])
 const isAdmin = ref(false)
 
