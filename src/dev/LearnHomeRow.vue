@@ -1,4 +1,4 @@
-<!-- PREVIEW ONLY: IslamTaiwan's courses and lectures on Home. Never in a release. -->
+<!-- PREVIEW ONLY: the newest courses, lectures and articles on Home. Never in a release. -->
 <template>
   <!-- Same card markup as the other Home sections, so the title and spacing match. -->
   <ion-card class="learn">
@@ -10,11 +10,14 @@
     </ion-card-header>
     <ion-card-content>
     <div class="scroller">
-      <router-link v-for="c in cards" :key="c.key" class="card" :to="`/dev/partner-course/${c.key}`">
+      <component
+        :is="c.to ? 'router-link' : 'a'" v-for="c in cards" :key="c.key" class="card"
+        v-bind="c.to ? { to: c.to } : { href: c.href, target: '_blank', rel: 'noopener' }"
+      >
         <img :src="c.image || '/placeholders/image.svg'" alt="" loading="lazy" />
         <b>{{ c.title }}</b>
-        <span class="by"><img :src="c.logo || '/placeholders/image.svg'" alt="" />By {{ c.by }} · {{ c.lessons }} lessons</span>
-      </router-link>
+        <span class="by"><img :src="c.logo || '/placeholders/image.svg'" alt="" />By {{ c.by }} · {{ c.kind === 'course' ? `${c.lessons} lessons` : 'Article' }}</span>
+      </component>
     </div>
     </ion-card-content>
   </ion-card>
@@ -22,26 +25,12 @@
 
 <script setup lang="ts">
 import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle } from '@ionic/vue'
-import { computed, ref } from 'vue'
-import { listLearn, videoCover, type LearnItem } from './communityLearn'
-import { useIslamTaiwanLearn } from './useIslamTaiwanLearn'
-const LOGO = 'https://www.islamtaiwan.com/icons/app-icon-transparent-bg.png'
-const data = useIslamTaiwanLearn()
-const added = ref<LearnItem[]>([])
-listLearn({ publishedOnly: true }).then(items => { added.value = items.filter(i => i.kind === 'course') })
-
-// Newest community courses first, at most two each so one community cannot fill the row.
-const cards = computed(() => {
-  const seen: Record<string, number> = {}
-  const theirs = added.value.filter(i => (seen[i.community_id] = (seen[i.community_id] ?? 0) + 1) <= 2).map(i => ({
-    key: i.id, title: i.title, image: videoCover(i.lessons?.[0]?.video_id), lessons: i.lessons?.length ?? 0,
-    by: i.communities?.name ?? '', logo: i.communities?.logo_url ?? null,
-  }))
-  const islamTaiwan = data.value.courses.map(c => ({
-    key: c.slug, title: c.title, image: c.image, lessons: c.lessons, by: 'IslamTaiwan', logo: LOGO,
-  }))
-  return [...theirs, ...islamTaiwan].slice(0, 6)
-})
+import { computed } from 'vue'
+import { useLearnFeed } from './useLearnFeed'
+const { items, reload } = useLearnFeed()
+void reload()
+// The latest additions from every source, courses and articles together.
+const cards = computed(() => items.value.slice(0, 10))
 </script>
 
 <style scoped>

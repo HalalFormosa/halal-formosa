@@ -6,11 +6,11 @@ import snapshot from './islamtaiwanLearn.json'
 export type Learn = typeof snapshot
 
 const API = 'https://islam-taiwan.herokuapp.com/graphql'
-const KEY = 'preview-islamtaiwan-learn'
+const KEY = 'preview-islamtaiwan-learn-2'
 const FRESH_MS = 60 * 60 * 1000
 const QUERY = `{
-  videoCourses(limit: -1, sort: "created_at:desc") { title slug thumbnail { url formats } languages { name } video_lessons { id } }
-  contents(limit: 6, sort: "created_at:desc") { title slug content_type { name } image { url formats } }
+  videoCourses(limit: -1, sort: "created_at:desc") { title slug created_at thumbnail { url formats } languages { name } video_lessons { id } }
+  contents(limit: 6, sort: "created_at:desc") { title slug created_at content_type { name } image { url formats } }
 }`
 
 const picture = (x: any): string | null => {
@@ -40,11 +40,11 @@ async function refresh() {
     if (!theirs?.videoCourses?.length || !theirs?.contents?.length) return
     data.value = {
       courses: theirs.videoCourses.map((c: any) => ({
-        title: c.title, slug: c.slug, image: picture(c.thumbnail),
+        title: c.title, slug: c.slug, added: c.created_at, image: picture(c.thumbnail),
         lessons: c.video_lessons?.length ?? 0, languages: (c.languages ?? []).map((l: any) => l.name),
       })),
       articles: theirs.contents.map((c: any) => ({
-        title: c.title, slug: c.slug, type: c.content_type?.name ?? null, image: picture(c.image),
+        title: c.title, slug: c.slug, added: c.created_at, type: c.content_type?.name ?? null, image: picture(c.image),
       })),
     } as Learn
     localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), data: data.value }))

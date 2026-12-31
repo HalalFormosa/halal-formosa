@@ -2,10 +2,12 @@
 // without an update. Order: the last copy kept on this device, then their live site.
 import { ref } from 'vue'
 
-export interface FormmitItem { title: string; detail: string; url: string; image: string | null }
+export interface FormmitItem {
+  kind: 'course' | 'article'; title: string; detail: string; url: string; image: string | null; lessons: number; added: string
+}
 
 const API = 'https://formmit.or.id/wp-json/wp/v2/'
-const KEY = 'preview-formmit-learn'
+const KEY = 'preview-formmit-learn-2'
 const FRESH_MS = 60 * 60 * 1000
 
 async function get(path: string): Promise<any[]> {
@@ -33,9 +35,9 @@ async function read(): Promise<FormmitItem[]> {
   return [
     ...courses.map(c => {
       const n = lessons.filter(l => l.link.startsWith(c.link)).length
-      return { title: text(c.title.rendered), detail: n ? `Kursus · ${n} pelajaran` : 'Kursus', url: c.link, image: picture(c) }
+      return { kind: 'course' as const, title: text(c.title.rendered), detail: n ? `Kursus · ${n} pelajaran` : 'Kursus', url: c.link, image: picture(c), lessons: n, added: c.date }
     }),
-    ...posts.map(p => ({ title: text(p.title.rendered), detail: 'Artikel', url: p.link, image: picture(p) })),
+    ...posts.map(p => ({ kind: 'article' as const, title: text(p.title.rendered), detail: 'Artikel', url: p.link, image: picture(p), lessons: 0, added: p.date })),
   ]
 }
 
