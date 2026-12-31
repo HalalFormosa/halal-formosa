@@ -80,6 +80,6 @@ Deno.serve(async (req: Request) => {
     return json({ courses: courses.length, contents: contents.length, removed: removed.count });
   } catch (e) {
     console.error("islamtaiwan-learn-sync", e);
-    return json({ error: String((e as Error)?.message ?? e) }, 500);
+    return json({ error: "sync failed" }, 500); // the details stay in the log
   }
 });
