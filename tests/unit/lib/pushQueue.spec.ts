@@ -156,7 +156,7 @@ describe('send-push worker', () => {
     state.batch = batch([phone('ios', 'i1', 'id'), phone('android', 'a1', 'zh-CN')], { image: 'https://x.test/p.jpg', collapse_id: 'chat_1' })
     await run()
     const ios = calls.find((c) => c.url.includes('apple'))!
-    expect(ios.headers).toMatchObject({ authorization: 'bearer shared', 'apns-collapse-id': 'chat_1' })
+    expect(ios.headers).toMatchObject({ authorization: 'bearer shared', 'apns-topic': 'com.rcreative.halalformosa.ios', 'apns-collapse-id': 'chat_1' })
     expect(Number(ios.headers['apns-expiration'])).toBeGreaterThan(Date.now() / 1000)
     expect(JSON.parse(ios.body)).toMatchObject({ aps: { alert: { title: 'Halo' }, 'mutable-content': 1 }, link: 'myapp://home' })
     const android = JSON.parse(calls.find((c) => c.url.includes('fcm.'))!.body).message
