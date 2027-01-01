@@ -15,6 +15,7 @@ import { serve } from "https://deno.land/std@0.182.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { bearerToken, tokenClaimsAnonymous, GUEST_NOT_ALLOWED } from "../_shared/guestScan.ts";
 import { noticeAllowed } from "../_shared/noticeLimit.ts";
+import { pushProvider, sendPush } from "../_shared/pushQueue.ts";
 
 /* ---------------------------------------------------
    Environment
@@ -41,6 +42,9 @@ function isInternalCall(req: Request): boolean {
 }
 const ONESIGNAL_APP_ID = Deno.env.get("ONESIGNAL_APP_ID");
 const ONESIGNAL_API_KEY = Deno.env.get("ONESIGNAL_API_KEY");
+// "onesignal" (default), "both" or "own": see _shared/pushQueue.ts
+const PUSH_PROVIDER = pushProvider(Deno.env.get("PUSH_PROVIDER"));
+const PUSH_READY = PUSH_PROVIDER === "own" || !!(ONESIGNAL_APP_ID && ONESIGNAL_API_KEY);
 
 // Default Fallback
 const DISCORD_WEBHOOK_URL = Deno.env.get("DISCORD_WEBHOOK_URL");
@@ -194,21 +198,25 @@ async function verifyReviewSubmission(
 }
 
 async function sendAdminPush(title: string, body: string, link?: string, extra?: Record<string, string>) {
-  if (!ONESIGNAL_APP_ID || !ONESIGNAL_API_KEY) return { sent: false, why: "onesignal_not_configured" };
+  if (!PUSH_READY) return { sent: false, why: "onesignal_not_configured" };
   const adminIds = await getAdminIds();
   if (adminIds.length === 0) return { sent: false, why: "no_admins" };
-  const res = await fetch("https://api.onesignal.com/notifications", {
-    method: "POST",
-    headers: { Authorization: `Key ${ONESIGNAL_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      app_id: ONESIGNAL_APP_ID,
-      include_aliases: { external_id: adminIds },
-      target_channel: "push",
-      headings: { en: clamp(title, MAX_TITLE) },
-      contents: { en: clamp(body, MAX_PUSH_MESSAGE) },
-      data: extra ?? {},
-      url: link,
-      ttl: 3600,
+  const payload = {
+    app_id: ONESIGNAL_APP_ID,
+    include_aliases: { external_id: adminIds },
+    target_channel: "push",
+    headings: { en: clamp(title, MAX_TITLE) },
+    contents: { en: clamp(body, MAX_PUSH_MESSAGE) },
+    data: extra ?? {},
+    url: link,
+    ttl: 3600,
+  };
+  const res = await sendPush({
+    db: supabase, provider: PUSH_PROVIDER, source: "admin_review", audience: adminIds, payload,
+    oneSignal: () => fetch("https://api.onesignal.com/notifications", {
+      method: "POST",
+      headers: { Authorization: `Key ${ONESIGNAL_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
     }),
   });
   const text = await res.text();
@@ -429,7 +437,7 @@ serve(async (req) => {
     /* ---------------------------------------------------
        4️⃣ OneSignal push (admin + broadcast type only)
     --------------------------------------------------- */
-    if (sendOneSignal && ONESIGNAL_APP_ID && ONESIGNAL_API_KEY) {
+    if (sendOneSignal && PUSH_READY) {
       const payload = {
         app_id: ONESIGNAL_APP_ID,
         included_segments: ["All"],
@@ -441,10 +449,13 @@ serve(async (req) => {
         ttl: 600,
       };
 
-      const res = await fetch("https://api.onesignal.com/notifications", {
-        method: "POST",
-        headers: { Authorization: `Key ${ONESIGNAL_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+      const res = await sendPush({
+        db: supabase, provider: PUSH_PROVIDER, source: type, audience: "all", payload,
+        oneSignal: () => fetch("https://api.onesignal.com/notifications", {
+          method: "POST",
+          headers: { Authorization: `Key ${ONESIGNAL_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }),
       });
 
       console.log("🔔 OneSignal response:", await res.text());
