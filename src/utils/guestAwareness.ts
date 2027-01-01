@@ -24,9 +24,6 @@ export function memberIdOf(user: MaybeUser): string | null {
 /** Only members are identified in RevenueCat; a guest stays an anonymous RevenueCat customer. */
 export const revenueCatAppUserId = memberIdOf
 
-/** Only members are logged in to OneSignal (push targeting); a guest is never registered. */
-export const pushExternalId = memberIdOf
-
 /** The first-run profile wizard is for members whose loaded profile is still incomplete. */
 export function needsProfileSetup(s: {
     user: MaybeUser

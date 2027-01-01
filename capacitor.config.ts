@@ -20,6 +20,10 @@ const config: CapacitorConfig = {
     SystemBars: {
       insetsHandling: 'css',
     },
+    PushNotifications: {
+      // Also show a notification while the app is open
+      presentationOptions: ['banner', 'list', 'sound'],
+    },
   },
 };
 

@@ -7,6 +7,8 @@
 - **Products you send again return to review.** Some stayed out of the review queue after you replaced the photos.
 - **The edit form is ready sooner,** and it also opens from the notice on a slow connection.
 - **Failed edits say so.** The form no longer says a product was updated when the change was not saved.
+- **Notifications also show while the app is open.**
+- **Less data shared.** The app no longer sends your email, phone number or name to a separate notification company.
 
 ## 2.2.1
 

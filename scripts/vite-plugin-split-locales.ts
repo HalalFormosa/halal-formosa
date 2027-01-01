@@ -20,7 +20,7 @@ import type { Plugin } from 'vite'
 export const LATER_BLOCKS: readonly string[] = [
     'addPlace', 'addProduct', 'admin', 'adminPages', 'analytics', 'business', 'credits', 'guestScan',
     'languageNames', 'legal', 'marketplace', 'master', 'merchant', 'merchantApplications', 'newsAdmin',
-    'notifications', 'offers', 'points', 'qibla', 'referral', 'review', 'savedItems', 'savedLocations',
+    'offers', 'points', 'qibla', 'referral', 'review', 'savedItems', 'savedLocations',
     'settings', 'updatePassword',
 ]
 

@@ -31,7 +31,6 @@ import {
     isMemberSession,
     needsProfileSetup,
     profileLoadOnMemberSignIn,
-    pushExternalId,
     redirectToLoginOnSignOut,
     revenueCatAppUserId,
     shouldFetchGuestScanStatus, guestScanUsedUp
@@ -165,17 +164,6 @@ describe('RevenueCat identity', () => {
     it('a normal user is unchanged', () => {
         expect(revenueCatAppUserId(member)).toBe('u1')
         expect(revenueCatAppUserId(null)).toBeNull()
-    })
-})
-
-describe('push registration', () => {
-    it('a guest does not register for push', () => {
-        expect(pushExternalId(guest)).toBeNull()
-    })
-
-    it('a normal user is unchanged', () => {
-        expect(pushExternalId(member)).toBe('u1')
-        expect(pushExternalId(undefined)).toBeNull()
     })
 })
 

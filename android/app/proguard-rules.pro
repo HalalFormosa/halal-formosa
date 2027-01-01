@@ -12,7 +12,6 @@
 # Capacitor and Cordova bridges. The plugin list is a JSON / XML file, so R8 cannot see these uses.
 -keep class com.getcapacitor.** { *; }
 -keep class org.apache.cordova.** { *; }
--keep class com.onesignal.cordova.** { *; }
 
 # capacitor-levelplay-ads names a consumer-rules.pro that is missing from its npm package.
 -keep class com.capacitor.plugins.levelplay.** { *; }
