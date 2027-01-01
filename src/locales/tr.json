@@ -1540,6 +1540,15 @@
     "button": "Şimdi Güncelle"
   },
   "store": {
+    "originalPrice": "Eski fiyat",
+    "originalPriceOptional": "Eski fiyat (isteğe bağlı)",
+    "originalPriceHint": "İndirim için: fiyatın üstünde üstü çizili gösterilir.",
+    "size": "Beden",
+    "chooseSize": "Beden seçin",
+    "sizes": "Bedenler",
+    "addSize": "Beden ekle",
+    "removeSize": "Bedeni kaldır",
+    "sizesHint": "İsteğe bağlı. Giysi ve benzeri ürünler için: her bedeni kendi stoğuyla ekleyin.",
     "underConstructionDesc": "Harika bir şey hazırlıyoruz! Mağaza yakında geri dönecek.",
     "title": "Helal Formosa Mağazası",
     "searchPlaceholder": "Ürünleri arayın...",
@@ -1613,6 +1622,7 @@
     "orderCompleted": "Tamamlanmış",
     "orderCancelled": "İptal edildi",
     "errors": {
+      "originalPriceTooLow": "Eski fiyat satış fiyatından yüksek olmalıdır.",
       "nameRequired": "Ürün adı gerekli.",
       "priceRequired": "Fiyat gereklidir.",
       "categoryRequired": "Kategori gerekli.",
@@ -2132,6 +2142,7 @@
       "needsEcpay": "ECPay gerekir, çok yakında"
     },
     "errors": {
+      "size_unavailable": "Bu beden artık mevcut değil.",
       "review_needs_received_order": "Bir ürünü siparişini teslim aldıktan sonra değerlendirebilirsin.",
       "meet_place_required": "Bir buluşma yeri seçin.",
       "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",

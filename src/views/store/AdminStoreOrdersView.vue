@@ -85,7 +85,7 @@
               <!-- Order items -->
               <div class="items-section">
                 <div v-for="item in order.store_order_items" :key="item.id" class="order-item-row">
-                  <span class="item-name">{{ localized(item.store_products?.name_zh, item.store_products?.name) || 'Product' }}</span>
+                  <span class="item-name">{{ localized(item.store_products?.name_zh, item.store_products?.name) || 'Product' }}<template v-if="item.size"> ({{ item.size }})</template></span>
                   <span class="item-qty">×{{ item.quantity }}</span>
                   <span class="item-price">{{ $t('store.twd') }}{{ formatPrice(item.unit_price * item.quantity) }}</span>
                 </div>

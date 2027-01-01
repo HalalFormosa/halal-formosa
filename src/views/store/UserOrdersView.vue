@@ -84,7 +84,7 @@
                       <img :src="item.store_products.images[0]" :alt="item.store_products?.name" />
                     </div>
                     <div class="item-info">
-                      <span class="item-name">{{ localized(item.store_products?.name_zh, item.store_products?.name) || $t('marketplace.orders.product') }}</span>
+                      <span class="item-name">{{ localized(item.store_products?.name_zh, item.store_products?.name) || $t('marketplace.orders.product') }}<template v-if="item.size"> ({{ item.size }})</template></span>
                       <span class="item-qty-price">×{{ item.quantity }} · {{ $t('store.twd') }}{{ formatPrice(item.unit_price * item.quantity) }}</span>
                     </div>
                   </div>

@@ -1540,6 +1540,15 @@
     "button": "Update Ngayon"
   },
   "store": {
+    "originalPrice": "Orihinal na presyo",
+    "originalPriceOptional": "Orihinal na presyo (opsyonal)",
+    "originalPriceHint": "Para sa diskwento: ipinapakitang naka-ekis sa itaas ng presyo.",
+    "size": "Sukat",
+    "chooseSize": "Pumili ng sukat",
+    "sizes": "Mga sukat",
+    "addSize": "Magdagdag ng sukat",
+    "removeSize": "Alisin ang sukat",
+    "sizesHint": "Opsyonal. Para sa damit at katulad nito: idagdag ang bawat sukat na may sariling stock.",
     "underConstructionDesc": "Gumagawa kami ng isang kamangha-manghang bagay! Malapit nang bumalik ang tindahan.",
     "title": "Tindahan ng Halal Formosa",
     "searchPlaceholder": "Maghanap ng mga produkto...",
@@ -1613,6 +1622,7 @@
     "orderCompleted": "Nakumpleto",
     "orderCancelled": "Kinansela",
     "errors": {
+      "originalPriceTooLow": "Dapat mas mataas ang orihinal na presyo kaysa sa presyo.",
       "nameRequired": "Kinakailangan ang pangalan ng produkto.",
       "priceRequired": "Kinakailangan ang presyo.",
       "categoryRequired": "Kinakailangan ang kategorya.",
@@ -2132,6 +2142,7 @@
       "needsEcpay": "Kailangan ng ECPay, malapit na"
     },
     "errors": {
+      "size_unavailable": "Wala na ang sukat na iyon.",
       "review_needs_received_order": "Puwede kang mag-review ng produkto kapag natanggap mo na ang order mo.",
       "meet_place_required": "Pumili ng meeting place.",
       "generic": "May nangyaring mali. Pakisubukang muli.",

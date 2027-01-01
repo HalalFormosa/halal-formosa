@@ -1538,6 +1538,15 @@
     "button": "Kemas Kini Sekarang"
   },
   "store": {
+    "originalPrice": "Harga asal",
+    "originalPriceOptional": "Harga asal (pilihan)",
+    "originalPriceHint": "Untuk diskaun: dipaparkan dipotong di atas harga.",
+    "size": "Saiz",
+    "chooseSize": "Pilih saiz",
+    "sizes": "Saiz",
+    "addSize": "Tambah saiz",
+    "removeSize": "Buang saiz",
+    "sizesHint": "Pilihan. Untuk pakaian dan barang serupa: tambah setiap saiz dengan stoknya sendiri.",
     "underConstructionDesc": "Kami sedang menyediakan sesuatu yang menakjubkan! Kedai akan kembali tidak lama lagi.",
     "title": "Kedai Halal Formosa",
     "searchPlaceholder": "Cari produk...",
@@ -1608,6 +1617,7 @@
     "orderCompleted": "Selesai",
     "orderCancelled": "Dibatalkan",
     "errors": {
+      "originalPriceTooLow": "Harga asal mesti lebih tinggi daripada harga.",
       "nameRequired": "Nama produk diperlukan.",
       "priceRequired": "Harga diperlukan.",
       "categoryRequired": "Kategori diperlukan.",
@@ -2388,6 +2398,7 @@
       "needsEcpay": "Memerlukan ECPay, akan datang"
     },
     "errors": {
+      "size_unavailable": "Saiz itu tidak lagi tersedia.",
       "review_needs_received_order": "Anda boleh mengulas produk selepas menerima pesanan.",
       "meet_place_required": "Pilih tempat berjumpa.",
       "generic": "Sesuatu tidak kena. Sila cuba lagi.",

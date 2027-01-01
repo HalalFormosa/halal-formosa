@@ -1540,6 +1540,15 @@
     "button": "ابھی اپ ڈیٹ کریں۔"
   },
   "store": {
+    "originalPrice": "اصل قیمت",
+    "originalPriceOptional": "اصل قیمت (اختیاری)",
+    "originalPriceHint": "رعایت کے لیے: قیمت کے اوپر کٹی ہوئی دکھائی جاتی ہے۔",
+    "size": "سائز",
+    "chooseSize": "سائز منتخب کریں",
+    "sizes": "سائز",
+    "addSize": "سائز شامل کریں",
+    "removeSize": "سائز ہٹائیں",
+    "sizesHint": "اختیاری۔ کپڑوں اور ایسی اشیاء کے لیے: ہر سائز اس کے اپنے اسٹاک کے ساتھ شامل کریں۔",
     "underConstructionDesc": "ہم کچھ حیرت انگیز بنا رہے ہیں! اسٹور جلد ہی واپس آجائے گا۔",
     "title": "حلال فارموسا اسٹور",
     "searchPlaceholder": "مصنوعات تلاش کریں...",
@@ -1613,6 +1622,7 @@
     "orderCompleted": "مکمل",
     "orderCancelled": "منسوخ",
     "errors": {
+      "originalPriceTooLow": "اصل قیمت فروخت کی قیمت سے زیادہ ہونی چاہیے۔",
       "nameRequired": "پروڈکٹ کا نام درکار ہے۔",
       "priceRequired": "قیمت درکار ہے۔",
       "categoryRequired": "زمرہ درکار ہے۔",
@@ -2132,6 +2142,7 @@
       "needsEcpay": "ECPay درکار ہے، جلد آ رہا ہے"
     },
     "errors": {
+      "size_unavailable": "یہ سائز اب دستیاب نہیں۔",
       "review_needs_received_order": "آرڈر موصول ہونے کے بعد آپ پروڈکٹ کا جائزہ لکھ سکتے ہیں۔",
       "meet_place_required": "ملاقات کی جگہ منتخب کریں۔",
       "generic": "کچھ غلط ہو گیا۔ براہِ کرم دوبارہ کوشش کریں۔",

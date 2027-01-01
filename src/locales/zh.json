@@ -2243,6 +2243,15 @@
     "button": "立即更新"
   },
   "store": {
+    "originalPrice": "原價",
+    "originalPriceOptional": "原價（選填）",
+    "originalPriceHint": "有折扣時：以劃掉的方式顯示在售價上方。",
+    "size": "尺寸",
+    "chooseSize": "請選擇尺寸",
+    "sizes": "尺寸",
+    "addSize": "新增尺寸",
+    "removeSize": "移除尺寸",
+    "sizesHint": "選填。適用服飾等商品：每個尺寸分別設定庫存。",
     "testPhaseDisclaimer": "商店測試中，請勿實際購買。",
     "underConstructionDesc": "我們正在籌備精彩內容！商店很快就會回來。",
     "title": "Halal Formosa 商店",
@@ -2319,6 +2328,7 @@
     "orderCompleted": "已完成",
     "orderCancelled": "已取消",
     "errors": {
+      "originalPriceTooLow": "原價必須高於售價。",
       "nameRequired": "商品名稱為必填。",
       "priceRequired": "價格為必填。",
       "categoryRequired": "分類為必填。",
@@ -4462,6 +4472,7 @@
       "needsEcpay": "需要綠界（ECPay），即將推出"
     },
     "errors": {
+      "size_unavailable": "此尺寸已無法訂購。",
       "review_needs_received_order": "收到訂單後才能評價商品。",
       "meet_place_required": "請選擇面交地點。",
       "generic": "發生錯誤，請再試一次。",

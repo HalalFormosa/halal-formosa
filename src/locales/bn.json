@@ -1540,6 +1540,15 @@
     "button": "এখনই আপডেট করুন"
   },
   "store": {
+    "originalPrice": "আসল দাম",
+    "originalPriceOptional": "আসল দাম (ঐচ্ছিক)",
+    "originalPriceHint": "ছাড়ের জন্য: দামের উপরে কাটা অবস্থায় দেখানো হয়।",
+    "size": "সাইজ",
+    "chooseSize": "সাইজ বাছুন",
+    "sizes": "সাইজ",
+    "addSize": "সাইজ যোগ করুন",
+    "removeSize": "সাইজ সরান",
+    "sizesHint": "ঐচ্ছিক। পোশাক ও এ ধরনের পণ্যের জন্য: প্রতিটি সাইজ তার নিজস্ব স্টকসহ যোগ করুন।",
     "underConstructionDesc": "আমরা আশ্চর্যজনক কিছু তৈরি করছি! দোকান শীঘ্রই ফিরে আসবে.",
     "title": "হালাল ফরমোসা স্টোর",
     "searchPlaceholder": "পণ্য অনুসন্ধান করুন...",
@@ -1613,6 +1622,7 @@
     "orderCompleted": "সম্পন্ন",
     "orderCancelled": "বাতিল",
     "errors": {
+      "originalPriceTooLow": "আসল দাম বিক্রয়মূল্যের চেয়ে বেশি হতে হবে।",
       "nameRequired": "পণ্যের নাম প্রয়োজন।",
       "priceRequired": "মূল্য প্রয়োজন.",
       "categoryRequired": "বিভাগ প্রয়োজন.",
@@ -2132,6 +2142,7 @@
       "needsEcpay": "ECPay প্রয়োজন, শীঘ্রই আসছে"
     },
     "errors": {
+      "size_unavailable": "এই সাইজ আর পাওয়া যাচ্ছে না।",
       "review_needs_received_order": "অর্ডার পাওয়ার পর আপনি পণ্যের রিভিউ দিতে পারবেন।",
       "meet_place_required": "দেখা করার একটি স্থান বেছে নিন।",
       "generic": "কিছু ভুল হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",

@@ -15,6 +15,7 @@
           </span>
           <span class="name">{{ name(p) }}</span>
           <HalalProofLabel :product="p" class="proof" />
+          <OriginalPrice :product="p" />
           <span class="price">{{ $t('store.twd') }}{{ Number(p.price).toLocaleString() }}</span>
           <span class="meta">
             <span v-if="p.avg_rating > 0">★ {{ p.avg_rating }}</span>
@@ -36,6 +37,7 @@
           </span>
           <span class="name">{{ name(p) }}</span>
           <HalalProofLabel :product="p" class="proof" />
+          <OriginalPrice :product="p" />
           <span class="price">{{ $t('store.twd') }}{{ Number(p.price).toLocaleString() }}</span>
           <span class="meta">
             <span v-if="p.avg_rating > 0">★ {{ p.avg_rating }}</span>
@@ -57,6 +59,7 @@ import { useI18n } from 'vue-i18n'
 import { supabase } from '@/plugins/supabaseClient'
 import HalalProofLabel from '@/components/store/HalalProofLabel.vue'
 import StoreLogoBadge from '@/components/store/StoreLogoBadge.vue'
+import OriginalPrice from '@/components/store/OriginalPrice.vue'
 
 const props = defineProps<{ productId: string; storeId: string | null; categoryId: number | null }>()
 const router = useRouter()

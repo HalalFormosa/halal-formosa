@@ -166,7 +166,10 @@
                   <span class="store-name-text">{{ product.merchant_stores.name }}</span>
                 </div>
                 <div class="product-price-row">
-                  <span class="product-price">{{ $t('store.twd') }}{{ formatPrice(product.price) }}</span>
+                  <div class="price-stack">
+                    <OriginalPrice :product="product" />
+                    <span class="product-price">{{ $t('store.twd') }}{{ formatPrice(product.price) }}</span>
+                  </div>
                   <span class="product-sold" v-if="product.sale_count > 0">
                     {{ $t('store.sold', { count: product.sale_count }) }}
                   </span>
@@ -263,20 +266,20 @@
           <p>{{ $t('store.cartEmpty') }}</p>
         </div>
         <ion-list v-else>
-          <ion-item v-for="item in cartItems" :key="item.productId" class="cart-item">
+          <ion-item v-for="item in cartItems" :key="cartLineKey(item)" class="cart-item">
             <ion-thumbnail slot="start">
               <img :src="item.image || '/favicon-32x32.png'" :alt="item.name" />
             </ion-thumbnail>
             <ion-label>
-              <h3>{{ item.name }}</h3>
+              <h3>{{ item.name }}<template v-if="item.size"> ({{ item.size }})</template></h3>
               <p>{{ $t('store.twd') }}{{ formatPrice(item.price) }} × {{ item.quantity }}</p>
             </ion-label>
             <ion-buttons slot="end">
-              <ion-button @click="updateQty(item.productId, item.quantity - 1)" fill="clear" size="small">
+              <ion-button @click="updateQty(item.productId, item.quantity - 1, item.size)" fill="clear" size="small">
                 <ion-icon :icon="removeCircleOutline" />
               </ion-button>
               <span class="qty-label">{{ item.quantity }}</span>
-              <ion-button @click="updateQty(item.productId, item.quantity + 1)" fill="clear" size="small">
+              <ion-button @click="updateQty(item.productId, item.quantity + 1, item.size)" fill="clear" size="small">
                 <ion-icon :icon="addCircleOutline" />
               </ion-button>
             </ion-buttons>
@@ -388,12 +391,13 @@ import RailProfileButton from '@/components/discover/RailProfileButton.vue'
 import MarketplaceReels from '@/components/store/MarketplaceReels.vue'
 import HalalProofLabel from '@/components/store/HalalProofLabel.vue'
 import StoreLogoBadge from '@/components/store/StoreLogoBadge.vue'
+import OriginalPrice from '@/components/store/OriginalPrice.vue'
 import StoreEmptyShop from '@/components/store/StoreEmptyShop.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { notifyFetchError } from '@/utils/offlineFeedback'
 import { isAdmin } from '@/composables/userProfile'
 import { useSellerStores } from '@/composables/useSellerStores'
-import { useStoreCart } from '@/composables/useStoreCart'
+import { useStoreCart, cartLineKey } from '@/composables/useStoreCart'
 import { useStoreChat } from '@/composables/useStoreChat'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { delayForHuman } from '@/utils/interactionShield'

@@ -1540,6 +1540,15 @@
     "button": "التحديث الآن"
   },
   "store": {
+    "originalPrice": "السعر الأصلي",
+    "originalPriceOptional": "السعر الأصلي (اختياري)",
+    "originalPriceHint": "للتخفيض: يظهر مشطوبًا فوق السعر.",
+    "size": "المقاس",
+    "chooseSize": "اختر المقاس",
+    "sizes": "المقاسات",
+    "addSize": "إضافة مقاس",
+    "removeSize": "حذف المقاس",
+    "sizesHint": "اختياري. للملابس وما شابهها: أضف كل مقاس بمخزونه.",
     "underConstructionDesc": "نحن نخمر شيئا مذهلا! سوف يعود المتجر قريبا.",
     "title": "متجر حلال فورموزا",
     "searchPlaceholder": "بحث عن المنتجات...",
@@ -1613,6 +1622,7 @@
     "orderCompleted": "مكتمل",
     "orderCancelled": "تم الإلغاء",
     "errors": {
+      "originalPriceTooLow": "يجب أن يكون السعر الأصلي أعلى من السعر.",
       "nameRequired": "اسم المنتج مطلوب.",
       "priceRequired": "السعر مطلوب.",
       "categoryRequired": "الفئة مطلوبة.",
@@ -2132,6 +2142,7 @@
       "needsEcpay": "يتطلب ECPay، قريبًا"
     },
     "errors": {
+      "size_unavailable": "هذا المقاس لم يعد متاحًا.",
       "review_needs_received_order": "يمكنك تقييم المنتج بعد استلام طلبك.",
       "meet_place_required": "اختر مكان اللقاء.",
       "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",

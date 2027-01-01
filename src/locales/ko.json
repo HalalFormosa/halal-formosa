@@ -1540,6 +1540,15 @@
     "button": "지금 업데이트"
   },
   "store": {
+    "originalPrice": "정가",
+    "originalPriceOptional": "정가 (선택)",
+    "originalPriceHint": "할인 시: 판매가 위에 취소선으로 표시됩니다.",
+    "size": "사이즈",
+    "chooseSize": "사이즈를 선택하세요",
+    "sizes": "사이즈",
+    "addSize": "사이즈 추가",
+    "removeSize": "사이즈 삭제",
+    "sizesHint": "선택 사항. 의류 등: 사이즈별로 재고를 입력하세요.",
     "underConstructionDesc": "우리는 놀라운 것을 만들고 있습니다! 그 가게는 곧 돌아올 것이다.",
     "title": "할랄 포모사 매장",
     "searchPlaceholder": "제품 검색...",
@@ -1613,6 +1622,7 @@
     "orderCompleted": "완전한",
     "orderCancelled": "취소",
     "errors": {
+      "originalPriceTooLow": "정가는 판매가보다 높아야 합니다.",
       "nameRequired": "제품 이름이 필요합니다.",
       "priceRequired": "가격은 필수 항목입니다.",
       "categoryRequired": "카테고리는 필수 항목입니다.",
@@ -2132,6 +2142,7 @@
       "needsEcpay": "ECPay 필요, 곧 제공"
     },
     "errors": {
+      "size_unavailable": "해당 사이즈는 더 이상 주문할 수 없습니다.",
       "review_needs_received_order": "주문을 받은 후 리뷰를 쓸 수 있습니다.",
       "meet_place_required": "만남 장소를 선택하세요.",
       "generic": "문제가 발생했습니다. 다시 시도해 주세요.",

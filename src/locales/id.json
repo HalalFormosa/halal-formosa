@@ -2449,6 +2449,15 @@
     "button": "Perbarui Sekarang"
   },
   "store": {
+    "originalPrice": "Harga asli",
+    "originalPriceOptional": "Harga asli (opsional)",
+    "originalPriceHint": "Untuk diskon: ditampilkan dicoret di atas harga.",
+    "size": "Ukuran",
+    "chooseSize": "Pilih ukuran",
+    "sizes": "Ukuran",
+    "addSize": "Tambah ukuran",
+    "removeSize": "Hapus ukuran",
+    "sizesHint": "Opsional. Untuk pakaian dan sejenisnya: tambahkan tiap ukuran dengan stoknya sendiri.",
     "underConstructionDesc": "Kami sedang menyiapkan sesuatu yang luar biasa! Toko akan segera kembali.",
     "title": "Toko Halal Formosa",
     "searchPlaceholder": "Cari produk...",
@@ -2519,6 +2528,7 @@
     "orderCompleted": "Selesai",
     "orderCancelled": "Dibatalkan",
     "errors": {
+      "originalPriceTooLow": "Harga asli harus lebih tinggi dari harga.",
       "nameRequired": "Nama produk wajib diisi.",
       "priceRequired": "Harga wajib diisi.",
       "categoryRequired": "Kategori wajib diisi.",
@@ -4428,6 +4438,7 @@
       "needsEcpay": "Memerlukan ECPay, segera hadir"
     },
     "errors": {
+      "size_unavailable": "Ukuran itu sudah tidak tersedia.",
       "review_needs_received_order": "Anda bisa mengulas produk setelah menerima pesanan.",
       "meet_place_required": "Pilih tempat bertemu.",
       "generic": "Terjadi kesalahan. Silakan coba lagi.",

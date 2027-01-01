@@ -1540,6 +1540,15 @@
     "button": "अभी अद्यतन करें"
   },
   "store": {
+    "originalPrice": "मूल कीमत",
+    "originalPriceOptional": "मूल कीमत (वैकल्पिक)",
+    "originalPriceHint": "छूट के लिए: कीमत के ऊपर कटी हुई दिखती है।",
+    "size": "साइज़",
+    "chooseSize": "साइज़ चुनें",
+    "sizes": "साइज़",
+    "addSize": "साइज़ जोड़ें",
+    "removeSize": "साइज़ हटाएँ",
+    "sizesHint": "वैकल्पिक। कपड़ों और ऐसी चीज़ों के लिए: हर साइज़ अपने स्टॉक के साथ जोड़ें।",
     "underConstructionDesc": "हम कुछ अद्भुत बना रहे हैं! स्टोर जल्द ही वापस आ जाएगा.",
     "title": "हलाल फॉर्मोसा स्टोर",
     "searchPlaceholder": "उत्पादों को खोजना...",
@@ -1613,6 +1622,7 @@
     "orderCompleted": "पुरा होना।",
     "orderCancelled": "रद्द कर दिया गया",
     "errors": {
+      "originalPriceTooLow": "मूल कीमत, कीमत से अधिक होनी चाहिए।",
       "nameRequired": "उत्पाद का नाम आवश्यक है.",
       "priceRequired": "कीमत आवश्यक है.",
       "categoryRequired": "श्रेणी आवश्यक है.",
@@ -2132,6 +2142,7 @@
       "needsEcpay": "ECPay ज़रूरी है, जल्द आ रहा है"
     },
     "errors": {
+      "size_unavailable": "यह साइज़ अब उपलब्ध नहीं है।",
       "review_needs_received_order": "ऑर्डर मिलने के बाद आप उत्पाद की समीक्षा कर सकते हैं।",
       "meet_place_required": "मिलने की जगह चुनें।",
       "generic": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",

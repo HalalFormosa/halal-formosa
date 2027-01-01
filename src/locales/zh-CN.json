@@ -2204,6 +2204,15 @@
     "button": "立即更新"
   },
   "store": {
+    "originalPrice": "原价",
+    "originalPriceOptional": "原价（选填）",
+    "originalPriceHint": "有折扣时：以划掉的方式显示在售价上方。",
+    "size": "尺码",
+    "chooseSize": "请选择尺码",
+    "sizes": "尺码",
+    "addSize": "添加尺码",
+    "removeSize": "删除尺码",
+    "sizesHint": "选填。适用于服装等商品：每个尺码单独设置库存。",
     "testPhaseDisclaimer": "商店测试中，请勿实际购买。",
     "underConstructionDesc": "我们正在酝酿一些神奇的东西！ 商店很快就会回来。",
     "title": "清真福尔摩沙店",
@@ -2278,6 +2287,7 @@
     "orderCompleted": "完全的",
     "orderCancelled": "取消",
     "errors": {
+      "originalPriceTooLow": "原价必须高于售价。",
       "nameRequired": "产品名称为必填项。",
       "priceRequired": "价格为必填项。",
       "categoryRequired": "类别为必填项。",
@@ -3668,6 +3678,7 @@
       "needsEcpay": "需要 ECPay，即将推出"
     },
     "errors": {
+      "size_unavailable": "该尺码已无法订购。",
       "review_needs_received_order": "收到订单后才能评价商品。",
       "meet_place_required": "请选择面交地点。",
       "generic": "出了点问题，请再试一次。",

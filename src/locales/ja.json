@@ -1540,6 +1540,15 @@
     "button": "今すぐアップデート"
   },
   "store": {
+    "originalPrice": "元の価格",
+    "originalPriceOptional": "元の価格（任意）",
+    "originalPriceHint": "割引の場合：価格の上に取り消し線で表示されます。",
+    "size": "サイズ",
+    "chooseSize": "サイズを選んでください",
+    "sizes": "サイズ",
+    "addSize": "サイズを追加",
+    "removeSize": "サイズを削除",
+    "sizesHint": "任意。衣類などの商品向け：サイズごとに在庫を設定します。",
     "underConstructionDesc": "私たちは素晴らしいものを醸造しています! 店はすぐに戻ります。",
     "title": "ハラール フォルモサ ストア",
     "searchPlaceholder": "製品を検索...",
@@ -1613,6 +1622,7 @@
     "orderCompleted": "完了",
     "orderCancelled": "キャンセル",
     "errors": {
+      "originalPriceTooLow": "元の価格は販売価格より高くしてください。",
       "nameRequired": "商品名は必須です。",
       "priceRequired": "価格は必須です。",
       "categoryRequired": "カテゴリは必須です。",
@@ -2132,6 +2142,7 @@
       "needsEcpay": "ECPay が必要です。近日対応予定"
     },
     "errors": {
+      "size_unavailable": "そのサイズはもう注文できません。",
       "review_needs_received_order": "レビューは注文の受け取り後に書けます。",
       "meet_place_required": "待ち合わせ場所を選んでください。",
       "generic": "問題が発生しました。もう一度お試しください。",

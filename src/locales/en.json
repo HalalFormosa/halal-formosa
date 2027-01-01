@@ -2761,6 +2761,15 @@
     "button": "Update Now"
   },
   "store": {
+    "originalPrice": "Original price",
+    "originalPriceOptional": "Original price (optional)",
+    "originalPriceHint": "For a discount: shown crossed out above the price.",
+    "size": "Size",
+    "chooseSize": "Choose a size",
+    "sizes": "Sizes",
+    "addSize": "Add size",
+    "removeSize": "Remove size",
+    "sizesHint": "Optional. For clothes and similar items: add each size with its own stock.",
     "testPhaseDisclaimer": "Store is in testing — please don't make real purchases yet.",
     "purchasesDisabled": "Purchases are disabled during the testing phase",
     "underConstructionDesc": "We're brewing something amazing! The store will be back soon.",
@@ -2839,6 +2848,7 @@
     "orderCompleted": "Completed",
     "orderCancelled": "Cancelled",
     "errors": {
+      "originalPriceTooLow": "The original price must be higher than the price.",
       "nameRequired": "Product name is required.",
       "priceRequired": "Price is required.",
       "categoryRequired": "Category is required.",
@@ -4458,6 +4468,7 @@
       "needsEcpay": "Needs ECPay, coming soon"
     },
     "errors": {
+      "size_unavailable": "That size is no longer available.",
       "review_needs_received_order": "You can review a product after you receive your order.",
       "meet_place_required": "Pick a meeting place.",
       "generic": "Something went wrong. Please try again.",

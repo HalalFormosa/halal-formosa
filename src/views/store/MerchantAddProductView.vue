@@ -63,12 +63,38 @@
           </div>
 
           <div class="innovative-field">
-            <ion-icon :icon="cubeOutline" class="field-icon" />
+            <ion-icon :icon="pricetagOutline" class="field-icon" />
             <ion-item class="form-item" lines="none">
-              <ion-input v-model.number="form.stock_quantity" :label="$t('store.stockQuantity')" label-placement="stacked"
-                type="number" min="0" step="1" placeholder="0" />
+              <ion-input v-model="form.original_price" :label="$t('store.originalPriceOptional')" label-placement="stacked"
+                type="number" min="0" step="1" inputmode="numeric" :helper-text="$t('store.originalPriceHint')" />
             </ion-item>
           </div>
+
+          <div class="innovative-field">
+            <ion-icon :icon="cubeOutline" class="field-icon" />
+            <ion-item class="form-item" lines="none">
+              <ion-input v-if="!form.sizes.length" v-model.number="form.stock_quantity" :label="$t('store.stockQuantity')" label-placement="stacked"
+                type="number" min="0" step="1" placeholder="0" />
+              <ion-input v-else :value="sizeTotal" :label="$t('store.stockQuantity')" label-placement="stacked" readonly />
+            </ion-item>
+          </div>
+        </div>
+
+        <!-- Sizes (optional) -->
+        <div class="section-title">{{ $t('store.sizes') }}</div>
+        <div class="form-card sizes-card">
+          <p class="sizes-hint">{{ $t('store.sizesHint') }}</p>
+          <div v-for="(row, i) in form.sizes" :key="i" class="size-row">
+            <ion-input v-model="row.size" class="size-name" fill="outline" :maxlength="20" :aria-label="$t('store.size')" :placeholder="$t('store.size')" />
+            <ion-input v-model="row.stock" class="size-stock" fill="outline" type="number" min="0" step="1" inputmode="numeric" :aria-label="$t('store.stockQuantity')" :placeholder="$t('store.stockQuantity')" />
+            <ion-button fill="clear" color="danger" :aria-label="$t('store.removeSize')" @click="form.sizes.splice(i, 1)">
+              <ion-icon :icon="closeCircleOutline" slot="icon-only" />
+            </ion-button>
+          </div>
+          <ion-button v-if="form.sizes.length < 20" fill="clear" color="carrot" @click="form.sizes.push({ size: '', stock: 0 })">
+            <ion-icon :icon="addOutline" slot="start" />
+            {{ $t('store.addSize') }}
+          </ion-button>
         </div>
 
         <!-- Halal Proof (Conditional) -->
@@ -211,6 +237,7 @@ import {
 import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { isFoodCategory } from '@/utils/halalProof'
+import { cleanSizes, productSizes } from '@/utils/sizes'
 import { deleteHalalProof, halalProofUrls, uploadHalalProof } from '@/services/MarketplaceService'
 import { useI18n } from 'vue-i18n'
 import { useSellerStores } from '@/composables/useSellerStores'
@@ -243,7 +270,9 @@ const form = reactive({
   name_zh: '',
   category_id: null as number | null,
   price: 0,
+  original_price: '' as number | string,
   stock_quantity: 0,
+  sizes: [] as { size: string; stock: number | string }[],
   description: '',
   description_zh: '',
   images: [] as string[],
@@ -256,6 +285,11 @@ const form = reactive({
 const proofUrls = ref<Record<string, string>>({})
 /** Every proof file this form has seen, to delete the removed ones after saving. */
 const seenProofs = new Set<string>()
+
+/** Sizes are only written for a product that has or had them. */
+let hadSizes = false
+let hadOriginalPrice = false
+const sizeTotal = computed(() => cleanSizes(form.sizes).reduce((n, s) => n + s.stock, 0))
 
 const needsHalalProof = computed(() =>
   categories.value.some(c => c.id === form.category_id) && isFoodCategory(form.category_id))
@@ -287,7 +321,11 @@ async function fetchProduct() {
     form.name_zh = data.name_zh || ''
     form.category_id = data.category_id
     form.price = Number(data.price) || 0
+    form.original_price = data.original_price ? Number(data.original_price) : ''
+    hadOriginalPrice = !!data.original_price
     form.stock_quantity = data.stock_quantity || 0
+    form.sizes = productSizes(data).map(s => ({ ...s }))
+    hadSizes = form.sizes.length > 0
     form.description = data.description || ''
     form.description_zh = data.description_zh || ''
     form.images = data.images || []
@@ -541,6 +579,12 @@ async function saveProduct() {
     return
   }
 
+  const originalPrice = Number(form.original_price) || null
+  if (originalPrice !== null && originalPrice <= form.price) {
+    showToast(t('store.errors.originalPriceTooLow'), 'warning')
+    return
+  }
+
   if (needsHalalProof.value && form.halal_proof.length === 0) {
     showToast(t('merchant.products.halalProofError'), 'danger')
     return
@@ -560,12 +604,16 @@ async function saveProduct() {
       .map(s => s.trim())
       .filter(Boolean)
 
+    const sizes = cleanSizes(form.sizes)
+
     const payload = {
       name: form.name.trim(),
       name_zh: form.name_zh.trim() || null,
       category_id: form.category_id,
       price: form.price,
-      stock_quantity: form.stock_quantity || 0,
+      ...(originalPrice || hadOriginalPrice ? { original_price: originalPrice } : {}),
+      stock_quantity: sizes.length ? sizeTotal.value : form.stock_quantity || 0,
+      ...(sizes.length || hadSizes ? { sizes } : {}),
       description: form.description.trim() || null,
       description_zh: form.description_zh.trim() || null,
       images: form.images,
@@ -698,6 +746,13 @@ onMounted(async () => {
   color: var(--ion-color-medium);
   font-size: 0.9rem;
 }
+
+/* Sizes */
+.sizes-card { padding: 8px 12px; }
+.sizes-hint { margin: 4px 0 8px; font-size: 0.85rem; color: var(--ion-color-medium); }
+.size-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.size-name { flex: 1; }
+.size-stock { width: 110px; flex: 0 0 110px; }
 
 /* Halal Proof */
 .halal-proof-card {

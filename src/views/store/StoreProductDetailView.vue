@@ -49,6 +49,7 @@
         <div v-if="!loading && product" class="detail-page-container">
           <!-- Image gallery -->
           <div class="gallery-container">
+            <StoreLogoBadge v-if="product.images?.length" class="gallery-logo" :src="product.merchant_stores?.logo_url" :name="product.merchant_stores?.name" />
             <div class="gallery-scroll" ref="galleryRef" @scroll="handleGalleryScroll">
               <div v-for="(img, i) in product.images" :key="i" class="gallery-item" :id="'gallery-img-' + i">
                 <img :src="img" :alt="`${product.name} ${Number(i) + 1}`" class="gallery-image" @click="openImageModal(Number(i))" />
@@ -101,7 +102,10 @@
             <p v-if="product.name_zh && product.name" class="detail-name-sub">{{ product.name }}</p>
 
             <div class="price-section">
-              <span class="detail-price">{{ $t('store.twd') }}{{ formatPrice(product.price) }}</span>
+              <div class="price-stack">
+                <OriginalPrice :product="product" />
+                <span class="detail-price">{{ $t('store.twd') }}{{ formatPrice(product.price) }}</span>
+              </div>
               <div class="meta-badges">
                 <span v-if="product.sale_count > 0" class="meta-badge">
                   {{ $t('store.sold', { count: product.sale_count }) }}
@@ -112,11 +116,28 @@
               </div>
             </div>
 
+            <!-- Sizes -->
+            <div v-if="sizes.length" class="size-section">
+              <h3 id="size-label">{{ $t('store.size') }}</h3>
+              <div class="size-options" role="group" aria-labelledby="size-label">
+                <button
+                  v-for="s in sizes"
+                  :key="s.size"
+                  type="button"
+                  class="size-option"
+                  :class="{ selected: selectedSize === s.size }"
+                  :aria-pressed="selectedSize === s.size"
+                  :disabled="s.stock <= 0"
+                  @click="selectSize(s.size)"
+                >{{ s.size }}</button>
+              </div>
+            </div>
+
             <!-- Stock -->
-            <div class="stock-row" :class="{ 'out-of-stock': product.stock_quantity <= 0 }">
-              <ion-icon :icon="product.stock_quantity > 0 ? checkmarkCircleOutline : closeCircleOutline" />
-              <span>{{ product.stock_quantity > 0
-                ? $t('store.inStock', { count: product.stock_quantity })
+            <div class="stock-row" :class="{ 'out-of-stock': available <= 0 }">
+              <ion-icon :icon="available > 0 ? checkmarkCircleOutline : closeCircleOutline" />
+              <span>{{ available > 0
+                ? $t('store.inStock', { count: available })
                 : $t('store.outOfStock')
               }}</span>
             </div>
@@ -172,7 +193,7 @@
                   <ion-icon :icon="removeOutline" />
                 </ion-button>
                 <span class="qty-display">{{ qty }}</span>
-                <ion-button fill="outline" size="small" @click="qty++" :disabled="qty >= product.stock_quantity">
+                <ion-button fill="outline" size="small" @click="qty++" :disabled="qty >= available">
                   <ion-icon :icon="addOutline" />
                 </ion-button>
               </div>
@@ -292,20 +313,20 @@
           <p>{{ $t('store.cartEmpty') }}</p>
         </div>
         <ion-list v-else>
-          <ion-item v-for="item in cartItems" :key="item.productId" class="cart-item">
+          <ion-item v-for="item in cartItems" :key="cartLineKey(item)" class="cart-item">
             <ion-thumbnail slot="start">
               <img :src="item.image || '/favicon-32x32.png'" :alt="item.name" />
             </ion-thumbnail>
             <ion-label>
-              <h3>{{ item.name }}</h3>
+              <h3>{{ item.name }}<template v-if="item.size"> ({{ item.size }})</template></h3>
               <p>{{ $t('store.twd') }}{{ formatPrice(item.price) }} × {{ item.quantity }}</p>
             </ion-label>
             <ion-buttons slot="end">
-              <ion-button @click="updateQtyInCart(item.productId, item.quantity - 1)" fill="clear" size="small">
+              <ion-button @click="updateQtyInCart(item.productId, item.quantity - 1, item.size)" fill="clear" size="small">
                 <ion-icon :icon="removeCircleOutline" />
               </ion-button>
               <span class="qty-label">{{ item.quantity }}</span>
-              <ion-button @click="updateQtyInCart(item.productId, item.quantity + 1)" fill="clear" size="small">
+              <ion-button @click="updateQtyInCart(item.productId, item.quantity + 1, item.size)" fill="clear" size="small">
                 <ion-icon :icon="addCircleOutline" />
               </ion-button>
             </ion-buttons>
@@ -344,7 +365,11 @@
         >
           <SwiperSlide v-for="(img, i) in product.images" :key="i">
             <div class="swiper-zoom-container">
-              <img :src="img" :alt="$t('ui.storeProduct.productImage', { Number: Number(i) + 1 })" />
+              <!-- One zoom target, so the logo stays on the photo when zoomed. -->
+              <div class="swiper-zoom-target zoom-photo">
+                <img :src="img" :alt="$t('ui.storeProduct.productImage', { Number: Number(i) + 1 })" />
+                <StoreLogoBadge :src="product.merchant_stores?.logo_url" :name="product.merchant_stores?.name" />
+              </div>
             </div>
           </SwiperSlide>
         </Swiper>
@@ -354,6 +379,8 @@
 </template>
 
 <script setup lang="ts">
+import StoreLogoBadge from '@/components/store/StoreLogoBadge.vue'
+import OriginalPrice from '@/components/store/OriginalPrice.vue'
 import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -382,7 +409,8 @@ import HalalProofLabel from '@/components/store/HalalProofLabel.vue'
 import StoreReviewSheet from '@/components/store/StoreReviewSheet.vue'
 import { getMyReviews, hasReceivedProduct, type MyReview } from '@/services/MarketplaceService'
 import { supabase } from '@/plugins/supabaseClient'
-import { useStoreCart } from '@/composables/useStoreCart'
+import { useStoreCart, cartLineKey } from '@/composables/useStoreCart'
+import { productSizes } from '@/utils/sizes'
 import { useStoreChat } from '@/composables/useStoreChat'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { useI18n } from 'vue-i18n'
@@ -412,6 +440,16 @@ const product = ref<any>(null)
 const categoryName = ref('')
 const loading = ref(true)
 const qty = ref(1)
+const selectedSize = ref('')
+const sizes = computed(() => productSizes(product.value))
+/** Stock of the picked size, or of the whole product before one is picked. */
+const available = computed<number>(() =>
+  sizes.value.find(s => s.size === selectedSize.value)?.stock ?? product.value?.stock_quantity ?? 0)
+
+function selectSize(size: string) {
+  selectedSize.value = size
+  qty.value = Math.min(qty.value, Math.max(1, available.value))
+}
 const cartOpen = ref(false)
 const currentUserId = ref<string | null>(null)
 const isScrolled = ref(false)
@@ -502,6 +540,8 @@ async function fetchProduct() {
 
   if (!error && data) {
     product.value = data
+    const inStock = productSizes(data).filter(s => s.stock > 0)
+    selectedSize.value = inStock.length === 1 ? inStock[0].size : ''
     categoryName.value = localized(data.store_product_categories?.name_zh, data.store_product_categories?.name) || ''
 
     // Increment view count
@@ -576,13 +616,20 @@ async function fetchUser() {
   currentUserId.value = data?.user?.id || null
 }
 
-async function handleAddToCart() {
-  if (!product.value) return
+/** True when the product is added. A product with sizes needs one picked first. */
+async function handleAddToCart(): Promise<boolean> {
+  if (!product.value) return false
+  if (sizes.value.length && !selectedSize.value) {
+    const warning = await toastController.create({ message: t('store.chooseSize'), duration: 2000, position: 'bottom', color: 'warning', cssClass: 'cart-toast-offset' })
+    warning.present()
+    return false
+  }
   addItem({
     id: product.value.id,
     name: localized(product.value.name_zh, product.value.name),
     price: product.value.price,
-    image: product.value.images?.[0]
+    image: product.value.images?.[0],
+    size: selectedSize.value || undefined
   }, qty.value)
 
   const toast = await toastController.create({
@@ -594,12 +641,12 @@ async function handleAddToCart() {
   })
   toast.present()
   ActivityLogService.log('store_add_to_cart', { product_id: product.value.id, qty: qty.value })
+  return true
 }
 
-function handleBuyNow() {
+async function handleBuyNow() {
   ActivityLogService.log('store_buy_now', { product_id: product.value.id, qty: qty.value })
-  handleAddToCart()
-  router.push('/store/checkout')
+  if (await handleAddToCart()) router.push('/store/checkout')
 }
 
 function navigateToEdit() {
@@ -643,13 +690,18 @@ function goCheckout() {
   router.push('/store/checkout')
 }
 
-function updateQtyInCart(productId: string, newQty: number) {
+function updateQtyInCart(productId: string, newQty: number, size?: string) {
   const { updateQty } = useStoreCart()
-  updateQty(productId, newQty)
+  updateQty(productId, newQty, size)
 }
 </script>
 
 <style scoped>
+.size-section h3 { margin: 4px 0 8px; font-size: 1rem; font-weight: 700; }
+.size-options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.size-option { min-width: 52px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(128, 128, 128, 0.4); border-radius: 12px; background: transparent; color: var(--ion-text-color); font: inherit; font-weight: 700; cursor: pointer; }
+.size-option.selected { border-color: var(--ion-color-carrot); background: var(--ion-color-carrot); color: #fff; }
+.size-option:disabled { opacity: 0.35; text-decoration: line-through; cursor: default; }
 
 
 .cart-button {
@@ -708,9 +760,10 @@ function updateQtyInCart(productId: string, newQty: number) {
 }
 
 .gallery-item {
-  min-width: 100%;
+  /* A fixed basis: otherwise a large photo makes its slide as wide as the file. */
+  flex: 0 0 100%;
+  min-width: 0;
   scroll-snap-align: start;
-  flex-shrink: 0;
 }
 
 .gallery-image {
@@ -1141,13 +1194,6 @@ function updateQtyInCart(productId: string, newQty: number) {
   .nav-btn.prev { left: 20px; }
   .nav-btn.next { right: 20px; }
 
-  /* Ensure visibility in both modes */
-  .ion-palette-dark .nav-btn {
-    --background: rgba(255, 255, 255, 0.15);
-    --background-hover: rgba(255, 255, 255, 0.25);
-    border-color: rgba(255, 255, 255, 0.1);
-  }
-
   .gallery-thumbnails {
     display: flex;
     gap: 12px;
@@ -1409,6 +1455,10 @@ function updateQtyInCart(productId: string, newQty: number) {
 /* Image Zoom Modal */
 .image-zoom-modal {
   --background: #000;
+  /* Full screen on wide windows too, or the small dialog cuts the photo off. */
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
 }
 
 .image-modal-close-btn {
@@ -1437,10 +1487,29 @@ function updateQtyInCart(productId: string, newQty: number) {
   height: 100%;
 }
 
-.swiper-zoom-container img {
+.zoom-photo {
+  position: relative;
   max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+}
+
+.zoom-photo > img {
+  display: block;
+  max-width: 100%;
+  max-height: 100vh;
+  max-height: 100dvh;
+}
+
+/* The back button floats over the top of the photo on phones, so the logo sits under it. */
+.gallery-logo {
+  top: calc(var(--ion-safe-area-top, 0px) + 64px);
+  left: 16px;
+}
+
+@media (min-width: 768px) {
+  .gallery-logo {
+    top: 12px;
+    left: 12px;
+  }
 }
 
 :deep(.swiper-pagination-bullet) {

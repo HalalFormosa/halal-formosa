@@ -1540,6 +1540,15 @@
     "button": "Cập nhật ngay"
   },
   "store": {
+    "originalPrice": "Giá gốc",
+    "originalPriceOptional": "Giá gốc (không bắt buộc)",
+    "originalPriceHint": "Khi giảm giá: hiển thị gạch ngang phía trên giá bán.",
+    "size": "Kích cỡ",
+    "chooseSize": "Chọn kích cỡ",
+    "sizes": "Kích cỡ",
+    "addSize": "Thêm kích cỡ",
+    "removeSize": "Xóa kích cỡ",
+    "sizesHint": "Không bắt buộc. Cho quần áo và mặt hàng tương tự: thêm từng kích cỡ với số lượng riêng.",
     "underConstructionDesc": "Chúng tôi đang nấu một thứ gì đó tuyệt vời! Cửa hàng sẽ sớm quay trở lại.",
     "title": "Cửa hàng Halal Formosa",
     "searchPlaceholder": "Tìm kiếm sản phẩm...",
@@ -1613,6 +1622,7 @@
     "orderCompleted": "Hoàn thành",
     "orderCancelled": "Đã hủy",
     "errors": {
+      "originalPriceTooLow": "Giá gốc phải cao hơn giá bán.",
       "nameRequired": "Tên sản phẩm là bắt buộc.",
       "priceRequired": "Giá là bắt buộc.",
       "categoryRequired": "Danh mục là bắt buộc.",
@@ -2132,6 +2142,7 @@
       "needsEcpay": "Cần ECPay, sắp có"
     },
     "errors": {
+      "size_unavailable": "Kích cỡ đó không còn nữa.",
       "review_needs_received_order": "Bạn có thể đánh giá sản phẩm sau khi nhận được đơn hàng.",
       "meet_place_required": "Hãy chọn điểm gặp.",
       "generic": "Đã xảy ra lỗi. Vui lòng thử lại.",

@@ -1540,6 +1540,15 @@
     "button": "อัปเดตทันที"
   },
   "store": {
+    "originalPrice": "ราคาเดิม",
+    "originalPriceOptional": "ราคาเดิม (ไม่บังคับ)",
+    "originalPriceHint": "สำหรับส่วนลด: แสดงแบบขีดฆ่าเหนือราคาขาย",
+    "size": "ขนาด",
+    "chooseSize": "เลือกขนาด",
+    "sizes": "ขนาด",
+    "addSize": "เพิ่มขนาด",
+    "removeSize": "ลบขนาด",
+    "sizesHint": "ไม่บังคับ สำหรับเสื้อผ้าและสินค้าลักษณะเดียวกัน: เพิ่มแต่ละขนาดพร้อมสต็อกของตัวเอง",
     "underConstructionDesc": "เรากำลังผลิตสิ่งที่น่าทึ่ง! ร้านค้าจะกลับมาเร็วๆ นี้",
     "title": "ร้านฮาลาลฟอร์โมซา",
     "searchPlaceholder": "ค้นหาผลิตภัณฑ์...",
@@ -1613,6 +1622,7 @@
     "orderCompleted": "สมบูรณ์",
     "orderCancelled": "ยกเลิก",
     "errors": {
+      "originalPriceTooLow": "ราคาเดิมต้องสูงกว่าราคาขาย",
       "nameRequired": "ต้องระบุชื่อผลิตภัณฑ์",
       "priceRequired": "ต้องระบุราคา",
       "categoryRequired": "ต้องระบุหมวดหมู่",
@@ -2132,6 +2142,7 @@
       "needsEcpay": "ต้องใช้ ECPay เร็ว ๆ นี้"
     },
     "errors": {
+      "size_unavailable": "ไม่มีขนาดนี้แล้ว",
       "review_needs_received_order": "คุณรีวิวสินค้าได้หลังจากได้รับคำสั่งซื้อแล้ว",
       "meet_place_required": "เลือกจุดนัดพบ",
       "generic": "เกิดข้อผิดพลาด กรุณาลองอีกครั้ง",
