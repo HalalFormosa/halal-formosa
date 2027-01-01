@@ -145,7 +145,7 @@ describe('send-push worker', () => {
     expect(await (await run()).json()).toMatchObject({ sent: 500, failed: 0 })
     expect(calls.filter((c) => c.url.includes('oauth2'))).toHaveLength(1)
     expect(state.saved).toHaveLength(1)
-    const reached = calls.map((c) => c.url.includes('push.apple.com')
+    const reached = calls.map((c) => new URL(c.url).hostname.endsWith('.push.apple.com')
       ? c.url.split('/').pop() : c.url.includes('fcm.') ? JSON.parse(c.body).message.token : null).filter(Boolean)
     expect(new Set(reached).size).toBe(500)
     expect(reached).toHaveLength(500)

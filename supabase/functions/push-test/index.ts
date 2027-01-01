@@ -88,7 +88,8 @@ Deno.serve(async (req: Request) => {
     const result = await sendTo(phone)
     return json({ type: phone.type, device_model: phone.device_model, ...result, ms: Date.now() - started })
   } catch (e) {
-    // Includes connection errors, which is exactly what this test is for (Apple needs HTTP/2).
-    return json({ error: String(e).slice(0, 300) }, 502)
+    // Details, connection errors included (Apple needs HTTP/2), go to the function log, not the caller.
+    console.error('push-test failed', e)
+    return json({ error: 'push_test_failed' }, 502)
   }
 })
