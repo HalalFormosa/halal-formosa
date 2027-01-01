@@ -54,13 +54,16 @@ const state = vi.hoisted(() => ({
 vi.mock('https://esm.sh/@supabase/supabase-js@2', () => ({
   createClient: () => ({
     auth: { getUser: async (token: string) => ({ data: { user: token ? { id: 'admin-1' } : null } }) },
-    rpc: async () => ({ data: state.due.shift() ?? null, error: null }),
+    rpc: async (name: string) => ({ data: name === 'count_push_devices' ? 1 : state.due.shift() ?? null, error: null }),
     from: (table: string) => {
       const query: Row = {}
       for (const method of ['select', 'eq', 'not', 'gt', 'order']) query[method] = () => query
       query.limit = async () => ({ data: table === 'user_roles' ? state.roles : state.recent, error: null })
       query.update = (row: Row) => ({ eq: async (_: string, id: string) => { state.updates.push({ id, ...row }); return { error: null } } })
-      query.insert = async (row: Row) => { state.inserts.push(row) }
+      query.insert = (row: Row) => {
+        state.inserts.push(row)
+        return Object.assign(Promise.resolve({ error: null }), { select: () => ({ single: async () => ({ data: { id: row.id }, error: null }) }) })
+      }
       return query
     },
   }),
@@ -76,8 +79,10 @@ describe('send-campaign-push', () => {
     handler(new Request('https://fn.test', { method: 'POST', headers, body: JSON.stringify(body) }))
   const cron = () => ask({}, { 'x-cron-secret': 'cron' })
 
+  const env: Record<string, string> = {}
+
   beforeAll(async () => {
-    const env: Record<string, string> = { SUPABASE_URL: 'https://db.test', CRON_SECRET: 'cron', ONESIGNAL_API_KEY: 'k', ONESIGNAL_APP_ID: 'app' }
+    Object.assign(env, { SUPABASE_URL: 'https://db.test', CRON_SECRET: 'cron', ONESIGNAL_API_KEY: 'k', ONESIGNAL_APP_ID: 'app' })
     vi.stubGlobal('Deno', { env: { get: (k: string) => env[k] }, serve: (h: typeof handler) => { handler = h } })
     vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
       calls.push({ url, body: init.body ? JSON.parse(String(init.body)) : null })
@@ -113,6 +118,20 @@ describe('send-campaign-push', () => {
     await cron()
     expect(state.updates).toMatchObject([{ status: 'failed', error: 'Refused (400): ["bad picture"]' }])
     expect(state.inserts).toMatchObject([{ event: 'campaign_push_failed' }])
+  })
+
+  it('both: counts as sent when only our own sender has their phone, without a OneSignal id to ask numbers for', async () => {
+    vi.resetModules()
+    env.PUSH_PROVIDER = 'both'
+    await import('../../../supabase/functions/send-campaign-push/index')
+    state.due = [{ ...campaign, user_ids: ['u1'] }]
+    answer = () => reply({ id: '', errors: ['All included players are not subscribed'] })
+    await cron()
+    expect(state.inserts).toMatchObject([{ id: 'c1', source: 'campaign', user_ids: ['u1'] }])
+    expect(state.updates).toMatchObject([{ id: 'c1', status: 'sent', onesignal_id: null }])
+    vi.resetModules()
+    delete env.PUSH_PROVIDER
+    await import('../../../supabase/functions/send-campaign-push/index')
   })
 
   it('refuses people who are not admins, and admins without two-factor', async () => {

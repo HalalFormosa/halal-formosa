@@ -79,8 +79,9 @@ async function sendDue() {
     const answer = await send('campaign', campaign, { platform, languages, pro, user_ids }, campaign.id)
     // Left as 'sending': claim_push_campaign hands it out again after 5 minutes, and gives up after 3 tries.
     if (answer.result === 'retry') continue
+    // Our own sender answers with the campaign's id, which OneSignal does not know.
     const { error: saveError } = await db.from('push_campaigns').update(answer.result === 'sent'
-      ? { status: 'sent', sent_at: new Date().toISOString(), onesignal_id: PROVIDER === 'own' ? null : answer.id }
+      ? { status: 'sent', sent_at: new Date().toISOString(), onesignal_id: answer.id === campaign.id ? null : answer.id }
       : { status: 'failed', error: answer.error }).eq('id', campaign.id)
     if (saveError) console.error('[campaign] could not save the result:', saveError.message)
     if (answer.result === 'failed') {

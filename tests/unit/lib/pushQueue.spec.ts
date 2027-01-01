@@ -35,7 +35,12 @@ describe('toPushJob', () => {
 
 describe('sendPush', () => {
   const inserted: unknown[] = []
-  const db = (error: { message: string; code?: string } | null = null): PushDb => ({
+  const counted: unknown[] = []
+  const db = (error: { message: string; code?: string } | null = null, phones: number | null = 0): PushDb => ({
+    rpc: async (_name: string, args: unknown) => {
+      counted.push(args)
+      return { data: phones, error: phones === null ? { message: 'down' } : null }
+    },
     from: () => ({
       insert: (row: unknown) => {
         inserted.push(row)
@@ -48,7 +53,7 @@ describe('sendPush', () => {
     db: database, provider: pushProvider(value), source: 's', audience: 'all',
     payload: { headings: { en: 'a' }, contents: { en: 'b' } }, oneSignal,
   })
-  beforeEach(() => { inserted.length = 0; oneSignal.mockClear() })
+  beforeEach(() => { inserted.length = counted.length = 0; oneSignal.mockClear() })
 
   it.each([undefined, '', 'onesignal', 'OWN', 'typo'])('%s: OneSignal only, our queue untouched', async (value) => {
     expect(await (await run(value)).json()).toEqual({ id: 'os-1' })
@@ -58,6 +63,33 @@ describe('sendPush', () => {
   it('both: queues it and answers with OneSignal', async () => {
     expect(await (await run('both')).json()).toEqual({ id: 'os-1' })
     expect(inserted).toHaveLength(1)
+    expect(counted).toEqual([])
+  })
+
+  describe('both, and OneSignal has no phone for them', () => {
+    const nobody = { id: '', errors: ['All included players are not subscribed'] }
+    const toOne = (database: PushDb) => sendPush({
+      db: database, provider: 'both', source: 's', audience: ['u1'], filters: { platform: 'ios' },
+      payload: { headings: { en: 'a' }, contents: { en: 'b' } }, oneSignal,
+    })
+    beforeEach(() => { oneSignal.mockResolvedValueOnce(new Response(JSON.stringify(nobody))) })
+
+    it('counts as sent when our own sender has one', async () => {
+      expect(await (await toOne(db(null, 1))).json()).toEqual({ id: 'job-1' })
+      expect(counted).toEqual([{ p_platform: 'ios', p_languages: null, p_pro: null, p_user_ids: ['u1'] }])
+    })
+
+    it.each([
+      ['we have none either', db(null, 0)], ['we cannot tell', db(null, null)], ['our queue is broken', db({ message: 'down' }, 1)],
+    ])('stays not sent when %s', async (_why, database) => {
+      expect(await (await toOne(database)).json()).toEqual(nobody)
+    })
+  })
+
+  it('both: a refusal by OneSignal is passed on, body included', async () => {
+    oneSignal.mockResolvedValueOnce(new Response('{"errors":["bad"]}', { status: 400 }))
+    const res = await run('both', db(null, 1))
+    expect([res.status, await res.json()]).toEqual([400, { errors: ['bad'] }])
   })
 
   it('both: a broken queue never stops OneSignal', async () => {
