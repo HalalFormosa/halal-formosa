@@ -1,6 +1,6 @@
 // @vitest-environment node
 /** The OneSignal/own switch, and the real send-push worker with the database, Google and Apple faked. */
-import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest'
+import { describe, it, expect, vi, afterAll, beforeAll, beforeEach } from 'vitest'
 import { generateKeyPairSync } from 'node:crypto'
 import { pushProvider, sendPush, toPushJob, type PushDb } from '../../../supabase/functions/_shared/pushQueue'
 import { pickText } from '../../../supabase/functions/_shared/push'
@@ -81,6 +81,7 @@ describe('sendPush', () => {
 const state = vi.hoisted(() => ({
   batch: null as unknown, finished: null as Record<string, unknown> | null, ops: [] as Record<string, unknown>[],
   appleRow: null as unknown, saved: [] as unknown[],
+  leaving: [] as string[], left: [] as string[], checkAt: undefined as string | null | undefined,
 }))
 vi.mock('https://esm.sh/@supabase/supabase-js@2', () => ({
   createClient: () => ({
@@ -93,12 +94,22 @@ vi.mock('https://esm.sh/@supabase/supabase-js@2', () => ({
       select: () => ({ maybeSingle: async () => ({ data: state.appleRow }) }),
       upsert: async (row: unknown) => { state.saved.push(row) },
       insert: async (row: Record<string, unknown>) => { state.ops.push(row) },
+      update: ({ onesignal_check_at }: { onesignal_check_at: string | null }) => ({
+        lte: () => ({
+          select: async () => {
+            state.checkAt = onesignal_check_at
+            return { data: state.leaving.map((token) => ({ token })), error: null }
+          },
+        }),
+        eq: async (_column: string, token: string) => { state.left.push(token) },
+      }),
     }),
   }),
 }))
 
 describe('send-push worker', () => {
   let handler: (req: Request) => Promise<Response>
+  let env: Record<string, string>
   let calls: { url: string; headers: Record<string, string>; body: string }[] = []
   let answer: (url: string, body: string) => Response
   const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
@@ -106,7 +117,8 @@ describe('send-push worker', () => {
   beforeAll(async () => {
     const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' })
     const ec = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ type: 'pkcs8', format: 'pem' })
-    const env: Record<string, string> = {
+    env = {
+      ONESIGNAL_APP_ID: 'app', ONESIGNAL_API_KEY: 'os-key',
       SUPABASE_URL: 'https://db.test', CRON_SECRET: 'cron', APNS_KEY: String(ec), APNS_KEY_ID: 'KEY1234567',
       FCM_SERVICE_ACCOUNT: JSON.stringify({ project_id: 'proj', client_email: 'p@test.invalid', private_key: rsa }),
     }
@@ -119,7 +131,7 @@ describe('send-push worker', () => {
   })
   beforeEach(() => {
     calls = []
-    Object.assign(state, { finished: null, ops: [], saved: [], appleRow: null })
+    Object.assign(state, { finished: null, ops: [], saved: [], appleRow: null, leaving: [], left: [], checkAt: undefined })
     answer = () => reply({})
   })
 
@@ -185,6 +197,65 @@ describe('send-push worker', () => {
     expect(state.finished).toMatchObject({ p_sent: 0, p_failed: 2, p_dead: [] })
     expect(state.ops[0]).toMatchObject({ level: 'error', event: 'push_failed' })
     expect(JSON.stringify(state.ops)).not.toContain('secret-token')
+  })
+
+  describe('iPhones leaving OneSignal', () => {
+    const load = async (provider?: string) => {
+      vi.resetModules()
+      if (provider) env.PUSH_PROVIDER = provider
+      await import('../../../supabase/functions/send-push/index')
+      delete env.PUSH_PROVIDER
+      state.batch = null
+    }
+    const toOneSignal = () => calls.filter((c) => new URL(c.url).hostname === 'api.onesignal.com')
+    afterAll(() => load())
+
+    it('both: switches each one off, also those OneSignal never knew', async () => {
+      await load('both')
+      state.leaving = Array.from({ length: 12 }, (_, i) => `t${i}`)
+      answer = (url) => url.endsWith('/t3') ? reply({ errors: [{ code: 'subscription-0' }] }, 404) : reply({}, 202)
+      await run()
+      expect(toOneSignal()).toHaveLength(12)
+      expect(toOneSignal()[0]).toMatchObject({
+        url: 'https://api.onesignal.com/apps/app/subscriptions_by_token/iOSPush/t0',
+        headers: { Authorization: 'Key os-key' }, body: '{"subscription":{"enabled":false,"notification_types":-31}}',
+      })
+      expect(new Set(state.left).size).toBe(12)
+      expect(state.ops).toEqual([])
+    })
+
+    it('both: a failure is tried again later, reported without the token, and does not stop a message', async () => {
+      await load('both')
+      state.leaving = ['busy', 'wrong-app', 'secret-token']
+      state.batch = batch([phone('ios', 'i1')])
+      answer = (url) => {
+        if (url.endsWith('/secret-token')) throw new Error(`error sending request for url (${url})`)
+        return url.endsWith('/busy') ? reply({}, 429) : url.endsWith('/wrong-app') ? reply({}, 404) : reply({})
+      }
+      expect(await (await run()).json()).toMatchObject({ sent: 1, failed: 0 })
+      expect(state.left).toEqual([])
+      expect(Date.parse(state.checkAt!)).toBeGreaterThan(Date.now() + 9 * 60_000)
+      expect(state.ops).toHaveLength(1)
+      expect(state.ops[0]).toMatchObject({ event: 'onesignal_switch_off_failed', detail: { reasons: { 404: 1, 429: 1 } } })
+      expect(JSON.stringify(state.ops)).not.toContain('secret-token')
+    })
+
+    it('OneSignal only: leaves the phone on there and looks again later', async () => {
+      await load()
+      state.leaving = ['t1']
+      await run()
+      expect(toOneSignal()).toEqual([])
+      expect(state.left).toEqual([])
+      expect(state.checkAt).toEqual(expect.any(String))
+    })
+
+    it('own: nothing left to do', async () => {
+      await load('own')
+      state.leaving = ['t1']
+      await run()
+      expect(toOneSignal()).toEqual([])
+      expect(state.checkAt).toBeNull()
+    })
   })
 
   it('tries once more when Google is busy', async () => {
