@@ -150,9 +150,6 @@ const regularCategories = computed(() =>
             @click="$emit('toggleCategory', cat)"
         >
           <img v-if="categoryImageMap[cat.name]" :src="categoryImageMap[cat.name]" class="category-image" :alt="cat.name" />
-          <span v-else-if="typeof categoryIconMap[cat.name] === 'string' && categoryIconMap[cat.name].length === 2" class="category-emoji">
-            {{ categoryIconMap[cat.name] }}
-          </span>
           <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
           <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
         </ion-chip>
@@ -258,9 +255,6 @@ const regularCategories = computed(() =>
             @click="$emit('toggleCategory', cat)"
         >
           <img v-if="categoryImageMap[cat.name]" :src="categoryImageMap[cat.name]" class="category-image" :alt="cat.name" />
-          <span v-else-if="typeof categoryIconMap[cat.name] === 'string' && categoryIconMap[cat.name].length === 2" class="category-emoji">
-            {{ categoryIconMap[cat.name] }}
-          </span>
           <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
           <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
         </ion-chip>
@@ -360,7 +354,7 @@ const regularCategories = computed(() =>
   transform: translateY(-1px);
 }
 
-.category-emoji, .category-icon { margin-right: 6px; font-size: 1.1rem; }
+.category-icon { margin-right: 6px; font-size: 20px; color: inherit; }
 
 .modern-category-chip.is-locked {
   opacity: 0.75;

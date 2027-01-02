@@ -142,9 +142,6 @@
                     class="suggestion-icon suggestion-icon-img"
                     alt=""
                 />
-                <span v-else-if="s.iconInfo.kind === 'emoji'" class="suggestion-icon suggestion-icon-emoji">
-                  {{ (s.iconInfo as any).value }}
-                </span>
                 <ion-icon v-else :icon="(s.iconInfo as any).icon" class="suggestion-icon" />
                 <span class="suggestion-text">
                   <span class="suggestion-name">{{ s.name }}</span>
@@ -179,9 +176,6 @@
               @click="toggleCategory(cat)"
             >
               <img v-if="categoryImageMap[cat.name]" :src="categoryImageMap[cat.name]" class="category-image" :alt="cat.name" />
-              <span v-else-if="typeof categoryIconMap[cat.name] === 'string' && categoryIconMap[cat.name].length === 2" class="category-emoji">
-                {{ categoryIconMap[cat.name] }}
-              </span>
               <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
               <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
             </ion-chip>
@@ -232,9 +226,6 @@
                   @click="toggleCategory(cat)"
               >
                 <img v-if="categoryImageMap[cat.name]" :src="categoryImageMap[cat.name]" class="category-image" :alt="cat.name" />
-                <span v-else-if="typeof categoryIconMap[cat.name] === 'string' && categoryIconMap[cat.name].length === 2" class="category-emoji">
-                  {{ categoryIconMap[cat.name] }}
-                </span>
                 <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
                 <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
               </ion-chip>
@@ -319,9 +310,6 @@
                     @click="toggleCategory(cat)"
                 >
                   <img v-if="categoryImageMap[cat.name]" :src="categoryImageMap[cat.name]" class="category-image" :alt="cat.name" />
-                  <span v-else-if="typeof categoryIconMap[cat.name] === 'string' && categoryIconMap[cat.name].length === 2" class="category-emoji">
-                    {{ categoryIconMap[cat.name] }}
-                  </span>
                   <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
                   <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
                 </ion-chip>
@@ -468,7 +456,7 @@
                  for why every line here zeroes ion-skeleton-text's default
                  4px margins explicitly. -->
             <template v-if="loadingPlaces">
-              <div v-for="n in 5" :key="'skeleton-list-' + n" class="modern-location-card list-mode-card">
+              <div v-for="n in 5" :key="'skeleton-list-' + n" class="modern-location-card list-mode-card place-card">
                 <div class="card-inner">
                   <div class="card-image-section">
                     <ion-skeleton-text animated style="width:100%; height:100%; border-radius:10px; margin:0;" />
@@ -504,7 +492,7 @@
               <div
                 v-if="listLocations[0]"
                 :key="listLocations[0].id"
-                class="modern-location-card list-mode-card"
+                class="modern-location-card list-mode-card place-card"
                 :class="['tier-' + String(listLocations[0].partner_tier || 'basic').toLowerCase()]"
                 @click="goToDetail(listLocations[0].id)"
               >
@@ -580,7 +568,7 @@
             <template v-for="(place, placeIndex) in listLocations.slice(1)" :key="place.id">
             <div
               v-reveal
-              class="modern-location-card list-mode-card"
+              class="modern-location-card list-mode-card place-card"
               :class="['tier-' + String(place.partner_tier || 'basic').toLowerCase()]"
               @click="goToDetail(place.id)"
             >
@@ -857,6 +845,7 @@
                   :ref="setCardRef(visibleMapLocations[0].id)"
                   :class="[
                     'modern-location-card',
+                    'place-card',
                     'featured-map-card',
                     { 'active-card': selectedPlace?.id === visibleMapLocations[0].id },
                     visibleMapLocations[0].partner_tier ? 'tier-' + visibleMapLocations[0].partner_tier.toLowerCase() : ''
@@ -962,6 +951,7 @@
                 :ref="setCardRef(place.id)"
                 :class="[
                   'modern-location-card',
+                    'place-card',
                   { 'active-card': selectedPlace?.id === place.id },
                   place.partner_tier ? 'tier-' + place.partner_tier.toLowerCase() : ''
                 ]"
@@ -1194,7 +1184,8 @@ import {
   eyeOutline, shareSocialOutline, navigateOutline, closeCircleOutline, searchOutline,
   calendarOutline, pricetagOutline, school, optionsOutline,
   bookmarkOutline, bookmark,
-  sparklesOutline, bicycleOutline, ticketOutline
+  sparklesOutline, bicycleOutline, ticketOutline,
+  moonOutline, compassOutline, fastFoodOutline, storefrontOutline, bagHandleOutline, basketOutline, nutritionOutline, cutOutline, bedOutline, leafOutline, giftOutline
 } from 'ionicons/icons'
 import { ref, onMounted, onUnmounted, nextTick, watch, computed, defineAsyncComponent } from 'vue'
 import type {ComponentPublicInstance, VNodeRef} from 'vue'
@@ -1264,6 +1255,28 @@ const ionIconMap: Record<string, any> = {
   listOutline,
   mapOutline
 }
+
+// Outline icons for the place categories. The emoji stored on location_types is
+// only used for map markers; a new category falls back to its `icon` or a pin.
+const placeTypeIcons: Record<string, string> = {
+  'Mosque': moonOutline,
+  'Prayer Room': compassOutline,
+  'Halal Restaurant': restaurantOutline,
+  'Halal Indonesian Restaurant': restaurantOutline,
+  'Muslim-friendly Indonesian Restaurant': restaurantOutline,
+  'Muslim-friendly Restaurant': fastFoodOutline,
+  'Halal Kitchen': flameOutline,
+  'Halal Stall': storefrontOutline,
+  'Muslim-friendly Stall': bagHandleOutline,
+  'Muslim-friendly Bakery': basketOutline,
+  'Vegan Restaurant': nutritionOutline,
+  'Butcher Shop': cutOutline,
+  'Muslim-friendly Accomodation': bedOutline,
+  'Muslim-friendly Environment': leafOutline,
+  'Muslim-friendly Souvenirs': giftOutline
+}
+const placeTypeIcon = (t: { name: string; icon?: string | null }): string | undefined =>
+  placeTypeIcons[t.name] ?? (t.icon ? ionIconMap[t.icon] : undefined)
 
 /* ---------------- State ---------------- */
 const { 
@@ -2158,15 +2171,12 @@ const suggestions = ref<LocationSuggestion[]>([])
 // instead of a generic pin.
 type SuggestionIcon =
   | { kind: 'image'; src: string }
-  | { kind: 'emoji'; value: string }
   | { kind: 'icon'; icon: any }
 
 const resolveSuggestionIcon = (typeId: number | null): SuggestionIcon => {
   const t = typeId != null ? locationTypes.value.find(lt => lt.id === typeId) : undefined
   if (t?.icon_url) return { kind: 'image', src: t.icon_url }
-  if (t?.emoji) return { kind: 'emoji', value: t.emoji }
-  if (t?.icon) return { kind: 'icon', icon: ionIconMap[t.icon] ?? locationOutline }
-  return { kind: 'icon', icon: locationOutline }
+  return { kind: 'icon', icon: (t && placeTypeIcon(t)) || locationOutline }
 }
 
 const enrichedSuggestions = computed(() =>
@@ -2458,11 +2468,7 @@ const categoryIconMap = computed<Record<string, any>>(() => {
   const map: Record<string, any> = {}
 
   for (const t of locationTypes.value) {
-    if (t.emoji) {
-      map[t.name] = t.emoji
-    } else if (t.icon) {
-      map[t.name] = ionIconMap[t.icon] ?? restaurant
-    }
+    map[t.name] = placeTypeIcon(t) || locationOutline
   }
 
   return map
@@ -4971,9 +4977,9 @@ button.gm-ui-hover-effect > span {
   border: 1px solid var(--card-border);
   border-radius: 999px;
   box-shadow: var(--card-shadow);
-  padding: 4px 12px;
+  padding: 0 16px;
   margin: 0;
-  height: 32px;
+  height: 44px;
   font-size: 13px;
   font-weight: 600;
   flex-shrink: 0;
@@ -4991,20 +4997,18 @@ button.gm-ui-hover-effect > span {
   box-shadow: 0 3px 8px rgba(var(--ion-color-carrot-rgb), 0.25);
 }
 
-.quick-filter-chip .category-icon {
-  font-size: 14px;
-  margin-right: 4px;
-}
+.quick-filter-chip:not(.active) { color: var(--ion-text-color); }
 
-.quick-filter-chip .category-emoji {
-  font-size: 12px;
-  margin-right: 4px;
+.quick-filter-chip .category-icon {
+  font-size: 20px;
+  color: inherit;
+  margin: 0 6px 0 0;
 }
 
 .quick-filter-chip .category-image {
-  width: 14px;
-  height: 14px;
-  margin-right: 4px;
+  width: 20px;
+  height: 20px;
+  margin: 0 6px 0 0;
 }
 
 .quick-filter-chip ion-label {
@@ -5432,7 +5436,7 @@ body.map-swap .pin-wrapper { animation: pin-swap-in 0.32s cubic-bezier(0.34, 1.4
 /* Same size, place and look as the Places quick filters (.quick-filter-chip) */
 .event-ranges { display: flex; gap: 8px; padding: 10px 16px 12px; pointer-events: auto; }
 .event-ranges button {
-  height: 32px; padding: 4px 16px; border-radius: 999px; border: 1px solid var(--card-border); background: var(--card-bg);
+  height: 44px; padding: 4px 16px; border-radius: 999px; border: 1px solid var(--card-border); background: var(--card-bg);
   color: var(--ion-color-medium); box-shadow: var(--card-shadow); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
 }
 .event-ranges button.active { background: var(--ion-color-carrot); border-color: transparent; color: #000; box-shadow: 0 3px 8px rgba(var(--ion-color-carrot-rgb), 0.25); }
@@ -5766,7 +5770,7 @@ body.map-swap .pin-wrapper { animation: pin-swap-in 0.32s cubic-bezier(0.34, 1.4
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.category-emoji, .category-icon { margin-right: 6px; }
+.category-icon { margin-right: 6px; }
 .category-image {
   width: 16px;
   height: 16px;
@@ -6866,6 +6870,30 @@ body.map-swap .pin-wrapper { animation: pin-swap-in 0.32s cubic-bezier(0.34, 1.4
 }
 
 
+
+/* Place cards. Held under .place-card because .card-inner, .metas and friends
+   are global and shared with Search and the house ads. */
+.place-card .info-top .title-text { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; margin: 0 0 8px; }
+.place-card .info-top .metas { font-size: 0.8125rem; color: var(--hf-muted-text); opacity: 1; }
+.place-card .info-top .meta { font-size: 0.8125rem; color: var(--hf-muted-text); }
+.place-card .info-top .meta.type-badge { color: var(--hf-carrot-text); font-weight: 700; }
+.place-card .floating-status-pill { padding: 4px 8px; font-size: 0.8125rem; text-transform: none; letter-spacing: 0; }
+.place-card .floating-status-pill.open { background: var(--hf-success-fill); }
+.place-card .floating-status-pill.closed { background: var(--hf-danger-fill); }
+.place-card .card-tag { padding: 4px 8px; font-size: 0.75rem; font-weight: 400; }
+.place-card .card-tag.more-tags { background: transparent; color: var(--hf-muted-text); border-color: var(--ion-color-carrot); }
+
+/* List view: the card grows with its content. */
+.place-card.list-mode-card { height: auto; }
+.place-card.list-mode-card .card-inner { height: 100%; min-height: var(--explore-card-height); }
+.place-card.list-mode-card .card-image-section { height: auto; }
+.place-card.list-mode-card .card-image-section img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.place-card.list-mode-card .card-info-section { padding: 16px; gap: 8px; justify-content: flex-start; }
+.place-card.list-mode-card .info-top { display: flex; flex-direction: column; gap: 8px; }
+.place-card.list-mode-card .info-top .title-text { margin: 0; }
+.place-card.list-mode-card .info-top .metas { flex-direction: row; flex-wrap: wrap; align-items: center !important; gap: 4px 8px !important; margin: 0; }
+.place-card.list-mode-card .info-top .meta.type-badge { width: 100%; }
+.place-card.list-mode-card .card-tags-row { margin-top: 0; }
 </style>
 
 <style>
