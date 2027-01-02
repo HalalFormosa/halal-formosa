@@ -7,7 +7,7 @@
       <div v-if="isNative && showAds" id="ad-space-news-detail" :style="adSpaceStyle(adSlotCollapsed)"></div>
       <ad-remove-line space-id="ad-space-news-detail" />
       <app-header
-        :title="newsItem?.title || ''" 
+        :title="isScrolled || !newsItem?.header_image ? newsItem?.title || '' : ''"
         show-back 
         back-route="/news" 
         icon="none" 
@@ -32,10 +32,10 @@
 
         <div class="details-container">
           <div class="ion-padding" style="padding-top: 20px;">
-            <h1>{{ newsItem.title }}</h1>
-            <p style="margin: 4px 0 8px 0; font-size: 13px; color: var(--ion-color-medium);">
-              <template v-if="authorProfile?.public_profile">
-                {{ $t('home.addedBy', { author: authorProfile.display_name }) }} - {{ fromNowToTaipei(newsItem.created_at) }}
+            <h1 class="article-title">{{ newsItem.title }}</h1>
+            <p class="article-byline">
+              <template v-if="authorName">
+                {{ $t('home.addedBy', { author: authorName }) }} - {{ fromNowToTaipei(newsItem.created_at) }}
               </template>
               <template v-else>
                 {{ $t('home.added') }} {{ fromNowToTaipei(newsItem.created_at) }}
@@ -55,19 +55,6 @@
                 :only-tiers="['gold', 'silver']"
                 :slot="0"
             />
-
-            <p
-                class="ion-text-end ion-margin-top"
-                style="color: var(--ion-color-shade); font-size: 0.8rem;"
-            >
-              <template v-if="authorProfile?.public_profile">
-                {{ $t('home.addedBy', { author: authorProfile.display_name }) }} •
-              </template>
-              <template v-else>
-                {{ $t('home.added') }} •
-              </template>
-              {{ new Date(newsItem.created_at).toLocaleDateString() }}
-            </p>
           </div>
         </div>
       </div>
@@ -118,6 +105,9 @@ const newsItem = ref<any>(null);
 // handlers before rendering it with v-html.
 const safeContent = computed(() => DOMPurify.sanitize(newsItem.value?.content ?? ''));
 const authorProfile = ref<{ display_name: string | null; public_profile: boolean } | null>(null);
+// A public profile can still have no name, which read as "Added by -".
+const authorName = computed(() =>
+  authorProfile.value?.public_profile ? authorProfile.value.display_name?.trim() || '' : '')
 const loading = ref(true);
 const isNative = ref(Capacitor.isNativePlatform())
 const adSlotCollapsed = useAdSlotCollapsed('ad-space-news-detail', isAdFree)
@@ -187,16 +177,30 @@ onMounted(async () => {
 </script>
 
 <style>
+.article-title {
+  margin: 0 0 8px;
+  font-size: var(--hf-text-title);
+  font-weight: var(--hf-weight-bold);
+  line-height: 1.3;
+}
+
+.article-byline {
+  margin: 0 0 16px;
+  font-size: var(--hf-text-caption);
+  color: var(--ion-color-medium);
+}
+
 .article-content {
   line-height: 1.7;
-  font-size: 1rem;
+  font-size: var(--hf-text-heading);
   color: var(--ion-color-dark);
 }
 
-.article-content h2 {
+.article-content h2,
+.article-content h3 {
   margin-top: 1.5rem;
-  font-size: 1.3rem;
-  font-weight: bold;
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
 }
 
 .article-content p {
