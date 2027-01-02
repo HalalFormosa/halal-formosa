@@ -1,6 +1,6 @@
 <template>
   <ion-page>
-    <ion-content fullscreen class="auth-page">
+    <ion-content fullscreen class="auth-page auth-plain">
       <div class="auth-container">
 
         <!-- Hero -->
@@ -32,7 +32,7 @@
           </div>
 
           <h1 class="hero-title">{{ reason === 'scan' ? $t('auth.gate.scanLoginTitle') : $t('auth.login') }}</h1>
-          <p class="hero-subtitle">{{ reason === 'scan' ? $t('auth.gate.scanSubtitle') : $t('auth.loginSubtitle') }}</p>
+          <p class="hero-subtitle">{{ reason === 'scan' ? $t('auth.gate.scanSubtitle') : $t('profile.guest.benefit', { count: DAILY_SCAN_LIMIT }) }}</p>
         </div>
 
         <!-- Sheet -->
@@ -607,6 +607,8 @@ function goToSignUp() {
 }
 </script>
 
+
+<style src="./auth-plain.css"></style>
 
 <style>
 .guest-limit-note {
