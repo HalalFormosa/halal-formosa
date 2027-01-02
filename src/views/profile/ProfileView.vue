@@ -451,10 +451,10 @@
                   {{ $t('profile.proMember') }}
                 </ion-badge>
                 <ion-badge v-if="!isSubscribed && isBadgeVisible('donor')" :color="donorBadge.color" style="border-radius: 12px; padding: 6px 12px;">
-                  {{ donorBadge.emoji }} {{ $t('profile.donors.' + donorBadge.label) }}
+                  <component :is="MEMBER_GLYPHS[donorBadge.label]" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('profile.donors.' + donorBadge.label) }}
                 </ion-badge>
                 <ion-badge v-if="isSubscribed && isContributor && isBadgeVisible('contributor')" color="primary" style="border-radius: 12px; padding: 6px 12px;">
-                  ⭐️ {{ $t('profile.donors.Contributor') }}
+                  <component :is="MEMBER_GLYPHS.Contributor" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('profile.donors.Contributor') }}
                 </ion-badge>
                 <ion-badge v-if="businessTier !== 'free' && isBadgeVisible('merchant')" class="badge-merchant" :class="'merchant-' + businessTier" style="cursor: pointer;" @click="openBusinessSubModal">
                   <ion-icon :icon="icons.storefrontOutline" style="margin-right: 4px" />
@@ -1028,6 +1028,7 @@
 </template>
 
 <script setup lang="ts">
+import { MEMBER_GLYPHS } from '@/constants/outlineGlyphs'
 import { DAILY_SCAN_LIMIT } from '@/services/ScanLimitService'
 import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useRoute, useRouter} from "vue-router";

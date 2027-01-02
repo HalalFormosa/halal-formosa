@@ -570,7 +570,7 @@
 
                   <div class="rev-facilities-checked" v-if="hasFacilities(rev.facilities)">
                     <span v-for="fac in getReviewFacilities(rev.facilities)" :key="fac.code" class="rev-fac-badge" :class="fac.val">
-                      {{ fac.icon }} {{ getShortLabel(fac.code) }}: {{ t(`facilityReview.triState.${fac.val}`) }}
+                      <component :is="FACILITY_GLYPHS[fac.code]" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ getShortLabel(fac.code) }}: {{ t(`facilityReview.triState.${fac.val}`) }}
                     </span>
                   </div>
 
@@ -666,19 +666,19 @@
           </div>
           <div class="pv-offers"><OfferCodeCard :location-id="locationId" /></div>
           <div class="pv-attrs" v-if="halal.has_prayer_room || halal.has_wudu || halal.is_alcohol_free || halal.has_bidet || halal.has_space_to_pray || halal.is_pork_free || halal.is_cash_only || halal.has_halal_food || halal.has_vegan_option || halal.is_muslim_owned || halal.is_muslim_staff || halal.has_free_wifi || halal.has_qibla_direction">
-            <span v-if="halal.has_prayer_room">🕌 {{ $t('facilityReview.facilities.prayerRoom') }}</span>
-            <span v-if="halal.has_wudu">🚰 {{ $t('facilityReview.facilities.wudu') }}</span>
-            <span v-if="halal.has_bidet">🚿 {{ $t('facilityReview.facilities.bidet') }}</span>
-            <span v-if="halal.has_space_to_pray">🧎 {{ $t('facilityReview.facilities.spaceToPray') }}</span>
-            <span v-if="halal.is_pork_free">🚫🐷 {{ $t('facilityReview.facilities.porkFree') }}</span>
-            <span v-if="halal.is_cash_only">💵 {{ $t('facilityReview.facilities.cashOnly') }}</span>
-            <span v-if="halal.has_halal_food">🍽️ {{ $t('facilityReview.facilities.halalFood') }}</span>
-            <span v-if="halal.has_vegan_option">🌱 {{ $t('facilityReview.facilities.veganOption') }}</span>
-            <span v-if="halal.is_muslim_owned">👤 {{ $t('facilityReview.facilities.muslimOwned') }}</span>
-            <span v-if="halal.is_muslim_staff">👥 {{ $t('facilityReview.facilities.muslimStaff') }}</span>
-            <span v-if="halal.is_alcohol_free">🚫🍺 {{ $t('facilityReview.facilities.alcoholFree') }}</span>
-            <span v-if="halal.has_free_wifi">📶 {{ $t('facilityReview.facilities.freeWifi') }}</span>
-            <span v-if="halal.has_qibla_direction">🧭 {{ $t('facilityReview.facilities.qiblaDirection') }}</span>
+            <span v-if="halal.has_prayer_room"><component :is="FACILITY_GLYPHS.prayer_room" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('facilityReview.facilities.prayerRoom') }}</span>
+            <span v-if="halal.has_wudu"><component :is="FACILITY_GLYPHS.wudu" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('facilityReview.facilities.wudu') }}</span>
+            <span v-if="halal.has_bidet"><component :is="FACILITY_GLYPHS.bidet" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('facilityReview.facilities.bidet') }}</span>
+            <span v-if="halal.has_space_to_pray"><component :is="FACILITY_GLYPHS.space_to_pray" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('facilityReview.facilities.spaceToPray') }}</span>
+            <span v-if="halal.is_pork_free"><component :is="FACILITY_GLYPHS.pork_free" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('facilityReview.facilities.porkFree') }}</span>
+            <span v-if="halal.is_cash_only"><component :is="FACILITY_GLYPHS.cash_only" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('facilityReview.facilities.cashOnly') }}</span>
+            <span v-if="halal.has_halal_food"><component :is="FACILITY_GLYPHS.halal_food" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('facilityReview.facilities.halalFood') }}</span>
+            <span v-if="halal.has_vegan_option"><component :is="FACILITY_GLYPHS.vegan_option" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('facilityReview.facilities.veganOption') }}</span>
+            <span v-if="halal.is_muslim_owned"><component :is="FACILITY_GLYPHS.muslim_owned" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('facilityReview.facilities.muslimOwned') }}</span>
+            <span v-if="halal.is_muslim_staff"><component :is="FACILITY_GLYPHS.muslim_staff" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('facilityReview.facilities.muslimStaff') }}</span>
+            <span v-if="halal.is_alcohol_free"><component :is="FACILITY_GLYPHS.alcohol_free" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('facilityReview.facilities.alcoholFree') }}</span>
+            <span v-if="halal.has_free_wifi"><component :is="FACILITY_GLYPHS.free_wifi" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('facilityReview.facilities.freeWifi') }}</span>
+            <span v-if="halal.has_qibla_direction"><component :is="FACILITY_GLYPHS.qibla_direction" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('facilityReview.facilities.qiblaDirection') }}</span>
           </div>
           <div v-if="halalCertUrl || halalMaterials.length" class="pv-proof">
             <p class="pv-proof-label">{{ halal.halal_status === 'certified' ? $t('business.halal.certProofTitle') : $t('business.halal.materialsTitle') }}</p>
@@ -704,6 +704,7 @@
 </template>
 
 <script setup lang="ts">
+import { FACILITY_GLYPHS } from '@/constants/outlineGlyphs'
 import { placeTypeLabel } from '@/utils/dbLabels'
 import OpeningHoursEditor from '@/components/OpeningHoursEditor.vue'
 import { weekFromDb, weekToDb, type WeekShifts } from '@/utils/openingHours'

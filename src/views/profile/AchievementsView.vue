@@ -20,7 +20,7 @@
 
         <ion-card v-for="cat in categorizedAchievements" :key="cat.category" class="achievement-card">
           <div class="achievement-card-header">
-            <span class="achievement-category-icon">{{ categoryIcon(cat.category) }}</span>
+            <span class="achievement-category-icon"><component :is="categoryIcon(cat.category)" :size="24" :stroke-width="1.5" aria-hidden="true" /></span>
             <div class="achievement-category-heading">
               <h3>{{ $t('achievements.categories.' + cat.category + '.title') }}</h3>
               <p>{{ $t('achievements.categories.' + cat.category + '.description') }}</p>
@@ -53,7 +53,7 @@
               :class="{ unlocked: tier.unlocked, showcased: showcaseId === tier.id }"
               @click="onTierClick(tier)"
             >
-              <span class="tier-medal-icon">{{ tier.unlocked ? tier.icon : '🔒' }}</span>
+              <span class="tier-medal-icon"><template v-if="tier.unlocked">{{ tier.icon }}</template><ion-icon v-else :icon="lockClosedOutline" aria-hidden="true" /></span>
               <span class="tier-medal-name">{{ $t('achievements.categories.' + cat.category + '.tiers.' + tier.tier) }}</span>
               <span class="tier-medal-threshold">{{ tier.threshold }}</span>
             </button>
@@ -65,6 +65,7 @@
 </template>
 
 <script setup lang="ts">
+import { TROPHY_GLYPHS, TROPHY_FALLBACK } from '@/constants/outlineGlyphs'
 import { computed, onMounted, ref } from "vue";
 import {
   IonPage,
@@ -75,7 +76,7 @@ import {
   IonSpinner,
   toastController,
 } from "@ionic/vue";
-import { trophyOutline } from "ionicons/icons";
+import { lockClosedOutline, trophyOutline } from "ionicons/icons";
 import AppHeader from "@/components/AppHeader.vue";
 import { supabase } from "@/plugins/supabaseClient";
 import {
@@ -95,17 +96,8 @@ const {
   setShowcaseAchievement,
 } = useAchievements();
 
-const CATEGORY_ICONS: Record<string, string> = {
-  scanner: "📷",
-  halal_hunter: "🔍",
-  explorer: "🗺️",
-  community_pillar: "🏗️",
-  community_voice: "✍️",
-  halal_habit: "🔥",
-};
-
 function categoryIcon(category: string) {
-  return CATEGORY_ICONS[category] ?? "🏆";
+  return TROPHY_GLYPHS[category] ?? TROPHY_FALLBACK;
 }
 
 const showcaseId = ref<string | null>(null);
