@@ -68,7 +68,7 @@ li + li { border-top: 1px solid rgba(127, 127, 127, 0.2); }
 .thumb { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: rgba(127, 127, 127, 0.12); display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--ion-color-medium); }
 .info { flex: 1; min-width: 0; }
 .info p { margin: 0; }
-.name { font-weight: 600; overflow-wrap: anywhere; color: var(--ion-text-color); }
-.meta { font-size: 0.8rem; color: var(--ion-color-medium); font-variant-numeric: tabular-nums; }
+.name { font-weight: var(--hf-weight-bold); overflow-wrap: anywhere; color: var(--ion-text-color); }
+.meta { font-size: var(--hf-text-caption); color: var(--ion-color-medium); font-variant-numeric: tabular-nums; }
 li ion-button { flex: none; margin: 0; }
 </style>

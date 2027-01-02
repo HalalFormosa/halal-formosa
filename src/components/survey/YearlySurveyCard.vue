@@ -135,8 +135,8 @@ async function submit() {
 .survey-card { border: 1.5px solid rgba(var(--ion-color-carrot-rgb), 0.35); }
 .head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .progress-pill {
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   padding: 3px 10px;
   border-radius: 999px;
   color: var(--ion-color-carrot);
@@ -144,24 +144,24 @@ async function submit() {
   white-space: nowrap;
 }
 .bar { margin-top: 10px; border-radius: 4px; }
-.intro { margin: 0 0 6px; font-size: 0.8rem; color: var(--ion-color-medium); }
-.prompt { margin: 0 0 14px; font-size: 1.05rem; line-height: 1.35; }
+.intro { margin: 0 0 6px; font-size: var(--hf-text-caption); color: var(--ion-color-medium); }
+.prompt { margin: 0 0 14px; font-size: var(--hf-text-heading); line-height: 1.35; }
 .submit { margin-top: 16px; }
 .all-btn { margin-top: 4px; }
-.error { color: var(--ion-color-danger); font-size: 0.85rem; margin: 8px 0 0; }
+.error { color: var(--ion-color-danger); font-size: var(--hf-text-body); margin: 8px 0 0; }
 .links { display: flex; justify-content: space-between; margin-top: 8px; }
 .link {
   background: none;
   border: none;
   padding: 8px 4px;
   color: var(--ion-color-medium);
-  font-size: 0.8rem;
+  font-size: var(--hf-text-caption);
   text-decoration: underline;
   cursor: pointer;
 }
 .thanks { display: flex; gap: 12px; align-items: center; }
 .thanks ion-icon { font-size: 40px; color: var(--ion-color-success); flex: 0 0 auto; }
-.thanks p { margin: 2px 0 0; font-size: 0.85rem; color: var(--ion-color-medium); }
+.thanks p { margin: 2px 0 0; font-size: var(--hf-text-body); color: var(--ion-color-medium); }
 .more { margin-top: 14px; }
 .later { display: block; margin: 4px auto 0; }
 </style>

@@ -258,15 +258,15 @@ const logSocialFollow = (platform: string) => {
 }
 
 .section-title {
-  font-weight: 700;
-  font-size: 1.1rem;
+  font-weight: var(--hf-weight-bold);
+  font-size: var(--hf-text-title);
 }
 
 .section-subtitle {
   margin: -4px 0 0;
-  font-size: 0.75rem;
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-medium);
-  font-weight: 500;
+  font-weight: var(--hf-weight-regular);
 }
 
 .discover-grid {
@@ -343,7 +343,7 @@ const logSocialFollow = (platform: string) => {
   align-items: center;
   justify-content: center;
   color: white;
-  font-size: 14px;
+  font-size: var(--hf-text-body);
 }
 
 .platform-badge.multi {
@@ -383,19 +383,19 @@ const logSocialFollow = (platform: string) => {
 }
 
 .creator-name {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-text-color);
 }
 
 .post-time {
-  font-size: 10px;
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-medium);
-  font-weight: 500;
+  font-weight: var(--hf-weight-regular);
 }
 
 .reel-caption {
-  font-size: 11px !important;
+  font-size: var(--hf-text-caption) !important;
   line-height: 1.3;
   color: var(--ion-color-medium);
   margin: 0;

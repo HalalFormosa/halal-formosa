@@ -359,6 +359,13 @@ ion-chip.status-chip.chip-medium {
     --soft-warning-bg: linear-gradient(135deg, #fef9e7 0%, #fdf2d0 100%);
 
     /* Text-safe variants (WCAG AA): brand orange as text on light is only 2.6-2.9:1, white on the status red 3.8:1 */
+    /* Four text styles and two weights (on Home first) */
+    --hf-text-title: 1.25rem;
+    --hf-text-heading: 1rem;
+    --hf-text-body: 0.875rem;
+    --hf-text-caption: 0.75rem;
+    --hf-weight-regular: 400;
+    --hf-weight-bold: 700;
     --hf-carrot-text: #A8540A;
     --hf-primary-text: #1F6FA8;
     --hf-muted-text: #5A5C61;

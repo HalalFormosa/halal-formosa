@@ -347,7 +347,7 @@
                 : p.status === 'Syubhah' ? 'chip-warning'
                 : p.status === 'Haram' ? 'chip-danger'
                 : 'chip-medium'"
-                      style="font-size: 13px; margin-bottom: 2px;"
+                      style="font-size: var(--hf-text-body); margin-bottom: 2px;"
                   >
                     {{ $t('search.status.' + p.status) }}
                   </ion-chip>
@@ -675,7 +675,7 @@
                   {{ news.title }}
                 </h3>
 
-                <p style="font-size:12px;color:var(--ion-color-medium);">
+                <p style="font-size:var(--hf-text-caption);color:var(--ion-color-medium);">
                   {{ fromNowToTaipei(news.created_at) }}
                 </p>
               </ion-label>
@@ -3091,6 +3091,12 @@ function openPartner(partner: any) {
 </script>
 
 <style scoped>
+/* Section titles, "View more" and partner badges take their size from global
+   styles; bring them onto the four text styles on this screen. */
+:deep(.card-header-row ion-card-title) { font-size: var(--hf-text-heading) !important; font-weight: var(--hf-weight-bold) !important; }
+:deep(.card-header-row ion-button) { font-size: var(--hf-text-body) !important; font-weight: var(--hf-weight-bold) !important; }
+:deep(.tier-badge) { font-size: var(--hf-text-caption) !important; font-weight: var(--hf-weight-bold) !important; }
+
 
 /* Section header typography (.card-header-row) and the flattened
    section-wrapper ion-card treatment now live globally in
@@ -3112,7 +3118,7 @@ ion-segment-button {
   --margin-start: 2px;
   --margin-end: 2px;
   min-height: 28px;
-  font-size: 0.82rem;
+  font-size: var(--hf-text-body);
   letter-spacing: 0;
 }
 
@@ -3187,14 +3193,14 @@ ion-segment-button {
 }
 
 .announcement-title {
-  font-weight: 700;
-  font-size: 0.9rem;
+  font-weight: var(--hf-weight-bold);
+  font-size: var(--hf-text-body);
   color: #1e293b;
 }
 
 .announcement-body {
   margin: 2px 0 0;
-  font-size: 0.8rem;
+  font-size: var(--hf-text-caption);
   color: #475569;
   line-height: 1.25;
 }
@@ -3205,7 +3211,7 @@ ion-segment-button {
   margin-left: 8px;
   height: 32px;
   width: 32px;
-  font-size: 18px;
+  font-size: var(--hf-text-title);
 }
 
 .slide-down-enter-active, .slide-down-leave-active {
@@ -3284,7 +3290,7 @@ ion-segment-button {
 }
 
 .qibla-header-btn {
-  font-weight: 600;
+  font-weight: var(--hf-weight-bold);
 }
 
 .prayer-header-actions {
@@ -3313,13 +3319,13 @@ ion-segment-button {
 
 
 .prayer-pill .label {
-  font-size: 0.7rem;
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-medium);
 }
 
 .prayer-pill .time {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
   margin-top: 0;
 }
 
@@ -3344,16 +3350,16 @@ ion-segment-button {
 
 
 .prayer-title-main {
-  font-size: 1.22rem;
-  font-weight: 800;
+  font-size: var(--hf-text-title);
+  font-weight: var(--hf-weight-bold);
   letter-spacing: -0.02em;
   line-height: 1.25;
   color: var(--ion-color-dark);
 }
 
 .prayer-title-location {
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-color-medium);
   margin-top: 4px;
   display: flex;
@@ -3394,8 +3400,8 @@ ion-segment-button {
 }
 
 .prayer-eyebrow {
-  font-size: 0.66rem;
-  font-weight: 800;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--ion-color-carrot);
@@ -3421,20 +3427,20 @@ ion-segment-button {
 }
 
 .prayer-hero-card .prayer-title-main {
-  font-size: 1.02rem;
+  font-size: var(--hf-text-heading);
   line-height: 1.2;
 }
 
 .prayer-hero-card .prayer-title-location {
   margin-top: 2px;
-  font-size: 0.72rem;
+  font-size: var(--hf-text-caption);
 }
 
 .prayer-hero-card .qibla-header-btn {
   --padding-start: 6px;
   --padding-end: 6px;
   margin: 0;
-  font-size: 0.8rem;
+  font-size: var(--hf-text-caption);
 }
 
 .prayer-hero-card .prayer-horizontal {
@@ -3448,11 +3454,11 @@ ion-segment-button {
 }
 
 .prayer-hero-card .prayer-pill .label {
-  font-size: 0.66rem;
+  font-size: var(--hf-text-caption);
 }
 
 .prayer-hero-card .prayer-pill .time {
-  font-size: 0.92rem;
+  font-size: var(--hf-text-body);
 }
 
 .prayer-hero-card .prayer-pill.active {
@@ -3520,8 +3526,8 @@ ion-segment-button {
 }
 
 .stat-label {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-color-medium);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -3530,7 +3536,7 @@ ion-segment-button {
 .stat-value {
   margin: 2px 0 0;
   font-size: 1.6rem;
-  font-weight: 850;
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-color-dark);
 }
 
@@ -3628,8 +3634,8 @@ ion-segment-button {
 
 .discover-label h3,
 .discover-label .discover-name {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--hf-text-body);
+  font-weight: var(--hf-weight-bold);
   line-height: 1.25;
   margin: 0;
   max-height: 35px;
@@ -3652,15 +3658,15 @@ ion-segment-button {
 
 .status-row ion-chip {
   margin: 0 auto;
-  font-size: 12px;
+  font-size: var(--hf-text-caption);
   height: 24px;
 }
 
 .location-type-chip {
   --background: rgba(249, 115, 22, 0.12);
   --color: var(--ion-color-carrot);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   height: 22px;
   border: 1px solid rgba(249, 115, 22, 0.25);
   margin: 0 auto;
@@ -3673,7 +3679,7 @@ ion-segment-button {
 }
 
 .added-time {
-  font-size: 11px;
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-medium);
   margin: 0;
   text-align: center;
@@ -3758,7 +3764,7 @@ ion-segment-button {
 
 .home-partner-verified {
   color: var(--ion-color-carrot);
-  font-size: 14px;
+  font-size: var(--hf-text-body);
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
@@ -3791,13 +3797,13 @@ ion-segment-button {
 }
 
 .section-title {
-  font-weight: 700;
-  font-size: 1.1rem;
+  font-weight: var(--hf-weight-bold);
+  font-size: var(--hf-text-title);
 }
 
 .section-subtitle {
   margin: -4px 0 0;
-  font-size: 0.75rem;
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-medium);
 }
 
@@ -3823,7 +3829,7 @@ ion-segment-button {
 }
 
 .announcement-html-body {
-  font-size: 1rem;
+  font-size: var(--hf-text-heading);
   line-height: 1.6;
   color: var(--ion-color-step-800);
 }
@@ -3832,7 +3838,7 @@ ion-segment-button {
 .announcement-html-body h2,
 .announcement-html-body h3 {
   color: var(--ion-color-dark);
-  font-weight: 700;
+  font-weight: var(--hf-weight-bold);
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
 }
@@ -3842,14 +3848,14 @@ ion-segment-button {
 }
 
 .announcement-html-body strong {
-  font-weight: 700;
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-color-dark);
 }
 
 .announcement-html-body a {
   color: var(--ion-color-carrot);
   text-decoration: underline;
-  font-weight: 600;
+  font-weight: var(--hf-weight-bold);
 }
 
 .announcement-html-body ul, 
@@ -3870,12 +3876,12 @@ ion-segment-button {
 .learn-more-btn {
   --border-width: 2px;
   --border-radius: 12px;
-  font-weight: 600;
+  font-weight: var(--hf-weight-bold);
 }
 
 .got-it-btn {
   --border-radius: 12px;
-  font-weight: 600;
+  font-weight: var(--hf-weight-bold);
 }
 
 /* === Leaderboard Hint Banner === */
@@ -3904,14 +3910,14 @@ ion-segment-button {
 }
 
 .hint-text {
-  font-size: 0.85rem;
+  font-size: var(--hf-text-body);
   line-height: 1.4;
   color: var(--ion-color-step-800);
   flex: 1;
 }
 
 .hint-arrow {
-  font-size: 16px;
+  font-size: var(--hf-text-heading);
   color: var(--ion-color-medium);
   flex-shrink: 0;
 }
@@ -4010,8 +4016,8 @@ ion-segment-button {
   color: rgb(var(--pts-rgb));
   border: 1px solid rgba(var(--pts-rgb), 0.28);
   border-radius: 20px;
-  font-size: 0.68rem;
-  font-weight: 700;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   padding: 4px 8px;
   flex-shrink: 0;
   white-space: nowrap;
@@ -4043,7 +4049,7 @@ ion-segment-button {
 .list-trophy-badge {
   display: inline-flex;
   align-items: center;
-  font-size: 0.9rem;
+  font-size: var(--hf-text-body);
   flex-shrink: 0;
 }
 
@@ -4077,8 +4083,8 @@ ion-segment-button {
   color: #111;
   padding: 4px 12px;
   border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 750;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   margin: 8px auto 12px;
   width: fit-content;
   box-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
@@ -4096,24 +4102,24 @@ ion-segment-button {
   color: var(--ion-color-carrot, #ff9f43);
   padding: 4px 12px;
   border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   margin: 4px auto 0;
   width: fit-content;
 }
 
 .mock-popover-name {
   margin: 8px 0 0;
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-size: var(--hf-text-title);
+  font-weight: var(--hf-weight-bold);
   color: var(--color, var(--ion-text-color));
 }
 
 .mock-popover-stats {
   margin: 4px 0 16px;
-  font-size: 0.85rem;
+  font-size: var(--hf-text-body);
   color: var(--sub-color, var(--ion-color-medium));
-  font-weight: 600;
+  font-weight: var(--hf-weight-bold);
 }
 
 .mock-popover-grid {
@@ -4133,17 +4139,17 @@ ion-segment-button {
 }
 
 .grid-label {
-  font-size: 0.7rem;
+  font-size: var(--hf-text-caption);
   color: var(--sub-color, var(--ion-color-medium));
   text-transform: uppercase;
-  font-weight: 700;
+  font-weight: var(--hf-weight-bold);
   letter-spacing: 0.5px;
   margin-bottom: 2px;
 }
 
 .grid-val {
-  font-size: 1.15rem;
-  font-weight: 800;
+  font-size: var(--hf-text-title);
+  font-weight: var(--hf-weight-bold);
   color: var(--color, var(--ion-color-dark));
 }
 
@@ -4151,11 +4157,11 @@ ion-segment-button {
   color: #ffffff;
 }
 
-.popover-view-profile { margin: 14px auto 2px; display: block; border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.7); background: transparent; color: var(--ion-color-carrot); font: inherit; font-size: 14px; font-weight: 700; padding: 9px 20px; border-radius: 999px; cursor: pointer; }
+.popover-view-profile { margin: 14px auto 2px; display: block; border: 1px solid rgba(var(--ion-color-carrot-rgb), 0.7); background: transparent; color: var(--ion-color-carrot); font: inherit; font-size: var(--hf-text-body); font-weight: var(--hf-weight-bold); padding: 9px 20px; border-radius: 999px; cursor: pointer; }
 .popover-view-profile:disabled { opacity: 0.6; }
 .mock-popover-bio {
   margin: 16px 0 0;
-  font-size: 0.85rem;
+  font-size: var(--hf-text-body);
   color: var(--sub-color, var(--ion-color-step-700));
   font-style: italic;
   line-height: 1.45;
@@ -4218,13 +4224,13 @@ ion-segment-button {
 }
 .home-leaderboard-empty .empty-title {
   margin: 0 0 6px;
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-color-dark);
 }
 .home-leaderboard-empty .empty-tip {
   margin: 0 0 16px;
-  font-size: 0.78rem;
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-medium);
   line-height: 1.45;
   max-width: 320px;
@@ -4238,14 +4244,14 @@ ion-segment-button {
 }
 .empty-actions-grid ion-button {
   --border-radius: 20px;
-  font-weight: 600;
+  font-weight: var(--hf-weight-bold);
   margin: 0;
 }
 
 /* === Halal Card styling === */
 
 .halal-card-subtitle {
-  font-size: 0.85rem;
+  font-size: var(--hf-text-body);
   color: var(--ion-color-medium);
   margin: 0;
   line-height: 1.4;
@@ -4305,8 +4311,8 @@ ion-segment-button {
 }
 
 .phrase-tag {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-color-carrot);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -4386,8 +4392,8 @@ ion-segment-button {
 
 .phrase-english {
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-text-color);
 }
 
@@ -4411,8 +4417,8 @@ ion-segment-button {
 }
 
 .sub-lang-label {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   text-transform: uppercase;
 }
 
@@ -4434,7 +4440,7 @@ ion-segment-button {
   --padding-end: 4px;
   height: 24px;
   margin: 0;
-  font-size: 16px;
+  font-size: var(--hf-text-heading);
 }
 
 .phrase-chinese-box {
@@ -4454,8 +4460,8 @@ ion-segment-button {
 
 .phrase-chinese {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 800;
+  font-size: var(--hf-text-title);
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-text-color);
   letter-spacing: 0.5px;
 }
@@ -4469,13 +4475,13 @@ ion-segment-button {
 .phrase-chinese span.highlight-active {
   background-color: rgba(var(--ion-color-carrot-rgb, 255, 159, 64), 0.25);
   color: var(--ion-color-carrot);
-  font-weight: 900;
+  font-weight: var(--hf-weight-bold);
 }
 
 .phrase-pinyin,
 .phrase-pronunciation {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-step-600, #718096);
   line-height: 1.4;
 }
@@ -4489,7 +4495,7 @@ ion-segment-button {
 .phrase-pinyin span.highlight-active {
   background-color: rgba(var(--ion-color-carrot-rgb, 255, 159, 64), 0.25);
   color: var(--ion-color-carrot);
-  font-weight: 700;
+  font-weight: var(--hf-weight-bold);
 }
 
 .ion-palette-dark .phrase-pinyin,
@@ -4499,7 +4505,7 @@ ion-segment-button {
 
 .phrase-pinyin .label,
 .phrase-pronunciation .label {
-  font-weight: 700;
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-text-color);
   margin-right: 4px;
 }
@@ -4533,8 +4539,8 @@ ion-segment-button {
   --padding-bottom: 0;
   --padding-start: 0;
   --padding-end: 0;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-color-carrot, #e67e22);
   --color: var(--ion-color-carrot, #e67e22);
   min-height: 24px;
@@ -4580,8 +4586,8 @@ ion-segment-button {
 }
 
 .lock-placeholder-text {
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--hf-text-body);
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-color-step-700, #4a5568);
   text-align: center;
 }
@@ -4621,7 +4627,7 @@ ion-segment-button {
 
 .chinese-segment .align-char {
   font-size: 1.7rem;
-  font-weight: 600;
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-text-color, #2d3748);
   transition: background-color 0.15s ease, color 0.15s ease;
   border-radius: 4px;
@@ -4634,8 +4640,8 @@ ion-segment-button {
 }
 
 .segment-gloss {
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-color-medium, #718096);
   margin-top: 5px;
   text-transform: lowercase;
@@ -4661,8 +4667,8 @@ ion-segment-button {
   margin: 0;
   border-radius: var(--radius-pill);
   font: inherit;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
   line-height: 1.2;
   cursor: pointer;
   transition: transform 0.15s ease;

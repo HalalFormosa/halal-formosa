@@ -39,6 +39,6 @@ const cards = computed(() => items.value.slice(0, 10))
 .scroller { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
 .card { flex: 0 0 200px; display: flex; flex-direction: column; gap: 4px; padding: 8px; text-decoration: none; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; box-shadow: var(--card-shadow); }
 .card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
-.card b { font-size: 13px; line-height: 1.35; color: var(--ion-color-dark); }
-.card span { font-size: 11px; color: var(--hf-muted-text); }
+.card b { font-size: var(--hf-text-body); line-height: 1.35; color: var(--ion-color-dark); }
+.card span { font-size: var(--hf-text-caption); color: var(--hf-muted-text); }
 </style>
