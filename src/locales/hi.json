@@ -277,7 +277,7 @@
     "latestNews": "ताजा खबर",
     "totalProducts": "कुल उत्पाद",
     "totalLocations": "कुल स्थान",
-    "partnerTier": "<span class='var'>स्तर</span> भागीदार",
+    "partnerTier": "{tier} भागीदार",
     "statuses": {
       "halal": "हलाल",
       "muslimFriendly": "मुस्लिम के अनुकूल",

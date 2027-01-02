@@ -61,7 +61,6 @@
     <ion-content class="ion-padding">
 
       <div class="list-section-header">
-        <span v-if="!loading" class="results-count">{{ filteredBodies.length }} {{ $t('partner.title') }}</span>
         <ion-button
             v-if="activeCategoryIds.length"
             size="small"
@@ -104,12 +103,6 @@
               button
               @click="openPartner(body)"
           >
-            <!-- Tier Badge -->
-            <div v-if="body.tier" :class="['premium-badge', body.tier]">
-              <ion-icon :icon="checkmarkCircle" v-if="body.tier === 'gold'" />
-              <span>{{ $t('home.partnerTier', { tier: body.tier.toUpperCase() }) }}</span>
-            </div>
-
             <!-- Logo Container -->
             <div class="logo-wrapper">
               <img
@@ -126,7 +119,6 @@
                     v-for="s in body.scopes.slice(0, 2)"
                     :key="s.id"
                     class="scope-tag"
-                    :style="scopeTagStyle(s.color)"
                 >
                   {{ s.name }}
                 </span>
@@ -139,9 +131,9 @@
                 {{ body.name }}
               </h3>
               
-              <div v-if="body.tier === 'gold'" class="verified-label">
-                <ion-icon :icon="shieldCheckmarkOutline" />
-                <span>{{ $t('admin.verifiedPartner') }}</span>
+              <div v-if="body.tier" :class="['premium-badge', body.tier]">
+                <ion-icon :icon="checkmarkCircle" v-if="body.tier === 'gold'" />
+                <span>{{ $t('home.partnerTier', { tier: body.tier.toUpperCase() }) }}</span>
               </div>
             </div>
           </ion-card>
@@ -187,7 +179,6 @@ import {
   funnelOutline,
   pricetagsOutline,
   checkmarkCircle,
-  shieldCheckmarkOutline,
   closeCircleOutline
 } from "ionicons/icons";
 import {ActivityLogService} from "@/services/ActivityLogService";
@@ -314,23 +305,6 @@ const filteredBodies = computed(() => {
 
 
 /* ---------------- Helpers ---------------- */
-function hexToRgb(hex: string): string | null {
-  const match = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
-  if (!match) return null
-  const [r, g, b] = match.slice(1).map(v => parseInt(v, 16))
-  return `${r}, ${g}, ${b}`
-}
-
-function scopeTagStyle(color?: string | null) {
-  const rgb = color ? hexToRgb(color) : null
-  if (!rgb) return {}
-
-  return {
-    background: `rgba(${rgb}, 0.14)`,
-    color: color as string
-  }
-}
-
 /* ---------------- Methods ---------------- */
 function handleSearchInput(ev: Event) {
   const q = (ev.target as HTMLInputElement).value.trim()
@@ -431,8 +405,8 @@ onMounted(async () => {
 /* Logos are drawn for white, so this area stays white in both themes. */
 .logo-wrapper {
   width: 100%;
-  height: 128px;
-  padding: 20px;
+  height: 104px;
+  padding: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -452,15 +426,15 @@ onMounted(async () => {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 14px 12px;
+  padding: 12px;
   text-align: center;
 }
 
 .partner-name {
   order: -1;
   margin: 0;
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-color-dark);
   line-height: 1.3;
 }
@@ -470,36 +444,19 @@ onMounted(async () => {
    ========================= */
 
 .premium-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 99px;
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  z-index: 10;
+  gap: 4px;
+  margin-top: auto;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
 }
 
 .premium-badge.gold { background: #facc15; color: #422006; }
 .premium-badge.silver { background: #e5e7eb; color: #1f2937; }
 .premium-badge.bronze { background: #f59e0b; color: #000000; }
-
-.verified-label {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: #92600a;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.ion-palette-dark .verified-label { color: #facc15; }
 
 /* =========================
    Scope Chips (Custom Tags)
@@ -512,19 +469,14 @@ onMounted(async () => {
   gap: 6px;
 }
 
+/* Neutral on purpose: green is kept for the Halal verdict. */
 .scope-tag {
-  background: rgba(var(--ion-color-carrot-rgb), 0.1);
-  color: var(--ion-color-dark);
-  padding: 3px 8px;
+  background: rgba(128, 128, 128, 0.14);
+  color: var(--ion-text-color);
+  padding: 4px 8px;
   border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 700;
+  font-size: var(--hf-text-caption);
   line-height: 1.35;
-}
-
-.scope-tag.more {
-  background: rgba(var(--ion-color-medium-rgb), 0.12);
-  color: var(--hf-muted-text);
 }
 
 /* =========================
@@ -590,12 +542,17 @@ ion-searchbar.rounded {
 }
 
 .search-toolbar ion-button[fill="clear"] {
-  --border-radius: var(--radius-lg);
+  --border-radius: 999px;
+  border-radius: 999px;
+  min-height: 36px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--hf-text-body);
   --background: var(--card-bg);
   --color: var(--ion-color-dark);
   border: 1px solid var(--card-border);
   margin: 0 12px;
-  font-weight: 700;
+  font-weight: var(--hf-weight-bold);
 }
 
 .text-center { text-align: center; }
@@ -609,17 +566,6 @@ ion-searchbar.rounded {
 .list-section-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 32px;
-  margin-bottom: 4px;
-}
-
-.results-count {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--ion-color-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .clear-filters-btn {

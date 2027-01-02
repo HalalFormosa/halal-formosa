@@ -277,7 +277,7 @@
     "latestNews": "Son Haberler",
     "totalProducts": "Toplam Ürünler",
     "totalLocations": "Toplam Konumlar",
-    "partnerTier": "{kademe} İŞ ORTAĞI",
+    "partnerTier": "{tier} İŞ ORTAĞI",
     "statuses": {
       "halal": "Helal",
       "muslimFriendly": "Müslüman dostu",
