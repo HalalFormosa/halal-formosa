@@ -1187,6 +1187,7 @@ import {
   sparklesOutline, bicycleOutline, ticketOutline,
   moonOutline, compassOutline, fastFoodOutline, storefrontOutline, bagHandleOutline, basketOutline, nutritionOutline, cutOutline, bedOutline, leafOutline, giftOutline
 } from 'ionicons/icons'
+import { mosqueOutline } from '@/constants/outlineGlyphs'
 import { ref, onMounted, onUnmounted, nextTick, watch, computed, defineAsyncComponent } from 'vue'
 import type {ComponentPublicInstance, VNodeRef} from 'vue'
 import {useRouter} from 'vue-router'
@@ -1256,10 +1257,10 @@ const ionIconMap: Record<string, any> = {
   mapOutline
 }
 
-// Outline icons for the place categories. The emoji stored on location_types is
-// only used for map markers; a new category falls back to its `icon` or a pin.
+// Outline icons for the place categories, on the chips and the map pins. A new
+// category falls back to its `icon` or a plain pin.
 const placeTypeIcons: Record<string, string> = {
-  'Mosque': moonOutline,
+  'Mosque': mosqueOutline,
   'Prayer Room': compassOutline,
   'Halal Restaurant': restaurantOutline,
   'Halal Indonesian Restaurant': restaurantOutline,
@@ -2545,7 +2546,7 @@ function dismissForYouInfo() {
 
 const markerStyles = computed<Record<string, {
   color: string
-  emoji?: string
+  icon?: string
   imageUrl?: string
 }>>(() => {
   const map: Record<string, any> = {}
@@ -2553,7 +2554,7 @@ const markerStyles = computed<Record<string, {
   for (const t of locationTypes.value) {
     map[t.name] = {
       color: t.color ?? 'var(--ion-color-carrot)',
-      emoji: t.emoji ?? undefined,
+      icon: placeTypeIcon(t),
       imageUrl: t.icon_url ?? undefined
     }
   }
@@ -2816,9 +2817,9 @@ const buildInfoHtml = (p: Place) => {
 
   const textColor = darkenColor(baseColor, 0.45)
   const imageUrl = markerStyles.value[p.type]?.imageUrl
-  const emoji = imageUrl
+  const typeMark = imageUrl
       ? `<img src="${imageUrl}" style="width:12px;height:12px;border-radius:50%;object-fit:cover;vertical-align:-1px;" alt="" />`
-      : (markerStyles.value[p.type]?.emoji ?? '')
+      : `<ion-icon icon="${markerStyles.value[p.type]?.icon ?? locationOutline}" aria-hidden="true" style="font-size:12px;vertical-align:-2px;"></ion-icon>`
 
   // Check dark mode
   const isDark = document.documentElement.classList.contains('ion-palette-dark')
@@ -2860,13 +2861,13 @@ const buildInfoHtml = (p: Place) => {
           background: rgba(0,0,0,0.03);
         "
       >
-        ${emoji ? `${emoji}&nbsp;` : ''}${p.type}
+        ${typeMark}&nbsp;${p.type}
       </span>
     </div>
   `
 }
 const createPinElement = (place: Place) => {
-  const style =
+  const style: { color: string; icon?: string; imageUrl?: string } =
       markerStyles.value[place.type] ?? {
         color: "var(--ion-color-carrot)"
       }
@@ -2876,7 +2877,7 @@ const createPinElement = (place: Place) => {
 
   const pinHeadContent = style.imageUrl
       ? `<img src="${style.imageUrl}" class="pin-head-image" alt="" />`
-      : (style.emoji ?? "")
+      : `<ion-icon icon="${style.icon ?? locationOutline}" aria-hidden="true"></ion-icon>`
 
   wrapper.innerHTML = `
     <div class="pin">
@@ -5093,7 +5094,8 @@ button.gm-ui-hover-effect > span {
   align-items: center;
   justify-content: center;
 
-  font-size: 14px;
+  font-size: 16px;
+  color: #222;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
   z-index: 2;
 }

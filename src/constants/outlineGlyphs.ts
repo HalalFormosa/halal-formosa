@@ -55,3 +55,7 @@ export const MEMBER_GLYPHS: Record<string, Component> = {
   Developer: Wrench,
   Contributor: Star,
 }
+
+// The same mosque for <ion-icon> (map pins and the Explore category chips)
+export const mosqueOutline =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' class='ionicon'><path fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M7 13c0-3 2-4.5 5-6.5 3 2 5 3.5 5 6.5zM6 13h12v8H6zM10 21v-3a2 2 0 0 1 4 0v3M12 6.5V3M3 21V9l1-2 1 2v12M19 21V9l1-2 1 2v12M2 21h20'/></svg>"
