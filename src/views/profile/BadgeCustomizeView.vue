@@ -137,7 +137,6 @@
 
         <!-- Empty State -->
         <div v-if="ownedCosmetics.length === 0" class="empty-state">
-          <div class="empty-icon">🎨</div>
           <h3>{{ $t('profile.badgeCustomize.noItems') }}</h3>
           <ion-button fill="outline" color="primary" @click="$router.push('/profile/badge-shop')">
             {{ $t('profile.badgeCustomize.goToShop') }}

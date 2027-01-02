@@ -153,7 +153,7 @@
     "alreadyClaimed": "Na-claim na",
     "claimXpBonus": "Mag-claim ng 50 XP Bonus!",
     "notCompleteYet": "Hindi pa Kumpleto",
-    "masteryAchieved": "✨ Nakamit ang Mastery! ✨",
+    "masteryAchieved": "Nakamit ang Mastery!",
     "comeBackTomorrow": "Bumalik bukas para sa mga bagong hamon.",
     "close": "Isara",
     "missions": {
@@ -344,7 +344,7 @@
     "help": "Paano ito gumagana",
     "tips": {
       "title": "Mga Tip: Paano Mag-scan ng Tama",
-      "content": "📸 Mangyaring kumuha ng malinaw na larawan ng mga sangkap at pangalan ng produkto."
+      "content": "Mangyaring kumuha ng malinaw na larawan ng mga sangkap at pangalan ng produkto."
     },
     "status": {
       "Halal": "Halal",
@@ -660,9 +660,9 @@
       "gateDesc": "Tinitingnan mo ang Para sa Iyo. Nagbubukas ang personalized na feed na ito gamit ang Halal Formosa Pro at umaangkop sa iyong aktibidad sa pag-explore sa paglipas ng panahon.",
       "upgrade": "Mag-upgrade sa Pro",
       "infoDesc": "Inirerekomenda namin ang mga lugar batay sa iyong aktibidad sa pag-explore:",
-      "reasonMsg": "💡 Nakikita mo ito dahil madalas mong i-explore ang {reason}.",
-      "learningMsg": "💡 Natutunan namin ang iyong mga kagustuhan habang nag-e-explore ka ng higit pang mga lugar.",
-      "nativeOnly": "✨ Para sa Iyo ay magagamit lamang sa mga mobile app.",
+      "reasonMsg": "Nakikita mo ito dahil madalas mong i-explore ang {reason}.",
+      "learningMsg": "Natutunan namin ang iyong mga kagustuhan habang nag-e-explore ka ng higit pang mga lugar.",
+      "nativeOnly": "Para sa Iyo ay magagamit lamang sa mga mobile app.",
       "categories": "Mga kategorya na iyong sinasala",
       "searchTerms": "Mga kamakailang paghahanap",
       "tags": "Mga lugar na tinitingnan mo"
@@ -778,10 +778,10 @@
       "keepNotNow": "Hindi muna",
       "title": "Halal Formosa Pro ⭐",
       "upgrade": "Mag-upgrade sa Pro ⭐",
-      "active": "✅ Aktibo ang Pro",
-      "renew": "🔁 Awtomatikong magre-renew ang subscription",
-      "noRenew": "⚠️ HINDI magre-renew ang subscription",
-      "accessUntil": "⏳ I-access hanggang",
+      "active": "Aktibo ang Pro",
+      "renew": "Awtomatikong magre-renew ang subscription",
+      "noRenew": "HINDI magre-renew ang subscription",
+      "accessUntil": "I-access hanggang",
       "manage": "Pamahalaan ang Subscription",
       "nativeOnly": "Available lang ang mga subscription sa mga mobile app.",
       "purchaseSuccess": "🎉 Isa ka na ngayong Halal Formosa Pro subscriber!",
@@ -820,7 +820,7 @@
     "support": "Suportahan ang Halal Formosa ❤️",
     "supportDescription": "Kung gusto mo ang app na ito, isaalang-alang ang pagsuporta sa pagbuo nito",
     "bobaMe": "Bigyan mo ako ng Boba!",
-    "supportThank": "Salamat sa iyong suporta! 🙏",
+    "supportThank": "Salamat sa iyong suporta!",
     "voluntary": "*Ang mga donasyon ay boluntaryo at hindi ina-unlock ang mga in-app na feature.",
     "followUs": "Sundan kami",
     "appInfo": "Impormasyon ng App",
@@ -829,7 +829,7 @@
     "appVersion": "Bersyon",
     "editProfile": {
       "title": "I-edit ang Profile",
-      "mustCompleteTitle": "⚠️ Kumpletuhin ang Iyong Profile",
+      "mustCompleteTitle": "Kumpletuhin ang Iyong Profile",
       "mustCompleteDesc": "Bago magpatuloy, mangyaring kumpletuhin ang iyong profile upang mas maunawaan ka namin at masuportahan ang iyong paglalakbay.",
       "dob": "Petsa ng Kapanganakan",
       "nationality": "Nasyonalidad",
@@ -1018,9 +1018,9 @@
     "processingOcr": "Pinoproseso ang OCR...",
     "barcode": "Barcode",
     "barcodePlaceholder": "Maglagay lamang ng mga digit",
-    "barcodeValid": "✅ Wastong barcode",
-    "barcodeInvalid": "❌ Di-wastong barcode",
-    "barcodeExists": "❌ Ang barcode na ito ay umiiral na sa database",
+    "barcodeValid": "Wastong barcode",
+    "barcodeInvalid": "Di-wastong barcode",
+    "barcodeExists": "Ang barcode na ito ay umiiral na sa database",
     "productName": "Pangalan ng Produkto",
     "productNamePlaceholder": "Maglagay ng text",
     "status": "Katayuan",
@@ -1031,7 +1031,7 @@
     "haram": "Haram",
     "ingredients": "Mga sangkap",
     "ingredientsPlaceholder": "Maglagay ng text o gumamit ng camera / gallery",
-    "detectedText": "🔎 Natukoy na Teksto",
+    "detectedText": "Natukoy na Teksto",
     "category": "Kategorya",
     "stores": "Tindahan",
     "description": "Paglalarawan",
@@ -1118,7 +1118,7 @@
       "sun": "Linggo"
     },
     "closed": "sarado",
-    "reviewNotice": "🕵️ Susuriin ang mga isinumite bago lumabas sa publiko.",
+    "reviewNotice": "Susuriin ang mga isinumite bago lumabas sa publiko.",
     "priceLevels": {
       "low": "$ (Mababa)",
       "medium": "$$ (Katamtaman)",
@@ -1209,8 +1209,8 @@
     "update": "I-update ang Artikulo",
     "loginRequired": "Dapat naka-log in ka.",
     "requiredFields": "Kinakailangan ang pamagat at nilalaman",
-    "updateSuccess": "✅ Na-update ang artikulo!",
-    "publishSuccess": "✅ Nai-publish ang artikulo!"
+    "updateSuccess": "Na-update ang artikulo!",
+    "publishSuccess": "Nai-publish ang artikulo!"
   },
   "qibla": {
     "title": "Hanapin ang Qibla",
@@ -1645,7 +1645,7 @@
       "online": "online",
       "offline": "offline",
       "activePrefix": "Aktibo",
-      "noMessages": "Wala pang mensahe. say hi! 👋",
+      "noMessages": "Wala pang mensahe. say hi!",
       "noConversations": "Wala pang usapan.",
       "aboutProduct": "Nakikipag-chat tungkol sa produktong ito",
       "today": "Ngayong araw",
@@ -1808,10 +1808,10 @@
         "ubn": "Pinag-isang Numero ng Negosyo (8-digit)"
       },
       "hints": {
-        "address": "📍 Ang pagbibigay lamang ng lungsod ay OK na sa ngayon.",
-        "description": "💡 Pakibanggit kung ano ang iyong ibinebenta (hal. Fried Chicken, Indonesian Grocery) para matulungan kami sa Halal verification.",
-        "phone": "📞 Bibigyan ka ng aming team ng mabilisang tawag para i-verify ang iyong pagkakakilanlan. Walang kinakailangang mga sensitibong ID na dokumento!",
-        "lineId": "💬 Opsyonal. Ibigay ang iyong LINE ID para sa mas madaling komunikasyon.",
+        "address": "Ang pagbibigay lamang ng lungsod ay OK na sa ngayon.",
+        "description": "Pakibanggit kung ano ang iyong ibinebenta (hal. Fried Chicken, Indonesian Grocery) para matulungan kami sa Halal verification.",
+        "phone": "Bibigyan ka ng aming team ng mabilisang tawag para i-verify ang iyong pagkakakilanlan. Walang kinakailangang mga sensitibong ID na dokumento!",
+        "lineId": "Opsyonal. Ibigay ang iyong LINE ID para sa mas madaling komunikasyon.",
         "ubn": "Mayroon ka bang Unified Business Number (UBN)?",
         "phone_warning": "Dapat ay isang wastong numero para ma-verify ng aming team ang iyong pagkakakilanlan.",
         "contact_note": "Pagkatapos ng pagsusumite, ang aming koponan ay makakarating sa iyo sa pamamagitan ng Tawag, WhatsApp, o LINE para sa huling pag-verify ng pagkakakilanlan. Ang halal na negosyo ay dapat na Madali at Mapagkakatiwalaan!",
@@ -1846,7 +1846,7 @@
       "codPaymentHint": "Pay when you receive the package",
       "shipViaTcat": "Ship via Black Cat",
       "trackingNumber": "Tracking Number",
-      "courierTcat": "Black Cat 🐱 黑貓宅急便",
+      "courierTcat": "Black Cat 黑貓宅急便",
       "senderInfo": "Sender / Pickup Address",
       "senderName": "Sender Name",
       "senderPhone": "Sender Phone",

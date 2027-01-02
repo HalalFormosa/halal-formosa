@@ -153,7 +153,7 @@
     "alreadyClaimed": "تمت المطالبة به بالفعل",
     "claimXpBonus": "احصل على 50 XP مكافأة!",
     "notCompleteYet": "لم تكتمل بعد",
-    "masteryAchieved": "✨ تم تحقيق الإتقان! ✨",
+    "masteryAchieved": "تم تحقيق الإتقان!",
     "comeBackTomorrow": "أعود غدا لمواجهة تحديات جديدة جديدة.",
     "close": "يغلق",
     "missions": {
@@ -344,7 +344,7 @@
     "help": "كيف يعمل",
     "tips": {
       "title": "نصائح: كيفية المسح بشكل صحيح",
-      "content": "📸 برجاء التقاط صورة واضحة للمكونات واسم المنتج."
+      "content": "برجاء التقاط صورة واضحة للمكونات واسم المنتج."
     },
     "status": {
       "Halal": "حلال",
@@ -660,9 +660,9 @@
       "gateDesc": "أنت تشاهد لأجلك. يتم فتح هذه الخلاصة المخصصة باستخدام Halal Formosa Pro وتتكيف مع نشاط الاستكشاف الخاص بك بمرور الوقت.",
       "upgrade": "الترقية إلى برو",
       "infoDesc": "نوصي بالأماكن بناءً على نشاطك في الاستكشاف:",
-      "reasonMsg": "💡 أنت ترى هذا لأنك كثيرًا ما تستكشف {reason}.",
-      "learningMsg": "💡 نحن نتعرف على تفضيلاتك بينما تستكشف المزيد من الأماكن.",
-      "nativeOnly": "✨ For You متاح على تطبيقات الهاتف المحمول فقط.",
+      "reasonMsg": "أنت ترى هذا لأنك كثيرًا ما تستكشف {reason}.",
+      "learningMsg": "نحن نتعرف على تفضيلاتك بينما تستكشف المزيد من الأماكن.",
+      "nativeOnly": "For You متاح على تطبيقات الهاتف المحمول فقط.",
       "categories": "الفئات التي تقوم بتصفيتها",
       "searchTerms": "عمليات البحث الأخيرة",
       "tags": "الأماكن التي تشاهدها"
@@ -778,10 +778,10 @@
       "keepNotNow": "ليس الآن",
       "title": "حلال فورموزا برو ⭐",
       "upgrade": "الترقية إلى برو ⭐",
-      "active": "✅ برو نشط",
-      "renew": "🔁 سيتم تجديد الاشتراك تلقائيا",
-      "noRenew": "⚠️ لن يتم تجديد الاشتراك",
-      "accessUntil": "⏳ الوصول حتى",
+      "active": "برو نشط",
+      "renew": "سيتم تجديد الاشتراك تلقائيا",
+      "noRenew": "لن يتم تجديد الاشتراك",
+      "accessUntil": "الوصول حتى",
       "manage": "إدارة الاشتراك",
       "nativeOnly": "الاشتراكات متاحة على تطبيقات الهاتف المحمول فقط.",
       "purchaseSuccess": "🎉 أنت الآن مشترك في حلال فورموزا برو!",
@@ -820,7 +820,7 @@
     "support": "ادعم حلال فورموزا ❤️",
     "supportDescription": "إذا أعجبك هذا التطبيق، فكر في دعم تطويره",
     "bobaMe": "أعطني بوبا!",
-    "supportThank": "شكرا لدعمكم! 🙏",
+    "supportThank": "شكرا لدعمكم!",
     "voluntary": "* التبرعات طوعية ولا تفتح الميزات داخل التطبيق.",
     "followUs": "تابعنا",
     "appInfo": "معلومات التطبيق",
@@ -829,7 +829,7 @@
     "appVersion": "إصدار",
     "editProfile": {
       "title": "تحرير الملف الشخصي",
-      "mustCompleteTitle": "⚠️ أكمل ملفك الشخصي",
+      "mustCompleteTitle": "أكمل ملفك الشخصي",
       "mustCompleteDesc": "قبل المتابعة، يرجى إكمال ملفك الشخصي حتى نتمكن من فهمك بشكل أفضل ودعم رحلتك.",
       "dob": "تاريخ الميلاد",
       "nationality": "جنسية",
@@ -1018,9 +1018,9 @@
     "processingOcr": "معالجة التعرف الضوئي على الحروف...",
     "barcode": "الباركود",
     "barcodePlaceholder": "أدخل الأرقام فقط",
-    "barcodeValid": "✅ باركود صالح",
-    "barcodeInvalid": "❌الباركود غير صالح",
-    "barcodeExists": "❌ هذا الباركود موجود بالفعل في قاعدة البيانات",
+    "barcodeValid": "باركود صالح",
+    "barcodeInvalid": "الباركود غير صالح",
+    "barcodeExists": "هذا الباركود موجود بالفعل في قاعدة البيانات",
     "productName": "اسم المنتج",
     "productNamePlaceholder": "أدخل النص",
     "status": "حالة",
@@ -1031,7 +1031,7 @@
     "haram": "حرام",
     "ingredients": "مكونات",
     "ingredientsPlaceholder": "أدخل النص أو استخدم الكاميرا / المعرض",
-    "detectedText": "🔎 النص المكتشف",
+    "detectedText": "النص المكتشف",
     "category": "فئة",
     "stores": "محل",
     "description": "وصف",
@@ -1118,7 +1118,7 @@
       "sun": "الأحد"
     },
     "closed": "مغلق",
-    "reviewNotice": "🕵️ ستتم مراجعة المشاركات قبل ظهورها للعامة.",
+    "reviewNotice": "ستتم مراجعة المشاركات قبل ظهورها للعامة.",
     "priceLevels": {
       "low": "$ (منخفض)",
       "medium": "$$ (متوسط)",
@@ -1209,8 +1209,8 @@
     "update": "تحديث المادة",
     "loginRequired": "يجب عليك تسجيل الدخول.",
     "requiredFields": "العنوان والمحتوى مطلوبان",
-    "updateSuccess": "✅ تم تحديث المادة!",
-    "publishSuccess": "✅ تم نشر المقال!"
+    "updateSuccess": "تم تحديث المادة!",
+    "publishSuccess": "تم نشر المقال!"
   },
   "qibla": {
     "title": "ابحث عن القبلة",
@@ -1645,7 +1645,7 @@
       "online": "متصل",
       "offline": "غير متصل",
       "activePrefix": "نشيط",
-      "noMessages": "لا توجد رسائل حتى الآن. قل مرحبا! 👋",
+      "noMessages": "لا توجد رسائل حتى الآن. قل مرحبا!",
       "noConversations": "لا توجد محادثات بعد.",
       "aboutProduct": "الدردشة حول هذا المنتج",
       "today": "اليوم",
@@ -1808,10 +1808,10 @@
         "ubn": "Unified Business Number (8-digits)"
       },
       "hints": {
-        "address": "📍 Providing just the city is OK for now.",
-        "description": "💡 Please mention what you sell (e.g. Fried Chicken, Indonesian Grocery) to help us with Halal verification.",
-        "phone": "📞 Our team will give you a quick call to verify your identity. No sensitive ID documents required!",
-        "lineId": "💬 Optional. Provide your LINE ID for easier communication.",
+        "address": "Providing just the city is OK for now.",
+        "description": "Please mention what you sell (e.g. Fried Chicken, Indonesian Grocery) to help us with Halal verification.",
+        "phone": "Our team will give you a quick call to verify your identity. No sensitive ID documents required!",
+        "lineId": "Optional. Provide your LINE ID for easier communication.",
         "ubn": "هل لديك رقم تجاري موحد (UBN)؟",
         "phone_warning": "يجب أن يكون رقمًا صالحًا لفريقنا للتحقق من هويتك.",
         "contact_note": "بعد الإرسال، سيتواصل معك فريقنا عبر الاتصال أو WhatsApp أو LINE للتحقق النهائي من هويتك. يجب أن تكون الأعمال الحلال سهلة وموثوقة!",
@@ -1846,7 +1846,7 @@
       "codPaymentHint": "Pay when you receive the package",
       "shipViaTcat": "Ship via Black Cat",
       "trackingNumber": "Tracking Number",
-      "courierTcat": "Black Cat 🐱 黑貓宅急便",
+      "courierTcat": "Black Cat 黑貓宅急便",
       "senderInfo": "Sender / Pickup Address",
       "senderName": "Sender Name",
       "senderPhone": "Sender Phone",

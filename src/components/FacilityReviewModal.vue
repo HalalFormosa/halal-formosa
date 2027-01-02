@@ -368,7 +368,7 @@ const handleSubmit = async () => {
     )
 
     const toast = await toastController.create({
-      message: isUpdate.value ? `✅ ${t('store.reviewUpdated')}` : `✅ ${t('store.reviewSubmitted')}`,
+      message: isUpdate.value ? `${t('store.reviewUpdated')}` : `${t('store.reviewSubmitted')}`,
       duration: 2000,
       color: 'success'
     })

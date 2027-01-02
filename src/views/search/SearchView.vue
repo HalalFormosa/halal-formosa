@@ -275,7 +275,7 @@
           <template v-else-if="!loadingProducts && !isNavigatingToItem && results.length === 0">
             <ion-card>
               <ion-card-content>
-                <p>😔 {{ $t('search.noProductFound') }}</p>
+                <p class="search-empty"><ion-icon :icon="searchOutline" aria-hidden="true" />{{ $t('search.noProductFound') }}</p>
               </ion-card-content>
             </ion-card>
           </template>
@@ -2979,4 +2979,9 @@ ion-header {
 .search-mode-switch button:focus:not(:focus-visible),
 .header-main-actions ion-button:focus:not(:focus-visible) { outline: none; }
 .search-mode-switch button:focus-visible { outline-offset: 2px; border-radius: 6px; }
+</style>
+
+<style scoped>
+.search-empty { text-align: center; padding: 16px 0; }
+.search-empty ion-icon { display: block; margin: 0 auto 8px; font-size: 32px; opacity: 0.6; }
 </style>

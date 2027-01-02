@@ -364,7 +364,7 @@
           <!-- ANALYTICS -->
           <section v-else-if="tab === 'analytics'" class="fade-in">
             <div v-if="analytics.level === 'pro'" class="export-row">
-              <span class="digest-note">📧 {{ $t('business.analytics.digestOn') }}</span>
+              <span class="digest-note">{{ $t('business.analytics.digestOn') }}</span>
               <ion-button fill="outline" size="small" color="carrot" @click="exportCsv">
                 <ion-icon :icon="downloadOutline" slot="start" />
                 {{ $t('business.analytics.exportCsv') }}
@@ -381,20 +381,20 @@
 
             <!-- Gold/Premium Stats (Visits & Reviews) -->
             <template v-if="analytics.level === 'pro'">
-              <p class="an-section-title">✨ {{ $t('business.analytics.premiumInsights') || $t('ui.business.visitorReviewInsightsGoldPlan') }}</p>
+              <p class="an-section-title">{{ $t('business.analytics.premiumInsights') || $t('ui.business.visitorReviewInsightsGoldPlan') }}</p>
               <div class="stat-grid gold-grid">
                 <div class="stat-card gold-card">
                   <span class="stat-num">{{ analytics.total_visits_30d ?? 0 }}</span>
-                  <span class="stat-label">👥 {{ $t('business.analytics.visits30d') || $t('ui.business.visitsLast30Days') }}</span>
+                  <span class="stat-label">{{ $t('business.analytics.visits30d') || $t('ui.business.visitsLast30Days') }}</span>
                 </div>
                 <div class="stat-card gold-card">
                   <span class="stat-num">{{ analytics.total_reviews_30d ?? 0 }}</span>
-                  <span class="stat-label">✍️ {{ $t('business.analytics.reviews30d') || $t('ui.business.reviewsLast30Days') }}</span>
+                  <span class="stat-label">{{ $t('business.analytics.reviews30d') || $t('ui.business.reviewsLast30Days') }}</span>
                 </div>
               </div>
             </template>
             <template v-else>
-              <p class="an-section-title locked-title">✨ {{ $t('business.analytics.premiumInsights') || $t('ui.business.visitorReviewInsights') }}</p>
+              <p class="an-section-title locked-title">{{ $t('business.analytics.premiumInsights') || $t('ui.business.visitorReviewInsights') }}</p>
               <div class="stat-grid locked-grid" @click="openUpgrade(true)">
                 <div class="stat-card locked-card">
                   <span class="stat-num"><ion-icon :icon="lockClosedOutline" size="small" /></span>
@@ -596,7 +596,7 @@
                     </div>
                     <div v-else-if="rev.owner_response" class="existing-reply-box">
                       <div class="reply-box-header">
-                        <span class="reply-by-label">🏪 {{ $t('business.reviews.yourResponse') || $t('ui.business.yourResponse') }}</span>
+                        <span class="reply-by-label">{{ $t('business.reviews.yourResponse') || $t('ui.business.yourResponse') }}</span>
                         <span class="reply-date-label" v-if="rev.owner_responded_at">{{ formatDate(rev.owner_responded_at) }}</span>
                       </div>
                       <p class="reply-content-text">{{ rev.owner_response }}</p>

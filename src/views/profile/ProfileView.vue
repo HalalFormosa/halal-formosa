@@ -474,7 +474,7 @@
                   style="border-radius: 12px; padding: 6px 12px; cursor: pointer; opacity: 0.85;"
                   @click="$router.push('/profile/achievements')"
                 >
-                  🏆 {{ $t('achievements.chooseTrophyCta') }}
+                  {{ $t('achievements.chooseTrophyCta') }}
                 </ion-badge>
                 <ion-badge
                   v-if="hiddenBadgeCount > 0"
@@ -925,7 +925,6 @@
           
           <ion-content class="ion-padding">
             <div class="ion-text-center ion-padding-bottom">
-              <div style="font-size: 48px; margin-bottom: 12px;">🌟</div>
               <h2 style="font-weight: 700; margin-bottom: 8px;">{{ $t('profile.contributor.heading') }}</h2>
               <p style="color: var(--ion-color-medium); font-size: 14px;">
                 {{ $t('profile.contributor.intro') }}

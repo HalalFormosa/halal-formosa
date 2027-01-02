@@ -153,7 +153,7 @@
     "alreadyClaimed": "すでに請求済み",
     "claimXpBonus": "50 XP ボーナスを獲得しましょう!",
     "notCompleteYet": "まだ完了していません",
-    "masteryAchieved": "✨マスタリー達成！ ✨",
+    "masteryAchieved": "マスタリー達成！",
     "comeBackTomorrow": "明日また来て、新たな挑戦をしてください。",
     "close": "近い",
     "missions": {
@@ -344,7 +344,7 @@
     "help": "仕組み",
     "tips": {
       "title": "ヒント: 正しくスキャンする方法",
-      "content": "📸 Please take a clear photo of the ingredients (成分 / 原料 / 內容物) and the product name (品名)."
+      "content": "Please take a clear photo of the ingredients (成分 / 原料 / 內容物) and the product name (品名)."
     },
     "status": {
       "Halal": "ハラール",
@@ -660,9 +660,9 @@
       "gateDesc": "あなたは「For You」を視聴しています。 このパーソナライズされたフィードは、Halal Formosa Pro でロック解除され、時間の経過とともに探索アクティビティに適応します。",
       "upgrade": "プロにアップグレード",
       "infoDesc": "探索中のアクティビティに基づいて場所をお勧めします。",
-      "reasonMsg": "💡 あなたは、{reason}を頻繁に探求しているため、これが表示されています。",
-      "learningMsg": "💡 より多くの場所を探索するにつれて、私たちはあなたの好みを学習していきます。",
-      "nativeOnly": "✨ For You はモバイル アプリでのみ利用可能です。",
+      "reasonMsg": "あなたは、{reason}を頻繁に探求しているため、これが表示されています。",
+      "learningMsg": "より多くの場所を探索するにつれて、私たちはあなたの好みを学習していきます。",
+      "nativeOnly": "For You はモバイル アプリでのみ利用可能です。",
       "categories": "フィルタリングするカテゴリ",
       "searchTerms": "最近の検索",
       "tags": "閲覧する場所"
@@ -778,10 +778,10 @@
       "keepNotNow": "後で",
       "title": "ハラール フォルモサ プロ ⭐",
       "upgrade": "プロにアップグレード ⭐",
-      "active": "✅ プロがアクティブです",
-      "renew": "🔁 サブスクリプションは自動的に更新されます",
-      "noRenew": "⚠️ サブスクリプションは更新されません",
-      "accessUntil": "⏳ までのアクセス",
+      "active": "プロがアクティブです",
+      "renew": "サブスクリプションは自動的に更新されます",
+      "noRenew": "サブスクリプションは更新されません",
+      "accessUntil": "までのアクセス",
       "manage": "サブスクリプションの管理",
       "nativeOnly": "サブスクリプションはモバイル アプリでのみご利用いただけます。",
       "purchaseSuccess": "🎉 あなたもハラール フォルモサ プロの購読者になりました!",
@@ -820,7 +820,7 @@
     "support": "ハラール・フォルモサをサポート❤️",
     "supportDescription": "このアプリが気に入ったら、開発のサポートを検討してください",
     "bobaMe": "ボバをくれ！",
-    "supportThank": "ご支援ありがとうございます！ 🙏",
+    "supportThank": "ご支援ありがとうございます！",
     "voluntary": "*寄付は任意であり、アプリ内機能のロックが解除されるわけではありません。",
     "followUs": "私たちに従ってください",
     "appInfo": "アプリ情報",
@@ -829,7 +829,7 @@
     "appVersion": "バージョン",
     "editProfile": {
       "title": "プロフィールの編集",
-      "mustCompleteTitle": "⚠️ プロフィールを完成させてください",
+      "mustCompleteTitle": "プロフィールを完成させてください",
       "mustCompleteDesc": "続行する前に、私たちがあなたをより深く理解し、あなたの旅をサポートできるように、プロフィールを完成させてください。",
       "dob": "生年月日",
       "nationality": "国籍",
@@ -1018,9 +1018,9 @@
     "processingOcr": "OCR を処理中...",
     "barcode": "バーコード",
     "barcodePlaceholder": "数字のみを入力してください",
-    "barcodeValid": "✅ 有効なバーコード",
-    "barcodeInvalid": "❌ 無効なバーコード",
-    "barcodeExists": "❌ このバーコードはデータベースにすでに存在します",
+    "barcodeValid": "有効なバーコード",
+    "barcodeInvalid": "無効なバーコード",
+    "barcodeExists": "このバーコードはデータベースにすでに存在します",
     "productName": "製品名",
     "productNamePlaceholder": "テキストを入力してください",
     "status": "状態",
@@ -1031,7 +1031,7 @@
     "haram": "ハラム",
     "ingredients": "材料",
     "ingredientsPlaceholder": "テキストを入力するか、カメラ/ギャラリーを使用します",
-    "detectedText": "🔎 検出されたテキスト",
+    "detectedText": "検出されたテキスト",
     "category": "カテゴリ",
     "stores": "店",
     "description": "説明",
@@ -1118,7 +1118,7 @@
       "sun": "日曜日"
     },
     "closed": "閉店",
-    "reviewNotice": "🕵️ 提出物は公開される前に審査されます。",
+    "reviewNotice": "提出物は公開される前に審査されます。",
     "priceLevels": {
       "low": "$ (低額)",
       "medium": "$$ (中)",
@@ -1209,8 +1209,8 @@
     "update": "記事を更新",
     "loginRequired": "ログインする必要があります。",
     "requiredFields": "タイトルと内容は必須です",
-    "updateSuccess": "✅記事を更新しました！",
-    "publishSuccess": "✅記事が公開されました！"
+    "updateSuccess": "記事を更新しました！",
+    "publishSuccess": "記事が公開されました！"
   },
   "qibla": {
     "title": "キブラを探せ",
@@ -1645,7 +1645,7 @@
       "online": "オンライン",
       "offline": "オフライン",
       "activePrefix": "アクティブ",
-      "noMessages": "まだメッセージはありません。 こんにちは！ 👋",
+      "noMessages": "まだメッセージはありません。 こんにちは！",
       "noConversations": "まだ会話はありません。",
       "aboutProduct": "この製品についてチャットする",
       "today": "今日",
@@ -1808,10 +1808,10 @@
         "ubn": "統一事業者番号（8桁）"
       },
       "hints": {
-        "address": "📍 今のところは都市のみを提供するだけで大​​丈夫です。",
-        "description": "💡 ハラール認証をサポートするために、販売しているもの (例: フライド チキン、インドネシア食料品店) について言及してください。",
-        "phone": "📞 私たちのチームがあなたの身元を確認するために簡単にお電話させていただきます。 機密性の高い身分証明書は必要ありません。",
-        "lineId": "💬 オプション。 LINE IDを入力するとコミュニケーションが取りやすくなります。",
+        "address": "今のところは都市のみを提供するだけで大​​丈夫です。",
+        "description": "ハラール認証をサポートするために、販売しているもの (例: フライド チキン、インドネシア食料品店) について言及してください。",
+        "phone": "私たちのチームがあなたの身元を確認するために簡単にお電話させていただきます。 機密性の高い身分証明書は必要ありません。",
+        "lineId": "オプション。 LINE IDを入力するとコミュニケーションが取りやすくなります。",
         "ubn": "統一ビジネス番号 (UBN) をお持ちですか?",
         "phone_warning": "私たちのチームがあなたの身元を確認するために有効な番号である必要があります。",
         "contact_note": "送信後、最終的な本人確認のため、弊社チームが電話、WhatsApp、または LINE でご連絡いたします。 ハラールビジネスは簡単で信頼できるものでなければなりません!",
@@ -1846,7 +1846,7 @@
       "codPaymentHint": "Pay when you receive the package",
       "shipViaTcat": "Ship via Black Cat",
       "trackingNumber": "Tracking Number",
-      "courierTcat": "Black Cat 🐱 黑貓宅急便",
+      "courierTcat": "Black Cat 黑貓宅急便",
       "senderInfo": "Sender / Pickup Address",
       "senderName": "Sender Name",
       "senderPhone": "Sender Phone",

@@ -42,7 +42,7 @@
             <ion-card-content>
               <template v-if="referralMode === 'applied'">
                 <p class="referral-status-line">
-                  ✅ {{ $t('profile.editProfile.referralApplied') || $t('ui.editProfile.referralCodeApplied') }}
+                  {{ $t('profile.editProfile.referralApplied') || $t('ui.editProfile.referralCodeApplied') }}
                   <strong>{{ referralAppliedCode }}</strong>
                 </p>
               </template>

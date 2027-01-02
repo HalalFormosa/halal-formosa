@@ -633,7 +633,7 @@ async function handleAddToCart(): Promise<boolean> {
   }, qty.value)
 
   const toast = await toastController.create({
-    message: `✅ ${t('store.addToCart')}`,
+    message: t('store.addToCart'),
     duration: 1500,
     position: 'bottom',
     color: 'success',

@@ -134,7 +134,7 @@
         <template v-else-if="filteredTrips.length === 0">
           <ion-card style="margin: 0; grid-column: 1 / -1;">
             <ion-card-content>
-              🧭 {{ $t('trip.noTripsFound') }}
+              {{ $t('trip.noTripsFound') }}
             </ion-card-content>
           </ion-card>
         </template>

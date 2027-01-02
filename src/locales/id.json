@@ -471,7 +471,7 @@
     "alreadyClaimed": "Sudah Diambil",
     "claimXpBonus": "Ambil Bonus 50 XP!",
     "notCompleteYet": "Belum Selesai",
-    "masteryAchieved": "✨ Penguasaan Tercapai! ✨",
+    "masteryAchieved": "Penguasaan Tercapai!",
     "comeBackTomorrow": "Kembali besok untuk tantangan baru.",
     "close": "Tutup",
     "missions": {
@@ -730,7 +730,7 @@
     "help": "Cara kerja",
     "tips": {
       "title": "Tips: Cara Scan yang Benar",
-      "content": "📸 Mohon ambil foto yang jelas pada bagian komposisi (成分 / 原料 / 內容物) dan nama produk (品名)."
+      "content": "Mohon ambil foto yang jelas pada bagian komposisi (成分 / 原料 / 內容物) dan nama produk (品名)."
     },
     "status": {
       "Halal": "Halal",
@@ -1234,9 +1234,9 @@
       "gateDesc": "Anda sedang melihat Untuk Anda. Umpan pribadi ini terbuka dengan Halal Formosa Pro dan menyesuaikan aktivitas jelajah Anda seiring waktu.",
       "upgrade": "Upgrade ke Pro",
       "infoDesc": "Kami merekomendasikan tempat berdasarkan aktivitas jelajah Anda:",
-      "reasonMsg": "💡 Anda melihat ini karena sering menjelajahi {reason}.",
-      "learningMsg": "💡 Kami mempelajari selera Anda seiring Anda menjelajahi lebih banyak tempat.",
-      "nativeOnly": "✨ Untuk Anda hanya tersedia di aplikasi ponsel.",
+      "reasonMsg": "Anda melihat ini karena sering menjelajahi {reason}.",
+      "learningMsg": "Kami mempelajari selera Anda seiring Anda menjelajahi lebih banyak tempat.",
+      "nativeOnly": "Untuk Anda hanya tersedia di aplikasi ponsel.",
       "categories": "Kategori yang Anda filter",
       "searchTerms": "Pencarian terbaru",
       "tags": "Tempat yang Anda lihat"
@@ -1341,7 +1341,7 @@
       "xp": "XP"
     },
     "title": "Profil",
-    "incompleteNoticeTitle": "💡 Lengkapi \"Tentang Saya\"",
+    "incompleteNoticeTitle": "Lengkapi \"Tentang Saya\"",
     "incompleteNoticeDesc": "Tambahkan Tanggal Lahir, Kewarganegaraan, Jenis Kelamin, atau Bio Anda untuk mempersonalisasi profil Anda.",
     "incompleteNoticeBtn": "Tambah Info",
     "logout": "Keluar",
@@ -1394,10 +1394,10 @@
       "keepNotNow": "Nanti saja",
       "title": "Halal Formosa Pro ⭐",
       "upgrade": "Upgrade ke Pro ⭐",
-      "active": "✅ Pro aktif",
-      "renew": "🔁 Langganan otomatis diperpanjang",
-      "noRenew": "⚠️ Langganan TIDAK akan diperpanjang",
-      "accessUntil": "⏳ Akses hingga",
+      "active": "Pro aktif",
+      "renew": "Langganan otomatis diperpanjang",
+      "noRenew": "Langganan TIDAK akan diperpanjang",
+      "accessUntil": "Akses hingga",
       "manage": "Kelola Langganan",
       "nativeOnly": "Berlangganan hanya tersedia di aplikasi seluler.",
       "purchaseSuccess": "🎉 Anda sekarang adalah pelanggan Halal Formosa Pro!",
@@ -1438,7 +1438,7 @@
     "support": "Dukung Halal Formosa ❤️",
     "supportDescription": "Jika Anda menyukai aplikasi ini, pertimbangkan untuk mendukung pengembangannya",
     "bobaMe": "Traktir saya Boba!",
-    "supportThank": "Terima kasih atas dukungannya! 🙏",
+    "supportThank": "Terima kasih atas dukungannya!",
     "voluntary": "*Donasi bersifat sukarela dan tidak membuka fitur dalam aplikasi.",
     "followUs": "Ikuti kami",
     "appInfo": "Info Aplikasi",
@@ -1453,7 +1453,7 @@
       "step2Label": "Langkah 2: Tentang Saya (Opsional)",
       "step3Label": "Langkah 3: Persetujuan & Privasi",
       "agreeToTermsAndPrivacy": "Saya menyetujui Ketentuan Layanan dan Kebijakan Privasi.",
-      "mustCompleteTitle": "💡 Lengkapi Profil Anda",
+      "mustCompleteTitle": "Lengkapi Profil Anda",
       "mustCompleteDesc": "Harap lengkapi profil Anda agar kami dapat lebih memahami Anda dan mendukung perjalanan Anda. Detail ini opsional dan Anda dapat melewatinya atau mengisinya nanti.",
       "dob": "Tanggal Lahir",
       "nationality": "Kewarganegaraan",
@@ -1627,18 +1627,18 @@
     "contributor": {
       "title": "Jadi Kontributor Tetap",
       "subtitle": "Bantu komunitas & dapatkan kontribusi tanpa batas",
-      "pendingShort": "⏳ Pengajuan sedang ditinjau",
+      "pendingShort": "Pengajuan sedang ditinjau",
       "modalTitle": "Jadi Kontributor",
       "heading": "Kontributor Tetap",
       "intro": "Ajukan diri sebagai kontributor terverifikasi. Anda bisa menambah produk & lokasi tanpa batas setiap hari, dan kiriman Anda disetujui otomatis!",
-      "pendingTitle": "⏳ Pengajuan Menunggu",
+      "pendingTitle": "Pengajuan Menunggu",
       "pendingBody": "Kami sedang meninjau pengajuan Anda. Terima kasih atas kesabarannya!",
-      "declinedTitle": "❌ Pengajuan Sebelumnya Ditolak",
+      "declinedTitle": "Pengajuan Sebelumnya Ditolak",
       "declinedBody": "Pengajuan Anda sebelumnya tidak disetujui. Anda bisa mengajukan lagi di bawah jika keadaan Anda sudah berubah.",
       "reasonLabel": "Mengapa Anda ingin berkontribusi lebih banyak untuk Halal Formosa?",
       "reasonPlaceholder": "Ceritakan bagaimana Anda ingin membantu (misalnya 'Saya ingin menerjemahkan bahan di toko lokal' atau 'Saya sering membeli produk impor dan scan setiap hari').",
       "submit": "Kirim Pengajuan",
-      "submitted": "✅ Pengajuan berhasil dikirim!"
+      "submitted": "Pengajuan berhasil dikirim!"
     }
   },
   "achievements": {
@@ -1776,9 +1776,9 @@
     "processingOcr": "Memproses OCR...",
     "barcode": "Barcode",
     "barcodePlaceholder": "Masukkan angka saja",
-    "barcodeValid": "✅ Barcode valid",
-    "barcodeInvalid": "❌ Barcode tidak valid",
-    "barcodeExists": "❌ Barcode ini sudah ada di database",
+    "barcodeValid": "Barcode valid",
+    "barcodeInvalid": "Barcode tidak valid",
+    "barcodeExists": "Barcode ini sudah ada di database",
     "productName": "Nama Produk",
     "productNamePlaceholder": "Masukkan teks",
     "status": "Status",
@@ -1789,7 +1789,7 @@
     "haram": "Haram",
     "ingredients": "Komposisi",
     "ingredientsPlaceholder": "Masukkan teks atau gunakan kamera / galeri",
-    "detectedText": "🔎 Teks Terdeteksi",
+    "detectedText": "Teks Terdeteksi",
     "category": "Kategori",
     "stores": "Toko",
     "description": "Deskripsi",
@@ -1908,7 +1908,7 @@
     "closed": "Tutup",
     "addShift": "Tambah sesi",
     "removeShift": "Hapus sesi",
-    "reviewNotice": "🕵️ Kiriman akan ditinjau sebelum muncul secara publik.",
+    "reviewNotice": "Kiriman akan ditinjau sebelum muncul secara publik.",
     "priceLevels": {
       "low": "$ (Rendah)",
       "medium": "$$ (Sedang)",
@@ -1993,8 +1993,8 @@
     "update": "Perbarui Artikel",
     "loginRequired": "Anda harus masuk log.",
     "requiredFields": "Judul dan konten diperlukan",
-    "updateSuccess": "✅ Artikel diperbarui!",
-    "publishSuccess": "✅ Artikel diterbitkan!"
+    "updateSuccess": "Artikel diperbarui!",
+    "publishSuccess": "Artikel diterbitkan!"
   },
   "qibla": {
     "title": "Cari Kiblat",
@@ -2545,7 +2545,7 @@
       "customerChat": "Chat Pelanggan",
       "storeMessages": "Pesan Toko",
       "typeMessage": "Ketik pesan...",
-      "noMessages": "Belum ada pesan. Sapa dulu! 👋",
+      "noMessages": "Belum ada pesan. Sapa dulu!",
       "noConversations": "Belum ada percakapan.",
       "aboutProduct": "Membahas produk ini",
       "today": "Hari Ini",
@@ -2764,10 +2764,10 @@
         "ubn": "Nomor Bisnis Terpadu (UBN 8-digit)"
       },
       "hints": {
-        "address": "📍 Menyertakan kotanya saja sudah cukup untuk saat ini.",
-        "description": "💡 Harap sebutkan apa yang Anda jual (misal: Ayam Goreng, Toko Kelontong Indonesia) untuk membantu kami dengan verifikasi Halal.",
-        "phone": "📞 Tim kami akan menelepon Anda sebentar untuk memverifikasi identitas Anda. Tidak diperlukan dokumen ID sensitif!",
-        "lineId": "💬 Opsional. Sediakan LINE ID Anda untuk komunikasi yang lebih mudah.",
+        "address": "Menyertakan kotanya saja sudah cukup untuk saat ini.",
+        "description": "Harap sebutkan apa yang Anda jual (misal: Ayam Goreng, Toko Kelontong Indonesia) untuk membantu kami dengan verifikasi Halal.",
+        "phone": "Tim kami akan menelepon Anda sebentar untuk memverifikasi identitas Anda. Tidak diperlukan dokumen ID sensitif!",
+        "lineId": "Opsional. Sediakan LINE ID Anda untuk komunikasi yang lebih mudah.",
         "ubn": "Apakah Anda memiliki Nomor Bisnis Terpadu (UBN)?",
         "phone_warning": "Harus nomor yang valid agar tim kami dapat memverifikasi identitas Anda.",
         "contact_note": "Setelah dikirim, tim kami akan menghubungi Anda dalam 2 hari (48 jam) lewat telepon, WhatsApp, atau LINE untuk memverifikasi toko Anda. Toko dibuka setelah pengecekan selesai.",
@@ -2817,7 +2817,7 @@
       "codPaymentHint": "Bayar saat Anda menerima paket",
       "shipViaTcat": "Kirim lewat Black Cat",
       "trackingNumber": "Nomor Resi",
-      "courierTcat": "Black Cat 🐱 黑貓宅急便",
+      "courierTcat": "Black Cat 黑貓宅急便",
       "senderInfo": "Alamat Pengirim / Pengambilan",
       "senderName": "Nama Pengirim",
       "senderPhone": "Telepon Pengirim",
@@ -4761,7 +4761,7 @@
       "ownersAreNotAllowedToReview": "Pemilik tidak diperbolehkan mengulas bisnisnya sendiri",
       "noRatingGiven": "Belum diberi rating",
       "pleaseLogInToSubmitA": "Silakan masuk untuk mengirim ulasan",
-      "error": "❌ Galat: {message}",
+      "error": "Galat: {message}",
       "failedToSubmitReview": "Gagal mengirim ulasan"
     },
     "forceUpdate": {
@@ -4814,7 +4814,7 @@
       "pts": "pts",
       "products": "PRODUK",
       "locations": "LOKASI",
-      "pleaseSupportHalalFormosa": "Dukung Halal Formosa 😋",
+      "pleaseSupportHalalFormosa": "Dukung Halal Formosa",
       "refundItem": "Kembalikan Item",
       "error": "Kesalahan",
       "freeCosmeticsCannotBeRefunded": "Item kosmetik gratis tidak bisa dikembalikan.",
@@ -4822,9 +4822,9 @@
       "areYouSureYouWantTo": "Yakin ingin mengembalikan \"{name}\"? Anda akan mendapat kembali {xp_cost} XP.",
       "cancel": "Batal",
       "refund": "Kembalikan",
-      "refundedXpFor": "💸 {xp_cost} XP untuk \"{name}\" sudah dikembalikan!",
-      "refundFailed2": "❌ Pengembalian gagal: {error}",
-      "equipped": "✅ {name} dipasang!",
+      "refundedXpFor": "{xp_cost} XP untuk \"{name}\" sudah dikembalikan!",
+      "refundFailed2": "Pengembalian gagal: {error}",
+      "equipped": "{name} dipasang!",
       "unequipped": "{name} dilepas",
       "xpAvailable": "XP tersedia",
       "preview": "PRATINJAU",
@@ -4916,7 +4916,7 @@
       "shareIngredients": "Bagikan komposisi",
       "halalLocation": "Lokasi Halal",
       "sharePlace": "Bagikan tempat",
-      "copiedPlaceInfoToClipboard": "📋 Info tempat disalin ke papan klip!"
+      "copiedPlaceInfoToClipboard": "Info tempat disalin ke papan klip!"
     },
     "chat": {
       "noSession": "Belum masuk"
@@ -4928,7 +4928,7 @@
       "thisSubmissionWasRejected": "Kiriman ini ditolak",
       "dailyLimitReached": "Batas Harian Tercapai",
       "youHaveReachedYourDailyLimit": "Anda sudah mencapai batas harian 3 produk.",
-      "applicationPendingReview": "⏳ Pengajuan Menunggu Tinjauan",
+      "applicationPendingReview": "Pengajuan Menunggu Tinjauan",
       "weAreCurrentlyReviewingYourApplication": "Kami sedang meninjau pengajuan Anda untuk menjadi Kontributor Khusus. Kami akan memberi tahu setelah disetujui!",
       "goBack": "Kembali",
       "wantToContributeMoreProductsTo": "Ingin menambah lebih banyak produk untuk membantu komunitas? Ajukan diri menjadi Kontributor Khusus!",
@@ -4937,7 +4937,7 @@
       "tellUsWhyYouWantTo": "Ceritakan mengapa Anda ingin membantu komunitas (mis. 'Saya ingin menambah barang yang belum ada dari supermarket dekat rumah' atau 'Saya sering scan barang baru setiap hari').",
       "submit": "Kirim",
       "cancel": "Batal",
-      "applicationSubmitted": "✅ Pengajuan Terkirim!",
+      "applicationSubmitted": "Pengajuan Terkirim!",
       "thankYouWeWillReviewYour": "Terima kasih! Kami akan meninjau pengajuan Kontributor Khusus Anda dan segera memperbarui statusnya.",
       "findProduct": "Cari Produk",
       "scanTheBarcodeOnTheProduct": "Scan barcode pada kemasan produk untuk memulai.",
@@ -4958,14 +4958,14 @@
       "aiCleanBg": "AI Bersih BG",
       "remove": "Hapus",
       "scannedIngredients": "Bahan Hasil Scan",
-      "halalStatusLockedSubmitToReveal": "🔒 Status Halal Terkunci (Kirim untuk melihat)",
+      "halalStatusLockedSubmitToReveal": "Status Halal Terkunci (Kirim untuk melihat)",
       "ingredientsAnalysis": "Bahan & Analisis",
       "titleCaseEachIngredient": "Huruf besar di awal tiap bahan",
       "fixCapitalization": "Rapikan huruf besar",
       "analyzingIngredients": "Menganalisis bahan…",
       "hideFriendly": "Sembunyikan yang Ramah",
       "showFriendly": "Tampilkan yang Ramah",
-      "ingredientAnalysisLockedSubmitToReveal": "🔒 Analisis Bahan Terkunci (Kirim untuk melihat)",
+      "ingredientAnalysisLockedSubmitToReveal": "Analisis Bahan Terkunci (Kirim untuk melihat)",
       "basicInformation": "Informasi Dasar",
       "titleCaseTheProductName": "Huruf besar di awal nama produk",
       "selectACategory": "Pilih Kategori...",
@@ -4987,11 +4987,11 @@
       "noCategoriesFound": "Kategori tidak ditemukan",
       "addProduct": "Tambah Produk",
       "failedToRemoveBackgroundPleaseTry": "Gagal menghapus latar. Silakan coba lagi.",
-      "invalidBarcodeFormat": "❌ Format barcode tidak valid",
-      "productAlreadyExists": "⚠️ Produk sudah ada",
-      "validBarcode": "✅ Barcode valid",
-      "barcodeAccepted": "✅ Barcode diterima",
-      "validationFailed": "❌ Validasi gagal",
+      "invalidBarcodeFormat": "Format barcode tidak valid",
+      "productAlreadyExists": "Produk sudah ada",
+      "validBarcode": "Barcode valid",
+      "barcodeAccepted": "Barcode diterima",
+      "validationFailed": "Validasi gagal",
       "failedToCaptureImage": "Gagal mengambil gambar.",
       "couldnTDetectAnIngredientsList": "Tidak dapat mendeteksi daftar bahan pada foto tersebut. Coba lagi atau masukkan bahan secara manual di bawah.",
       "youMustBeLoggedInTo": "Anda harus masuk untuk mengirim produk.",
@@ -5002,10 +5002,10 @@
       "descriptionIsRequired": "Deskripsi wajib diisi.",
       "frontImageIsRequired": "Gambar depan wajib diisi.",
       "backImageIsRequired": "Gambar belakang wajib diisi.",
-      "failedToUploadFrontImage": "❌ Gagal mengunggah foto depan.",
-      "failedToUploadBackImage": "❌ Gagal mengunggah foto belakang.",
-      "productUpdatedSuccessfully": "✅ Produk berhasil diperbarui!",
-      "productSubmittedAndAwaitingApproval": "✅ Produk terkirim dan menunggu persetujuan.",
+      "failedToUploadFrontImage": "Gagal mengunggah foto depan.",
+      "failedToUploadBackImage": "Gagal mengunggah foto belakang.",
+      "productUpdatedSuccessfully": "Produk berhasil diperbarui!",
+      "productSubmittedAndAwaitingApproval": "Produk terkirim dan menunggu persetujuan.",
       "anUnexpectedErrorOccurred": "Terjadi kesalahan tak terduga.",
       "statusMismatch": "Deskripsi menyebut \"{words}\" tetapi statusnya \"{status}\""
     },
@@ -5017,7 +5017,7 @@
       "thisSubmissionWasRejected": "Kiriman ini ditolak",
       "dailyLimitReached": "Batas Harian Tercapai",
       "youHaveReachedYourDailyLimit": "Anda sudah mencapai batas harian 3 lokasi.",
-      "applicationPendingReview": "⏳ Pengajuan Menunggu Tinjauan",
+      "applicationPendingReview": "Pengajuan Menunggu Tinjauan",
       "weAreCurrentlyReviewingYourApplication": "Kami sedang meninjau pengajuan Anda untuk menjadi Kontributor Khusus. Kami akan memberi tahu setelah disetujui!",
       "goBack": "Kembali",
       "wantToContributeMoreLocationsTo": "Ingin menambah lebih banyak lokasi untuk membantu komunitas? Ajukan diri menjadi Kontributor Khusus!",
@@ -5026,7 +5026,7 @@
       "tellUsWhyYouWantTo": "Ceritakan mengapa Anda ingin membantu komunitas (mis. 'Saya ingin menambah tempat Halal di kota saya' atau 'Saya sering bepergian keliling Taiwan dan menemukan banyak masjid/restoran').",
       "submit": "Kirim",
       "cancel": "Batal",
-      "applicationSubmitted": "✅ Pengajuan Terkirim!",
+      "applicationSubmitted": "Pengajuan Terkirim!",
       "thankYouWeWillReviewYour": "Terima kasih! Kami akan meninjau pengajuan Kontributor Khusus Anda dan segera memperbarui statusnya.",
       "continueToPhotos": "Lanjut ke Foto",
       "provideAClearPhotoOfThe": "Berikan foto yang jelas dari bagian depan atau dalam tempat tersebut.",
@@ -5042,7 +5042,7 @@
       "couldNotProcessImage": "Tidak dapat memproses gambar.",
       "pleaseSelectAnImage": "Silakan pilih gambar.",
       "placeUpdated": "Tempat diperbarui!",
-      "placeSubmittedAndAwaitingApproval": "✅ Tempat terkirim dan menunggu persetujuan.",
+      "placeSubmittedAndAwaitingApproval": "Tempat terkirim dan menunggu persetujuan.",
       "failedToSave": "Gagal menyimpan."
     },
     "reportPlace": {
@@ -5054,8 +5054,8 @@
       "explainWhatSWrongWithThis": "Jelaskan apa yang salah dengan lokasi ini",
       "submitReport": "Kirim Laporan",
       "cancel": "Batal",
-      "locationNotFound": "❌ Lokasi tidak ditemukan.",
-      "reportSubmittedSuccessfully": "✅ Laporan berhasil dikirim!",
+      "locationNotFound": "Lokasi tidak ditemukan.",
+      "reportSubmittedSuccessfully": "Laporan berhasil dikirim!",
       "failedToSubmitReport": "Gagal mengirim laporan."
     },
     "reportProduct": {
@@ -5068,9 +5068,9 @@
       "explainTheIssue": "Jelaskan masalahnya",
       "submitReport": "Kirim Laporan",
       "cancel": "Batal",
-      "productNotFound": "❌ Produk tidak ditemukan.",
-      "youMustBeLoggedInTo": "⚠️ Anda harus masuk untuk mengirim laporan.",
-      "reportSubmitted": "✅ Laporan terkirim!",
+      "productNotFound": "Produk tidak ditemukan.",
+      "youMustBeLoggedInTo": "Anda harus masuk untuk mengirim laporan.",
+      "reportSubmitted": "Laporan terkirim!",
       "failedToSubmitReport": "Gagal mengirim laporan."
     },
     "explore": {
@@ -5121,8 +5121,8 @@
       "confirm": "Konfirmasi",
       "areYouSureYouWantTo": "Yakin ingin menghapus ulasanmu?",
       "cancel": "Batal",
-      "reviewDeletedSuccessfully": "✅ Ulasan dihapus",
-      "error": "❌ Galat: {message}",
+      "reviewDeletedSuccessfully": "Ulasan dihapus",
+      "error": "Galat: {message}",
       "failedToDeleteReview": "Gagal menghapus ulasan"
     },
     "fullReels": {
@@ -5181,9 +5181,9 @@
     },
     "news": {
       "headerPreview": "Pratinjau Gambar Judul",
-      "failedToUpdate": "❌ Gagal memperbarui:",
+      "failedToUpdate": "Gagal memperbarui:",
       "insertFailed": "Gagal menambahkan.",
-      "newsNotFound": "❌ Berita tidak ditemukan."
+      "newsNotFound": "Berita tidak ditemukan."
     },
     "partner": {
       "partner": "Mitra",
@@ -5365,8 +5365,8 @@
       "imageUrl": " URL Gambar",
       "imageUrlOrDocumentLink": "URL gambar atau tautan dokumen",
       "removingBackground": "Menghapus latar...",
-      "backgroundRemovedSuccessfully": "✅ Latar berhasil dihapus",
-      "failedToRemoveBackground": "❌ Gagal menghapus latar",
+      "backgroundRemovedSuccessfully": "Latar berhasil dihapus",
+      "failedToRemoveBackground": "Gagal menghapus latar",
       "proof": "Bukti {i}",
       "image": "Gambar {i}"
     },
@@ -5451,8 +5451,8 @@
       "replyToReview": "Balas Ulasan",
       "underNt150": "{'$'} · Di bawah NT{'$'}150",
       "overNt650": "{'$'}{'$'}{'$'}{'$'} · Di atas NT{'$'}650",
-      "responseSubmittedSuccessfully": "✅ Balasan terkirim",
-      "failedToSubmitReply": "❌ Gagal mengirim balasan: {message}"
+      "responseSubmittedSuccessfully": "Balasan terkirim",
+      "failedToSubmitReply": "Gagal mengirim balasan: {message}"
     },
     "auth": {
       "lineLoginWasCancelled": "Masuk dengan LINE dibatalkan.",

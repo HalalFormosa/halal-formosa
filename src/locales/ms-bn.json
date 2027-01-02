@@ -153,7 +153,7 @@
     "alreadyClaimed": "Sudah Dituntut",
     "claimXpBonus": "Tuntut Bonus 50 XP!",
     "notCompleteYet": "Belum Lengkap",
-    "masteryAchieved": "✨ Penguasaan Dicapai! ✨",
+    "masteryAchieved": "Penguasaan Dicapai!",
     "comeBackTomorrow": "Kembali esok untuk cabaran baharu yang segar.",
     "close": "tutup",
     "missions": {
@@ -344,7 +344,7 @@
     "help": "Bagaimana ia berfungsi",
     "tips": {
       "title": "Petua: Cara Mengimbas dengan Betul",
-      "content": "📸 Sila ambil gambar bahan dan nama produk yang jelas."
+      "content": "Sila ambil gambar bahan dan nama produk yang jelas."
     },
     "status": {
       "Halal": "Halal",
@@ -660,9 +660,9 @@
       "gateDesc": "Anda sedang melihat Untuk Anda. Suapan diperibadikan ini dibuka dengan Halal Formosa Pro dan menyesuaikan diri dengan aktiviti penerokaan anda dari semasa ke semasa.",
       "upgrade": "Naik taraf kepada Pro",
       "infoDesc": "Kami mengesyorkan tempat berdasarkan aktiviti anda dalam meneroka:",
-      "reasonMsg": "💡 Anda melihat ini kerana anda sering meneroka {sebab}.",
-      "learningMsg": "💡 Kami sedang mempelajari pilihan anda sambil anda meneroka lebih banyak tempat.",
-      "nativeOnly": "✨ Untuk Anda tersedia pada aplikasi mudah alih sahaja.",
+      "reasonMsg": "Anda melihat ini kerana anda sering meneroka {sebab}.",
+      "learningMsg": "Kami sedang mempelajari pilihan anda sambil anda meneroka lebih banyak tempat.",
+      "nativeOnly": "Untuk Anda tersedia pada aplikasi mudah alih sahaja.",
       "categories": "Kategori yang anda tapis",
       "searchTerms": "Carian terkini",
       "tags": "Tempat yang anda lihat"
@@ -778,10 +778,10 @@
       "keepNotNow": "Bukan sekarang",
       "title": "Halal Formosa Pro ⭐",
       "upgrade": "Naik taraf kepada Pro ⭐",
-      "active": "✅ Pro aktif",
-      "renew": "🔁 Langganan akan diperbaharui secara automatik",
-      "noRenew": "⚠️ Langganan TIDAK akan diperbaharui",
-      "accessUntil": "⏳ Akses sehingga",
+      "active": "Pro aktif",
+      "renew": "Langganan akan diperbaharui secara automatik",
+      "noRenew": "Langganan TIDAK akan diperbaharui",
+      "accessUntil": "Akses sehingga",
       "manage": "Urus Langganan",
       "nativeOnly": "Langganan tersedia pada apl mudah alih sahaja.",
       "purchaseSuccess": "🎉 Anda kini pelanggan Halal Formosa Pro!",
@@ -820,7 +820,7 @@
     "support": "Sokong Halal Formosa ❤️",
     "supportDescription": "Jika anda menyukai apl ini, pertimbangkan untuk menyokong pembangunannya",
     "bobaMe": "Beri saya Boba!",
-    "supportThank": "Terima kasih atas sokongan anda! 🙏",
+    "supportThank": "Terima kasih atas sokongan anda!",
     "voluntary": "*Derma adalah secara sukarela dan tidak membuka kunci ciri dalam apl.",
     "followUs": "Ikuti kami",
     "appInfo": "Maklumat Apl",
@@ -829,7 +829,7 @@
     "appVersion": "Versi",
     "editProfile": {
       "title": "Edit Profil",
-      "mustCompleteTitle": "⚠️ Lengkapkan Profil Anda",
+      "mustCompleteTitle": "Lengkapkan Profil Anda",
       "mustCompleteDesc": "Sebelum meneruskan, sila lengkapkan profil anda supaya kami dapat memahami anda dengan lebih baik dan menyokong perjalanan anda.",
       "dob": "Tarikh Lahir",
       "nationality": "kewarganegaraan",
@@ -1018,9 +1018,9 @@
     "processingOcr": "Memproses OCR...",
     "barcode": "Kod bar",
     "barcodePlaceholder": "Masukkan digit sahaja",
-    "barcodeValid": "✅ Barcode yang sah",
-    "barcodeInvalid": "❌ Kod bar tidak sah",
-    "barcodeExists": "❌ Kod bar ini sudah wujud dalam pangkalan data",
+    "barcodeValid": "Barcode yang sah",
+    "barcodeInvalid": "Kod bar tidak sah",
+    "barcodeExists": "Kod bar ini sudah wujud dalam pangkalan data",
     "productName": "Nama Produk",
     "productNamePlaceholder": "Masukkan teks",
     "status": "Status",
@@ -1031,7 +1031,7 @@
     "haram": "Haram",
     "ingredients": "bahan-bahan",
     "ingredientsPlaceholder": "Masukkan teks atau gunakan kamera / galeri",
-    "detectedText": "🔎 Teks Dikesan",
+    "detectedText": "Teks Dikesan",
     "category": "kategori",
     "stores": "Kedai",
     "description": "Penerangan",
@@ -1118,7 +1118,7 @@
       "sun": "Ahad"
     },
     "closed": "tertutup",
-    "reviewNotice": "🕵️ Penyerahan akan disemak sebelum dipaparkan secara terbuka.",
+    "reviewNotice": "Penyerahan akan disemak sebelum dipaparkan secara terbuka.",
     "priceLevels": {
       "low": "$ (Rendah)",
       "medium": "$$ (Sederhana)",
@@ -1209,8 +1209,8 @@
     "update": "Kemas kini Artikel",
     "loginRequired": "Anda mesti log masuk.",
     "requiredFields": "Tajuk dan kandungan diperlukan",
-    "updateSuccess": "✅ Artikel dikemas kini!",
-    "publishSuccess": "✅ Artikel diterbitkan!"
+    "updateSuccess": "Artikel dikemas kini!",
+    "publishSuccess": "Artikel diterbitkan!"
   },
   "qibla": {
     "title": "Cari kiblat",
@@ -1645,7 +1645,7 @@
       "online": "dalam talian",
       "offline": "luar talian",
       "activePrefix": "Aktif",
-      "noMessages": "Tiada mesej lagi. say hi! 👋",
+      "noMessages": "Tiada mesej lagi. say hi!",
       "noConversations": "Tiada perbualan lagi.",
       "aboutProduct": "Berbual tentang produk ini",
       "today": "Hari ini",
@@ -1808,10 +1808,10 @@
         "ubn": "Nombor Perniagaan Disatukan (8 digit)"
       },
       "hints": {
-        "address": "📍 Menyediakan hanya bandar adalah OK buat masa ini.",
-        "description": "💡 Sila nyatakan apa yang anda jual (cth. Ayam Goreng, Barangan Runcit Indonesia) untuk membantu kami dengan pengesahan Halal.",
-        "phone": "📞 Pasukan kami akan menghubungi anda dengan pantas untuk mengesahkan identiti anda. Tiada dokumen ID sensitif diperlukan!",
-        "lineId": "💬 Pilihan. Berikan ID LINE anda untuk komunikasi yang lebih mudah.",
+        "address": "Menyediakan hanya bandar adalah OK buat masa ini.",
+        "description": "Sila nyatakan apa yang anda jual (cth. Ayam Goreng, Barangan Runcit Indonesia) untuk membantu kami dengan pengesahan Halal.",
+        "phone": "Pasukan kami akan menghubungi anda dengan pantas untuk mengesahkan identiti anda. Tiada dokumen ID sensitif diperlukan!",
+        "lineId": "Pilihan. Berikan ID LINE anda untuk komunikasi yang lebih mudah.",
         "ubn": "Adakah anda mempunyai Nombor Perniagaan Bersepadu (UBN)?",
         "phone_warning": "Mesti nombor yang sah untuk pasukan kami mengesahkan identiti anda.",
         "contact_note": "Selepas penyerahan, pasukan kami akan menghubungi anda melalui Panggilan, WhatsApp atau LINE untuk pengesahan identiti akhir. Perniagaan halal harus Mudah dan Dipercayai!",
@@ -1846,7 +1846,7 @@
       "codPaymentHint": "Pay when you receive the package",
       "shipViaTcat": "Ship via Black Cat",
       "trackingNumber": "Tracking Number",
-      "courierTcat": "Black Cat 🐱 黑貓宅急便",
+      "courierTcat": "Black Cat 黑貓宅急便",
       "senderInfo": "Sender / Pickup Address",
       "senderName": "Sender Name",
       "senderPhone": "Sender Phone",

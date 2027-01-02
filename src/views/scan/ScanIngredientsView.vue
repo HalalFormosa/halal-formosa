@@ -218,12 +218,12 @@
               @click="watchAdForExtraScans"
           >
             <ion-spinner v-if="loadingAd" name="crescent" style="zoom: 0.6; margin-right: 8px;"></ion-spinner>
-            <span>🎁 {{ loadingAd ? $t('ui.scanIngredients.loadingAd') : $t('scanIngredients.limit.bonus') }}</span>
+            <span>{{ loadingAd ? $t('ui.scanIngredients.loadingAd') : $t('scanIngredients.limit.bonus') }}</span>
           </ion-button>
 
           <!-- Contribution quota tip -->
           <p v-if="!isDonor" style="font-size: 11px; color: var(--ion-color-medium); text-align: center; margin-top: 8px; margin-bottom: 0; line-height: 1.4;">
-            💡 {{ $t('scanIngredients.limit.contributeTip') }}
+            {{ $t('scanIngredients.limit.contributeTip') }}
           </p>
         </div>
 
@@ -383,7 +383,7 @@
 
           <!-- AI Summary -->
           <div v-if="isDonor &&(loadingSummary || overallNote || errorSummary)" class="ai-summary-card animate__animated animate__fadeInUp">
-            <h3 class="ai-summary-title">🤖 {{ $t('scanIngredients.aiSummary.title') }}</h3>
+            <h3 class="ai-summary-title">{{ $t('scanIngredients.aiSummary.title') }}</h3>
             
             <!-- Initial Loader -->
             <div v-if="loadingSummary && !overallNote && !errorSummary" class="ai-initial-loader">

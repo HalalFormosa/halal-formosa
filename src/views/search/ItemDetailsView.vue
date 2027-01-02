@@ -468,7 +468,7 @@
 
       </div>
       <!-- Not found: the contribution modal below is the actual prompt — no need for a blank/errorish page behind it -->
-      <p v-else-if="!showContributionPrompt" class="ion-text-center ion-margin-top">❌ {{ $t('search.details.no-item') }}</p>
+      <p v-else-if="!showContributionPrompt" class="ion-text-center ion-margin-top">{{ $t('search.details.no-item') }}</p>
     </ion-content>
 
     <!-- 🟢 Fullscreen Image Modal -->
@@ -556,7 +556,6 @@
           </p>
 
           <div class="motivation-box">
-             <div class="islamic-ornament">📿</div>
              <p class="religious-text">
                {{ $t('scanIngredients.scan.contributionPrompt.motivation') }}
              </p>
@@ -2124,12 +2123,7 @@ ion-skeleton-text {
   box-shadow: var(--card-shadow);
 }
 
-.contribution-modal .islamic-ornament {
-  font-size: 24px;
-  margin-bottom: 8px;
-}
-
-.contribution-modal .religious-text {
+.contribution-modal .contribution-modal .religious-text {
   font-size: 14px;
   font-style: italic;
   line-height: 1.6;

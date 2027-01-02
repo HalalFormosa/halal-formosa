@@ -153,7 +153,7 @@
     "alreadyClaimed": "Zaten Talep Edildi",
     "claimXpBonus": "50 XP Bonusunu talep edin!",
     "notCompleteYet": "Henüz Tamamlanmadı",
-    "masteryAchieved": "✨ Ustalığa Ulaşıldı! ✨",
+    "masteryAchieved": "Ustalığa Ulaşıldı!",
     "comeBackTomorrow": "Yepyeni zorluklar için yarın tekrar gelin.",
     "close": "Kapalı",
     "missions": {
@@ -344,7 +344,7 @@
     "help": "Nasıl çalışır?",
     "tips": {
       "title": "İpuçları: Doğru Tarama Nasıl Yapılır?",
-      "content": "📸 Lütfen malzemelerin ve ürün adının net bir fotoğrafını çekin."
+      "content": "Lütfen malzemelerin ve ürün adının net bir fotoğrafını çekin."
     },
     "status": {
       "Halal": "Helal",
@@ -660,9 +660,9 @@
       "gateDesc": "Sizin İçin'i görüntülüyorsunuz. Bu kişiselleştirilmiş yayının kilidi Helal Formosa Pro ile açılır ve zaman içinde keşif faaliyetlerinize uyum sağlar.",
       "upgrade": "Pro'ya yükseltin",
       "infoDesc": "Keşfetteki etkinliğinize göre yerler öneriyoruz:",
-      "reasonMsg": "💡 Sık sık {reason} araştırdığınız için bunu görüyorsunuz.",
-      "learningMsg": "💡Siz daha çok yer keşfettikçe tercihlerinizi öğreniyoruz.",
-      "nativeOnly": "✨ Senin İçin yalnızca mobil uygulamalarda mevcuttur.",
+      "reasonMsg": "Sık sık {reason} araştırdığınız için bunu görüyorsunuz.",
+      "learningMsg": "Siz daha çok yer keşfettikçe tercihlerinizi öğreniyoruz.",
+      "nativeOnly": "Senin İçin yalnızca mobil uygulamalarda mevcuttur.",
       "categories": "Filtrelediğiniz kategoriler",
       "searchTerms": "Son aramalar",
       "tags": "Görüntülediğiniz yerler"
@@ -778,10 +778,10 @@
       "keepNotNow": "Şimdi değil",
       "title": "Helal Formosa Pro ⭐",
       "upgrade": "Pro'ya yükseltin ⭐",
-      "active": "✅ Pro aktif",
-      "renew": "🔁 Abonelik otomatik olarak yenilenecektir",
-      "noRenew": "⚠️ Abonelik yenilenmeyecek",
-      "accessUntil": "⏳ Şu tarihe kadar erişim:",
+      "active": "Pro aktif",
+      "renew": "Abonelik otomatik olarak yenilenecektir",
+      "noRenew": "Abonelik yenilenmeyecek",
+      "accessUntil": "Şu tarihe kadar erişim:",
       "manage": "Aboneliği Yönet",
       "nativeOnly": "Abonelikler yalnızca mobil uygulamalarda mevcuttur.",
       "purchaseSuccess": "🎉 Artık Helal Formosa Pro abonesisiniz!",
@@ -820,7 +820,7 @@
     "support": "Helal Formosa'yı destekleyin ❤️",
     "supportDescription": "Bu uygulamayı beğendiyseniz gelişimini desteklemeyi düşünün",
     "bobaMe": "Bana bir Boba ver!",
-    "supportThank": "Desteğiniz için teşekkür ederiz! 🙏",
+    "supportThank": "Desteğiniz için teşekkür ederiz!",
     "voluntary": "*Bağışlar isteğe bağlıdır ve uygulama içi özelliklerin kilidini açmaz.",
     "followUs": "Bizi takip edin",
     "appInfo": "Uygulama Bilgisi",
@@ -829,7 +829,7 @@
     "appVersion": "Sürüm",
     "editProfile": {
       "title": "Profili Düzenle",
-      "mustCompleteTitle": "⚠️ Profilinizi Tamamlayın",
+      "mustCompleteTitle": "Profilinizi Tamamlayın",
       "mustCompleteDesc": "Devam etmeden önce lütfen profilinizi doldurun, böylece sizi daha iyi anlayabilir ve yolculuğunuzu destekleyebiliriz.",
       "dob": "Doğum Tarihi",
       "nationality": "Milliyet",
@@ -1018,9 +1018,9 @@
     "processingOcr": "OCR işleniyor...",
     "barcode": "Barkod",
     "barcodePlaceholder": "Yalnızca rakamları girin",
-    "barcodeValid": "✅ Geçerli barkod",
-    "barcodeInvalid": "❌ Geçersiz barkod",
-    "barcodeExists": "❌ Bu barkod veritabanında zaten mevcut",
+    "barcodeValid": "Geçerli barkod",
+    "barcodeInvalid": "Geçersiz barkod",
+    "barcodeExists": "Bu barkod veritabanında zaten mevcut",
     "productName": "Ürün Adı",
     "productNamePlaceholder": "Metni girin",
     "status": "Durum",
@@ -1031,7 +1031,7 @@
     "haram": "Haram",
     "ingredients": "İçindekiler",
     "ingredientsPlaceholder": "Metni girin veya kamerayı / galeriyi kullanın",
-    "detectedText": "🔎 Algılanan Metin",
+    "detectedText": "Algılanan Metin",
     "category": "Kategori",
     "stores": "Mağaza",
     "description": "Tanım",
@@ -1118,7 +1118,7 @@
       "sun": "Pazar"
     },
     "closed": "Kapalı",
-    "reviewNotice": "🕵️ Gönderimler herkese açık olarak görünmeden önce incelenecektir.",
+    "reviewNotice": "Gönderimler herkese açık olarak görünmeden önce incelenecektir.",
     "priceLevels": {
       "low": "$ (Düşük)",
       "medium": "$$ (Orta)",
@@ -1209,8 +1209,8 @@
     "update": "Makaleyi Güncelle",
     "loginRequired": "Giriş yapmalısınız.",
     "requiredFields": "Başlık ve içerik gerekli",
-    "updateSuccess": "✅ Makale güncellendi!",
-    "publishSuccess": "✅ Makale yayınlandı!"
+    "updateSuccess": "Makale güncellendi!",
+    "publishSuccess": "Makale yayınlandı!"
   },
   "qibla": {
     "title": "Kıbleyi bul",
@@ -1645,7 +1645,7 @@
       "online": "çevrimiçi",
       "offline": "çevrimdışı",
       "activePrefix": "Aktif",
-      "noMessages": "Henüz mesaj yok. Merhaba deyin! 👋",
+      "noMessages": "Henüz mesaj yok. Merhaba deyin!",
       "noConversations": "Henüz konuşma yok.",
       "aboutProduct": "Bu ürün hakkında sohbet etmek",
       "today": "Bugün",
@@ -1808,10 +1808,10 @@
         "ubn": "Birleşik İşletme Numarası (8 haneli)"
       },
       "hints": {
-        "address": "📍Sadece şehri sağlamak şimdilik sorun değil.",
-        "description": "💡 Helal doğrulama konusunda bize yardımcı olmak için lütfen ne sattığınızı belirtin (ör. Kızarmış Tavuk, Endonezya Bakkalı).",
-        "phone": "📞 Ekibimiz kimliğinizi doğrulamak için sizi hızlı bir şekilde arayacaktır. Hassas kimlik belgelerine gerek yok!",
-        "lineId": "💬 İsteğe bağlı. Daha kolay iletişim için LINE ID'nizi sağlayın.",
+        "address": "Sadece şehri sağlamak şimdilik sorun değil.",
+        "description": "Helal doğrulama konusunda bize yardımcı olmak için lütfen ne sattığınızı belirtin (ör. Kızarmış Tavuk, Endonezya Bakkalı).",
+        "phone": "Ekibimiz kimliğinizi doğrulamak için sizi hızlı bir şekilde arayacaktır. Hassas kimlik belgelerine gerek yok!",
+        "lineId": "İsteğe bağlı. Daha kolay iletişim için LINE ID'nizi sağlayın.",
         "ubn": "Birleşik İşletme Numaranız (UBN) var mı?",
         "phone_warning": "Ekibimizin kimliğinizi doğrulayabilmesi için geçerli bir numara olmalıdır.",
         "contact_note": "Başvurunuzun ardından ekibimiz nihai kimlik doğrulaması için size Çağrı, WhatsApp veya LINE aracılığıyla ulaşacaktır. Helal iş Kolay ve Güvenilir olmalı!",
@@ -1846,7 +1846,7 @@
       "codPaymentHint": "Pay when you receive the package",
       "shipViaTcat": "Ship via Black Cat",
       "trackingNumber": "Tracking Number",
-      "courierTcat": "Black Cat 🐱 黑貓宅急便",
+      "courierTcat": "Black Cat 黑貓宅急便",
       "senderInfo": "Sender / Pickup Address",
       "senderName": "Sender Name",
       "senderPhone": "Sender Phone",

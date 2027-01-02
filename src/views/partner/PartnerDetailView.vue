@@ -621,7 +621,7 @@
                     </p>
 
                     <p style="font-size:12px;color:var(--ion-color-medium); margin-top: 4px;">
-                      🕒 {{ trip.duration }}
+                      {{ trip.duration }}
                     </p>
                   </ion-label>
                 </ion-card>
@@ -659,9 +659,9 @@
             </template>
 
             <template v-else>
-              <p v-if="body.address">📍 {{ body.address }}</p>
-              <p v-if="body.phone">📞 {{ body.phone }}</p>
-              <p v-if="body.email">✉️ {{ body.email }}</p>
+              <p v-if="body.address">{{ body.address }}</p>
+              <p v-if="body.phone">{{ body.phone }}</p>
+              <p v-if="body.email">{{ body.email }}</p>
 
               <a
                   v-if="body.website"
@@ -669,7 +669,7 @@
                   @click.prevent="openWebsite"
                   class="external-link"
               >
-              🌐 {{ body.website }}
+              {{ body.website }}
               </a>
             </template>
           </ion-card-content>

@@ -601,7 +601,7 @@
                   <!-- Owner Response (if exists) -->
                   <div class="owner-reply-block" v-if="review.owner_response">
                     <div class="owner-reply-header">
-                      <span class="owner-reply-badge">🏪 {{ $t('business.reviews.ownerReplyBadge') || $t('ui.place.ownerResponse') }}</span>
+                      <span class="owner-reply-badge">{{ $t('business.reviews.ownerReplyBadge') || $t('ui.place.ownerResponse') }}</span>
                       <span class="owner-reply-date" v-if="review.owner_responded_at">{{ fromNowToTaipei(review.owner_responded_at) }}</span>
                     </div>
                     <p class="owner-reply-text">{{ review.owner_response }}</p>

@@ -2435,7 +2435,7 @@ const geocodeAddress = async (query: string) => {
     // Optional InfoWindow
     if (infoWindow) {
       infoWindow.setContent(`
-        <strong>📍 ${place.formatted_address}</strong>
+        <strong>${place.formatted_address}</strong>
       `)
       resetCardFlip()
       infoWindow.open(mapInstance, addressMarker.value!)
@@ -3478,7 +3478,6 @@ function updateCampusCircle() {
         <div class="walk-label-content">
           <div class="campus-title-small">${t('explore.campusRadiusTitle', { name: campusName.toUpperCase() })}</div>
           <div class="walk-info-row">
-            <span class="walk-icon">🚶</span>
             <span class="walk-text">${t('explore.walkingRadius')}</span>
           </div>
         </div>
@@ -6937,10 +6936,6 @@ body.map-swap .pin-wrapper { animation: pin-swap-in 0.32s cubic-bezier(0.34, 1.4
   background: rgba(28, 28, 30, 0.9);
   border-color: #f87171; /* red-400 */
   color: #fff;
-}
-
-.walk-icon {
-  font-size: 1.1rem;
 }
 
 .walk-text {

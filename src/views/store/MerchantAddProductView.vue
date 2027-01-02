@@ -459,7 +459,7 @@ async function addImageFromUri(webPath: string, target: PhotoTarget = 'image') {
     if (url) list.push(url)
   } catch (e) {
     console.warn('Could not add camera photo', e)
-    showToast(`❌ ${t('store.saveFailed')}`, 'danger')
+    showToast(t('store.saveFailed'), 'danger')
   } finally {
     submitting.value = false
   }
@@ -641,10 +641,10 @@ async function saveProduct() {
     }
 
     await deleteHalalProof([...seenProofs].filter(p => !form.halal_proof.includes(p)))
-    showToast(`✅ ${t('store.saveSuccess')}`, 'success')
+    showToast(t('store.saveSuccess'), 'success')
     router.back()
   } catch (err: any) {
-    showToast(`❌ ${err.message || t('store.saveFailed')}`, 'danger')
+    showToast(err.message || t('store.saveFailed'), 'danger')
   } finally {
     submitting.value = false
   }

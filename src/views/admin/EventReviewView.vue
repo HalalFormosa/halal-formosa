@@ -39,8 +39,8 @@
           <p class="ap-small" :class="!e.prayer_overlap || e.prayer_break ? 'ok' : 'ap-error'">
             {{ e.prayer_overlap ? (e.prayer_break ? $t('events.admin.prayerHandled', { text: e.prayer_break }) : $t('events.admin.prayerMissing')) : $t('events.admin.prayerNone') }}
           </p>
-          <p v-for="f in e.review_flags" :key="f" class="ap-small ap-error">⚑ {{ $t(`events.flags.${f}`) }}</p>
-          <p v-if="e.open_reports" class="ap-small ap-error">⚑ {{ $t('events.admin.reports', { n: e.open_reports }) }}</p>
+          <p v-for="f in e.review_flags" :key="f" class="ap-small ap-error">{{ $t(`events.flags.${f}`) }}</p>
+          <p v-if="e.open_reports" class="ap-small ap-error">{{ $t('events.admin.reports', { n: e.open_reports }) }}</p>
           <template v-if="e.open_reports">
             <ion-button v-if="!reports[e.id]" size="small" fill="clear" color="medium" mode="md" :data-testid="`er-reasons-${e.id}`" @click="showReasons(e)">
               {{ $t('events.admin.showReasons') }}

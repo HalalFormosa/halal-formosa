@@ -153,7 +153,7 @@
     "alreadyClaimed": "Đã được yêu cầu",
     "claimXpBonus": "Yêu cầu tiền thưởng 50 XP!",
     "notCompleteYet": "Chưa hoàn thành",
-    "masteryAchieved": "✨ Đã đạt được sự thành thạo! ✨",
+    "masteryAchieved": "Đã đạt được sự thành thạo!",
     "comeBackTomorrow": "Hãy quay lại vào ngày mai để có những thử thách mới.",
     "close": "Đóng",
     "missions": {
@@ -344,7 +344,7 @@
     "help": "Nó hoạt động như thế nào",
     "tips": {
       "title": "Lời khuyên: Cách quét chính xác",
-      "content": "📸 Vui lòng chụp ảnh rõ ràng thành phần và tên sản phẩm."
+      "content": "Vui lòng chụp ảnh rõ ràng thành phần và tên sản phẩm."
     },
     "status": {
       "Halal": "Halal",
@@ -660,9 +660,9 @@
       "gateDesc": "Bạn đang xem Dành Cho Bạn. Nguồn cấp dữ liệu được cá nhân hóa này mở khóa bằng Halal Formosa Pro và thích ứng với hoạt động khám phá của bạn theo thời gian.",
       "upgrade": "Nâng cấp lên Pro",
       "infoDesc": "Chúng tôi đề xuất các địa điểm dựa trên hoạt động khám phá của bạn:",
-      "reasonMsg": "💡 Bạn thấy điều này vì bạn thường khám phá {reason}.",
-      "learningMsg": "💡 Chúng tôi đang tìm hiểu sở thích của bạn khi bạn khám phá nhiều địa điểm hơn.",
-      "nativeOnly": "✨ For You chỉ khả dụng trên ứng dụng di động.",
+      "reasonMsg": "Bạn thấy điều này vì bạn thường khám phá {reason}.",
+      "learningMsg": "Chúng tôi đang tìm hiểu sở thích của bạn khi bạn khám phá nhiều địa điểm hơn.",
+      "nativeOnly": "For You chỉ khả dụng trên ứng dụng di động.",
       "categories": "Danh mục bạn lọc",
       "searchTerms": "Tìm kiếm gần đây",
       "tags": "Địa điểm bạn xem"
@@ -778,10 +778,10 @@
       "keepNotNow": "Để sau",
       "title": "Halal Formosa Pro ⭐",
       "upgrade": "Nâng cấp lên Pro ⭐",
-      "active": "✅ Pro đang hoạt động",
-      "renew": "🔁 Đăng ký sẽ tự động gia hạn",
-      "noRenew": "⚠️ Đăng ký sẽ KHÔNG gia hạn",
-      "accessUntil": "⏳ Truy cập cho đến khi",
+      "active": "Pro đang hoạt động",
+      "renew": "Đăng ký sẽ tự động gia hạn",
+      "noRenew": "Đăng ký sẽ KHÔNG gia hạn",
+      "accessUntil": "Truy cập cho đến khi",
       "manage": "Quản lý đăng ký",
       "nativeOnly": "Đăng ký chỉ có sẵn trên các ứng dụng di động.",
       "purchaseSuccess": "🎉 Bạn hiện là người đăng ký Halal Formosa Pro!",
@@ -820,7 +820,7 @@
     "support": "Ủng hộ Halal Formosa ❤️",
     "supportDescription": "Nếu bạn thích ứng dụng này, hãy xem xét hỗ trợ sự phát triển của nó",
     "bobaMe": "Đưa cho tôi một Boba!",
-    "supportThank": "Cảm ơn sự hỗ trợ của bạn! 🙏",
+    "supportThank": "Cảm ơn sự hỗ trợ của bạn!",
     "voluntary": "*Đóng góp là tự nguyện và không mở khóa các tính năng trong ứng dụng.",
     "followUs": "Theo dõi chúng tôi",
     "appInfo": "Thông tin ứng dụng",
@@ -829,7 +829,7 @@
     "appVersion": "Phiên bản",
     "editProfile": {
       "title": "Chỉnh sửa hồ sơ",
-      "mustCompleteTitle": "⚠️ Hoàn thiện hồ sơ của bạn",
+      "mustCompleteTitle": "Hoàn thiện hồ sơ của bạn",
       "mustCompleteDesc": "Trước khi tiếp tục, vui lòng hoàn tất hồ sơ của bạn để chúng tôi có thể hiểu bạn hơn và hỗ trợ hành trình của bạn.",
       "dob": "Ngày sinh",
       "nationality": "Quốc tịch",
@@ -1018,9 +1018,9 @@
     "processingOcr": "Đang xử lý OCR...",
     "barcode": "Mã vạch",
     "barcodePlaceholder": "Chỉ nhập chữ số",
-    "barcodeValid": "✅Mã vạch hợp lệ",
-    "barcodeInvalid": "❌ Mã vạch không hợp lệ",
-    "barcodeExists": "❌ Mã vạch này đã tồn tại trong cơ sở dữ liệu",
+    "barcodeValid": "Mã vạch hợp lệ",
+    "barcodeInvalid": "Mã vạch không hợp lệ",
+    "barcodeExists": "Mã vạch này đã tồn tại trong cơ sở dữ liệu",
     "productName": "Tên sản phẩm",
     "productNamePlaceholder": "Nhập văn bản",
     "status": "Trạng thái",
@@ -1031,7 +1031,7 @@
     "haram": "Haram",
     "ingredients": "Thành phần",
     "ingredientsPlaceholder": "Nhập văn bản hoặc sử dụng máy ảnh/thư viện",
-    "detectedText": "🔎 Văn bản được phát hiện",
+    "detectedText": "Văn bản được phát hiện",
     "category": "Loại",
     "stores": "Cửa hàng",
     "description": "Sự miêu tả",
@@ -1118,7 +1118,7 @@
       "sun": "Chủ nhật"
     },
     "closed": "Đã đóng",
-    "reviewNotice": "🕵️ Bài gửi sẽ được xem xét trước khi xuất hiện công khai.",
+    "reviewNotice": "Bài gửi sẽ được xem xét trước khi xuất hiện công khai.",
     "priceLevels": {
       "low": "$ (Thấp)",
       "medium": "$$ (Trung bình)",
@@ -1209,8 +1209,8 @@
     "update": "Cập nhật bài viết",
     "loginRequired": "Bạn phải đăng nhập.",
     "requiredFields": "Tiêu đề và nội dung là bắt buộc",
-    "updateSuccess": "✅ Bài viết đã được cập nhật!",
-    "publishSuccess": "✅ Bài viết đã được đăng tải!"
+    "updateSuccess": "Bài viết đã được cập nhật!",
+    "publishSuccess": "Bài viết đã được đăng tải!"
   },
   "qibla": {
     "title": "Tìm Qibla",
@@ -1645,7 +1645,7 @@
       "online": "trực tuyến",
       "offline": "ngoại tuyến",
       "activePrefix": "Tích cực",
-      "noMessages": "Chưa có tin nhắn nào. Chào đi! 👋",
+      "noMessages": "Chưa có tin nhắn nào. Chào đi!",
       "noConversations": "Chưa có cuộc trò chuyện nào.",
       "aboutProduct": "Trò chuyện về sản phẩm này",
       "today": "Hôm nay",
@@ -1808,10 +1808,10 @@
         "ubn": "Mã số doanh nghiệp hợp nhất (8 chữ số)"
       },
       "hints": {
-        "address": "📍 Hiện tại chỉ cung cấp thành phố là được.",
-        "description": "💡 Vui lòng đề cập đến mặt hàng bạn bán (ví dụ: Gà rán, Cửa hàng tạp hóa Indonesia) để giúp chúng tôi xác minh Halal.",
-        "phone": "📞 Nhóm của chúng tôi sẽ gọi điện nhanh cho bạn để xác minh danh tính của bạn. Không cần tài liệu ID nhạy cảm!",
-        "lineId": "💬 Tùy chọn. Cung cấp ID LINE của bạn để liên lạc dễ dàng hơn.",
+        "address": "Hiện tại chỉ cung cấp thành phố là được.",
+        "description": "Vui lòng đề cập đến mặt hàng bạn bán (ví dụ: Gà rán, Cửa hàng tạp hóa Indonesia) để giúp chúng tôi xác minh Halal.",
+        "phone": "Nhóm của chúng tôi sẽ gọi điện nhanh cho bạn để xác minh danh tính của bạn. Không cần tài liệu ID nhạy cảm!",
+        "lineId": "Tùy chọn. Cung cấp ID LINE của bạn để liên lạc dễ dàng hơn.",
         "ubn": "Bạn có Mã số Doanh nghiệp Thống nhất (UBN) không?",
         "phone_warning": "Phải là số hợp lệ để nhóm của chúng tôi xác minh danh tính của bạn.",
         "contact_note": "Sau khi gửi, nhóm của chúng tôi sẽ liên hệ với bạn qua Cuộc gọi, WhatsApp hoặc LINE để xác minh danh tính lần cuối. Kinh doanh Halal phải dễ dàng và đáng tin cậy!",
@@ -1846,7 +1846,7 @@
       "codPaymentHint": "Pay when you receive the package",
       "shipViaTcat": "Ship via Black Cat",
       "trackingNumber": "Tracking Number",
-      "courierTcat": "Black Cat 🐱 黑貓宅急便",
+      "courierTcat": "Black Cat 黑貓宅急便",
       "senderInfo": "Sender / Pickup Address",
       "senderName": "Sender Name",
       "senderPhone": "Sender Phone",

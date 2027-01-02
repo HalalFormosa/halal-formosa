@@ -100,7 +100,7 @@
         <!-- Payments (2.2 direct pay) -->
         <section class="settings-group">
           <div class="group-header">
-            <h3 class="group-title">💳 {{ $t('marketplace.settings.paymentsTitle') }}</h3>
+            <h3 class="group-title">{{ $t('marketplace.settings.paymentsTitle') }}</h3>
             <p class="group-subtitle">{{ $t('marketplace.settings.paymentsHint') }}</p>
           </div>
           <div class="card-item delivery-list">
@@ -129,7 +129,7 @@
         <!-- Delivery Section -->
         <section class="settings-group">
           <div class="group-header">
-            <h3 class="group-title">🚚 {{ $t('store.settings.logistics') }}</h3>
+            <h3 class="group-title">{{ $t('store.settings.logistics') }}</h3>
             <p class="group-subtitle">{{ $t('store.settings.deliveryHint') }}</p>
           </div>
 
@@ -249,7 +249,7 @@
         <!-- Store Location & Logistics Section -->
         <section class="settings-group">
           <div class="group-header">
-            <h3 class="group-title">📍 {{ $t('store.settings.locationAndLogistics') || $t('ui.storeSettings.locationLogistics') }}</h3>
+            <h3 class="group-title">{{ $t('store.settings.locationAndLogistics') || $t('ui.storeSettings.locationLogistics') }}</h3>
             <p class="group-subtitle">{{ $t('store.settings.locationHint') || $t('ui.storeSettings.specifyWhereYourProductsAreShipped') }}</p>
           </div>
 

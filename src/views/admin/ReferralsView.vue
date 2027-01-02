@@ -42,7 +42,7 @@
             </ion-item>
             <p class="deadline-status">
               <template v-if="!config?.commission_deadline">No deadline set — commission stays open indefinitely.</template>
-              <template v-else-if="isDeadlinePast(config.commission_deadline)">⚠️ Deadline passed on {{ formatDateTime(config.commission_deadline) }} — new conversions no longer earn commission.</template>
+              <template v-else-if="isDeadlinePast(config.commission_deadline)">Deadline passed on {{ formatDateTime(config.commission_deadline) }} — new conversions no longer earn commission.</template>
               <template v-else>Open until {{ formatDateTime(config.commission_deadline) }}.</template>
             </p>
 

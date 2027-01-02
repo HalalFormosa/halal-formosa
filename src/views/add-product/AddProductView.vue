@@ -241,7 +241,6 @@
             <div v-show="currentStep === STEP_BARCODE">
               <!-- Hero Header -->
               <div class="ion-padding-vertical ion-text-center">
-                <div style="font-size: 48px; margin-bottom: 12px;">🔍</div>
                 <h2 style="font-weight: 700; margin-bottom: 8px;">{{ $t('addProduct.scanBarcodeTitle') || $t('ui.addProduct.findProduct') }}</h2>
                 <p v-if="!limitPass" style="color: var(--ion-color-medium); font-size: 14px; margin-bottom: 24px;">
                   {{ $t('addProduct.scanBarcodeDesc') || $t('ui.addProduct.scanTheBarcodeOnTheProduct') }}
@@ -417,7 +416,6 @@
               </div>
 
               <div v-if="!immersiveResults" class="ion-padding-vertical ion-text-center">
-                <div style="font-size: 48px; margin-bottom: 12px;">🥬</div>
                 <h2 style="font-weight: 700; margin-bottom: 8px;">{{ $t('addProduct.scanIngredientsTitle') || $t('ui.addProduct.scanIngredients') }}</h2>
                 <p style="color: var(--ion-color-medium); font-size: 14px; margin-bottom: 24px;">
                   {{ $t('addProduct.scanIngredientsDesc') || $t('ui.addProduct.scanTheIngredientsListToAutomatically') }}
@@ -483,7 +481,7 @@
                       img-class="preview-img-cropped"
                       zoomable
                   />
-                  <p class="highlight-image-hint">🔍 {{ $t('scanIngredients.scan.tapToEnlarge') }}</p>
+                  <p class="highlight-image-hint">{{ $t('scanIngredients.scan.tapToEnlarge') }}</p>
                 </div>
               </div>
 
@@ -2643,7 +2641,7 @@ async function takeFrontPicture() {
       return;
     }
     console.error('Error taking front photo:', error);
-    setError('❌ Failed to capture front image.');
+    setError('Failed to capture front image.');
   }
 }
 
@@ -2667,7 +2665,7 @@ async function takeBackPicture() {
       return;
     }
     console.error('Error taking back photo:', error);
-    setError('❌ Failed to capture back image.');
+    setError('Failed to capture back image.');
   }
 }
 
@@ -3064,7 +3062,7 @@ async function handleSubmit() {
           .single()
 
       if (insertError || !newProduct) {
-        throw insertError || new Error("❌ Failed to create product, no data returned")
+        throw insertError || new Error("Failed to create product, no data returned")
       }
 
       // 🟢 Insert stores fresh
