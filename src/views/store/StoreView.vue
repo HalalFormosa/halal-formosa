@@ -94,7 +94,6 @@
               :class="['premium-cat-pill', { 'pill-active': selectedCategory === cat.id }]"
               @click="selectedCategory = selectedCategory === cat.id ? null : cat.id"
             >
-              <span class="pill-emoji" aria-hidden="true">{{ categoryEmoji(cat) }}</span>
               <span class="pill-text">{{ localized(cat.name_zh, cat.name) }}</span>
             </button>
           </div>
@@ -153,7 +152,6 @@
               </div>
 
               <div class="product-info">
-                <p class="product-category">{{ getCategoryName(product.category_id) }}</p>
                 <h4 class="product-name">{{ localized(product.name_zh, product.name) }}</h4>
                 <HalalProofLabel :product="product" />
                 <div v-if="product.avg_rating > 0" class="product-rating-row">
@@ -238,7 +236,7 @@
       <!-- Results-count pill: lives inside ion-content (slot="fixed") so it
            floats over the product grid instead of reserving its own footer
            row, matching SearchView's frosted-glass results pill. -->
-      <div v-if="totalCount > 0 && storeMode === 'marketplace'" class="footer-count" slot="fixed">
+      <div v-if="products.length < totalCount && storeMode === 'marketplace'" class="footer-count" slot="fixed">
         <small>
           {{ $t('store.showingResults', { count: products.length, total: totalCount }) }}
         </small>
@@ -514,11 +512,6 @@ const allCategories = computed(() => {
   ]
 })
 
-function getCategoryName(catId: number | null) {
-  const cat = categories.value.find((c: any) => c.id === catId)
-  return cat ? localized(cat.name_zh, cat.name) : ''
-}
-
 function localized(zh: string | null | undefined, en: string | null | undefined): string {
   if (locale.value === 'zh') return zh || en || ''
   return en || zh || ''
@@ -542,16 +535,6 @@ function renderStars(rating: number): string {
 function openCart() {
   cartOpen.value = true
   ActivityLogService.log('store_cart_open')
-}
-
-/** Chips look like Explore's quick filters: an emoji and the name. */
-const CATEGORY_EMOJI: [RegExp, string][] = [
-  [/spice|sauce/i, '🌶️'], [/bever|drink/i, '🥤'], [/snack/i, '🍿'], [/apparel|cloth|fashion/i, '👕'],
-  [/health|beauty/i, '🧴'], [/gift|hamper/i, '🎁'], [/food/i, '🍱'],
-]
-function categoryEmoji(cat: { id: number | null; name?: string | null }) {
-  if (cat.id === null) return '🛍️'
-  return CATEGORY_EMOJI.find(([re]) => re.test(cat.name || ''))?.[1] ?? '🏷️'
 }
 
 // The profile page opens the cart through /store?cart=1.
@@ -939,8 +922,8 @@ onBeforeUnmount(() => {
   --border-radius: var(--radius-xl);
   --padding-start: 12px;
   --padding-end: 12px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--hf-text-body);
+  font-weight: var(--hf-weight-regular);
   text-transform: none;
   --color: var(--ion-text-color);
 }
@@ -1125,8 +1108,8 @@ onBeforeUnmount(() => {
 
 .modern-filter-button {
   --border-radius: var(--radius-xl);
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: var(--hf-text-body);
+  font-weight: var(--hf-weight-regular);
   text-transform: none;
   --color: var(--ion-text-color);
   position: relative;
@@ -1347,15 +1330,6 @@ onBeforeUnmount(() => {
   border-top: 1px solid var(--card-border);
 }
 
-.product-category {
-  font-size: 0.62rem;
-  color: var(--ion-color-medium);
-  margin-bottom: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-weight: 700;
-}
-
 .product-store-info {
   display: flex;
   align-items: center;
@@ -1369,16 +1343,15 @@ onBeforeUnmount(() => {
 }
 
 .store-name-text {
-  font-size: 0.72rem;
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-step-600, #666);
-  font-weight: 500;
+  font-weight: var(--hf-weight-regular);
 }
 
 .product-name {
   margin: 2px 0;
-  font-size: 0.88rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: var(--hf-text-body);
+  font-weight: var(--hf-weight-bold);
   line-height: 1.3;
   color: var(--ion-text-color);
   display: -webkit-box;
@@ -1397,19 +1370,19 @@ onBeforeUnmount(() => {
 
 .star-icons {
   color: #f5a623;
-  font-size: 0.72rem;
+  font-size: var(--hf-text-caption);
   letter-spacing: 0.5px;
   line-height: 1;
 }
 
 .rating-count {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-regular);
   color: var(--ion-text-color);
 }
 
 .review-count {
-  font-size: 0.65rem;
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-medium);
 }
 
@@ -1422,14 +1395,13 @@ onBeforeUnmount(() => {
 }
 
 .product-price {
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--ion-color-carrot);
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
+  color: var(--hf-carrot-text);
 }
 
 .product-sold {
-  font-size: 0.7rem;
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-medium);
 }
 
@@ -1644,7 +1616,7 @@ onBeforeUnmount(() => {
 /* Same see-through background and blur as the round buttons beside it. */
 .header-main-actions .store-mode-switch { background: rgba(255, 255, 255, 0.65); border: 1px solid var(--card-border); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .ion-palette-dark .header-main-actions .store-mode-switch { background: rgba(20, 20, 22, 0.65); }
-.header-main-actions .store-mode-switch button { border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+.header-main-actions .store-mode-switch button { border-radius: 999px; font-size: var(--hf-text-body); font-weight: var(--hf-weight-bold); }
 /* A photo filling the whole circle looks bigger than the icon buttons, so it sits inside the same see-through circle. */
 .header-main-actions .rail-profile { width: 46px; height: 46px; box-sizing: border-box; padding: 5px; border: 1px solid var(--card-border); background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
 .ion-palette-dark .header-main-actions .rail-profile { background: rgba(20, 20, 22, 0.65); }
@@ -1652,7 +1624,7 @@ onBeforeUnmount(() => {
 .store-container .category-scroll { gap: 8px; margin: 0; padding: 4px 16px 8px; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
 .store-container .premium-cat-pill { flex-shrink: 0; gap: 6px; height: 34px; min-width: 0; padding: 0 14px; border: 1px solid var(--card-border); border-radius: 999px; background: var(--card-bg); box-shadow: var(--card-shadow); color: var(--ion-color-medium); }
 .store-container .premium-cat-pill::before, .store-container .premium-cat-pill::after { display: none; }
-.store-container .premium-cat-pill .pill-text { color: inherit; font-size: 13px; font-weight: 600; text-shadow: none; }
-.store-container .premium-cat-pill .pill-emoji { position: relative; font-size: 13px; }
+.store-container .premium-cat-pill .pill-text { color: inherit; font-size: var(--hf-text-body); font-weight: var(--hf-weight-regular); text-shadow: none; }
 .store-container .premium-cat-pill.pill-active { background: var(--ion-color-carrot); border-color: transparent; color: #000; box-shadow: 0 3px 8px rgba(var(--ion-color-carrot-rgb), 0.25); transform: none; }
+.store-container .premium-cat-pill.pill-active .pill-text { font-weight: var(--hf-weight-bold); }
 </style>
