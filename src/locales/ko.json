@@ -672,7 +672,7 @@
   },
   "trip": {
     "title": "무슬림 친화적인 여행",
-    "searchPlaceholder": "여행, 목적지, 테마 검색",
+    "searchPlaceholder": "여행 검색",
     "categories": "여행 카테고리",
     "cities": "도시",
     "noTripsFound": "여행을 찾을 수 없습니다. 필터를 조정하거나 검색해 보세요.",

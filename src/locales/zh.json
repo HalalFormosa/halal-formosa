@@ -1015,7 +1015,7 @@
   },
   "trip": {
     "title": "穆斯林友善旅遊",
-    "searchPlaceholder": "搜尋行程、目的地或主題",
+    "searchPlaceholder": "搜尋行程",
     "categories": "行程類別",
     "noTripsFound": "找不到行程。請調整篩選或搜尋條件。",
     "cities": "城市",

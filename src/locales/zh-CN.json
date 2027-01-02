@@ -964,7 +964,7 @@
   },
   "trip": {
     "title": "穆斯林友好旅行",
-    "searchPlaceholder": "搜索行程、目的地或主题",
+    "searchPlaceholder": "搜索行程",
     "categories": "旅行类别",
     "cities": "城市",
     "noTripsFound": "没有找到行程。 尝试调整您的过滤器或搜索。",

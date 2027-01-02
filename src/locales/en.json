@@ -1012,7 +1012,7 @@
   },
   "trip": {
     "title": "Muslim-Friendly Trips",
-    "searchPlaceholder": "Search trips, destinations, or themes",
+    "searchPlaceholder": "Search trips",
     "categories": "Trip Categories",
     "cities": "Cities",
     "noTripsFound": "No trips found. Try adjusting your filters or search.",
