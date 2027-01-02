@@ -290,6 +290,54 @@ describe('send-push worker', () => {
     })
   })
 
+  describe('phones whose app still has OneSignal inside', () => {
+    const load = async (provider?: string) => {
+      vi.resetModules()
+      if (provider) env.PUSH_PROVIDER = provider
+      await import('../../../supabase/functions/send-push/index')
+      delete env.PUSH_PROVIDER
+    }
+    const old = (platform: string, token: string) => ({ ...phone(platform, token), old: true })
+    afterAll(() => load())
+
+    it('own: get it in the format OneSignal reads, link, picture and replace id included', async () => {
+      await load('own')
+      state.batch = batch([old('android', 'a1'), old('ios', 'i1'), phone('android', 'a2')], { image: 'https://x.test/p.jpg', collapse_id: 'chat_1' })
+      expect(await (await run()).json()).toMatchObject({ sent: 3, failed: 0 })
+      const google = calls.filter((c) => c.url.includes('fcm.')).map((c) => JSON.parse(c.body).message)
+      const a1 = google.find((m) => m.token === 'a1')
+      expect(a1.notification).toBeUndefined() // or an updated phone would show it twice
+      expect(a1.android.notification).toBeUndefined()
+      expect(a1.android).toMatchObject({ priority: 'HIGH', collapse_key: 'chat_1' })
+      expect(a1.data).toEqual({ custom: '{"i":"job-1","a":{"link":"myapp://home"}}', title: 'Hello', alert: 'Hello', bicon: 'https://x.test/p.jpg' })
+      const a2 = google.find((m) => m.token === 'a2')
+      expect(a2.notification.title).toBe('Hello')
+      expect(a2.data).toEqual({ link: 'myapp://home' })
+      // An iPhone may have been updated since, so both formats are in there.
+      expect(JSON.parse(calls.find((c) => c.url.includes('apple'))!.body)).toMatchObject({
+        aps: { alert: { title: 'Hello' }, 'mutable-content': 1 }, link: 'myapp://home', image: 'https://x.test/p.jpg',
+        custom: { i: 'job-1', a: { link: 'myapp://home' } }, att: { id: 'https://x.test/p.jpg' },
+      })
+    })
+
+    it('own: a message without link and picture stays valid', async () => {
+      await load('own')
+      state.batch = batch([old('android', 'a1'), old('ios', 'i1')], { link: null })
+      await run()
+      expect(JSON.parse(calls.find((c) => c.url.includes('fcm.'))!.body).message.data).toEqual({ custom: '{"i":"job-1","a":{}}', title: 'Hello', alert: 'Hello' })
+      expect(JSON.parse(calls.find((c) => c.url.includes('apple'))!.body)).not.toHaveProperty('att')
+    })
+
+    it.each(['both', undefined])('%s: are left to OneSignal, so nobody gets it twice', async (provider) => {
+      await load(provider)
+      state.batch = batch([old('android', 'a1'), old('ios', 'i1'), phone('android', 'a2')])
+      expect(await (await run()).json()).toMatchObject({ sent: 1, failed: 0 })
+      expect(state.finished).toMatchObject({ p_sent: 1, p_failed: 0 })
+      const sends = calls.filter((c) => !c.url.includes('oauth2')) // the sign-in is random text
+      expect(sends.map((c) => JSON.parse(c.body).message?.token)).toEqual(['a2'])
+    })
+  })
+
   it('tries once more when Google is busy', async () => {
     let n = 0
     state.batch = batch([phone('android', 'a1')])

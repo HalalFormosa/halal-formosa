@@ -13,7 +13,16 @@ export type PushMessage = {
   collapseId?: string | null
   /** Unix seconds. After this a phone that was offline no longer gets the message. */
   expiresAt?: number
+  /**
+   * Any UUID. Set for an app version that still has OneSignal inside: the message then goes out in OneSignal's own
+   * format, so a tap opens the link and the picture shows. An Android phone that has been updated since ignores that
+   * format, which is right: it has a new address by then and gets the message there.
+   */
+  oneSignalId?: string
 }
+
+/** The part of a message by which OneSignal's code in the app recognises it. */
+const oneSignalCustom = (message: PushMessage) => ({ i: message.oneSignalId, a: message.link ? { link: message.link } : {} })
 // reason is '' on success, otherwise Google's or Apple's own error code. dead = this token will never work again.
 export type PushResult = { ok: boolean; status: number; reason: string; dead: boolean }
 
@@ -86,21 +95,27 @@ export async function fcmAccessToken(account: ServiceAccount): Promise<string> {
 export async function sendFcm(
   projectId: string, accessToken: string, deviceToken: string, message: PushMessage,
 ): Promise<PushResult> {
+  const delivery = {
+    priority: 'HIGH',
+    ttl: message.expiresAt ? `${Math.max(0, message.expiresAt - nowSeconds())}s` : undefined,
+  }
+  const content = message.oneSignalId
+    ? {
+      data: {
+        custom: JSON.stringify(oneSignalCustom(message)), title: message.title, alert: message.body,
+        ...(message.image ? { bicon: message.image } : {}),
+      },
+      android: { ...delivery, collapse_key: message.collapseId ?? undefined },
+    }
+    : {
+      notification: { title: message.title, body: message.body, image: message.image ?? undefined },
+      data: message.link ? { link: message.link } : undefined,
+      android: { ...delivery, notification: message.collapseId ? { tag: message.collapseId } : undefined },
+    }
   const res = await fetch(`https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      message: {
-        token: deviceToken,
-        notification: { title: message.title, body: message.body, image: message.image ?? undefined },
-        data: message.link ? { link: message.link } : undefined,
-        android: {
-          priority: 'HIGH',
-          ttl: message.expiresAt ? `${Math.max(0, message.expiresAt - nowSeconds())}s` : undefined,
-          notification: message.collapseId ? { tag: message.collapseId } : undefined,
-        },
-      },
-    }),
+    body: JSON.stringify({ message: { token: deviceToken, ...content } }),
   })
   const data = await res.json().catch(() => ({}))
   if (res.ok) return { ok: true, status: res.status, reason: '', dead: false }
@@ -159,6 +174,10 @@ export async function sendApns(
       },
       link: message.link ?? undefined,
       image: message.image ?? undefined,
+      // Added, not instead: an iPhone keeps its address when the app is updated, so either version may get this.
+      ...(message.oneSignalId
+        ? { custom: oneSignalCustom(message), att: message.image ? { id: message.image } : undefined }
+        : {}),
     }),
   })
   const data = await res.json().catch(() => ({})) // empty body on success

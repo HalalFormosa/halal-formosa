@@ -32,7 +32,8 @@ const ONESIGNAL_RETRY_MS = 10 * 60_000
 const GROUP_SIZE = 500
 const AT_ONCE = 50
 
-type Device = { token: string; platform: 'ios' | 'android'; locale: string | null }
+// old: added from OneSignal's list, so the app on it still has OneSignal inside
+type Device = { token: string; platform: 'ios' | 'android'; locale: string | null; old?: boolean }
 type Batch = {
   id: string; source: string; headings: Record<string, string>; contents: Record<string, string>
   link: string | null; image: string | null; collapse_id: string | null; expires_at: string; devices: Device[]
@@ -72,6 +73,7 @@ async function sendGroup(batch: Batch) {
       image: batch.image,
       collapseId: batch.collapse_id,
       expiresAt: Math.floor(Date.parse(batch.expires_at) / 1000),
+      oneSignalId: device.old ? batch.id : undefined,
     }
     if (device.platform === 'ios') return await sendApns(IOS_BUNDLE_ID, await (apple ??= appleToken()), device.token, message)
     const { projectId, accessToken } = await (google ??= googleAccess())
@@ -155,6 +157,8 @@ Deno.serve(async (req: Request) => {
   if (!data) return json({ nothing_due: true })
 
   const batch = data as Batch
+  // Until we send everything ourselves, OneSignal still reaches these phones. Sending too would show it twice.
+  if (PUSH_PROVIDER !== 'own') batch.devices = batch.devices.filter((device) => !device.old)
   const { sent, failed, dead, reasons } = await sendGroup(batch)
   const { error: finishError } = await db.rpc('finish_push_batch', {
     p_job: batch.id, p_sent: sent, p_failed: failed, p_dead: dead,
