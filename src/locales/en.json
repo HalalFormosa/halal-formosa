@@ -506,9 +506,9 @@
       "message": "This scanner only checks ingredients based on a keyword database. It does not provide an official halal ruling. Please use your own judgment before consuming.",
       "verse": "\"O mankind, eat from whatever is on earth [that is] lawful and good...\"",
       "verseRef": "— Qur'an 2:168",
-      "agree": "I Understand",
-      "learnMore": "Learn More",
-      "decline": "No, I Don't Want to Use This Feature"
+      "agree": "I understand",
+      "learnMore": "Learn more",
+      "decline": "No, I don't want to use this"
     },
     "details": {
       "title": "How It Works",
