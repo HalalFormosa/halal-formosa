@@ -5,7 +5,7 @@
       <div v-if="isNative && showAds" id="ad-space-store-detail" :style="adSpaceStyle(adSlotCollapsed)"></div>
       <ad-remove-line space-id="ad-space-store-detail" />
       <app-header 
-          :title="product?.name || $t('store.title')" 
+          :title="isScrolled || !product?.images?.length ? product?.name || $t('store.title') : ''"
           :showBack="true" 
           icon="none"
           :transparent="!isScrolled"
@@ -99,7 +99,7 @@
             </ion-chip>
 
             <h1 class="detail-name">{{ localized(product.name_zh, product.name) }}</h1>
-            <p v-if="product.name_zh && product.name" class="detail-name-sub">{{ product.name }}</p>
+            <p v-if="product.name && product.name !== localized(product.name_zh, product.name)" class="detail-name-sub">{{ product.name }}</p>
 
             <div class="price-section">
               <div class="price-stack">
@@ -109,9 +109,6 @@
               <div class="meta-badges">
                 <span v-if="product.sale_count > 0" class="meta-badge">
                   {{ $t('store.sold', { count: product.sale_count }) }}
-                </span>
-                <span class="meta-badge">
-                  {{ $t('store.views', { count: product.view_count || 0 }) }}
                 </span>
               </div>
             </div>
@@ -697,7 +694,7 @@ function updateQtyInCart(productId: string, newQty: number, size?: string) {
 </script>
 
 <style scoped>
-.size-section h3 { margin: 4px 0 8px; font-size: 1rem; font-weight: 700; }
+.size-section h3 { margin: 4px 0 8px; font-size: var(--hf-text-heading); font-weight: var(--hf-weight-bold); }
 .size-options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .size-option { min-width: 52px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(128, 128, 128, 0.4); border-radius: 12px; background: transparent; color: var(--ion-text-color); font: inherit; font-weight: 700; cursor: pointer; }
 .size-option.selected { border-color: var(--ion-color-carrot); background: var(--ion-color-carrot); color: #fff; }
@@ -786,7 +783,7 @@ function updateQtyInCart(productId: string, newQty: number, size?: string) {
 
 /* Detail body */
 .detail-body {
-  padding: 20px 20px 8px;
+  padding: 16px 16px 8px;
 }
 
 .cart-content {
@@ -836,48 +833,38 @@ function updateQtyInCart(productId: string, newQty: number, size?: string) {
 }
 
 .category-badge {
-  --background: var(--ion-color-step-100, #f4f5f8);
-  --color: var(--ion-color-carrot);
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  --background: rgba(128, 128, 128, 0.16);
+  --color: var(--ion-color-medium);
+  font-size: var(--hf-text-caption);
   height: 24px;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
 }
 
 .detail-name {
-  font-size: 1.45rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: var(--hf-text-title);
+  font-weight: var(--hf-weight-bold);
   line-height: 1.3;
   color: var(--ion-text-color);
   margin: 0 0 4px;
 }
 
 .detail-name-sub {
-  font-size: 0.9rem;
+  font-size: var(--hf-text-body);
   color: var(--ion-color-medium);
-  margin: 0 0 12px;
+  margin: 0 0 4px;
 }
 
 .price-section {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  margin: 14px 0 0;
-  padding: 16px;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--card-shadow);
+  margin: 8px 0 0;
 }
 
 .detail-price {
-  font-size: 1.75rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--ion-color-carrot);
+  font-size: var(--hf-text-title);
+  font-weight: var(--hf-weight-bold);
+  color: var(--hf-carrot-text);
 }
 
 .meta-badges {
@@ -888,22 +875,17 @@ function updateQtyInCart(productId: string, newQty: number, size?: string) {
 }
 
 .meta-badge {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--ion-color-step-600, #666666);
-  background: var(--ion-color-step-100, #f4f5f8);
-  padding: 4px 9px;
-  border-radius: var(--radius-sm);
+  font-size: var(--hf-text-caption);
+  color: var(--ion-color-medium);
 }
 
 .stock-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.85rem;
-  color: var(--ion-color-success);
-  margin: 10px 0 20px;
-  font-weight: 600;
+  gap: 4px;
+  font-size: var(--hf-text-caption);
+  color: var(--ion-color-medium);
+  margin: 4px 0 16px;
 }
 
 .stock-row.out-of-stock {
@@ -920,14 +902,14 @@ function updateQtyInCart(productId: string, newQty: number, size?: string) {
 }
 
 .description-section h3 {
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
   margin: 0 0 8px;
   color: var(--ion-text-color);
 }
 
 .description-section p {
-  font-size: 0.88rem;
+  font-size: var(--hf-text-body);
   color: var(--ion-color-medium);
   line-height: 1.6;
   margin: 0;
@@ -939,9 +921,9 @@ function updateQtyInCart(productId: string, newQty: number, size?: string) {
 }
 
 .quantity-section h3 {
-  font-size: 0.95rem;
-  font-weight: 600;
-  margin: 0 0 10px;
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
+  margin: 0 0 8px;
   color: var(--ion-text-color);
 }
 
@@ -981,26 +963,28 @@ function updateQtyInCart(productId: string, newQty: number, size?: string) {
 
 .action-buttons {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
   padding: 8px 16px;
 }
 
 .action-btn {
   flex: 1;
   --border-radius: var(--radius-lg);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  height: 50px;
-  font-size: 0.94rem;
-}
-
-.action-btn[fill="solid"] {
-  --box-shadow: 0 6px 18px rgba(var(--ion-color-carrot-rgb), 0.3);
+  font-size: var(--hf-text-body);
+  font-weight: var(--hf-weight-bold);
+  text-transform: none;
+  letter-spacing: 0;
+  height: 48px;
+  margin: 0;
 }
 
 .chat-btn {
-  --padding-start: 12px;
-  --padding-end: 12px;
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 48px;
+  height: 48px;
+  margin: 0;
   font-size: 22px;
   flex-shrink: 0;
 }
@@ -1099,16 +1083,6 @@ function updateQtyInCart(productId: string, newQty: number, size?: string) {
 /* Dark mode */
 .ion-palette-dark .gallery-placeholder {
   background: var(--ion-color-step-100, #2a2a2a);
-}
-
-.ion-palette-dark .category-badge {
-  --background: var(--ion-color-step-150, #2a2a2a);
-  --color: var(--ion-color-step-700, #cccccc);
-}
-
-.ion-palette-dark .meta-badge {
-  background: var(--ion-color-step-150, #2a2a2a);
-  color: var(--ion-color-step-700, #cccccc);
 }
 
 /* .store-info-section now uses --card-bg/--card-border, which already flip in dark mode */
@@ -1261,8 +1235,8 @@ function updateQtyInCart(productId: string, newQty: number, size?: string) {
 }
 
 .reviews-header h3 {
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
   margin: 0;
   color: var(--ion-text-color);
 }
