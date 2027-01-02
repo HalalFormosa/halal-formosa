@@ -738,6 +738,10 @@
     "logout": "Mag-logout",
     "donor": "Katayuan ng Donor",
     "noUserLogged": "Walang user na naka-log in",
+    "guest": {
+      "title": "Hindi ka naka-sign in",
+      "benefit": "Mag-sign in para sa {count} scan bawat araw at para ma-save ang iyong mga lugar."
+    },
     "proMember": "⭐ Pro Member",
     "noBio": "Wala pang bio na idinagdag",
     "level": "Antas {antas}",

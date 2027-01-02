@@ -1157,6 +1157,10 @@
     "logout": "Logout",
     "donor": "Donor Status",
     "noUserLogged": "No user logged in",
+    "guest": {
+      "title": "You are not signed in",
+      "benefit": "Sign in for {count} scans a day and to save your places."
+    },
     "proMember": "⭐ Pro Member",
     "merchantTier": {
       "bronze": "Bronze Merchant",
@@ -1277,7 +1281,7 @@
     "edit": "Edit",
     "bio": "Bio",
     "experiencePoints": "⭐ Experience Points",
-    "login": "Login",
+    "login": "Log in",
     "review": "Product Review",
     "settings": "Settings",
     "linkedAccounts": {

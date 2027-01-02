@@ -757,6 +757,10 @@
     "logout": "Log Keluar",
     "donor": "Status Penderma",
     "noUserLogged": "Tiada pengguna log masuk",
+    "guest": {
+      "title": "Anda belum log masuk",
+      "benefit": "Log masuk untuk {count} imbasan sehari dan menyimpan tempat."
+    },
     "proMember": "⭐ Ahli Pro",
     "noBio": "Belum ada bio",
     "level": "Tahap {level}",

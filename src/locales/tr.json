@@ -738,6 +738,10 @@
     "logout": "Oturumu kapat",
     "donor": "Donör Durumu",
     "noUserLogged": "Hiçbir kullanıcı oturum açmadı",
+    "guest": {
+      "title": "Giriş yapmadınız",
+      "benefit": "Günde {count} tarama ve yerlerinizi kaydetmek için giriş yapın."
+    },
     "proMember": "⭐ Pro Üye",
     "noBio": "Henüz biyografi eklenmedi",
     "level": "Seviye {seviye}",

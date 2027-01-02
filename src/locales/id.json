@@ -1347,6 +1347,10 @@
     "logout": "Keluar",
     "donor": "Status Donatur",
     "noUserLogged": "Tidak ada pengguna masuk",
+    "guest": {
+      "title": "Kamu belum masuk",
+      "benefit": "Masuk untuk dapat {count} scan sehari dan menyimpan tempat."
+    },
     "proMember": "⭐ Pro",
     "noBio": "Belum ada bio",
     "previewPublic": {

@@ -1071,6 +1071,10 @@
     "logout": "退出",
     "donor": "捐赠者状况",
     "noUserLogged": "没有用户登录",
+    "guest": {
+      "title": "尚未登录",
+      "benefit": "登录即可每天扫描 {count} 次，并保存地点。"
+    },
     "proMember": "⭐ 专业会员",
     "noBio": "尚未添加生物",
     "level": "级别 {level}",

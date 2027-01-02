@@ -738,6 +738,10 @@
     "logout": "Đăng xuất",
     "donor": "Tình trạng nhà tài trợ",
     "noUserLogged": "Không có người dùng nào đăng nhập",
+    "guest": {
+      "title": "Bạn chưa đăng nhập",
+      "benefit": "Đăng nhập để được quét {count} lần mỗi ngày và lưu địa điểm."
+    },
     "proMember": "⭐ Thành viên chuyên nghiệp",
     "noBio": "Chưa có tiểu sử nào được thêm vào",
     "level": "Cấp độ {level}",

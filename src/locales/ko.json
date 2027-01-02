@@ -738,6 +738,10 @@
     "logout": "로그아웃",
     "donor": "기부자 현황",
     "noUserLogged": "로그인한 사용자가 없습니다.",
+    "guest": {
+      "title": "로그인하지 않았습니다",
+      "benefit": "로그인하면 하루 {count}회 스캔하고 장소를 저장할 수 있습니다."
+    },
     "proMember": "⭐ 프로 회원",
     "noBio": "아직 소개가 추가되지 않았습니다.",
     "level": "레벨 {level}",

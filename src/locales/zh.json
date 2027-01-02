@@ -1129,6 +1129,10 @@
     "logout": "登出",
     "donor": "贊助者狀態",
     "noUserLogged": "未登入用戶",
+    "guest": {
+      "title": "尚未登入",
+      "benefit": "登入即可每天掃描 {count} 次，並儲存地點。"
+    },
     "proMember": "⭐ 專業會員",
     "noBio": "尚未新增簡介",
     "previewPublic": {
