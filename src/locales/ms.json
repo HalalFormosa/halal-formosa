@@ -578,14 +578,14 @@
       "gateDesc": "Anda sedang melihat Untuk Anda. Suapan yang diperibadikan ini terbuka dengan Halal Formosa Pro dan menyesuaikan diri mengikut aktiviti anda dari semasa ke semasa.",
       "upgrade": "Naik Taraf ke Pro",
       "infoDesc": "Kami mengesyorkan produk halal dan mesra Muslim berdasarkan interaksi anda sebelum ini, sambil memperkenalkan item baharu yang belum anda lihat.",
-      "reasonMsg": "💡 Anda melihat ini kerana anda sering meneroka {reason}.",
-      "learningMsg": "💡 Kami sedang mempelajari pilihan anda semasa anda meneroka lebih banyak produk.",
-      "nativeOnly": "✨ Untuk Anda hanya tersedia di aplikasi mudah alih."
+      "reasonMsg": "Anda melihat ini kerana anda sering meneroka {reason}.",
+      "learningMsg": "Kami sedang mempelajari pilihan anda semasa anda meneroka lebih banyak produk.",
+      "nativeOnly": "Untuk Anda hanya tersedia di aplikasi mudah alih."
     },
     "gotIt": "Faham",
-    "viewedCount": "👁️ Dilihat {count} kali",
+    "viewedCount": "Dilihat {count} kali",
     "addedDate": "Ditambah {date}",
-    "endOfList": "🙏 Maaf, anda telah sampai ke penghujung",
+    "endOfList": "Maaf, anda telah sampai ke penghujung",
     "scanInstructions": "Selaraskan barkod dalam bingkai"
   },
   "explore": {

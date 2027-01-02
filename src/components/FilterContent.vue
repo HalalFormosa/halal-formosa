@@ -6,7 +6,7 @@ import { ref, onMounted, onUnmounted, nextTick, watch, computed } from 'vue'
 import {
   storefrontOutline, pricetagsOutline, shieldCheckmarkOutline,
   swapVerticalOutline, timeOutline, trendingUpOutline, flameOutline, sparklesOutline,
-  lockClosedOutline
+  lockClosedOutline, cubeOutline
 } from 'ionicons/icons'
 import StoreLogoBar from "@/components/StoreLogoBar.vue";
 
@@ -30,11 +30,10 @@ const props = withDefaults(defineProps<{
   loadingCategories?: boolean
   categories?: Category[]
   activeCategories?: Category[]
-  statuses?: { key: string; emoji: string }[]
+  statuses?: { key: string; icon: string }[]
   activeStatuses?: string[]
   hasActiveFilters?: boolean
   categoryIcons?: Record<string, string>
-  STATUS_COLOR_MAP?: Record<string, string>
   sortBy?: SortOption
   canShowForYouSort?: boolean
   isDonor?: boolean
@@ -49,7 +48,6 @@ const props = withDefaults(defineProps<{
   activeStatuses: () => [],
   hasActiveFilters: false,
   categoryIcons: () => ({}),
-  STATUS_COLOR_MAP: () => ({}),
   sortBy: 'recent',
   canShowForYouSort: false,
   isDonor: false
@@ -162,7 +160,7 @@ const localActiveStores = computed({
           <ion-chip
               v-for="cat in categories"
               :key="cat.id"
-              class="modern-category-chip"
+              class="modern-category-chip category-chip"
               :class="{ active: activeCategories.some(c => c.id === cat.id) }"
               :style="{ 
                         '--cat-color': 'var(--ion-color-carrot)',
@@ -171,7 +169,7 @@ const localActiveStores = computed({
                       }"
               @click="toggleCategory(cat)"
           >
-            <span class="category-emoji">{{ categoryIcons[cat.name] || '📦' }}</span>
+            <ion-icon class="category-icon" :icon="categoryIcons[cat.name] || cubeOutline"/>
             <ion-label>{{ $te('search.categoriesList.' + cat.name) ? $t('search.categoriesList.' + cat.name) : cat.name }}</ion-label>
           </ion-chip>
         </template>
@@ -188,16 +186,11 @@ const localActiveStores = computed({
         <ion-chip
             v-for="status in statuses"
             :key="status.key"
-            class="modern-category-chip"
-            :class="{ active: activeStatuses.includes(status.key) }"
-            :style="{ 
-                      '--cat-color': `var(--ion-color-${STATUS_COLOR_MAP[status.key]})`,
-                      '--cat-contrast': `var(--ion-color-${STATUS_COLOR_MAP[status.key]}-contrast)`,
-                      '--cat-bg': activeStatuses.includes(status.key) ? `var(--ion-color-${STATUS_COLOR_MAP[status.key]})` : 'transparent'
-                    }"
+            class="modern-category-chip status-chip"
+            :class="[status.key.toLowerCase(), { active: activeStatuses.includes(status.key) }]"
             @click="toggleStatus(status.key)"
         >
-          <span class="category-emoji">{{ status.emoji }}</span>
+          <ion-icon class="category-icon" :icon="status.icon"/>
           <ion-label>
             {{ $t(`search.status.${status.key}`) }}
           </ion-label>
@@ -251,7 +244,7 @@ ion-chip.modern-category-chip {
   --cat-bg: var(--ion-background-color);
   background: var(--cat-bg) !important;
   color: var(--cat-color);
-  height: 38px;
+  height: 44px;
   border-radius: 100px !important;
   --border-radius: 100px !important;
   padding: 0 16px;
@@ -272,7 +265,20 @@ ion-chip.modern-category-chip {
   transform: translateY(-1px);
 }
 
-.category-emoji, .category-icon { margin-right: 6px; font-size: 1.1rem; }
+/* color: inherit beats Ionic's grey chip icons, so the icon matches its label. */
+.modern-category-chip .category-icon { margin: 0 6px 0 0; font-size: 20px; color: inherit; }
+
+/* Categories read in the normal text colour; only verdicts carry colour. */
+ion-chip.category-chip:not(.active) { color: var(--ion-text-color); }
+
+ion-chip.status-chip.halal { --cat-color: var(--hf-success-fill); --cat-contrast: #fff; }
+ion-chip.status-chip.muslim-friendly { --cat-color: var(--hf-primary-fill); --cat-contrast: #fff; }
+ion-chip.status-chip.syubhah { --cat-color: var(--ion-color-warning); --cat-contrast: var(--ion-color-warning-contrast); }
+ion-chip.status-chip.haram { --cat-color: var(--hf-danger-fill); --cat-contrast: #fff; }
+ion-chip.status-chip.halal:not(.active) { color: var(--hf-success-text); }
+ion-chip.status-chip.muslim-friendly:not(.active) { color: var(--hf-primary-text); }
+ion-chip.status-chip.syubhah:not(.active) { color: var(--hf-warning-text); }
+ion-chip.status-chip.haram:not(.active) { color: var(--hf-danger-text); }
 
 /* "For You" is a pro/donor-gated sort — kept visible (not hidden) so people
    can see the feature exists, with a lock badge instead of disappearing.

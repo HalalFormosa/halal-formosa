@@ -804,14 +804,14 @@
       "gateDesc": "您正在观看《为您推荐》。 这种个性化的提要通过 Halal Formosa Pro 解锁，并随着时间的推移适应您的活动。",
       "upgrade": "升级到专业版",
       "infoDesc": "我们根据您之前接触过的产品推荐清真和穆斯林友好的产品，同时还介绍您尚未见过的新产品。",
-      "reasonMsg": "💡 你看到这个是因为你经常探索{reason}。",
-      "learningMsg": "💡 当您探索更多产品时，我们正在了解您的偏好。",
-      "nativeOnly": "✨ For You 仅适用于移动应用程序。"
+      "reasonMsg": "你看到这个是因为你经常探索{reason}。",
+      "learningMsg": "当您探索更多产品时，我们正在了解您的偏好。",
+      "nativeOnly": "For You 仅适用于移动应用程序。"
     },
     "gotIt": "知道了",
-    "viewedCount": "👁️ 浏览 {count} 次",
+    "viewedCount": "浏览 {count} 次",
     "addedDate": "添加了{date}",
-    "endOfList": "🙏 抱歉，你已经读到最后了",
+    "endOfList": "抱歉，你已经读到最后了",
     "scanInstructions": "将条形码在框架内对齐",
     "noResults": "找不到结果",
     "barcodeScan": {

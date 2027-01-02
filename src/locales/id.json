@@ -1084,14 +1084,14 @@
       "gateDesc": "Anda sedang melihat Untuk Anda. Feed yang dipersonalisasi ini terbuka dengan Halal Formosa Pro dan menyesuaikan dengan aktivitas Anda seiring waktu.",
       "upgrade": "Upgrade ke Pro",
       "infoDesc": "Kami merekomendasikan produk halal dan ramah Muslim berdasarkan interaksi Anda sebelumnya, sambil juga memperkenalkan item baru yang belum Anda lihat.",
-      "reasonMsg": "💡 Anda melihat ini karena Anda sering menjelajahi {reason}.",
-      "learningMsg": "💡 Kami mempelajari preferensi Anda saat Anda menjelajahi lebih banyak produk.",
-      "nativeOnly": "✨ Untuk Anda hanya tersedia di aplikasi seluler."
+      "reasonMsg": "Anda melihat ini karena Anda sering menjelajahi {reason}.",
+      "learningMsg": "Kami mempelajari preferensi Anda saat Anda menjelajahi lebih banyak produk.",
+      "nativeOnly": "Untuk Anda hanya tersedia di aplikasi seluler."
     },
     "gotIt": "Mengerti",
-    "viewedCount": "👁️ Dilihat {count} kali",
+    "viewedCount": "Dilihat {count} kali",
     "addedDate": "Ditambahkan {date}",
-    "endOfList": "🙏 Maaf, Anda telah mencapai akhir",
+    "endOfList": "Maaf, Anda telah mencapai akhir",
     "scanInstructions": "Sejajarkan barcode di dalam bingkai",
     "barcodeScan": {
       "title": "Scan Barcode",

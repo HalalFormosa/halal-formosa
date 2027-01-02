@@ -571,14 +571,14 @@
       "gateDesc": "Sizin İçin bölümünü görüntülüyorsunuz. Bu kişiselleştirilmiş yayının kilidi Helal Formosa Pro ile açılır ve zaman içinde aktivitenize uyum sağlar.",
       "upgrade": "Pro'ya yükseltin",
       "infoDesc": "Daha önce etkileşimde bulunduklarınıza göre helal ve Müslüman dostu ürünler önerirken, aynı zamanda henüz görmediğiniz yeni ürünleri de tanıtıyoruz.",
-      "reasonMsg": "💡 Sık sık {reason} araştırdığınız için bunu görüyorsunuz.",
-      "learningMsg": "💡 Siz daha fazla ürünü keşfettikçe tercihlerinizi öğreniyoruz.",
-      "nativeOnly": "✨ Senin İçin yalnızca mobil uygulamalarda mevcuttur."
+      "reasonMsg": "Sık sık {reason} araştırdığınız için bunu görüyorsunuz.",
+      "learningMsg": "Siz daha fazla ürünü keşfettikçe tercihlerinizi öğreniyoruz.",
+      "nativeOnly": "Senin İçin yalnızca mobil uygulamalarda mevcuttur."
     },
     "gotIt": "Anladım",
-    "viewedCount": "👁️ {count} kez görüntülendi",
+    "viewedCount": "{count} kez görüntülendi",
     "addedDate": "{tarih} eklendi",
-    "endOfList": "🙏 Üzgünüz, sona ulaştınız",
+    "endOfList": "Üzgünüz, sona ulaştınız",
     "scanInstructions": "Barkodu çerçeve içinde hizalayın"
   },
   "explore": {

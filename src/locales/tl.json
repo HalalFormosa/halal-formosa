@@ -571,14 +571,14 @@
       "gateDesc": "Tinitingnan mo ang Para sa Iyo. Nagbubukas ang personalized na feed na ito gamit ang Halal Formosa Pro at umaangkop sa iyong aktibidad sa paglipas ng panahon.",
       "upgrade": "Mag-upgrade sa Pro",
       "infoDesc": "Inirerekomenda namin ang mga produktong halal at Muslim-friendly batay sa kung ano ang iyong nakipag-ugnayan dati, habang nagpapakilala rin ng mga bagong item na hindi mo pa nakikita.",
-      "reasonMsg": "💡 Nakikita mo ito dahil madalas mong i-explore ang {reason}.",
-      "learningMsg": "💡 Natututo kami sa iyong mga kagustuhan habang nag-e-explore ka ng higit pang mga produkto.",
-      "nativeOnly": "✨ Para sa Iyo ay magagamit lamang sa mga mobile app."
+      "reasonMsg": "Nakikita mo ito dahil madalas mong i-explore ang {reason}.",
+      "learningMsg": "Natututo kami sa iyong mga kagustuhan habang nag-e-explore ka ng higit pang mga produkto.",
+      "nativeOnly": "Para sa Iyo ay magagamit lamang sa mga mobile app."
     },
     "gotIt": "Nakuha ko",
-    "viewedCount": "👁️ Tiningnan ang {count} beses",
+    "viewedCount": "Tiningnan ang {count} beses",
     "addedDate": "Idinagdag ang {petsa}",
-    "endOfList": "🙏 Sorry, umabot ka na sa dulo",
+    "endOfList": "Sorry, umabot ka na sa dulo",
     "scanInstructions": "I-align ang barcode sa loob ng frame"
   },
   "explore": {

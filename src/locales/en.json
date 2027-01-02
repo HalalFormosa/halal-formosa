@@ -862,14 +862,14 @@
       "gateDesc": "You’re viewing For You. This personalized feed unlocks with Halal Formosa Pro and adapts to your activity over time.",
       "upgrade": "Upgrade to Pro",
       "infoDesc": "We recommend halal and Muslim-friendly products based on what you’ve interacted with before, while also introducing new items you haven’t seen yet.",
-      "reasonMsg": "💡 You’re seeing this because you often explore {reason}.",
-      "learningMsg": "💡 We’re learning your preferences as you explore more products.",
-      "nativeOnly": "✨ For You is available on mobile apps only."
+      "reasonMsg": "You’re seeing this because you often explore {reason}.",
+      "learningMsg": "We’re learning your preferences as you explore more products.",
+      "nativeOnly": "For You is available on mobile apps only."
     },
     "gotIt": "Got it",
-    "viewedCount": "👁️ Viewed {count} times",
+    "viewedCount": "Viewed {count} times",
     "addedDate": "Added {date}",
-    "endOfList": "🙏 Sorry, you have reached the end",
+    "endOfList": "Sorry, you have reached the end",
     "scanInstructions": "Align the barcode within the frame"
   },
   "explore": {

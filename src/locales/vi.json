@@ -571,14 +571,14 @@
       "gateDesc": "Bạn đang xem Dành cho bạn. Nguồn cấp dữ liệu được cá nhân hóa này mở khóa bằng Halal Formosa Pro và thích ứng với hoạt động của bạn theo thời gian.",
       "upgrade": "Nâng cấp lên Pro",
       "infoDesc": "Chúng tôi đề xuất các sản phẩm halal và thân thiện với người Hồi giáo dựa trên những gì bạn đã tương tác trước đây, đồng thời giới thiệu các mặt hàng mới mà bạn chưa từng thấy.",
-      "reasonMsg": "💡 Bạn thấy điều này vì bạn thường khám phá {reason}.",
-      "learningMsg": "💡 Chúng tôi đang tìm hiểu sở thích của bạn khi bạn khám phá nhiều sản phẩm hơn.",
-      "nativeOnly": "✨ For You chỉ khả dụng trên ứng dụng di động."
+      "reasonMsg": "Bạn thấy điều này vì bạn thường khám phá {reason}.",
+      "learningMsg": "Chúng tôi đang tìm hiểu sở thích của bạn khi bạn khám phá nhiều sản phẩm hơn.",
+      "nativeOnly": "For You chỉ khả dụng trên ứng dụng di động."
     },
     "gotIt": "Hiểu rồi",
-    "viewedCount": "👁️ Đã xem {count} lần",
+    "viewedCount": "Đã xem {count} lần",
     "addedDate": "Đã thêm {date}",
-    "endOfList": "🙏 Xin lỗi, bạn đã đi đến cuối",
+    "endOfList": "Xin lỗi, bạn đã đi đến cuối",
     "scanInstructions": "Căn chỉnh mã vạch trong khung"
   },
   "explore": {

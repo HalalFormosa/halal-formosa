@@ -362,6 +362,7 @@ ion-chip.status-chip.chip-medium {
     --hf-carrot-text: #A8540A;
     --hf-primary-text: #1F6FA8;
     --hf-muted-text: #5A5C61;
+    --hf-gold-text: #7A5200;
     --hf-danger-text: #B02A1F;
     --hf-danger-fill: #C0392B;
     /* Solid verdict fills that carry white text (brand green/blue/red give only 2.1-3.8:1) */
@@ -395,6 +396,7 @@ ion-chip.status-chip.chip-medium {
     --hf-carrot-text: var(--ion-color-carrot);
     --hf-primary-text: var(--ion-color-primary);
     --hf-muted-text: #A0A2A8;
+    --hf-gold-text: #FDE68A;
     --hf-danger-text: #FF7366;
     --hf-danger-fill: #C0392B;
     --hf-success-text: var(--ion-color-success);

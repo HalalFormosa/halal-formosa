@@ -842,14 +842,14 @@
       "gateDesc": "您正在瀏覽「為你推薦」。此個人化動態消息需開通 Halal Formosa Pro 才能使用，並會隨您的活動逐步調整。",
       "upgrade": "升級至 Pro",
       "infoDesc": "我們根據您過去的互動記錄，推薦清真及穆斯林友善產品，同時也會介紹您尚未看過的新品。",
-      "reasonMsg": "💡 因為您經常探索 {reason}，所以向您推薦這些內容。",
-      "learningMsg": "💡 我們正在根據您探索更多產品的過程中學習您的偏好。",
-      "nativeOnly": "✨ 「為你推薦」僅在行動裝置應用程式上提供。"
+      "reasonMsg": "因為您經常探索 {reason}，所以向您推薦這些內容。",
+      "learningMsg": "我們正在根據您探索更多產品的過程中學習您的偏好。",
+      "nativeOnly": "「為你推薦」僅在行動裝置應用程式上提供。"
     },
     "gotIt": "了解",
-    "viewedCount": "👁️ 已瀏覽 {count} 次",
+    "viewedCount": "已瀏覽 {count} 次",
     "addedDate": "新增於 {date}",
-    "endOfList": "🙏 抱歉，您已到達列表底部",
+    "endOfList": "抱歉，您已到達列表底部",
     "scanInstructions": "將條碼對準框架內",
     "noResults": "找不到結果",
     "barcodeScan": {

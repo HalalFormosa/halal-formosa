@@ -43,7 +43,6 @@
                 :hasActiveFilters="hasActiveFilters"
                 @clearAllFilters="clearAllFilters"
                 :categoryIcons="categoryIcons"
-                :STATUS_COLOR_MAP="STATUS_COLOR_MAP"
                 :sortBy="sortBy"
                 @update:sortBy="sortBy = $event"
                 :canShowForYouSort="canShowForYouSort"
@@ -90,7 +89,6 @@
               :hasActiveFilters="hasActiveFilters"
               @clearAllFilters="clearAllFilters"
               :categoryIcons="categoryIcons"
-              :STATUS_COLOR_MAP="STATUS_COLOR_MAP"
               :sortBy="sortBy"
               @update:sortBy="sortBy = $event"
               :canShowForYouSort="canShowForYouSort"
@@ -331,7 +329,7 @@
                   @click="openDetails(product)"
                 >
                   <!-- LIST MODE BANNER -->
-                  <div v-if="viewMode === 'list'" class="modern-product-card status-halal tier-card-gold featured-inner-card">
+                  <div v-if="viewMode === 'list'" class="modern-product-card search-card status-halal tier-card-gold featured-inner-card">
                     <div class="card-inner">
                       <!-- Left: Image -->
                       <div class="card-image-section">
@@ -341,10 +339,6 @@
                           :src="getOptimizedImageUrl(product.photo_front_url, 290, 320, 'cover')"
                           @error="onProductImageError"
                         />
-                        <div class="floating-status-pill bottom-left" :class="product.status.toLowerCase().replace(' ', '-')">
-                          <component :is="getStatusIcon(product.status)" :size="14" />
-                          <span>{{ $t('search.status.' + product.status) }}</span>
-                        </div>
                         <div class="status-strip" :class="product.status.toLowerCase().replace(' ', '-')"></div>
                       </div>
 
@@ -358,6 +352,10 @@
                             </div>
                           </div>
                           <h3 class="name">{{ product.name }}</h3>
+                          <div class="card-verdict" :class="product.status.toLowerCase().replace(' ', '-')">
+                            <component :is="getStatusIcon(product.status)" :size="14" />
+                            <span>{{ $t('search.status.' + product.status) }}</span>
+                          </div>
                           <div class="metas metas-indent">
                              <span v-if="product.product_categories?.name" class="meta">
                                 {{ $te('search.categoriesList.' + product.product_categories.name) ? $t('search.categoriesList.' + product.product_categories.name) : product.product_categories.name }}
@@ -484,7 +482,7 @@
                     v-if="viewMode === 'list'"
                     v-reveal
                     :class="[
-                      'modern-product-card', 
+                      'modern-product-card search-card', 
                       getStatusClass(product.status),
                       product.partner_tier ? 'tier-card-' + product.partner_tier.toLowerCase() : ''
                     ]"
@@ -500,11 +498,6 @@
                           @error="onProductImageError"
                           :alt="product.name"
                       />
-                      <!-- Floating Status Pill on Image (Bottom Left) -->
-                      <div :class="['floating-status-pill bottom-left', product.status.toLowerCase().replace(' ', '-')]">
-                        <component :is="getStatusIcon(product.status)" :size="14" />
-                        <span>{{ $t('search.status.' + product.status) }}</span>
-                      </div>
                       <!-- Vertical Separator Strip -->
                       <div :class="['status-strip', product.status.toLowerCase().replace(' ', '-')]"></div>
                     </div>
@@ -521,6 +514,10 @@
                           </div>
                         </div>
                         <h3 class="name">{{ product.name }}</h3>
+                        <div class="card-verdict" :class="product.status.toLowerCase().replace(' ', '-')">
+                          <component :is="getStatusIcon(product.status)" :size="14" />
+                          <span>{{ $t('search.status.' + product.status) }}</span>
+                        </div>
                         <div class="metas" :class="{ 'metas-indent': product.partner_tier }">
                           <span v-if="product.product_categories?.name" class="meta">
                             {{ $te('search.categoriesList.' + product.product_categories.name) ? $t('search.categoriesList.' + product.product_categories.name) : product.product_categories.name }}
@@ -685,7 +682,8 @@ import {
   eyeOutline,
   listOutline,
   closeOutline,
-  searchOutline
+  searchOutline,
+  basketOutline, bonfireOutline, cafeOutline, cubeOutline, eggOutline, fastFoodOutline, fileTrayStackedOutline, fishOutline, flameOutline, flaskOutline, giftOutline, homeOutline, iceCreamOutline, leafOutline, medkitOutline, nutritionOutline, pintOutline, pizzaOutline, restaurantOutline, snowOutline, sparklesOutline, waterOutline, checkmarkCircleOutline, alertCircleOutline
 } from 'ionicons/icons'
 import {
   CheckCircle2,
@@ -754,13 +752,6 @@ interface Product {
   tags?: string[]
 }
 
-const STATUS_COLOR_MAP: Record<string, string> = {
-  'Halal': 'success',
-  'Muslim-friendly': 'primary',
-  'Syubhah': 'warning',
-  'Haram': 'danger'
-}
-
 
 /* ---------------- State ---------------- */
 const router = useRouter()
@@ -809,29 +800,29 @@ const isNative = ref(Capacitor.isNativePlatform())
 const houseAdAtTop = useHouseAdAtTop('ad-space-search', isAdFree)
 
 const categoryIcons: Record<string, string> = {
-  "Snacks": "🍿",
-  "Confectionery": "🍬",
-  "Sauces & Seasonings": "🧂",
-  "Dairy & Ice Cream": "🍦",
-  "Cereal & Grains": "🌾",
-  "Instant Noodles": "🍜",
-  "Beverages": "🥤",
-  "Spices & Condiments": "🌶️",
-  "Vegetarian & Tofu": "🥗",
-  "Fresh Meat": "🥩",
-  "Bread & Bakery": "🍞",
-  "Health & Beauty": "💄",
-  "Ready-to-Eat": "🍱",
-  "Spreads & Jams": "🍯",
-  "Fresh Meat & Seafood": "🐟",
-  "Frozen Food": "❄️",
-  "Canned Food": "🥫",
-  "Cooking Oil": "🧴",
-  "Rice & Noodles": "🍚",
-  "Supplements": "💊",
-  "Household Products": "🧹",
-  "Gifts & Hampers": "🎁",
-  "Others": "📦"
+  "Snacks": pizzaOutline,
+  "Confectionery": iceCreamOutline,
+  "Sauces & Seasonings": flaskOutline,
+  "Dairy & Ice Cream": eggOutline,
+  "Cereal & Grains": leafOutline,
+  "Instant Noodles": restaurantOutline,
+  "Beverages": cafeOutline,
+  "Spices & Condiments": flameOutline,
+  "Vegetarian & Tofu": nutritionOutline,
+  "Fresh Meat": bonfireOutline,
+  "Bread & Bakery": basketOutline,
+  "Health & Beauty": sparklesOutline,
+  "Ready-to-Eat": fastFoodOutline,
+  "Spreads & Jams": pintOutline,
+  "Fresh Meat & Seafood": fishOutline,
+  "Frozen Food": snowOutline,
+  "Canned Food": fileTrayStackedOutline,
+  "Cooking Oil": waterOutline,
+  "Rice & Noodles": restaurantOutline,
+  "Supplements": medkitOutline,
+  "Household Products": homeOutline,
+  "Gifts & Hampers": giftOutline,
+  "Others": cubeOutline
 }
 
 const stores = ref<{ id: string; name: string; logo_url?: string }[]>([])
@@ -868,10 +859,10 @@ onUnmounted(() => {
 
 
 const statuses = [
-  {key: 'Halal', emoji: '✅'},
-  {key: 'Muslim-friendly', emoji: '🤝'},
-  {key: 'Syubhah', emoji: '⚠️'},
-  {key: 'Haram', emoji: '⛔'}
+  {key: 'Halal', icon: checkmarkCircleOutline},
+  {key: 'Muslim-friendly', icon: shieldCheckmarkOutline},
+  {key: 'Syubhah', icon: alertCircleOutline},
+  {key: 'Haram', icon: closeCircleOutline}
 ]
 
 const sortBy = ref<'recent' | 'views' | 'trending' | 'for_you'>('recent')
@@ -2134,6 +2125,48 @@ ion-searchbar.rounded {
   padding-bottom: 2px;
 }
 
+/* Browse list cards only. The styles above are global and shared with Explore,
+   so everything new is held under .search-card. */
+.modern-product-card.search-card { height: auto; }
+.search-card .card-inner { height: 100%; min-height: 160px; }
+.search-card .card-image-section { height: auto; }
+.search-card .card-image-section img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.search-card .card-info-section { padding: 16px; justify-content: flex-start; }
+.search-card .info-top { display: flex; flex-direction: column; gap: 8px; }
+.search-card .info-top .name { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+.search-card .info-top .metas {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px !important;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--hf-muted-text);
+}
+.search-card .info-top .meta { font-size: 0.8125rem; }
+.search-card .info-bottom { margin-top: auto; padding: 8px 0 0; } /* with the column gap: 16px above the partner tag */
+.search-card .info-bottom:empty { display: none; }
+.search-card .premium-verified-tag { padding: 4px 8px; font-size: 0.75rem; font-weight: 700; }
+.search-card.tier-card-gold h3,
+.search-card.tier-card-gold .premium-verified-tag { color: var(--hf-gold-text) !important; }
+
+.card-verdict {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+}
+.card-verdict.halal { background: var(--hf-success-fill); }
+.card-verdict.muslim-friendly { background: var(--hf-primary-fill); }
+.card-verdict.syubhah { background: var(--ion-color-warning); color: var(--ion-color-warning-contrast); }
+.card-verdict.haram { background: var(--hf-danger-fill); }
+
 .vibrant-status-tag {
   display: flex;
   align-items: center;
@@ -2465,7 +2498,6 @@ ion-header {
   transform: translateY(-1px);
 }
 
-.category-emoji { margin-right: 6px; font-size: 1.1rem; }
 .category-icon { margin-right: 6px; font-size: 1.1rem; }
 
 .filter-clear-row {
@@ -2601,10 +2633,10 @@ ion-header {
   font-size: 16px;
 }
 
-.grid-status-label.halal { background: rgba(var(--ion-color-success-rgb), 0.9); }
-.grid-status-label.muslim-friendly { background: rgba(var(--ion-color-primary-rgb), 0.95); }
+.grid-status-label.halal { background: var(--hf-success-fill); }
+.grid-status-label.muslim-friendly { background: var(--hf-primary-fill); }
 .grid-status-label.syubhah { background: rgba(var(--ion-color-warning-rgb), 0.95); color: var(--ion-color-warning-contrast); }
-.grid-status-label.haram { background: rgba(var(--ion-color-danger-rgb), 0.9); }
+.grid-status-label.haram { background: var(--hf-danger-fill); }
 
 /* =========================================================
    Featured Gold Carousel Styles
@@ -2658,7 +2690,6 @@ ion-header {
 .featured-inner-card {  
   border: 1px solid rgba(202, 138, 4, 0.2) !important;
   background: var(--ion-card-background) !important;
-  height: 160px !important; /* MATCH standard list card height */
 }
 
 .featured-grid-card {
@@ -2770,10 +2801,10 @@ ion-header {
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
-.status-badge-pill.halal { background: rgba(var(--ion-color-success-rgb), 0.9); }
-.status-badge-pill.muslim-friendly { background: rgba(var(--ion-color-primary-rgb), 0.95); }
+.status-badge-pill.halal { background: var(--hf-success-fill); }
+.status-badge-pill.muslim-friendly { background: var(--hf-primary-fill); }
 .status-badge-pill.syubhah { background: rgba(var(--ion-color-warning-rgb), 0.95); color: var(--ion-color-warning-contrast); }
-.status-badge-pill.haram { background: rgba(var(--ion-color-danger-rgb), 0.9); }
+.status-badge-pill.haram { background: var(--hf-danger-fill); }
 
 .product-title {
   margin: 12px 0 6px 0;
@@ -2864,6 +2895,7 @@ ion-header {
   opacity: 0;
   pointer-events: none;
 }
+.category-emoji { margin-right: 6px; font-size: 1.1rem; }
 </style>
 
 <style>
