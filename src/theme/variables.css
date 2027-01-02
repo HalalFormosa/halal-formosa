@@ -242,6 +242,12 @@ ion-button {
     --border-radius: var(--radius-md);
 }
 
+/* Small orange text buttons ("View More", "Qibla"): darker orange on light, and a full-size target */
+ion-button.ion-color-carrot.button-clear {
+    --ion-color-base: var(--hf-carrot-text);
+    min-height: 44px;
+}
+
 ion-input,
 ion-searchbar,
 ion-textarea {
@@ -256,12 +262,12 @@ ion-tab-button {
 }
 
 ion-chip.chip-success {
-    --background: var(--ion-color-success);
+    --background: var(--hf-success-fill);
     --color: var(--ion-color-success-contrast);
 }
 
 ion-chip.chip-primary {
-    --background: var(--ion-color-primary);
+    --background: var(--hf-primary-fill);
     --color: var(--ion-color-primary-contrast);
 }
 
@@ -271,7 +277,7 @@ ion-chip.chip-warning {
 }
 
 ion-chip.chip-danger {
-    --background: var(--ion-color-danger);
+    --background: var(--hf-danger-fill);
     --color: var(--ion-color-danger-contrast);
 }
 
@@ -307,28 +313,28 @@ ion-chip.status-chip {
 /* 🟢 Halal */
 ion-chip.status-chip.chip-success {
     background: rgba(var(--ion-color-success-rgb), 0.15);
-    color: var(--ion-color-success);
+    color: var(--hf-success-text);
     border-color: rgba(var(--ion-color-success-rgb), 0.5);
 }
 
 /* 🔵 Muslim-friendly */
 ion-chip.status-chip.chip-primary {
     background: rgba(var(--ion-color-primary-rgb), 0.15);
-    color: var(--ion-color-primary);
+    color: var(--hf-primary-text);
     border-color: rgba(var(--ion-color-primary-rgb), 0.5);
 }
 
 /* 🟡 Syubhah */
 ion-chip.status-chip.chip-warning {
     background: rgba(var(--ion-color-warning-rgb), 0.18);
-    color: var(--ion-color-warning);
+    color: var(--hf-warning-text);
     border-color: rgba(var(--ion-color-warning-rgb), 0.6);
 }
 
 /* 🔴 Haram */
 ion-chip.status-chip.chip-danger {
     background: rgba(var(--ion-color-danger-rgb), 0.15);
-    color: var(--ion-color-danger);
+    color: var(--hf-danger-text);
     border-color: rgba(var(--ion-color-danger-rgb), 0.6);
 }
 
@@ -358,6 +364,12 @@ ion-chip.status-chip.chip-medium {
     --hf-muted-text: #5A5C61;
     --hf-danger-text: #B02A1F;
     --hf-danger-fill: #C0392B;
+    /* Solid verdict fills that carry white text (brand green/blue/red give only 2.1-3.8:1) */
+    --hf-success-fill: #1E7B45;
+    --hf-primary-fill: #1F6FA8;
+    /* Verdict text on the soft chips */
+    --hf-success-text: #146C3A;
+    --hf-warning-text: #7D6608;
     --soft-warning-text: #7d6608;
     --soft-warning-border: #f9e79f;
 }
@@ -385,6 +397,8 @@ ion-chip.status-chip.chip-medium {
     --hf-muted-text: #A0A2A8;
     --hf-danger-text: #FF7366;
     --hf-danger-fill: #C0392B;
+    --hf-success-text: var(--ion-color-success);
+    --hf-warning-text: var(--ion-color-warning);
 }
 
 ion-card {

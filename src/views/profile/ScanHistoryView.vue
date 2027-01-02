@@ -414,17 +414,17 @@ onMounted(() => {
 
 .status-badge.halal, .status-badge.muslim_friendly {
   background: rgba(var(--ion-color-success-rgb), 0.1);
-  color: var(--ion-color-success);
+  color: var(--hf-success-text);
 }
 
 .status-badge.haram {
   background: rgba(var(--ion-color-danger-rgb), 0.1);
-  color: var(--ion-color-danger);
+  color: var(--hf-danger-text);
 }
 
 .status-badge.syubhah {
   background: rgba(var(--ion-color-warning-rgb), 0.1);
-  color: var(--ion-color-warning);
+  color: var(--hf-warning-text);
 }
 
 .detail-modal-content {
@@ -459,17 +459,17 @@ onMounted(() => {
 
 .status-summary-box.halal, .status-summary-box.muslim_friendly {
   background: rgba(var(--ion-color-success-rgb), 0.12);
-  color: var(--ion-color-success);
+  color: var(--hf-success-text);
 }
 
 .status-summary-box.haram {
   background: rgba(var(--ion-color-danger-rgb), 0.12);
-  color: var(--ion-color-danger);
+  color: var(--hf-danger-text);
 }
 
 .status-summary-box.syubhah {
   background: rgba(var(--ion-color-warning-rgb), 0.12);
-  color: var(--ion-color-warning);
+  color: var(--hf-warning-text);
 }
 
 .section-title {

@@ -961,9 +961,9 @@ onUnmounted(() => {
   margin-bottom: 8px;
 }
 
-.live-result-badge.badge-primary { background: var(--ion-color-primary); }
+.live-result-badge.badge-primary { background: var(--hf-primary-fill); }
 .live-result-badge.badge-warning { background: var(--ion-color-warning); color: #2b2b2b; }
-.live-result-badge.badge-danger { background: var(--ion-color-danger); }
+.live-result-badge.badge-danger { background: var(--hf-danger-fill); }
 .live-result-badge.badge-medium { background: var(--ion-color-medium); }
 
 .live-result-name {
@@ -999,7 +999,7 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-.flagged-chip.chip-danger { background: var(--ion-color-danger); }
+.flagged-chip.chip-danger { background: var(--hf-danger-fill); }
 .flagged-chip.chip-warning { background: var(--ion-color-warning); color: #2b2b2b; }
 .flagged-chip.chip-more { background: rgba(255, 255, 255, 0.15); }
 

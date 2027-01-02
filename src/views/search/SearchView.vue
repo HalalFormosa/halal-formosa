@@ -2008,10 +2008,10 @@ ion-searchbar.rounded {
   width: 5px;
   height: 100%;
 }
-.status-strip.halal { background: var(--ion-color-success); }
-.status-strip.muslim-friendly { background: var(--ion-color-primary); }
+.status-strip.halal { background: var(--hf-success-fill); }
+.status-strip.muslim-friendly { background: var(--hf-primary-fill); }
 .status-strip.syubhah { background: var(--ion-color-warning); }
-.status-strip.haram { background: var(--ion-color-danger); }
+.status-strip.haram { background: var(--hf-danger-fill); }
 
 /* Status Strip Separator */
 .status-strip {
@@ -2022,10 +2022,10 @@ ion-searchbar.rounded {
   height: 100%;
   opacity: 0.8;
 }
-.status-strip.halal { background: #00c853; }
-.status-strip.muslim-friendly { background: #007bff; }
+.status-strip.halal { background: var(--hf-success-fill); }
+.status-strip.muslim-friendly { background: var(--hf-primary-fill); }
 .status-strip.syubhah { background: #ffc107; }
-.status-strip.haram { background: #f44336; }
+.status-strip.haram { background: var(--hf-danger-fill); }
 
 /* Floating Status Pill on Image */
 .floating-status-pill {
@@ -2060,9 +2060,9 @@ ion-searchbar.rounded {
   font-size: 14px;
 }
 
-.floating-status-pill.halal { background: rgba(var(--ion-color-success-rgb), 0.9); }
+.floating-status-pill.halal { background: var(--hf-success-fill); }
 .floating-status-pill.muslim-friendly { 
-  background: rgba(var(--ion-color-primary-rgb), 0.95); 
+  background: var(--hf-primary-fill); 
   font-size: 0.58rem; /* Smaller for longer text */
   padding: 3px 8px;
   gap: 3px;
@@ -2071,7 +2071,7 @@ ion-searchbar.rounded {
 .floating-status-pill.muslim-friendly ion-icon { font-size: 12px; }
 .floating-status-pill.syubhah { background: rgba(var(--ion-color-warning-rgb), 0.95); color: var(--ion-color-warning-contrast); }
 .floating-status-pill.syubhah ion-icon { color: var(--ion-color-warning-contrast); }
-.floating-status-pill.haram { background: rgba(var(--ion-color-danger-rgb), 0.9); }
+.floating-status-pill.haram { background: var(--hf-danger-fill); }
 
 /* Info Section */
 .card-info-section {
@@ -2154,11 +2154,11 @@ ion-searchbar.rounded {
 }
 
 .vibrant-status-tag.halal {
-  background: var(--ion-color-success);
+  background: var(--hf-success-fill);
   color: var(--ion-color-success-contrast);
 }
 .vibrant-status-tag.muslim-friendly {
-  background: var(--ion-color-primary);
+  background: var(--hf-primary-fill);
   color: var(--ion-color-primary-contrast);
 }
 .vibrant-status-tag.syubhah {
@@ -2166,7 +2166,7 @@ ion-searchbar.rounded {
   color: var(--ion-color-warning-contrast);
 }
 .vibrant-status-tag.haram {
-  background: var(--ion-color-danger);
+  background: var(--hf-danger-fill);
   color: var(--ion-color-danger-contrast);
 }
 

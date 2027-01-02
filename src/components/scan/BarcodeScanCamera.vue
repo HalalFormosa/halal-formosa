@@ -549,10 +549,10 @@ onUnmounted(() => {
   margin-bottom: 8px;
 }
 
-.live-result-badge.badge-success { background: var(--ion-color-success); }
-.live-result-badge.badge-primary { background: var(--ion-color-primary); }
+.live-result-badge.badge-success { background: var(--hf-success-fill); }
+.live-result-badge.badge-primary { background: var(--hf-primary-fill); }
 .live-result-badge.badge-warning { background: var(--ion-color-warning); color: #2b2b2b; }
-.live-result-badge.badge-danger { background: var(--ion-color-danger); }
+.live-result-badge.badge-danger { background: var(--hf-danger-fill); }
 .live-result-badge.badge-medium { background: var(--ion-color-medium); }
 .live-result-badge.badge-popular { background: var(--ion-color-carrot); color: var(--ion-color-carrot-contrast, #000); }
 

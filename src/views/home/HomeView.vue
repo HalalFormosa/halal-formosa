@@ -4,7 +4,7 @@
       <app-header :title="$t('home.title')" :showProfile="true" />
     </ion-header>
 
-    <ion-content class="ion-padding">
+    <ion-content class="ion-padding home-content">
       <!-- === Prayer Times Horizontal === -->
       <ion-card v-reveal class="prayer-hero-card">
         <div class="prayer-hero-glow" aria-hidden="true"></div>
@@ -211,37 +211,6 @@
 
       </ion-card>
 
-
-      <!-- === Main Feature: Scan === -->
-      <ion-card v-reveal class="main-feature-section clear-card">
-        <div class="main-features-grid">
-          <button class="feature-card feature-primary" data-tour="home-scan" @click="goScan">
-            <div class="feature-icon-wrapper">
-              <ion-icon :icon="scanOutline" />
-            </div>
-            <div class="feature-text">
-              <h3>{{ $t('home.scan') }}</h3>
-              <p>{{ $t('home.scanDesc') }}</p>
-            </div>
-            <div class="feature-bg-icon">
-              <ion-icon :icon="scanOutline" />
-            </div>
-          </button>
-
-          <button class="feature-card feature-secondary" @click="goToSearchAndScan">
-            <div class="feature-icon-wrapper">
-              <ion-icon :icon="barcodeOutline" />
-            </div>
-            <div class="feature-text">
-              <h3>{{ $t('home.scanBarcode') }}</h3>
-              <p>{{ $t('home.scanBarcodeDesc') }}</p>
-            </div>
-            <div class="feature-bg-icon">
-              <ion-icon :icon="barcodeOutline" />
-            </div>
-          </button>
-        </div>
-      </ion-card>
 
       <!-- === Products to scan: admins only until app_config 'home_missing_barcodes' says public === -->
       <HomeMissingBarcodes ref="missingBarcodes" />
@@ -996,6 +965,17 @@
       </LazySection>
     </ion-content>
 
+    <!-- === Main action: Scan, docked just above the tab bar where the thumb rests === -->
+    <div class="scan-dock">
+      <button type="button" class="scan-dock-main" data-tour="home-scan" @click="goScan">
+        <ion-icon :icon="scanOutline" aria-hidden="true" />
+        <span>{{ $t('home.scan') }}</span>
+      </button>
+      <button type="button" class="scan-dock-barcode" :aria-label="$t('home.scanBarcode')" @click="goToSearchAndScan">
+        <ion-icon :icon="barcodeOutline" aria-hidden="true" />
+      </button>
+    </div>
+
     <!-- 👇 Popover instead of modal -->
     <ion-popover
         :is-open="!!selectedUser"
@@ -1151,7 +1131,7 @@
 
     <scan-milestone-sheet v-model:open="milestoneOpen" />
 
-    <!-- First-scan tour, step 1: points at the Scan card. Next goes to the scanner like a tap does. -->
+    <!-- First-scan tour, step 1: points at the Scan button. Next goes to the scanner like a tap does. -->
     <TourStep
         step="home-scan"
         :ready="tourHomeReady"
@@ -3260,110 +3240,6 @@ ion-segment-button {
   border: none;
 }
 
-.main-feature-section {
-  padding: 0;
-  margin-top: 14px;
-  margin-bottom: 22px;
-}
-
-.main-features-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
-}
-
-.feature-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 20px;
-  border-radius: var(--radius-xl);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  text-align: left;
-  min-height: 156px; /* grows when a longer title or larger text wraps */
-  width: 100%;
-  margin: 0;
-  box-sizing: border-box;
-  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.18s;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.feature-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 45%);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.feature-primary {
-  background: linear-gradient(150deg, #ff8a1e 0%, var(--ion-color-carrot, #d97706) 55%, #c2660a 100%);
-  color: white;
-  box-shadow: 0 10px 28px -6px rgba(217, 119, 6, 0.5), 0 4px 10px rgba(217, 119, 6, 0.25);
-}
-
-.feature-secondary {
-  /* Using a contrasting premium color for barcode */
-  background: linear-gradient(150deg, #8b7cf6 0%, #6c5ce7 55%, #4b3fc4 100%);
-  color: white;
-  box-shadow: 0 10px 28px -6px rgba(108, 92, 231, 0.5), 0 4px 10px rgba(108, 92, 231, 0.25);
-}
-
-.feature-icon-wrapper {
-  flex: none;
-  background: rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: var(--radius-md);
-  width: 42px;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 21px;
-  z-index: 2;
-}
-
-.feature-text {
-  margin-top: 16px;
-  z-index: 2;
-}
-
-.feature-text h3 {
-  margin: 0 0 4px;
-  font-size: 1.1rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  white-space: normal;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.15);
-}
-
-.feature-text p {
-  margin: 0;
-  font-size: 0.74rem;
-  opacity: 0.92;
-  line-height: 1.3;
-  white-space: normal;
-  word-wrap: break-word;
-}
-
-.feature-bg-icon {
-  position: absolute;
-  right: -14px;
-  bottom: -20px;
-  font-size: 88px;
-  opacity: 0.14;
-  z-index: 1;
-  transform: rotate(-8deg);
-  pointer-events: none;
-}
-
 .prayer-horizontal {
   display: flex;
   gap: 12px;
@@ -4764,5 +4640,63 @@ ion-segment-button {
   margin-top: 5px;
   text-transform: lowercase;
   opacity: 0.85;
+}
+/* Scan dock: floats above the tab bar (which is 58px tall, 12px off the bottom) */
+.scan-dock {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--floating-tab-bar-offset) + 8px);
+  z-index: 9;
+  display: flex;
+  gap: 8px;
+}
+
+.scan-dock button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 56px;
+  margin: 0;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.scan-dock button:active {
+  transform: scale(0.98);
+}
+
+.scan-dock ion-icon {
+  flex: none;
+  font-size: 24px;
+}
+
+.scan-dock-main {
+  flex: 1;
+  min-width: 0;
+  padding: 0 16px;
+  border: 0;
+  background: var(--ion-color-carrot);
+  color: var(--ion-color-carrot-contrast);
+}
+
+.scan-dock-barcode {
+  flex: none;
+  width: 56px;
+  padding: 0;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--ion-text-color, #000);
+}
+
+/* Room under the last card so the dock never covers it */
+ion-content.home-content {
+  --padding-bottom: calc(var(--floating-tab-bar-clearance) + 64px) !important;
 }
 </style>
