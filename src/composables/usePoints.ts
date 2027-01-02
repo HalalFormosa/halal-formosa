@@ -153,7 +153,7 @@ export function usePoints() {
                 }
             }
             console.log(
-                `✅ Confirmed ${res.points} pts for ${res.label}. Total = ${res.total}`
+                `Confirmed ${res.points} pts for ${res.label}. Total = ${res.total}`
             );
 
             const userId = session?.user?.id;
@@ -171,7 +171,7 @@ export function usePoints() {
     async function awardPoints(action: string) {
         try {
             const session = (await supabase.auth.getSession()).data.session;
-            if (!session) throw new Error("❌ Not logged in");
+            if (!session) throw new Error("Not logged in");
 
             const prevPoints = currentPoints.value ?? 0;
             const rule = rules.value[action] ?? fallbackRules[action];

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ISLAMTAIWAN } from '@/learn/partner'
 import { placeTypeLabel } from '@/utils/dbLabels'
 import { computed } from 'vue'
 import {
@@ -34,6 +35,7 @@ const props = withDefaults(defineProps<{
   activeTag: string | null
   hasDeliveryFilter: boolean
   hasOfferFilter?: boolean
+  hasPartnerFilter?: boolean
   loadingCategories: boolean
   categoryIconMap: Record<string, any>
   categoryImageMap: Record<string, string>
@@ -51,6 +53,7 @@ defineEmits<{
   (e: 'toggleTag', slug: string): void
   (e: 'toggleDelivery'): void
   (e: 'toggleOffer'): void
+  (e: 'togglePartner'): void
   (e: 'clearFilters'): void
   (e: 'update:sortBy', value: SortOption): void
 }>()
@@ -147,9 +150,6 @@ const regularCategories = computed(() =>
             @click="$emit('toggleCategory', cat)"
         >
           <img v-if="categoryImageMap[cat.name]" :src="categoryImageMap[cat.name]" class="category-image" :alt="cat.name" />
-          <span v-else-if="typeof categoryIconMap[cat.name] === 'string' && categoryIconMap[cat.name].length === 2" class="category-emoji">
-            {{ categoryIconMap[cat.name] }}
-          </span>
           <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
           <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
         </ion-chip>
@@ -190,6 +190,25 @@ const regularCategories = computed(() =>
         >
           <ion-icon :icon="ticketOutline" class="category-icon" />
           <ion-label>{{ $t('explore.discountFilter') }}</ion-label>
+        </ion-chip>
+      </div>
+    </div>
+
+    <!-- Places credited to a community partner -->
+    <div class="filter-section">
+      <h3 class="filter-section-title">
+        <ion-icon :icon="businessOutline" />
+        {{ $t('learn.partner.filter') }}
+      </h3>
+      <div class="category-bar">
+        <ion-chip
+            class="modern-category-chip"
+            :class="{ active: hasPartnerFilter }"
+            style="--cat-color: var(--ion-color-carrot); --cat-bg: var(--ion-color-carrot);"
+            @click="$emit('togglePartner')"
+        >
+          <img :src="ISLAMTAIWAN.logo" class="category-image partner-logo" alt="" />
+          <ion-label>{{ ISLAMTAIWAN.name }}</ion-label>
         </ion-chip>
       </div>
     </div>
@@ -236,9 +255,6 @@ const regularCategories = computed(() =>
             @click="$emit('toggleCategory', cat)"
         >
           <img v-if="categoryImageMap[cat.name]" :src="categoryImageMap[cat.name]" class="category-image" :alt="cat.name" />
-          <span v-else-if="typeof categoryIconMap[cat.name] === 'string' && categoryIconMap[cat.name].length === 2" class="category-emoji">
-            {{ categoryIconMap[cat.name] }}
-          </span>
           <ion-icon v-else-if="categoryIconMap[cat.name]" :icon="categoryIconMap[cat.name]" class="category-icon" />
           <ion-label>{{ placeTypeLabel(cat.name) }}</ion-label>
         </ion-chip>
@@ -338,7 +354,7 @@ const regularCategories = computed(() =>
   transform: translateY(-1px);
 }
 
-.category-emoji, .category-icon { margin-right: 6px; font-size: 1.1rem; }
+.category-icon { margin-right: 6px; font-size: 20px; color: inherit; }
 
 .modern-category-chip.is-locked {
   opacity: 0.75;
@@ -359,4 +375,6 @@ const regularCategories = computed(() =>
   object-fit: cover;
   flex-shrink: 0;
 }
+
+.category-image.partner-logo { background: #fff; object-fit: contain; }
 </style>

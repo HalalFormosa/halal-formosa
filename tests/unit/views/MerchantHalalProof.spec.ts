@@ -46,7 +46,7 @@ vi.mock('@/composables/useSellerStores', async () => {
   const { ref } = await import('vue')
   return { useSellerStores: () => ({ stores: ref([]), storeId: ref(STORE), loadStores: async () => {} }) }
 })
-vi.mock('@/composables/useBackgroundRemoval', () => ({ useBackgroundRemoval: () => ({ removeAndAddWhiteBg: vi.fn(), preloadAIModel: vi.fn() }) }))
+vi.mock('@/composables/useBackgroundRemoval', () => ({ useBackgroundRemoval: () => ({ removeAndAddWhiteBg: vi.fn() }) }))
 vi.mock('@/composables/useCameraRestore', () => ({ saveCameraDraft: vi.fn(), clearCameraDraft: vi.fn(), consumeCameraRestore: async () => null }))
 vi.mock('@ionic/vue', async (original) => ({
   ...(await original<object>()),

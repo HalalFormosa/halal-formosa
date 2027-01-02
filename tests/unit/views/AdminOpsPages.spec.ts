@@ -14,11 +14,16 @@ vi.mock('@/services/AdminService', async (importOriginal) => {
         AdminService: {
             versionBreakdown: fn(), appConfig: fn(), setAppConfig: fn(), opsHealth: fn(), opsEvents: fn(), securityAudit: fn(),
             subscriptionSummary: fn(), subscriptions: fn(), announcements: fn(), saveAnnouncement: fn(), setAnnouncementActive: fn(),
-            notificationsLog: fn(), emailQueue: fn(), unknownBarcodes: fn(), clientErrors: fn(), reviews: fn(), deleteReview: fn(), lineActivity: fn(),
+            notificationsLog: fn(), emailQueue: fn(), unknownBarcodes: fn(), saveBarcodeLookups: fn(), setBarcodeName: fn(), clientErrors: fn(), reviews: fn(), deleteReview: fn(), lineActivity: fn(),
         },
     }
 })
 
+vi.mock('@/services/BarcodeThumbnailService', () => ({ BarcodeThumbnailService: { stored: vi.fn(async () => ({})), save: vi.fn(async () => undefined) } }))
+vi.mock('@/utils/openFoodFacts', () => ({ LOOKUP_BATCH: 25, lookUpBarcodes: vi.fn(), lookUpPictures: vi.fn(async () => ({})) }))
+
+import { BarcodeThumbnailService } from '@/services/BarcodeThumbnailService'
+import { lookUpBarcodes, lookUpPictures } from '@/utils/openFoodFacts'
 import AppVersionsView from '@/views/admin/AppVersionsView.vue'
 import AppSettingsView from '@/views/admin/AppSettingsView.vue'
 import SubscriptionsView from '@/views/admin/SubscriptionsView.vue'
@@ -298,6 +303,44 @@ describe('UnknownBarcodesView', () => {
         const w = show(UnknownBarcodesView)
         await flushPromises()
         expect(w.find('[data-testid="barcodes-empty"]').exists()).toBe(true)
+    })
+})
+
+describe('UnknownBarcodesView names and pictures', () => {
+    const summary = { distinct_barcodes: 2, scans: 4, repeated_3plus: 0, already_added: 0, still_missing: 2 }
+    const row = (barcode: string, over: object = {}) => ({ barcode, scans: 2, users: 2, first_seen: '2026-10-01T00:00:00Z', last_seen: '2026-10-10T00:00:00Z', added: false, name: null, brand: null, quantity: null, name_source: null, name_checked_at: null, ...over })
+
+    it('shows saved thumbnails, asks Open Food Facts for the rest and keeps what it finds', async () => {
+        A.unknownBarcodes.mockResolvedValue({ summary, rows: [
+            row('4710000000001', { name: 'Saved chips', name_source: 'open_food_facts', name_checked_at: '2026-10-10T00:00:00Z' }),
+            row('4710000000002', { name: 'New noodles', brand: 'Nong', quantity: '120 g', name_source: 'admin', name_checked_at: '2026-10-10T00:00:00Z' }),
+        ] })
+        vi.mocked(BarcodeThumbnailService.stored).mockResolvedValue({ '4710000000001': 'https://example.test/a' })
+        vi.mocked(lookUpPictures).mockResolvedValue({ '4710000000002': 'https://images.openfoodfacts.org/b.jpg' })
+        const w = show(UnknownBarcodesView)
+        await flushPromises()
+
+        expect(w.findAll('[data-testid="barcode-thumb"] img').map((i) => i.attributes('src'))).toEqual(['https://example.test/a', 'https://images.openfoodfacts.org/b.jpg'])
+        expect(lookUpPictures).toHaveBeenCalledWith(['4710000000002'])
+        expect(BarcodeThumbnailService.save).toHaveBeenCalledWith('4710000000002', 'https://images.openfoodfacts.org/b.jpg')
+        const second = w.findAll('[data-testid="barcode-row"]')[1].text()
+        expect(second).toContain('New noodles')
+        expect(second).toContain('Nong · 120 g')
+        expect(second).toContain('Typed by an admin')
+        expect(w.find('[data-testid="get-names"]').exists()).toBe(false)
+    })
+
+    it('looks up missing names and saves them', async () => {
+        A.unknownBarcodes.mockResolvedValue({ summary, rows: [row('4710000000003')] })
+        const found = [{ barcode: '4710000000003', name: 'Tea', brand: null, quantity: null }]
+        vi.mocked(lookUpBarcodes).mockResolvedValue(found)
+        const w = show(UnknownBarcodesView)
+        await flushPromises()
+        expect(lookUpPictures).not.toHaveBeenCalled()
+
+        await w.find('[data-testid="get-names"]').trigger('click')
+        await flushPromises()
+        expect(A.saveBarcodeLookups).toHaveBeenCalledWith(found)
     })
 })
 

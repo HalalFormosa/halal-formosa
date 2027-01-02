@@ -33,7 +33,7 @@ export const ORDER_STATUSES = [
 
 /** Columns the order pages read. */
 export const ORDER_SELECT =
-  '*, store_order_items(id, product_id, quantity, unit_price, store_products(id, name, name_zh, images)), merchant_stores(id, user_id, name, name_zh, logo_url, pickup_note)'
+  '*, store_order_items(id, product_id, size, quantity, unit_price, store_products(id, name, name_zh, images)), merchant_stores(id, user_id, name, name_zh, logo_url, pickup_note)'
 
 /** A COD meeting place a store sets up (Store settings > Meet-up). */
 export interface CodPlace {
@@ -98,7 +98,7 @@ async function rpc<T = any>(fn: string, args: Record<string, unknown>): Promise<
 
 export interface PlaceOrderInput {
   storeId: string
-  items: { productId: string; quantity: number }[]
+  items: { productId: string; quantity: number; size?: string }[]
   paymentMethod: PaymentMethod
   deliveryMethod: DirectDeliveryMethod
   buyerName: string
@@ -115,7 +115,7 @@ export interface PlaceOrderInput {
 export function placeMarketplaceOrder(input: PlaceOrderInput): Promise<string> {
   return rpc<string>('place_marketplace_order', {
     p_store_id: input.storeId,
-    p_items: input.items.map(i => ({ product_id: i.productId, quantity: i.quantity })),
+    p_items: input.items.map(i => ({ product_id: i.productId, quantity: i.quantity, ...(i.size ? { size: i.size } : {}) })),
     p_payment_method: input.paymentMethod,
     p_delivery_method: input.deliveryMethod,
     p_buyer_name: input.buyerName,

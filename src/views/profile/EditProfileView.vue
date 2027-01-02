@@ -42,7 +42,7 @@
             <ion-card-content>
               <template v-if="referralMode === 'applied'">
                 <p class="referral-status-line">
-                  ✅ {{ $t('profile.editProfile.referralApplied') || $t('ui.editProfile.referralCodeApplied') }}
+                  {{ $t('profile.editProfile.referralApplied') || $t('ui.editProfile.referralCodeApplied') }}
                   <strong>{{ referralAppliedCode }}</strong>
                 </p>
               </template>
@@ -113,16 +113,16 @@
               </ion-item>
             </ion-list>
 
-            <ion-item lines="none" class="consent-item ion-margin-top">
+            <ion-item lines="none" class="consent-item">
               <ion-checkbox
                   :checked="acknowledged"
                   @ionChange="acknowledged = $event.detail.checked"
                   slot="start"
                   color="carrot"
               />
-              <ion-label class="ion-text-wrap" style="font-size: 0.85rem;">
+              <ion-label class="ion-text-wrap consent-text">
                 {{ $t('profile.editProfile.consentTitle') }}
-                <ul style="margin: 8px 0 0; padding-left: 1.2rem; font-size: 0.8rem; color: var(--ion-color-medium);">
+                <ul class="consent-list">
                   <li>{{ $t('profile.editProfile.consentContentPhone') }}</li>
                   <li>{{ $t('profile.editProfile.consentContentStats') }}</li>
                   <li>{{ $t('profile.editProfile.consentContentBio') }}</li>
@@ -1093,19 +1093,19 @@ ion-toolbar {
 }
 
 .onboarding-intro h2 {
-  font-size: 1.25rem;
-  font-weight: 800;
+  font-size: var(--hf-text-title);
+  font-weight: var(--hf-weight-bold);
   margin: 0 0 6px;
 }
 
 .onboarding-intro p {
-  font-size: 0.9rem;
+  font-size: var(--hf-text-body);
   color: var(--ion-color-medium);
   margin: 0;
 }
 
 .onboarding-later-hint {
-  font-size: 0.8rem;
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-medium);
   margin: 0 16px;
 }
@@ -1114,18 +1114,44 @@ ion-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px;
 }
 
 .button-row-onboarding ion-button {
   flex: 1;
   margin: 0;
   height: 44px;
+  --border-width: 1px;
+  font-size: var(--hf-text-body);
 }
 
+/* First-run setup fits one screen: tighter cards, sentence-case buttons and
+   compact consent text (same wording). */
+.setup-stagger ion-card { margin: 12px 16px; }
+.setup-stagger ion-card-content { padding: 16px; }
+.setup-stagger ion-item { --inner-padding-top: 8px; --inner-padding-bottom: 8px; }
+.setup-stagger ion-button {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: var(--hf-weight-bold);
+}
+.setup-stagger .consent-item {
+  --inner-padding-top: 0;
+  --inner-padding-bottom: 0;
+  --min-height: 0;
+  margin-top: 0;
+  padding: 0;
+}
+.consent-text {
+  font-size: var(--hf-text-caption);
+  line-height: 1.45;
+}
+.consent-list { margin: 4px 0; padding-left: 16px; color: var(--ion-color-medium); }
+
 .referral-prompt {
-  margin: 0 0 12px;
-  font-weight: 500;
+  margin: 0 0 8px;
+  font-size: var(--hf-text-body);
+  font-weight: var(--hf-weight-bold);
 }
 
 .referral-status-line {

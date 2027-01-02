@@ -67,7 +67,7 @@ export function useImageResizer() {
                     if (compressedBlob) {
                         resolve(new File([compressedBlob], "image.jpg", { type: "image/jpeg" }));
                     } else {
-                        reject(new Error("❌ Failed to compress image"));
+                        reject(new Error("Failed to compress image"));
                     }
                 },
                 "image/jpeg",
@@ -111,7 +111,7 @@ export function useImageResizer() {
                     if (thumbBlob) {
                         resolve(new File([thumbBlob], "front_thumb.jpg", { type: "image/jpeg" }));
                     } else {
-                        reject(new Error("❌ Failed to create thumbnail"));
+                        reject(new Error("Failed to create thumbnail"));
                     }
                 },
                 "image/jpeg",

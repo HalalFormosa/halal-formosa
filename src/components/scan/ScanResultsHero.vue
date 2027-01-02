@@ -20,7 +20,7 @@
           @expand="$emit('expand')"
       />
     </div>
-    <p class="results-hero-hint">🔍 {{ $t('scanIngredients.scan.tapForFullscreen') }}</p>
+    <p class="results-hero-hint">{{ $t('scanIngredients.scan.tapForFullscreen') }}</p>
     <slot />
   </div>
 </template>

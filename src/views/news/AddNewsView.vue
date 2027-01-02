@@ -255,7 +255,7 @@ async function submitArticle() {
         .single();
 
     if (insertError || !insertResult) {
-      errorMsg.value = '❌ ' + (insertError?.message || t('ui.news.insertFailed'));
+      errorMsg.value = insertError?.message || t('ui.news.insertFailed');
       showErrorToast.value = true;
       loading.value = false;
       return;

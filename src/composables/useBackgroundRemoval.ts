@@ -91,19 +91,6 @@ export function useBackgroundRemoval() {
   const progressStatus = ref('');
   const { resizeImage } = useImageResizer();
 
-  /**
-   * Loads the model into memory in the background.
-   * Call this on component mount so background removal is quick when clicked.
-   */
-  async function preloadAIModel() {
-    try {
-      await getSession();
-      console.log('⚡ AI Background Removal model (u2netp) preloaded successfully!');
-    } catch (err) {
-      console.warn('⚠️ AI preload warning (will load on demand):', err);
-    }
-  }
-
   async function getOptimizedSource(source: string | File | Blob): Promise<Blob> {
     // 1. Convert string URL or Blob to a File object for the resizer
     let fileObj: File;
@@ -205,7 +192,6 @@ export function useBackgroundRemoval() {
     isProcessing,
     progressPercent,
     progressStatus,
-    preloadAIModel,
     removeAndAddWhiteBg,
   };
 }

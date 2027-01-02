@@ -92,7 +92,7 @@
           <ion-col size="12" size-md="6">
             <ion-card class="modern-card">
               <ion-card-header>
-                <ion-card-title>🌍 {{ $t('admin.topNationalities') || 'Top Nationalities' }}</ion-card-title>
+                <ion-card-title>{{ $t('admin.topNationalities') || 'Top Nationalities' }}</ion-card-title>
               </ion-card-header>
               <ion-card-content>
                 <div class="doughnut-container">
@@ -104,7 +104,7 @@
           <ion-col size="12" size-md="6">
             <ion-card class="modern-card">
               <ion-card-header>
-                <ion-card-title>💎 {{ $t('admin.accountRatios') || 'Pro vs Free' }}</ion-card-title>
+                <ion-card-title>{{ $t('admin.accountRatios') || 'Pro vs Free' }}</ion-card-title>
               </ion-card-header>
               <ion-card-content>
                 <div class="doughnut-container">
@@ -119,7 +119,7 @@
       <!-- 🎯 FUNNEL ANALYSIS -->
       <ion-card class="modern-card">
         <ion-card-header>
-          <ion-card-title>🎯 {{ $t('admin.scanFunnel') || 'Scan Success Funnel' }}</ion-card-title>
+          <ion-card-title>{{ $t('admin.scanFunnel') || 'Scan Success Funnel' }}</ion-card-title>
         </ion-card-header>
         <ion-card-content>
           <div class="chart-container-large">
@@ -145,7 +145,7 @@
       <!-- TRENDS -->
       <ion-card class="modern-card">
         <ion-card-header>
-          <ion-card-title>📈 {{ $t('admin.activityTrends') || 'Daily Activity Trends' }}</ion-card-title>
+          <ion-card-title>{{ $t('admin.activityTrends') || 'Daily Activity Trends' }}</ion-card-title>
         </ion-card-header>
         <ion-card-content>
           <div class="chart-container-large">
@@ -160,7 +160,7 @@
             <!-- MOST USED FEATURES -->
             <ion-card class="modern-card">
               <ion-card-header>
-                <ion-card-title>🔥 {{ $t('admin.topFeatures') || 'Top Features' }}</ion-card-title>
+                <ion-card-title>{{ $t('admin.topFeatures') || 'Top Features' }}</ion-card-title>
               </ion-card-header>
               <ion-card-content>
                 <ion-list lines="full">
@@ -176,7 +176,7 @@
              <!-- HOURLY ACTIVITY -->
             <ion-card class="modern-card">
               <ion-card-header>
-                <ion-card-title>⏳ {{ $t('admin.hourlyDistribution') || 'Activity by Hour' }}</ion-card-title>
+                <ion-card-title>{{ $t('admin.hourlyDistribution') || 'Activity by Hour' }}</ion-card-title>
               </ion-card-header>
               <ion-card-content>
                 <div class="chart-container">
@@ -193,7 +193,7 @@
         <ion-row>
           <ion-col size="12" size-md="4">
             <ion-card class="modern-card">
-              <ion-card-header><ion-card-title>🥘 {{ $t('admin.topProducts') || 'Top Products' }}</ion-card-title></ion-card-header>
+              <ion-card-header><ion-card-title>{{ $t('admin.topProducts') || 'Top Products' }}</ion-card-title></ion-card-header>
               <ion-card-content>
                  <ion-list lines="none">
                     <ion-item v-for="(p, i) in topProducts" :key="i">
@@ -206,7 +206,7 @@
           </ion-col>
           <ion-col size="12" size-md="4">
             <ion-card class="modern-card">
-              <ion-card-header><ion-card-title>🕌 {{ $t('admin.topLocations') || 'Top Locations' }}</ion-card-title></ion-card-header>
+              <ion-card-header><ion-card-title>{{ $t('admin.topLocations') || 'Top Locations' }}</ion-card-title></ion-card-header>
               <ion-card-content>
                  <ion-list lines="none">
                     <ion-item v-for="(l, i) in topLocations" :key="i">
@@ -219,7 +219,7 @@
           </ion-col>
           <ion-col size="12" size-md="4">
             <ion-card class="modern-card">
-              <ion-card-header><ion-card-title>🔍 {{ $t('admin.topSearches') || 'Top Searches' }}</ion-card-title></ion-card-header>
+              <ion-card-header><ion-card-title>{{ $t('admin.topSearches') || 'Top Searches' }}</ion-card-title></ion-card-header>
               <ion-card-content>
                  <ion-list lines="none">
                     <ion-item v-for="(s, i) in topSearches" :key="i">
@@ -263,7 +263,7 @@
         <ion-row>
           <ion-col size="12" size-md="4">
             <ion-card class="modern-card">
-              <ion-card-header><ion-card-title>🏆 {{ $t('admin.adsByTier') || 'Ads by Tier' }}</ion-card-title></ion-card-header>
+              <ion-card-header><ion-card-title>{{ $t('admin.adsByTier') || 'Ads by Tier' }}</ion-card-title></ion-card-header>
               <ion-card-content>
                 <ion-list lines="none">
                   <ion-item v-for="(row, i) in houseAdByTier" :key="i">
@@ -281,7 +281,7 @@
           </ion-col>
           <ion-col size="12" size-md="4">
             <ion-card class="modern-card">
-              <ion-card-header><ion-card-title>🗂️ {{ $t('admin.adsByKind') || 'Ads by Category' }}</ion-card-title></ion-card-header>
+              <ion-card-header><ion-card-title>{{ $t('admin.adsByKind') || 'Ads by Category' }}</ion-card-title></ion-card-header>
               <ion-card-content>
                 <ion-list lines="none">
                   <ion-item v-for="(row, i) in houseAdByKind" :key="i">

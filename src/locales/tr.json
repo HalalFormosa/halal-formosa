@@ -148,12 +148,12 @@
     "completed": "tamamlanmış",
     "dailyBonus": "Günlük Bonus",
     "dailyBonusDesc": "50 ekstra puan için tüm görevleri tamamlayın!",
-    "bonusPoints": "+50 {etiket}",
+    "bonusPoints": "+50 {label}",
     "xp": "XP",
     "alreadyClaimed": "Zaten Talep Edildi",
     "claimXpBonus": "50 XP Bonusunu talep edin!",
     "notCompleteYet": "Henüz Tamamlanmadı",
-    "masteryAchieved": "✨ Ustalığa Ulaşıldı! ✨",
+    "masteryAchieved": "Ustalığa Ulaşıldı!",
     "comeBackTomorrow": "Yepyeni zorluklar için yarın tekrar gelin.",
     "close": "Kapalı",
     "missions": {
@@ -248,6 +248,13 @@
     "getApp": "ELDE ETMEK"
   },
   "home": {
+    "missing": {
+      "title": "Taranacak ürünler",
+      "noName": "Adı henüz bilinmiyor",
+      "add": "Ekle",
+      "more": "Daha fazla göster",
+      "less": "Daha az göster"
+    },
     "title": "Helal Formosa",
     "scan": "Malzemeleri Tara",
     "scanDesc": "Helal durumu için malzemeleri anında analiz edin",
@@ -270,7 +277,7 @@
     "latestNews": "Son Haberler",
     "totalProducts": "Toplam Ürünler",
     "totalLocations": "Toplam Konumlar",
-    "partnerTier": "{kademe} İŞ ORTAĞI",
+    "partnerTier": "{tier} İŞ ORTAĞI",
     "statuses": {
       "halal": "Helal",
       "muslimFriendly": "Müslüman dostu",
@@ -299,11 +306,11 @@
     "altNews": "haberler",
     "altAvatar": "avatar",
     "unknownAvatar": "?",
-    "anonymousWithIndex": "Anonim #{dizin}",
+    "anonymousWithIndex": "Anonim #{index}",
     "anonymous": "Anonim",
-    "pointsCount": "{puan} puan",
+    "pointsCount": "{points} puan",
     "added": "Eklendi",
-    "addedBy": "{yazar} tarafından eklendi",
+    "addedBy": "{author} tarafından eklendi",
     "leaderboard_popover": {
       "pro": "Profesyonel",
       "productUploads": "Ürün Yüklemeleri: {count}",
@@ -337,7 +344,7 @@
     "help": "Nasıl çalışır?",
     "tips": {
       "title": "İpuçları: Doğru Tarama Nasıl Yapılır?",
-      "content": "📸 Lütfen malzemelerin ve ürün adının net bir fotoğrafını çekin."
+      "content": "Lütfen malzemelerin ve ürün adının net bir fotoğrafını çekin."
     },
     "status": {
       "Halal": "Helal",
@@ -564,14 +571,14 @@
       "gateDesc": "Sizin İçin bölümünü görüntülüyorsunuz. Bu kişiselleştirilmiş yayının kilidi Helal Formosa Pro ile açılır ve zaman içinde aktivitenize uyum sağlar.",
       "upgrade": "Pro'ya yükseltin",
       "infoDesc": "Daha önce etkileşimde bulunduklarınıza göre helal ve Müslüman dostu ürünler önerirken, aynı zamanda henüz görmediğiniz yeni ürünleri de tanıtıyoruz.",
-      "reasonMsg": "💡 Sık sık {reason} araştırdığınız için bunu görüyorsunuz.",
-      "learningMsg": "💡 Siz daha fazla ürünü keşfettikçe tercihlerinizi öğreniyoruz.",
-      "nativeOnly": "✨ Senin İçin yalnızca mobil uygulamalarda mevcuttur."
+      "reasonMsg": "Sık sık {reason} araştırdığınız için bunu görüyorsunuz.",
+      "learningMsg": "Siz daha fazla ürünü keşfettikçe tercihlerinizi öğreniyoruz.",
+      "nativeOnly": "Senin İçin yalnızca mobil uygulamalarda mevcuttur."
     },
     "gotIt": "Anladım",
-    "viewedCount": "👁️ {count} kez görüntülendi",
-    "addedDate": "{tarih} eklendi",
-    "endOfList": "🙏 Üzgünüz, sona ulaştınız",
+    "viewedCount": "{count} kez görüntülendi",
+    "addedDate": "{date} eklendi",
+    "endOfList": "Üzgünüz, sona ulaştınız",
     "scanInstructions": "Barkodu çerçeve içinde hizalayın"
   },
   "explore": {
@@ -653,9 +660,9 @@
       "gateDesc": "Sizin İçin'i görüntülüyorsunuz. Bu kişiselleştirilmiş yayının kilidi Helal Formosa Pro ile açılır ve zaman içinde keşif faaliyetlerinize uyum sağlar.",
       "upgrade": "Pro'ya yükseltin",
       "infoDesc": "Keşfetteki etkinliğinize göre yerler öneriyoruz:",
-      "reasonMsg": "💡 Sık sık {reason} araştırdığınız için bunu görüyorsunuz.",
-      "learningMsg": "💡Siz daha çok yer keşfettikçe tercihlerinizi öğreniyoruz.",
-      "nativeOnly": "✨ Senin İçin yalnızca mobil uygulamalarda mevcuttur.",
+      "reasonMsg": "Sık sık {reason} araştırdığınız için bunu görüyorsunuz.",
+      "learningMsg": "Siz daha çok yer keşfettikçe tercihlerinizi öğreniyoruz.",
+      "nativeOnly": "Senin İçin yalnızca mobil uygulamalarda mevcuttur.",
       "categories": "Filtrelediğiniz kategoriler",
       "searchTerms": "Son aramalar",
       "tags": "Görüntülediğiniz yerler"
@@ -665,7 +672,7 @@
   },
   "trip": {
     "title": "Müslüman Dostu Geziler",
-    "searchPlaceholder": "Gezileri, varış noktalarını veya temaları arayın",
+    "searchPlaceholder": "Gezi ara",
     "categories": "Gezi Kategorileri",
     "cities": "Şehirler",
     "noTripsFound": "Hiçbir gezi bulunamadı. Filtrelerinizi ayarlamayı veya arama yapmayı deneyin.",
@@ -731,9 +738,13 @@
     "logout": "Oturumu kapat",
     "donor": "Donör Durumu",
     "noUserLogged": "Hiçbir kullanıcı oturum açmadı",
+    "guest": {
+      "title": "Giriş yapmadınız",
+      "benefit": "Günde {count} tarama ve yerlerinizi kaydetmek için giriş yapın."
+    },
     "proMember": "⭐ Pro Üye",
     "noBio": "Henüz biyografi eklenmedi",
-    "level": "Seviye {seviye}",
+    "level": "Seviye {level}",
     "savedItems": "Kayıtlı Öğeler",
     "supportSuccess": "Helal Formosa'yı desteklediğiniz için teşekkür ederiz ❤️",
     "donors": {
@@ -767,10 +778,10 @@
       "keepNotNow": "Şimdi değil",
       "title": "Helal Formosa Pro ⭐",
       "upgrade": "Pro'ya yükseltin ⭐",
-      "active": "✅ Pro aktif",
-      "renew": "🔁 Abonelik otomatik olarak yenilenecektir",
-      "noRenew": "⚠️ Abonelik yenilenmeyecek",
-      "accessUntil": "⏳ Şu tarihe kadar erişim:",
+      "active": "Pro aktif",
+      "renew": "Abonelik otomatik olarak yenilenecektir",
+      "noRenew": "Abonelik yenilenmeyecek",
+      "accessUntil": "Şu tarihe kadar erişim:",
       "manage": "Aboneliği Yönet",
       "nativeOnly": "Abonelikler yalnızca mobil uygulamalarda mevcuttur.",
       "purchaseSuccess": "🎉 Artık Helal Formosa Pro abonesisiniz!",
@@ -809,7 +820,7 @@
     "support": "Helal Formosa'yı destekleyin ❤️",
     "supportDescription": "Bu uygulamayı beğendiyseniz gelişimini desteklemeyi düşünün",
     "bobaMe": "Bana bir Boba ver!",
-    "supportThank": "Desteğiniz için teşekkür ederiz! 🙏",
+    "supportThank": "Desteğiniz için teşekkür ederiz!",
     "voluntary": "*Bağışlar isteğe bağlıdır ve uygulama içi özelliklerin kilidini açmaz.",
     "followUs": "Bizi takip edin",
     "appInfo": "Uygulama Bilgisi",
@@ -818,7 +829,7 @@
     "appVersion": "Sürüm",
     "editProfile": {
       "title": "Profili Düzenle",
-      "mustCompleteTitle": "⚠️ Profilinizi Tamamlayın",
+      "mustCompleteTitle": "Profilinizi Tamamlayın",
       "mustCompleteDesc": "Devam etmeden önce lütfen profilinizi doldurun, böylece sizi daha iyi anlayabilir ve yolculuğunuzu destekleyebiliriz.",
       "dob": "Doğum Tarihi",
       "nationality": "Milliyet",
@@ -1007,9 +1018,9 @@
     "processingOcr": "OCR işleniyor...",
     "barcode": "Barkod",
     "barcodePlaceholder": "Yalnızca rakamları girin",
-    "barcodeValid": "✅ Geçerli barkod",
-    "barcodeInvalid": "❌ Geçersiz barkod",
-    "barcodeExists": "❌ Bu barkod veritabanında zaten mevcut",
+    "barcodeValid": "Geçerli barkod",
+    "barcodeInvalid": "Geçersiz barkod",
+    "barcodeExists": "Bu barkod veritabanında zaten mevcut",
     "productName": "Ürün Adı",
     "productNamePlaceholder": "Metni girin",
     "status": "Durum",
@@ -1020,7 +1031,7 @@
     "haram": "Haram",
     "ingredients": "İçindekiler",
     "ingredientsPlaceholder": "Metni girin veya kamerayı / galeriyi kullanın",
-    "detectedText": "🔎 Algılanan Metin",
+    "detectedText": "Algılanan Metin",
     "category": "Kategori",
     "stores": "Mağaza",
     "description": "Tanım",
@@ -1107,7 +1118,7 @@
       "sun": "Pazar"
     },
     "closed": "Kapalı",
-    "reviewNotice": "🕵️ Gönderimler herkese açık olarak görünmeden önce incelenecektir.",
+    "reviewNotice": "Gönderimler herkese açık olarak görünmeden önce incelenecektir.",
     "priceLevels": {
       "low": "$ (Düşük)",
       "medium": "$$ (Orta)",
@@ -1198,8 +1209,8 @@
     "update": "Makaleyi Güncelle",
     "loginRequired": "Giriş yapmalısınız.",
     "requiredFields": "Başlık ve içerik gerekli",
-    "updateSuccess": "✅ Makale güncellendi!",
-    "publishSuccess": "✅ Makale yayınlandı!"
+    "updateSuccess": "Makale güncellendi!",
+    "publishSuccess": "Makale yayınlandı!"
   },
   "qibla": {
     "title": "Kıbleyi bul",
@@ -1426,7 +1437,7 @@
     "points": "Puanlar",
     "platform": "platformu",
     "activitiesCount": "{count}",
-    "lastActive": "Son etkin {zaman}",
+    "lastActive": "Son etkin {time}",
     "lastActiveLabel": "Son Aktif",
     "activities_desc": {
       "home_page_open": "Ana sayfa açıldı",
@@ -1436,22 +1447,22 @@
       "home_leaderboard_profile": "Skor tablosu profili görüntülendi: {user}",
       "explore_page_open": "Keşfet sayfası açıldı",
       "explore_center_user": "Geçerli konumun ortalanmış haritası",
-      "explore_filter_category": "Filtrelenen kategori: {kategori}",
+      "explore_filter_category": "Filtrelenen kategori: {category}",
       "explore_marker_click": "Tıklanan harita işaretçisi: {name}",
       "explore_place_card_click": "Açılan yer kartı: {name}",
       "explore_place_detail_open": "Açılan yer ayrıntıları: {name}",
       "explore_place_detail_view": "Yer ayrıntıları görüntülendi: {name}",
       "explore_detail_open_image": "Yer resmi görüntülendi: {name}",
       "search_page_open": "Arama sayfası açıldı",
-      "search_performed": "Aranan: \"{sorgu}\"",
+      "search_performed": "Aranan: \"{query}\"",
       "search_product_click": "Açılan ürün: {name}",
       "search_sort_change": "Ürünü {sort} göre sıralayın",
-      "search_filter_status": "Ürünü {duruma} göre filtreleyin",
-      "search_filter_category": "Ürünü {kategoriye} göre filtreleyin",
+      "search_filter_status": "Ürünleri şu duruma göre filtrele: {status}",
+      "search_filter_category": "Ürünleri şu kategoriye göre filtrele: {category}",
       "product_details_open": "Görüntülenen ürün: {name}",
       "scan_ingredients_start": "İçerik taraması başlatıldı ({source})",
       "scan_ingredients_success": "Tarama sonucu: {product} • {status}",
-      "scan_ingredients_error": "Tarama başarısız oldu: {hata}",
+      "scan_ingredients_error": "Tarama başarısız oldu: {error}",
       "profile_page_open": "Profil sayfası açıldı",
       "social_link_click": "Tıklanan sosyal bağlantı ({platform})"
     },
@@ -1533,6 +1544,15 @@
     "button": "Şimdi Güncelle"
   },
   "store": {
+    "originalPrice": "Eski fiyat",
+    "originalPriceOptional": "Eski fiyat (isteğe bağlı)",
+    "originalPriceHint": "İndirim için: fiyatın üstünde üstü çizili gösterilir.",
+    "size": "Beden",
+    "chooseSize": "Beden seçin",
+    "sizes": "Bedenler",
+    "addSize": "Beden ekle",
+    "removeSize": "Bedeni kaldır",
+    "sizesHint": "İsteğe bağlı. Giysi ve benzeri ürünler için: her bedeni kendi stoğuyla ekleyin.",
     "underConstructionDesc": "Harika bir şey hazırlıyoruz! Mağaza yakında geri dönecek.",
     "title": "Helal Formosa Mağazası",
     "searchPlaceholder": "Ürünleri arayın...",
@@ -1606,6 +1626,7 @@
     "orderCompleted": "Tamamlanmış",
     "orderCancelled": "İptal edildi",
     "errors": {
+      "originalPriceTooLow": "Eski fiyat satış fiyatından yüksek olmalıdır.",
       "nameRequired": "Ürün adı gerekli.",
       "priceRequired": "Fiyat gereklidir.",
       "categoryRequired": "Kategori gerekli.",
@@ -1624,7 +1645,7 @@
       "online": "çevrimiçi",
       "offline": "çevrimdışı",
       "activePrefix": "Aktif",
-      "noMessages": "Henüz mesaj yok. Merhaba deyin! 👋",
+      "noMessages": "Henüz mesaj yok. Merhaba deyin!",
       "noConversations": "Henüz konuşma yok.",
       "aboutProduct": "Bu ürün hakkında sohbet etmek",
       "today": "Bugün",
@@ -1787,10 +1808,10 @@
         "ubn": "Birleşik İşletme Numarası (8 haneli)"
       },
       "hints": {
-        "address": "📍Sadece şehri sağlamak şimdilik sorun değil.",
-        "description": "💡 Helal doğrulama konusunda bize yardımcı olmak için lütfen ne sattığınızı belirtin (ör. Kızarmış Tavuk, Endonezya Bakkalı).",
-        "phone": "📞 Ekibimiz kimliğinizi doğrulamak için sizi hızlı bir şekilde arayacaktır. Hassas kimlik belgelerine gerek yok!",
-        "lineId": "💬 İsteğe bağlı. Daha kolay iletişim için LINE ID'nizi sağlayın.",
+        "address": "Sadece şehri sağlamak şimdilik sorun değil.",
+        "description": "Helal doğrulama konusunda bize yardımcı olmak için lütfen ne sattığınızı belirtin (ör. Kızarmış Tavuk, Endonezya Bakkalı).",
+        "phone": "Ekibimiz kimliğinizi doğrulamak için sizi hızlı bir şekilde arayacaktır. Hassas kimlik belgelerine gerek yok!",
+        "lineId": "İsteğe bağlı. Daha kolay iletişim için LINE ID'nizi sağlayın.",
         "ubn": "Birleşik İşletme Numaranız (UBN) var mı?",
         "phone_warning": "Ekibimizin kimliğinizi doğrulayabilmesi için geçerli bir numara olmalıdır.",
         "contact_note": "Başvurunuzun ardından ekibimiz nihai kimlik doğrulaması için size Çağrı, WhatsApp veya LINE aracılığıyla ulaşacaktır. Helal iş Kolay ve Güvenilir olmalı!",
@@ -1825,7 +1846,7 @@
       "codPaymentHint": "Pay when you receive the package",
       "shipViaTcat": "Ship via Black Cat",
       "trackingNumber": "Tracking Number",
-      "courierTcat": "Black Cat 🐱 黑貓宅急便",
+      "courierTcat": "Black Cat 黑貓宅急便",
       "senderInfo": "Sender / Pickup Address",
       "senderName": "Sender Name",
       "senderPhone": "Sender Phone",
@@ -2125,6 +2146,7 @@
       "needsEcpay": "ECPay gerekir, çok yakında"
     },
     "errors": {
+      "size_unavailable": "Bu beden artık mevcut değil.",
       "review_needs_received_order": "Bir ürünü siparişini teslim aldıktan sonra değerlendirebilirsin.",
       "meet_place_required": "Bir buluşma yeri seçin.",
       "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
@@ -2405,6 +2427,51 @@
       "places": "{count} şube",
       "cta": "Kodunu al",
       "choose": "Hangi şube?"
+    }
+  },
+  "popularBarcode": {
+    "badge": "Popüler ürün",
+    "title": "Bu ürünü birçok kişi arıyor",
+    "message": "Veritabanına eklemek ister misiniz?",
+    "bonus": "Onaylandığında +{xp} XP kazanırsınız.",
+    "action": "Veritabanına ekle",
+    "limitPass": "Bugünkü 3 katkıdan sonra bile bu ürünü ekleyebilirsiniz."
+  },
+  "learn": {
+    "title": "İslam'ı öğrenin",
+    "subtitle": "Kurslar, dersler ve makaleler",
+    "courses": "Kurslar ve dersler",
+    "articles": "Son makaleler",
+    "course": "Kurs",
+    "article": "Makale",
+    "lessonsCount": "Ders sayısı: {n}",
+    "lessons": "Dersler",
+    "by": "Hazırlayan: {name}",
+    "sourcedFrom": "Kaynak: {name}",
+    "posted": "Yayınlandı: {time}",
+    "updated": "Güncellendi: {time}",
+    "loadFailed": "Yüklenemedi. Bağlantınızı kontrol edip tekrar açın.",
+    "noVideo": "Bu derste YouTube videosu yok.",
+    "lessonResource": "Ders kaynağı",
+    "openYouTube": "YouTube'da aç",
+    "openLesson": "Dersi aç",
+    "original": "IslamTaiwan'da aslını görün",
+    "communityTitle": "Kurslar ve makaleler",
+    "add": "Kurs veya makale ekle",
+    "inApp": "Uygulamada",
+    "approve": "Onayla",
+    "apiNote": "\"API\" etiketli öğeler web sitenizden gelir. Değiştirmek veya kaldırmak için sitede düzenleyin; uygulama bir gün içinde güncellenir:",
+    "showAll": "Tümünü göster ({n})",
+    "showLess": "Daha az göster",
+    "status": {
+      "pending": "Onay bekliyor",
+      "published": "Yayında",
+      "hidden": "Halal Formosa tarafından gizlendi"
+    },
+    "partner": {
+      "filter": "Topluluk Ortakları",
+      "also": "IslamTaiwan'da da var",
+      "visit": "Bu yeri kendi sitelerinde görün"
     }
   }
 }

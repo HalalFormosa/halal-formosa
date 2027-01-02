@@ -97,7 +97,7 @@ Your browser will automatically open to `http://localhost:8100` (or whichever po
 
 Compiling hybrid packages for mobile devices is fully automated:
 
-> `ionic build` runs the `ionic:build` npm script, which builds without the legacy-browser chunks the website needs (the app's WebView never loads them). Build the website with `npm run build`; that build also works in the apps, it is just larger.
+> `ionic build` runs the `ionic:build` npm script, which builds without the legacy-browser chunks the website needs (the app's WebView never loads them). Build the website with `npm run build`; do not use that one for the apps, because it adds a second copy of all the code (about 2.7 MB of extra download). Without the Ionic CLI, run `npm run ionic:build` and then `npx cap sync ios` (or `android`).
 
 ### iOS (Xcode)
 ```bash

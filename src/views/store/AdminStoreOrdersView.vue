@@ -85,7 +85,7 @@
               <!-- Order items -->
               <div class="items-section">
                 <div v-for="item in order.store_order_items" :key="item.id" class="order-item-row">
-                  <span class="item-name">{{ localized(item.store_products?.name_zh, item.store_products?.name) || 'Product' }}</span>
+                  <span class="item-name">{{ localized(item.store_products?.name_zh, item.store_products?.name) || 'Product' }}<template v-if="item.size"> ({{ item.size }})</template></span>
                   <span class="item-qty">×{{ item.quantity }}</span>
                   <span class="item-price">{{ $t('store.twd') }}{{ formatPrice(item.unit_price * item.quantity) }}</span>
                 </div>
@@ -175,7 +175,7 @@
               <div v-if="order.delivery_method && isHomeDelivery(order.delivery_method)" class="logistics-section home-delivery-section">
                 <div class="logistics-header">
                   <ion-icon :icon="cubeOutline" />
-                  <strong>🐱 {{ $t('store.homeDeliveryLogistics') || 'Home Delivery — Black Cat' }}</strong>
+                  <strong>{{ $t('store.homeDeliveryLogistics') || 'Home Delivery — Black Cat' }}</strong>
                 </div>
                 <div v-if="order.shipping_address" class="detail-row">
                   <ion-icon :icon="locationOutline" />
@@ -187,7 +187,7 @@
                 </div>
                 <div v-if="order.is_cod" class="detail-row">
                   <ion-icon :icon="cardOutline" />
-                  <span class="cod-badge">💰 {{ $t('store.codPayment') || 'Cash on Delivery (COD)' }}</span>
+                  <span class="cod-badge">{{ $t('store.codPayment') || 'Cash on Delivery (COD)' }}</span>
                 </div>
                 <div v-if="order.shipping_fee" class="detail-row">
                   <ion-icon :icon="receiptOutline" />
@@ -216,7 +216,7 @@
                   >
                     <ion-spinner v-if="logisticsLoading" name="dots" slot="start" />
                     <ion-icon v-else :icon="cubeOutline" slot="start" />
-                    📦 {{ $t('store.shipViaTcat') || 'Ship via Black Cat' }}
+                    {{ $t('store.shipViaTcat') || 'Ship via Black Cat' }}
                   </ion-button>
                   <ion-button
                     v-if="order.logistics_id"
@@ -434,7 +434,7 @@ async function handleCreateShipment(orderId: string) {
     const result = await createLogisticsOrder(orderId)
     if (result?.success) {
       const toast = await toastController.create({
-        message: `✅ Shipment created! Shipping No: ${result.cvs_payment_no || result.logistics_id}`,
+        message: `Shipment created! Shipping No: ${result.cvs_payment_no || result.logistics_id}`,
         duration: 3000, color: 'success', position: 'bottom'
       })
       toast.present()
@@ -443,7 +443,7 @@ async function handleCreateShipment(orderId: string) {
     }
   } catch (err: any) {
     const toast = await toastController.create({
-      message: `⚠️ ${err.message || 'Failed to create shipment'}`,
+      message: err.message || 'Failed to create shipment',
       duration: 3000, color: 'warning', position: 'bottom'
     })
     toast.present()
@@ -455,7 +455,7 @@ async function handleCreateHomeShipment(orderId: string) {
     const result = await createHomeDeliveryOrder(orderId)
     if (result?.success) {
       const toast = await toastController.create({
-        message: `✅ 📦 Shipped via Black Cat! Tracking: ${result.tracking_number || result.logistics_id}`,
+        message: `Shipped via Black Cat! Tracking: ${result.tracking_number || result.logistics_id}`,
         duration: 4000, color: 'success', position: 'bottom'
       })
       toast.present()
@@ -464,7 +464,7 @@ async function handleCreateHomeShipment(orderId: string) {
     }
   } catch (err: any) {
     const toast = await toastController.create({
-      message: `⚠️ ${err.message || 'Failed to create home delivery shipment'}`,
+      message: err.message || 'Failed to create home delivery shipment',
       duration: 3000, color: 'warning', position: 'bottom'
     })
     toast.present()
@@ -476,7 +476,7 @@ async function handlePrintLabel(orderId: string) {
     await printShippingLabel(orderId)
   } catch (err: any) {
     const toast = await toastController.create({
-      message: `⚠️ ${err.message || 'Failed to get label'}`,
+      message: err.message || 'Failed to get label',
       duration: 3000, color: 'warning', position: 'bottom'
     })
     toast.present()
@@ -608,14 +608,14 @@ async function updateOrderStatus(orderId: string, newStatus: string) {
     await fetchCounts()
 
     const toast = await toastController.create({
-      message: `✅ Order updated to ${newStatus}`,
+      message: `Order updated to ${newStatus}`,
       duration: 1500,
       color: 'success'
     })
     toast.present()
   } else {
     const toast = await toastController.create({
-      message: `❌ ${error.message}`,
+      message: error.message,
       duration: 2000,
       color: 'danger'
     })

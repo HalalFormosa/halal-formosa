@@ -16,7 +16,7 @@
           <div class="hero-content">
             <ion-skeleton-text
                 animated
-                style="width:96px;height:96px;border-radius:12px;margin-bottom:8px;"
+                style="width:72px;height:72px;border-radius:12px;margin-bottom:8px;"
             />
             <ion-skeleton-text
                 animated
@@ -79,6 +79,29 @@
 
       <div class="ion-padding">
 
+        <!-- Visit or get in touch without scrolling past the story. The first one
+             available is the primary action. -->
+        <div v-if="!loading && (body.address || body.phone || body.website)" class="quick-actions">
+          <a
+              v-if="body.address"
+              class="quick-action"
+              :href="mapsUrl"
+              target="_blank"
+              rel="noopener"
+          >
+            <ion-icon :icon="navigateOutline" aria-hidden="true" />
+            <span>{{ $t('business.analytics.directions') }}</span>
+          </a>
+          <a v-if="body.phone" class="quick-action" :href="`tel:${body.phone}`">
+            <ion-icon :icon="callOutline" aria-hidden="true" />
+            <span>{{ $t('common.call') }}</span>
+          </a>
+          <button v-if="body.website" type="button" class="quick-action" @click="openWebsite">
+            <ion-icon :icon="globeOutline" aria-hidden="true" />
+            <span>{{ $t('profile.social.website') }}</span>
+          </button>
+        </div>
+
         <!-- Scopes / Categories -->
         <div class="scope-inline">
           <ion-chip
@@ -103,12 +126,26 @@
               <ion-skeleton-text animated style="width:80%;height:14px;" />
             </template>
 
-            <p v-else class="body-description">
-              {{ body.about }}
-            </p>
+            <template v-else>
+              <p :class="['body-description', { clamped: aboutIsLong && !aboutOpen }]" v-text="body.about"></p>
+              <button v-if="aboutIsLong" type="button" class="about-toggle" :aria-expanded="aboutOpen" @click="aboutOpen = !aboutOpen">
+                {{ $t(aboutOpen ? 'home.missing.less' : 'home.missing.more') }}
+              </button>
+            </template>
           </ion-card-content>
         </ion-card>
 
+
+        <ion-card v-if="body.slug === ISLAMTAIWAN.partnerSlug" button router-link="/learn">
+          <ion-card-content style="display: flex; align-items: center; gap: 12px;">
+            <img :src="body.logo || ''" alt="" style="width: 40px; height: 40px; border-radius: 10px; background: #fff; flex-shrink: 0;" />
+            <div style="flex: 1; text-align: left;">
+              <div style="font-size: 15px; font-weight: 800; color: var(--ion-color-dark);">{{ $t('learn.title') }}</div>
+              <div style="font-size: 12px; color: var(--hf-muted-text);">{{ $t('learn.subtitle') }}</div>
+            </div>
+            <span aria-hidden="true" style="font-size: 22px; color: var(--ion-color-carrot);">›</span>
+          </ion-card-content>
+        </ion-card>
 
         <partner-communities v-if="!loading && body.id" :partner-id="body.id" />
 
@@ -612,7 +649,7 @@
                     </p>
 
                     <p style="font-size:12px;color:var(--ion-color-medium); margin-top: 4px;">
-                      🕒 {{ trip.duration }}
+                      {{ trip.duration }}
                     </p>
                   </ion-label>
                 </ion-card>
@@ -650,9 +687,9 @@
             </template>
 
             <template v-else>
-              <p v-if="body.address">📍 {{ body.address }}</p>
-              <p v-if="body.phone">📞 {{ body.phone }}</p>
-              <p v-if="body.email">✉️ {{ body.email }}</p>
+              <p v-if="body.address">{{ body.address }}</p>
+              <p v-if="body.phone">{{ body.phone }}</p>
+              <p v-if="body.email">{{ body.email }}</p>
 
               <a
                   v-if="body.website"
@@ -660,7 +697,7 @@
                   @click.prevent="openWebsite"
                   class="external-link"
               >
-              🌐 {{ body.website }}
+              {{ body.website }}
               </a>
             </template>
           </ion-card-content>
@@ -712,6 +749,7 @@
 import { pushOrBack } from '@/utils/pushOrBack'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { ISLAMTAIWAN } from '@/learn/partner'
 import {
   IonPage,
   IonContent,
@@ -740,7 +778,7 @@ import {Browser} from "@capacitor/browser";
 import {ActivityLogService} from "@/services/ActivityLogService";
 import { PartnerService } from '@/services/PartnerService'
 import router from "@/router";
-import { sparkles, shieldCheckmarkOutline, locationOutline } from 'ionicons/icons'
+import { sparkles, shieldCheckmarkOutline, locationOutline, navigateOutline, callOutline, globeOutline } from 'ionicons/icons'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import utc from 'dayjs/plugin/utc'
@@ -1250,6 +1288,16 @@ async function fetchPartnerTrips() {
   loadingTrips.value = false
 }
 
+const mapsUrl = computed(() =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${body.value.name} ${body.value.address}`)}`)
+
+// A story this long would push the contact and store cards screens down.
+const aboutOpen = ref(false)
+const aboutIsLong = computed(() => {
+  const about = body.value.about || ''
+  return about.length > 180 || about.split('\n').length > 4
+})
+
 async function openWebsite() {
   ActivityLogService.log('partner_website_click', {
     partner_id: body.value.id,
@@ -1439,12 +1487,6 @@ onMounted(async () => {
   margin-bottom: 8px;
 }
 
-.body-name {
-  margin: 4px 0;
-  font-size: 1.3rem;
-  font-weight: 600;
-}
-
 .chip-row {
   display: flex;
   flex-wrap: wrap;
@@ -1488,9 +1530,69 @@ onMounted(async () => {
 
 
 .body-description {
-  font-size: 0.95rem;
+  white-space: pre-line;
+  font-size: var(--hf-text-body);
   line-height: 1.6;
 }
+
+.body-description.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.about-toggle {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: var(--hf-text-body);
+  font-weight: var(--hf-weight-bold);
+  color: var(--hf-carrot-text);
+  cursor: pointer;
+}
+
+ion-card-title {
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
+}
+
+.quick-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.quick-action {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--ion-card-background, #fff);
+  color: var(--ion-text-color);
+  font: inherit;
+  font-size: var(--hf-text-body);
+  font-weight: var(--hf-weight-bold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.quick-action:first-child {
+  background: var(--ion-color-carrot);
+  border-color: transparent;
+  color: #000;
+}
+
+.quick-action ion-icon { flex-shrink: 0; font-size: 18px; }
 
 .program-list {
   padding-left: 16px;
@@ -1509,7 +1611,6 @@ onMounted(async () => {
 
 .hero-cover {
   position: relative;
-  height: 240px;
 
   /* FULL WIDTH */
   width: 100vw;
@@ -1555,8 +1656,9 @@ onMounted(async () => {
 
 /* Center logo */
 .hero-logo {
-  width: 96px;
-  height: 96px;
+  width: 72px;
+  height: 72px;
+  box-sizing: border-box;
   object-fit: contain;
   background: #fff;
   border-radius: var(--radius-md);
@@ -1570,8 +1672,8 @@ onMounted(async () => {
 /* Name */
 .body-name {
   margin: 4px 0;
-  font-size: 1.3rem;
-  font-weight: 800;
+  font-size: var(--hf-text-title);
+  font-weight: var(--hf-weight-bold);
   letter-spacing: -0.01em;
 }
 

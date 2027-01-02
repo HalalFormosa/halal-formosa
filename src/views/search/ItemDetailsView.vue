@@ -155,10 +155,37 @@
                  closer to a flowing product-detail page. -->
             <div class="details-flow">
             <div class="hero-card info-card">
+              <!-- The verdict is why people open this page, so it leads -->
+              <div v-if="shown.status" class="verdict-banner" :class="verdictClass" data-testid="verdict-banner">
+                <ion-icon :icon="verdictIcon" aria-hidden="true" />
+                <span>{{ $t(`search.status.${shown.status}`) }}</span>
+              </div>
+              <ion-skeleton-text v-else animated class="skeleton-verdict-banner" />
+
+              <!-- When the verdict last changed, and why we can say so -->
+              <!-- Held until the verdict info is in, so the date never switches under the reader -->
+              <div v-if="!item || !verdictInfoLoaded" class="verdict-note" aria-busy="true">
+                <ion-skeleton-text animated class="skeleton-verdict-line" />
+              </div>
+              <div v-else-if="verdictChange || lastUpdatedLabel" class="verdict-note" data-testid="verdict-note">
+                <p v-if="verdictChange" class="verdict-note-change">
+                  <ion-icon :icon="informationCircleOutline" />
+                  <span>
+                    {{ $t('search.verdictNote.changed', { from: $t(`search.status.${verdictChange.from}`), date: verdictChange.when }) }}
+                    <template v-if="verdictChange.ingredientsChanged">
+                      {{ $t('search.verdictNote.ingredientsUpdated') }}
+                    </template>
+                  </span>
+                </p>
+                <p v-if="lastUpdatedLabel" class="verdict-note-updated">
+                  {{ $t('search.verdictNote.lastUpdated', { date: lastUpdatedLabel }) }}
+                </p>
+              </div>
+
               <div class="title-row">
                 <h2 class="product-title">{{ shown.name }}</h2>
                 <love-button v-if="item?.id" :product-id="item.id" source="details" />
-                <div v-if="shown.partner_tier" class="premium-badge-wrapper">
+                <div v-if="showTierBadge && shown.partner_tier" class="premium-badge-wrapper">
                   <div :class="['premium-badge-pill', shown.partner_tier.toLowerCase()]">
                     <ion-icon :icon="sparkles" />
                     <span>{{ shown.partner_tier.toUpperCase() }}</span>
@@ -186,42 +213,10 @@
               </p>
               <ion-skeleton-text v-else animated class="skeleton-attribution-line" />
 
-              <!-- Status & Verified Tag -->
-              <div class="status-action-row">
-                <ion-chip v-if="shown.status" :class="statusToChipClass(shown.status)" class="verdict-chip">
-                  {{ $t(`search.status.${shown.status}`) }}
-                </ion-chip>
-                <ion-skeleton-text v-else animated class="skeleton-status-badge" />
-
-                <div v-if="shown.partner_tier" class="official-verified-tag">
-                  <ion-icon :icon="shieldCheckmarkOutline" />
-                  <span>{{ $t('search.officialPartner') }}</span>
-                </div>
-              </div>
-
-              <!-- When the verdict last changed, and why we can say so -->
-              <!-- Held until the verdict info is in, so the date never switches under the reader -->
-              <div v-if="!item || !verdictInfoLoaded" class="verdict-note" aria-busy="true">
-                <ion-skeleton-text animated class="skeleton-verdict-line" />
-              </div>
-              <div v-else-if="verdictChange || lastUpdatedLabel" class="verdict-note" data-testid="verdict-note">
-                <p v-if="verdictChange" class="verdict-note-change">
-                  <ion-icon :icon="informationCircleOutline" />
-                  <span>
-                    {{ $t('search.verdictNote.changed', { from: $t(`search.status.${verdictChange.from}`), date: verdictChange.when }) }}
-                    <template v-if="verdictChange.ingredientsChanged">
-                      {{ $t('search.verdictNote.ingredientsUpdated') }}
-                    </template>
-                  </span>
-                </p>
-                <p v-if="lastUpdatedLabel" class="verdict-note-updated">
-                  {{ $t('search.verdictNote.lastUpdated', { date: lastUpdatedLabel }) }}
-                </p>
-              </div>
 
               <!-- Provided by (brand/merchant partner; campus partners have their own card below) -->
               <div
-                  v-if="item?.partner?.is_active && item.partner.partner_type !== 'campus'"
+                  v-if="showProvidedBy && item?.partner"
                   class="provided-by-row"
                   role="button"
                   tabindex="0"
@@ -473,7 +468,7 @@
 
       </div>
       <!-- Not found: the contribution modal below is the actual prompt — no need for a blank/errorish page behind it -->
-      <p v-else-if="!showContributionPrompt" class="ion-text-center ion-margin-top">❌ {{ $t('search.details.no-item') }}</p>
+      <p v-else-if="!showContributionPrompt" class="ion-text-center ion-margin-top">{{ $t('search.details.no-item') }}</p>
     </ion-content>
 
     <!-- 🟢 Fullscreen Image Modal -->
@@ -541,18 +536,26 @@
            <div class="icon-circle">
              <ion-icon :icon="sparklesOutline" color="carrot" />
            </div>
-           <h2 class="modal-title">{{ $t('scanIngredients.scan.contributionPrompt.title') }}</h2>
+           <h2 class="modal-title">
+             {{ popular?.popular ? $t('popularBarcode.badge') : $t('scanIngredients.scan.contributionPrompt.title') }}
+           </h2>
         </div>
 
         <div class="modal-body">
-          <p class="main-message">
+          <p v-if="popular?.popular" class="main-message">
+            <strong>{{ barcode }}</strong>
+            <br><br>
+            {{ $t('popularBarcode.title') }}. {{ $t('popularBarcode.message') }}
+            <template v-if="popular.bonus"> {{ $t('popularBarcode.bonus', { xp: popular.bonus }) }}</template>
+          </p>
+
+          <p v-else class="main-message">
             {{ $t('search.details.no-item') }}: <strong>{{ barcode }}</strong>.
             <br><br>
             {{ $t('scanIngredients.scan.contributionPrompt.message', { name: barcode, status: $t('search.status.Unknown') }) }}
           </p>
 
           <div class="motivation-box">
-             <div class="islamic-ornament">📿</div>
              <p class="religious-text">
                {{ $t('scanIngredients.scan.contributionPrompt.motivation') }}
              </p>
@@ -560,9 +563,9 @@
         </div>
 
         <div class="modal-footer">
-          <ion-button expand="block" color="carrot" class="action-btn" @click="() => { showContributionPrompt = false; goToAddProduct(); }">
+          <ion-button expand="block" color="carrot" class="action-btn" @click="addFromPrompt">
             <ion-icon slot="start" :icon="addOutline" />
-            {{ $t('scanIngredients.scan.contributionPrompt.action') }}
+            {{ popular?.popular ? $t('popularBarcode.action') : $t('scanIngredients.scan.contributionPrompt.action') }}
           </ion-button>
           <ion-button expand="block" fill="clear" color="medium" @click="dismissContributionPrompt">
             {{ $t('scanIngredients.scan.contributionPrompt.skip') }}
@@ -617,6 +620,7 @@ import { Capacitor } from '@capacitor/core'
 import HouseAdNativeCard from '@/components/ads/HouseAdNativeCard.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { isGuestUser } from '@/services/GuestScanService'
+import { checkPopularBarcode, type PopularBarcode } from '@/services/PopularBarcodeService'
 import {Swiper, SwiperSlide} from "swiper/vue";
 import {Pagination, Zoom} from "swiper/modules";
 import 'swiper/css'
@@ -638,7 +642,8 @@ import {
   shieldCheckmarkOutline,
   informationCircleOutline,
   shareSocialOutline,
-  sparklesOutline // Added for contribution prompt
+  sparklesOutline, // Added for contribution prompt
+  checkmarkCircleOutline, closeCircleOutline, helpCircleOutline
 } from "ionicons/icons";
 import AddProductView from "@/views/add-product/AddProductView.vue";
 import { userRole } from '@/composables/userProfile'
@@ -653,6 +658,7 @@ import { useSavedItems } from '@/composables/useSavedItems'
 import { scheduleBannerUpdate } from '@/plugins/admob'
 
 const showContributionPrompt = ref(false) // Added state
+const popular = ref<PopularBarcode | null>(null)
 const auditLogRef = ref<InstanceType<typeof AuditHistoryLog> | null>(null)
 
 const showEditModal = ref(false)
@@ -773,6 +779,27 @@ const shown = computed<ShownProduct | null>(() => {
     author: null,
   }
 })
+const VERDICT_LOOK: Record<string, { cls: string; icon: string }> = {
+  'Halal': { cls: 'halal', icon: checkmarkCircleOutline },
+  'Muslim-friendly': { cls: 'muslim-friendly', icon: shieldCheckmarkOutline },
+  'Syubhah': { cls: 'syubhah', icon: alertCircleOutline },
+  'Haram': { cls: 'haram', icon: closeCircleOutline }
+}
+const verdictClass = computed(() => VERDICT_LOOK[shown.value?.status ?? '']?.cls ?? 'unknown')
+const verdictIcon = computed(() => VERDICT_LOOK[shown.value?.status ?? '']?.icon ?? helpCircleOutline)
+
+// A partner is named once: in the "Certified by" / "Produced by" card when there is one,
+// else in the "By ..." row, else as the tier badge beside the name.
+const showProvidedBy = computed(() => {
+  const partner = item.value?.partner
+  if (!partner?.is_active || partner.partner_type === 'campus' || loadingCertifications.value) return false
+  return !certifications.value.some(c => c.partner.id === partner.id)
+})
+const showTierBadge = computed(() => {
+  if (!shown.value?.partner_tier || !item.value || loadingCertifications.value) return false
+  const producedBy = item.value.partner?.partner_type === 'campus' && item.value.partner?.partner_tier === 'gold'
+  return !certifications.value.length && !producedBy && !showProvidedBy.value
+})
 const categoryName = computed(() => item.value ? item.value.product_categories?.name : preview.value?.category)
 // A product counts as discovered once its details stay open for DISCOVERY_DWELL_MS; the product may load after the page is already showing.
 watch(() => item.value?.id, (id) => { if (id && viewActive) startDwell(id) })
@@ -864,8 +891,20 @@ function goToAddProduct() {
   })
 }
 
+// Closing the modal also fires didDismiss, which must not send a user who chose "add" to the product list.
+let addingFromPrompt = false
+function addFromPrompt() {
+  addingFromPrompt = true
+  showContributionPrompt.value = false
+  goToAddProduct()
+}
+
 function dismissContributionPrompt() {
   showContributionPrompt.value = false
+  if (addingFromPrompt) {
+    addingFromPrompt = false
+    return
+  }
   // Skipping here means there's no item to show behind the modal — send the
   // user back to the product list instead of stranding them on a blank page.
   ionRouter.navigate('/search', 'back', 'replace')
@@ -1434,7 +1473,9 @@ async function loadProductData() {
       // Product not found in database -> Show contribution prompt
       preview.value = null
       ActivityLogService.log('product_not_found', { barcode })
+      addingFromPrompt = false
       showContributionPrompt.value = true
+      void checkPopularBarcode(barcode).then((answer) => { popular.value = answer })
       loading.value = false
       await nextTick()
       scheduleBannerUpdate()
@@ -1466,9 +1507,16 @@ onIonViewWillEnter(async () => {
   if (reentry) auditLogRef.value?.fetchLogs()
 
   // Deep-linked here from a rejection notification to fix and resubmit.
-  if (route.query.edit === 'true' && canEdit.value) {
-    showEditModal.value = true
-    router.replace({ path: route.path, query: {} })
+  if (route.query.edit === 'true') {
+    // The product can be on screen before the account has loaded, and canEdit needs both.
+    if (!userId.value) {
+      const { data: { user } } = await supabase.auth.getUser()
+      userId.value = user?.id ?? null
+    }
+    if (canEdit.value) {
+      showEditModal.value = true
+      router.replace({ path: route.path, query: {} })
+    }
   }
 })
 
@@ -1545,26 +1593,25 @@ const share = async () => {
   margin-top: 16px;
 }
 
-/* Verdict chip: same semantic colors, bigger and bolder for a "hero" feel */
-.verdict-chip {
-  height: 34px;
-  padding: 0 16px;
-  font-size: 0.92rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+.verdict-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: #fff;
 }
-
-/* TIERED PAGE STYLES - Inherit from global variables if needed, otherwise clean up redundant local backgrounds */
-.tier-gold .official-verified-tag {
-  color: #ca8a04;
-}
-.tier-silver .official-verified-tag {
-  color: #64748b;
-}
-
-
-
-
+.verdict-banner ion-icon { font-size: 28px; flex-shrink: 0; }
+.verdict-banner.halal { background: var(--hf-success-fill); }
+.verdict-banner.muslim-friendly { background: var(--hf-primary-fill); }
+.verdict-banner.syubhah { background: var(--ion-color-warning); color: var(--ion-color-warning-contrast); }
+.verdict-banner.haram { background: var(--hf-danger-fill); }
+.verdict-banner.unknown { background: var(--ion-color-medium); color: var(--ion-color-medium-contrast); }
+.skeleton-verdict-banner { height: 56px; margin: 0; border-radius: 12px; }
 
 /* PREMIUM FLARE */
 .premium-flare {
@@ -1602,10 +1649,15 @@ const share = async () => {
 
 .product-title {
   margin: 0;
-  font-weight: 800;
-  font-size: 1.65rem;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  font-weight: 700;
+  font-size: 1.375rem;
+  /* Full name: that global rule also clamps it to two lines */
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
   /* A global, unscoped .product-title rule in SearchView.vue also targets this class
      and falls back to white text when --ion-text-color isn't set (i.e. outside dark
      palette) — declare color explicitly here so this scoped rule's higher specificity
@@ -1634,9 +1686,9 @@ const share = async () => {
 }
 
 .attribution-text {
-  font-size: 12px;
-  color: var(--ion-color-medium);
-  margin: 2px 0 12px 0;
+  font-size: 0.8125rem;
+  color: var(--hf-muted-text);
+  margin: 4px 0 0;
 }
 
 /* Card photo shown under the carousel until the full-size photo has loaded */
@@ -1664,19 +1716,16 @@ const share = async () => {
   height: 14px;
   margin: 2px 0 12px 0;
   border-radius: 4px;
-}
-.status-action-row .skeleton-status-badge {
-  margin: 4px 0;
-}
-.preview-rest {
+}.preview-rest {
   padding-top: 16px;
 }
 
 .verdict-note {
-  margin-top: 10px;
-  font-size: 12px;
+  margin: 8px 0 16px;
+  font-size: 0.8125rem;
   line-height: 1.45;
-  color: var(--ion-color-medium);
+  text-align: center;
+  color: var(--hf-muted-text);
 }
 .verdict-note p {
   margin: 0;
@@ -1686,7 +1735,8 @@ const share = async () => {
   gap: 6px;
   align-items: flex-start;
   margin-bottom: 4px !important;
-  padding: 8px 10px !important;
+  padding: 8px !important;
+  text-align: left;
   border-radius: 10px;
   background: rgba(230, 126, 34, 0.1);
   color: var(--ion-text-color);
@@ -1725,34 +1775,13 @@ const share = async () => {
   color: #1e293b;
 }
 
-.status-action-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 12px;
-  gap: 8px;
-}
-
-.official-verified-tag {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--ion-color-medium);
-  font-weight: 700;
-  font-size: 10px;
-  letter-spacing: 0.5px;
-}
-
-.tier-gold .official-verified-tag {
-  color: #ca8a04;
-}
-
 .provided-by-row {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-top: 12px;
-  font-size: 0.85rem;
+  min-height: 44px;
+  font-size: 0.8125rem;
   color: var(--ion-color-medium);
   cursor: pointer;
 }
@@ -1770,10 +1799,26 @@ const share = async () => {
 }
 
 /* TEXT CONTENT */
+.barcode-row small { font-size: 0.8125rem; }
+
+.details-flow .section-heading { font-size: 1.0625rem; font-weight: 700; }
+
+.details-flow :deep(.store-name),
+.details-flow :deep(.premium-verified-tag),
+.details-flow .tag-chips ion-chip { font-size: 0.8125rem; }
+
+.tier-gold .gold-cert-card .premium-verified-tag { color: var(--hf-gold-text); }
+
+/* Highlighted ingredient words come with inline light colours; use the readable text shades. */
+.details-flow :deep(span[style*="--ion-color-success"]) { color: var(--hf-success-text) !important; }
+.details-flow :deep(span[style*="--ion-color-primary"]) { color: var(--hf-primary-text) !important; }
+.details-flow :deep(span[style*="--ion-color-warning"]) { color: var(--hf-warning-text) !important; }
+.details-flow :deep(span[style*="--ion-color-danger"]) { color: var(--hf-danger-text) !important; }
+
 .description-text {
-  font-size: 1.1rem;
+  font-size: 1rem;
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: 400;
   margin-top: 4px;
 }
 
@@ -2078,12 +2123,7 @@ ion-skeleton-text {
   box-shadow: var(--card-shadow);
 }
 
-.contribution-modal .islamic-ornament {
-  font-size: 24px;
-  margin-bottom: 8px;
-}
-
-.contribution-modal .religious-text {
+.contribution-modal .contribution-modal .religious-text {
   font-size: 14px;
   font-style: italic;
   line-height: 1.6;

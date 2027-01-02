@@ -6,7 +6,12 @@ export interface CartItem {
   price: number
   quantity: number
   image?: string
+  /** Set for products sold in sizes: each size is its own line. */
+  size?: string
 }
+
+/** Tells cart lines apart: the same product in two sizes is two lines. */
+export const cartLineKey = (item: { productId: string; size?: string }) => `${item.productId}|${item.size ?? ''}`
 
 const CART_KEY = 'hf_store_cart'
 
@@ -36,8 +41,9 @@ export function useStoreCart() {
     items.value.reduce((sum, i) => sum + i.price * i.quantity, 0)
   )
 
-  function addItem(product: { id: string; name: string; price: number; image?: string }, qty = 1) {
-    const existing = items.value.find(i => i.productId === product.id)
+  function addItem(product: { id: string; name: string; price: number; image?: string; size?: string }, qty = 1) {
+    const key = cartLineKey({ productId: product.id, size: product.size })
+    const existing = items.value.find(i => cartLineKey(i) === key)
     if (existing) {
       existing.quantity += qty
     } else {
@@ -46,24 +52,23 @@ export function useStoreCart() {
         name: product.name,
         price: product.price,
         quantity: qty,
-        image: product.image
+        image: product.image,
+        size: product.size
       })
     }
   }
 
-  function removeItem(productId: string) {
-    items.value = items.value.filter(i => i.productId !== productId)
+  /** Without a size, every line of the product goes. */
+  function removeItem(productId: string, size?: string) {
+    items.value = items.value.filter(i => i.productId !== productId || (size !== undefined && i.size !== size))
   }
 
-  function updateQty(productId: string, qty: number) {
-    const item = items.value.find(i => i.productId === productId)
-    if (item) {
-      if (qty <= 0) {
-        removeItem(productId)
-      } else {
-        item.quantity = qty
-      }
-    }
+  function updateQty(productId: string, qty: number, size?: string) {
+    const key = cartLineKey({ productId, size })
+    const item = items.value.find(i => cartLineKey(i) === key)
+    if (!item) return
+    if (qty <= 0) items.value = items.value.filter(i => cartLineKey(i) !== key)
+    else item.quantity = qty
   }
 
   function clearCart() {

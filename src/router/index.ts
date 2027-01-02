@@ -399,6 +399,10 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('@/views/admin/AnnouncementsAdminView.vue'),
         meta: { requiresAuth: true, requiresAdmin: true }
     },
+    { path: '/learn', component: () => import('@/learn/LearnListView.vue') },
+    { path: '/learn/course/:slug', component: () => import('@/learn/CourseView.vue'), meta: { noAds: true, noTabs: true } },
+    { path: '/learn/article/:slug', component: () => import('@/learn/ArticleView.vue'), meta: { noAds: true, noTabs: true } },
+    { path: '/learn/manage/:slug', component: () => import('@/learn/LearnFormView.vue'), meta: { requiresAuth: true, noAds: true, noTabs: true } },
     {
         path: '/admin/unknown-barcodes',
         component: () => import('@/views/admin/UnknownBarcodesView.vue'),
@@ -677,6 +681,21 @@ async function isGuestSessionNow(): Promise<boolean> {
     } catch {
         return false
     }
+}
+
+// PREVIEW ONLY: IslamTaiwan partner screens (dev server, or a test build with VITE_PARTNER_PREVIEW=1).
+if (import.meta.env.DEV || import.meta.env.VITE_PARTNER_PREVIEW === '1') {
+    // A test build has no address bar: FORMMIT's community page in the app opens its preview.
+    const community = routes.find(r => r.name === 'Community')
+    if (community && import.meta.env.VITE_PARTNER_PREVIEW === '1') {
+        community.beforeEnter = to => String(to.params.slug).startsWith('formmit-') ? '/dev/komunitas/formmit' : true
+    }
+    routes.push({ path: '/dev/komunitas/:slug', component: () => import('@/views/community/CommunityView.vue'), beforeEnter: async () => { await (await import('@/dev/formmitPreview')).installFormmitPreview() }, meta: { noAds: true } })
+    routes.push({ path: '/dev/partner-review', component: () => import('@/dev/PartnerReviewPreview.vue'), meta: { noAds: true, noTabs: true } })
+    routes.push({ path: '/dev/community-learn/:slug', component: () => import('@/dev/CommunityLearnForm.vue'), meta: { requiresAuth: true, noAds: true, noTabs: true } })
+    routes.push({ path: '/dev/partner-learn', component: () => import('@/dev/PartnerLearnPreview.vue'), meta: { noAds: true, noTabs: true } })
+    routes.push({ path: '/dev/partner-course/:slug', component: () => import('@/dev/PartnerCoursePreview.vue'), meta: { noAds: true, noTabs: true } })
+    routes.push({ path: '/dev/partner-article/:slug', component: () => import('@/dev/PartnerArticlePreview.vue'), meta: { noAds: true, noTabs: true } })
 }
 
 const router = createRouter({

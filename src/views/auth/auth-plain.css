@@ -1,0 +1,54 @@
+/* Login and sign-up: a plain header that matches the rest of the app.
+   Loaded by LoginView and SignUpView; both keep their own styles below this. */
+.auth-page.auth-plain .auth-hero { padding-bottom: 0; background: var(--ion-background-color); }
+.auth-page.auth-plain .auth-sheet {
+  margin-top: 0;
+  padding-top: 24px;
+  background: var(--ion-background-color);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The logo file has its own clear margin, so no badge, shadow or rounding around it */
+.auth-page.auth-plain .logo-badge { background: none; border: 0; box-shadow: none; }
+.auth-page.auth-plain .app-logo { width: 96px; height: 96px; border-radius: 0; box-shadow: none; }
+
+.auth-page.auth-plain .hero-title { font-size: 1.5rem; color: var(--ion-text-color); }
+.auth-page.auth-plain .hero-subtitle { font-size: 0.9375rem; color: var(--hf-muted-text); }
+
+.auth-page.auth-plain .lang-wrapper { --color: var(--ion-text-color, #000); color: var(--ion-text-color, #000); }
+.auth-page.auth-plain .lang-wrapper ion-button { min-height: 44px; font-size: 0.9375rem; text-transform: none; }
+.auth-page.auth-plain .theme-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  --color: var(--ion-text-color, #000);
+  --background: transparent;
+}
+
+.auth-page.auth-plain .social-stack { gap: 8px; }
+.auth-page.auth-plain .social-pill {
+  height: 56px;
+  font-size: 1.0625rem;
+  border-radius: 16px;
+  border-color: var(--ion-color-step-200, #d6d6d6);
+  box-shadow: none;
+}
+.auth-page.auth-plain .primary-btn {
+  height: 56px;
+  text-transform: none;
+  --color: #000;
+  --border-radius: 16px;
+  --box-shadow: none;
+}
+
+.auth-page.auth-plain .signup-prompt { margin-top: 16px; min-height: 44px; font-size: 0.9375rem; color: var(--hf-muted-text); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
+.auth-page.auth-plain .signup-link { color: var(--hf-carrot-text); }
+.auth-page.auth-plain .back-divider { margin-top: 0; min-height: 44px; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; color: var(--hf-muted-text); }
+.auth-page.auth-plain .back-divider span { opacity: 1; }
+
+.auth-page.auth-plain .consent-note,
+.auth-page.auth-plain .hcaptcha-disclosure { font-size: 0.8125rem; line-height: 1.5; color: var(--hf-muted-text); opacity: 1; }
+.auth-page.auth-plain .consent-note a { color: var(--hf-carrot-text); }
+.auth-page.auth-plain .hcaptcha-disclosure a { color: var(--hf-muted-text); opacity: 1; }
+.auth-page.auth-plain .forgot-password-link { color: var(--hf-carrot-text); opacity: 1; font-size: 0.9375rem; }

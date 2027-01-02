@@ -167,13 +167,7 @@
             </div>
 
             <!-- Primary actions: reach / get to the place -->
-            <div v-if="place.lat || place.phone || place.instagram || place.facebook || place.tiktok || place.website || place.line_id" class="quick-contact">
-              <a v-if="place.phone && qc('call')" class="qc-btn" :href="`tel:${place.phone}`" :aria-label="$t('common.call')" @click="logCall">
-                <ion-icon :icon="callOutline" /><span>{{ $t('common.call') }}</span>
-              </a>
-              <a v-if="qc('directions')" class="qc-btn" :href="mapsUrl" target="_blank" rel="noopener" :aria-label="$t('business.analytics.directions')" @click="logOpenMaps">
-                <ion-icon :icon="navigateOutline" /><span>{{ $t('business.analytics.directions') }}</span>
-              </a>
+            <div v-if="hasMoreContacts" class="quick-contact">
               <a v-if="place.instagram && qc('instagram')" class="qc-btn" :href="`https://instagram.com/${place.instagram.replace('@','')}`" target="_blank" rel="noopener" aria-label="Instagram" @click="logInstagram">
                 <ion-icon :icon="logoInstagram" /><span>{{ $t('common.instagram') }}</span>
               </a>
@@ -192,9 +186,6 @@
               <button v-if="isLoggedIn && qc('save')" type="button" class="qc-btn" :aria-label="$t('savedLocations.save')" @click="openSaveModal">
                 <ion-icon :icon="isLocationSaved(place?.id || 0) ? bookmark : bookmarkOutline" />
                 <span>{{ isLocationSaved(place?.id || 0) ? $t('savedLocations.saved') : $t('savedLocations.save') }}</span>
-              </button>
-              <button v-if="qc('share')" type="button" class="qc-btn" :aria-label="$t('search.details.share')" @click="share">
-                <ion-icon :icon="shareSocialOutline" /><span>{{ $t('search.details.share') }}</span>
               </button>
             </div>
 
@@ -223,10 +214,8 @@
                 :class="[fac.status, fac.source === 'owner' ? 'owner-source' : 'visitor-source']"
                 @click="fac.source === 'owner' ? showVerifiedToast() : null"
               >
-                <span class="square-icon">{{ fac.icon }}</span>
+                <ion-icon class="square-icon" :icon="fac.source === 'owner' ? shieldCheckmarkOutline : checkmarkCircleOutline" aria-hidden="true" />
                 <span class="square-label">{{ fac.customLabel || getShortLabel(fac.code) }}</span>
-                <!-- Verified owner checkmark icon -->
-                <ion-icon v-if="fac.source === 'owner'" :icon="checkmarkCircle" class="owner-verified-icon" />
                 <button
                   v-if="fac.code === 'halal_certified' && certLink"
                   type="button"
@@ -428,6 +417,7 @@
                 </ion-label>
 
                 <ion-button
+                    v-if="!qc('directions')"
                     fill="clear"
                     size="small"
                     color="carrot"
@@ -611,7 +601,7 @@
                   <!-- Owner Response (if exists) -->
                   <div class="owner-reply-block" v-if="review.owner_response">
                     <div class="owner-reply-header">
-                      <span class="owner-reply-badge">🏪 {{ $t('business.reviews.ownerReplyBadge') || $t('ui.place.ownerResponse') }}</span>
+                      <span class="owner-reply-badge">{{ $t('business.reviews.ownerReplyBadge') || $t('ui.place.ownerResponse') }}</span>
                       <span class="owner-reply-date" v-if="review.owner_responded_at">{{ fromNowToTaipei(review.owner_responded_at) }}</span>
                     </div>
                     <p class="owner-reply-text">{{ review.owner_response }}</p>
@@ -726,6 +716,16 @@
               {{ $t('home.added') }} {{ fromNowToTaipei(place.created_at) }}
             </p>
 
+            <!-- The same place on our community partner's site -->
+            <a v-if="partnerLink" :href="partnerLink" target="_blank" rel="noopener" class="partner-source-card">
+              <img class="partner-source-icon" :src="ISLAMTAIWAN.logo" alt="" />
+              <span class="partner-source-text">
+                <strong>{{ $t('learn.partner.also') }}</strong>
+                <small>{{ $t('learn.partner.visit') }}</small>
+              </span>
+              <ion-icon :icon="chevronForwardOutline" class="partner-source-chevron" />
+            </a>
+
             <!-- Audit History Log (queried when scrolled near) -->
             <LazySection placeholder-height="1px">
               <AuditHistoryLog ref="auditLogRef" entityType="location" :entityId="place.id" :createdAt="place.created_at" />
@@ -782,6 +782,19 @@
         </div>
       </div>
     </ion-content>
+
+    <!-- Getting there, within thumb reach -->
+    <ion-footer v-if="detailsReady && place && (qc('directions') || (place.phone && qc('call')) || qc('share'))" class="ion-no-border place-dock">
+      <a v-if="qc('directions')" class="dock-btn dock-go" :href="mapsUrl" target="_blank" rel="noopener" @click="logOpenMaps">
+        <ion-icon :icon="navigateOutline" /><span>{{ $t('business.analytics.directions') }}</span>
+      </a>
+      <a v-if="place.phone && qc('call')" class="dock-btn dock-alt" :href="`tel:${place.phone}`" @click="logCall">
+        <ion-icon :icon="callOutline" /><span>{{ $t('common.call') }}</span>
+      </a>
+      <button v-if="qc('share')" type="button" class="dock-btn dock-alt" @click="share">
+        <ion-icon :icon="shareSocialOutline" /><span>{{ $t('search.details.share') }}</span>
+      </button>
+    </ion-footer>
 
     <!-- 🟢 Fullscreen image modal -->
     <ion-modal :is-open="showImageModal" @didDismiss="closeImageModal">
@@ -964,6 +977,7 @@
 </template>
 
 <script setup lang="ts">
+import { ISLAMTAIWAN } from '@/learn/partner'
 import { placeTypeLabel } from '@/utils/dbLabels'
 import { pushOrBack } from '@/utils/pushOrBack'
 import AdRemoveLine from '@/components/ads/AdRemoveLine.vue'
@@ -1025,8 +1039,10 @@ import {
   logoFacebook,
   logoTiktok,
   globeOutline,
+  chevronForwardOutline,
   restaurantOutline,
-  sendOutline
+  sendOutline,
+  checkmarkCircleOutline
 } from 'ionicons/icons'
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
@@ -1186,6 +1202,13 @@ const modules = [Pagination, Zoom]
 const isLoggedIn = ref(false)
 // Is this quick button switched on by the store's owner? (Everything is on by default.)
 const qc = (key: string) => !place.value?.hiddenQuickActions?.includes(key)
+// Whatever is not in the bottom dock stays in the row under the rating
+const hasMoreContacts = computed(() => {
+  const p = place.value
+  if (!p) return false
+  return !!(p.instagram && qc('instagram')) || !!(p.facebook && qc('facebook')) || !!(p.tiktok && qc('tiktok'))
+    || !!(p.website && qc('website')) || !!(p.line_id && qc('line')) || (isLoggedIn.value && qc('save'))
+})
 const isNative = ref(Capacitor.isNativePlatform())
 const adSlotCollapsed = useAdSlotCollapsed('ad-space-place-detail', isAdFree)
 
@@ -1613,6 +1636,14 @@ function loadIdKeyedDetails(locationId: string | number): Promise<void>[] {
   return [photos, menu, promos, fetchLocationCertifications(Number(locationId))]
 }
 
+const partnerLink = ref('')
+async function loadPartnerLink(id: string) {
+  partnerLink.value = ''
+  // Loaded only here, so the list of links is not part of the app's first download.
+  const { default: links } = await import('@/learn/islamtaiwanPlaces.json')
+  partnerLink.value = (links as Record<string, string>)[id] ?? ''
+}
+
 const loadPlace = async () => {
   const seq = ++loadSeq
   const rawId = Array.isArray(route.params.id) ? route.params.id[0] : route.params.id
@@ -1620,6 +1651,8 @@ const loadPlace = async () => {
     loading.value = false
     return
   }
+
+  void loadPartnerLink(String(rawId))
 
   // Re-entering (back from edit/claim) or refreshing after a review: keep the page on screen
   // while it refreshes. A new open starts from the card's preview, or the skeleton.
@@ -2488,6 +2521,36 @@ const scrollToReviews = () => {
 
 
 <style scoped>
+/* Partner source card. Flat card with a hairline border, per brand guidelines. */
+.partner-source-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 16px;
+  padding: 12px 14px;
+  min-height: 60px;
+  border-radius: 16px;
+  border: 1px solid rgba(127, 127, 127, 0.18);
+  background: var(--ion-card-background, #fff);
+  color: var(--ion-text-color, #000);
+  text-decoration: none;
+}
+.partner-source-card:active { background: rgba(230, 126, 34, 0.1); }
+.partner-source-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(127, 127, 127, 0.25);
+  background: #fff;
+  object-fit: contain;
+}
+.partner-source-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.partner-source-text strong { font-size: 14px; font-weight: 700; }
+.partner-source-text small { font-size: 12px; color: var(--ion-color-medium); }
+.partner-source-chevron { color: var(--ion-color-medium); font-size: 18px; flex-shrink: 0; }
+
 /* One column, one gap. Sections (child components included) bring no outer margin of their own. */
 .place-sections { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 20px; }
 .place-sections > * { margin-top: 0 !important; margin-bottom: 0 !important; }
@@ -2568,7 +2631,45 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
 .qc-btn ion-icon { font-size: 20px; }
 .qc-btn:active { opacity: 0.7; }
 
-.hours-toggle { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px; font-size: 13px; font-weight: 600; color: var(--ion-color-carrot); cursor: pointer; }
+.hours-toggle { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--hf-carrot-text); cursor: pointer; }
+
+.title-row h2.product-title { display: block; overflow: visible; -webkit-line-clamp: unset; line-clamp: unset; font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
+
+.action-btn-row .rate-btn { min-height: 44px; font-size: 0.9375rem; text-transform: none; letter-spacing: 0; --color: var(--hf-carrot-text); }
+.action-btn-row .rate-btn.button-solid { --color: #000; }
+
+/* Bottom dock */
+.place-dock {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--ion-background-color);
+}
+.dock-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  border-radius: 16px;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.dock-btn ion-icon { font-size: 22px; flex-shrink: 0; }
+.dock-btn:active { opacity: 0.7; }
+.dock-go { flex: 1; gap: 8px; background: var(--ion-color-carrot); color: #000; font-size: 1.0625rem; font-weight: 700; }
+.dock-alt {
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--ion-color-step-150, rgba(128, 128, 128, 0.25));
+  background: var(--ion-color-step-50, rgba(128, 128, 128, 0.08));
+  color: var(--ion-text-color);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.dock-go ~ .dock-alt { flex: 0 0 72px; }
 
 .claim-hint-card { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 14px 40px 14px 14px; margin: 0 0 16px; border: 1px dashed var(--ion-color-carrot, #ff7a00); border-radius: 16px; }
 .claim-hint-icon { font-size: 26px; color: var(--ion-color-carrot, #ff7a00); flex-shrink: 0; margin-top: 2px; }
@@ -2882,33 +2983,25 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
 
 .open-status-badge {
   display: inline-block;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
+  order: -1;
+  padding: 8px 16px;
+  border-radius: 10px;
   font-weight: 700;
-  font-size: 0.72rem;
+  font-size: 0.9375rem;
+  color: #fff;
 }
 
-/* not green/red: those are kept for the halal verdicts */
-.open-status-badge.open {
-  background: var(--ion-color-carrot);
-  color: var(--ion-color-carrot-contrast, #000);
-  border: 1px solid transparent;
-}
-
-.open-status-badge.closed {
-  background: transparent;
-  color: var(--ion-color-medium);
-  border: 1px solid var(--ion-color-medium);
-}
+/* Same solid fills as the Open / Closed pills on the Explore cards */
+.open-status-badge.open { background: var(--hf-success-fill); }
+.open-status-badge.closed { background: var(--hf-danger-fill); }
 
 .today-highlight {
-  background: rgba(234, 88, 12, 0.08);
-  border-left: 3px solid var(--ion-color-carrot);
+  --background: var(--ion-color-step-50, rgba(128, 128, 128, 0.08));
+  border-radius: 10px;
 }
 
 .today-highlight ion-label {
-  font-weight: 600;
-  color: var(--ion-color-carrot);
+  font-weight: 700;
 }
 
 /* PREMIUM BADGES */
@@ -2955,9 +3048,8 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
   --background: rgba(var(--ion-color-carrot-rgb), 0.12);
   --color: var(--ion-color-carrot-shade);
   font-weight: 700;
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
-  height: 26px;
+  font-size: 0.8125rem;
+  height: 32px;
   border-radius: var(--radius-pill);
   box-shadow: none;
   margin: 0;
@@ -3031,15 +3123,12 @@ button.qc-btn { font-family: inherit; cursor: pointer; }
 
 .location-hashtag {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--ion-color-carrot);
-  opacity: 0.8;
-  transition: opacity 0.2s ease;
+  font-weight: 500;
+  color: var(--hf-muted-text);
   cursor: pointer;
 }
 
 .location-hashtag:hover {
-  opacity: 1;
   text-decoration: underline;
 }
 
@@ -3228,10 +3317,10 @@ ion-item ion-label p:not(.text-gray-500) {
   transform: scale(0.95);
 }
 .consensus-square.yes {
-  background: rgba(var(--ion-color-success-rgb, 16, 185, 129), 0.12);
-  color: var(--ion-color-success, #10b981);
-  border: 1px solid rgba(var(--ion-color-success-rgb, 16, 185, 129), 0.25);
+  color: var(--ion-text-color);
+  border: 1px solid var(--ion-color-step-150, rgba(128, 128, 128, 0.25));
 }
+.consensus-square.yes .square-icon { color: var(--hf-success-text); }
 .consensus-square.no {
   background: rgba(var(--ion-color-danger-rgb, 239, 68, 68), 0.12);
   color: var(--ion-color-danger, #ef4444);
@@ -3244,10 +3333,8 @@ ion-item ion-label p:not(.text-gray-500) {
   align-items: center;
 }
 .square-label {
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 

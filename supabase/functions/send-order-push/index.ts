@@ -1,8 +1,9 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { planChatPush, planOrderPush, type NotificationRow, type OrderPush } from './message.ts'
+import { planChatPush, planOrderPush, planRejectionPush, type NotificationRow, type OrderPush } from './message.ts'
 import { planStoreDiscord, type StoreContext } from './discord.ts'
+import { pushProvider, sendPush } from '../_shared/pushQueue.ts'
 
-// Marketplace order pushes. A database trigger (see the order_push migration) calls this with the id of a
+// Marketplace order pushes and product rejections. A database trigger (see the order_push migration) calls this with the id of a
 // new in-app notification. The recipient, text and link all come from that database row, never from the
 // caller, so a request can only ever wake the one person the notification was written for.
 // Auth: `x-cron-secret` header == CRON_SECRET, OR the secret key, OR a service-role bearer.
@@ -21,6 +22,8 @@ const SECRET_KEY = readSecretKey()
 const ONESIGNAL_API_KEY = Deno.env.get('ONESIGNAL_API_KEY') || Deno.env.get('ONESIGNAL_REST_API_KEY') || ''
 const ONESIGNAL_APP_ID = Deno.env.get('ONESIGNAL_APP_ID') ?? ''
 const CRON_SECRET = Deno.env.get('CRON_SECRET') ?? ''
+// 'onesignal' (default), 'both' or 'own': see _shared/pushQueue.ts
+const PUSH_PROVIDER = pushProvider(Deno.env.get('PUSH_PROVIDER'))
 // A store channel if one is set, otherwise the team's default channel.
 const DISCORD_WEBHOOK_URL = Deno.env.get('DISCORD_WEBHOOK_URL_STORE') || Deno.env.get('DISCORD_WEBHOOK_URL') || ''
 
@@ -87,7 +90,7 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  const plan = planOrderPush(row as NotificationRow, Date.now())
+  const plan = planOrderPush(row as NotificationRow, Date.now()) ?? planRejectionPush(row as NotificationRow, Date.now())
   if (!plan) return json({ sent: false, reason: 'not_pushable', discord: !!discordText })
   if (dryRun) return json({ dry_run: true, discord: discordText, plan: { ...plan, userId: '(hidden)' } })
 
@@ -119,23 +122,30 @@ async function chatPush(supabase: ReturnType<typeof createClient>, messageId: st
 }
 
 async function send(supabase: ReturnType<typeof createClient>, plan: OrderPush, type: string, collapseId?: string) {
-  if (!ONESIGNAL_API_KEY || !ONESIGNAL_APP_ID) return json({ sent: false, reason: 'onesignal_not_configured' }, 500)
+  if (PUSH_PROVIDER !== 'own' && (!ONESIGNAL_API_KEY || !ONESIGNAL_APP_ID)) {
+    return json({ sent: false, reason: 'onesignal_not_configured' }, 500)
+  }
 
-  const res = await fetch('https://api.onesignal.com/notifications', {
-    method: 'POST',
-    headers: { Authorization: `Key ${ONESIGNAL_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      app_id: ONESIGNAL_APP_ID,
-      // OneSignal.login(user.id) in the app sets external_id, so this reaches only that person's devices.
-      include_aliases: { external_id: [plan.userId] },
-      target_channel: 'push',
-      headings: plan.headings,
-      contents: plan.contents,
-      data: { link: plan.link },
-      url: plan.link,
-      priority: 10,
-      ttl: plan.ttl,
-      ...(collapseId ? { collapse_id: collapseId } : {}),
+  const payload = {
+    app_id: ONESIGNAL_APP_ID,
+    // OneSignal.login(user.id) in the app sets external_id, so this reaches only that person's devices.
+    include_aliases: { external_id: [plan.userId] },
+    target_channel: 'push',
+    headings: plan.headings,
+    contents: plan.contents,
+    data: { link: plan.link },
+    url: plan.link,
+    priority: 10,
+    ttl: plan.ttl,
+    ...(plan.sendAfter ? { send_after: plan.sendAfter } : {}),
+    ...(collapseId ? { collapse_id: collapseId } : {}),
+  }
+  const res = await sendPush({
+    db: supabase, provider: PUSH_PROVIDER, source: type, audience: [plan.userId], payload,
+    oneSignal: () => fetch('https://api.onesignal.com/notifications', {
+      method: 'POST',
+      headers: { Authorization: `Key ${ONESIGNAL_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
     }),
   })
   const text = await res.text()

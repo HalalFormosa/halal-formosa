@@ -122,7 +122,7 @@
     "alreadyClaimed": "Sudah Dituntut",
     "claimXpBonus": "Tuntut Bonus 50 XP!",
     "notCompleteYet": "Belum Selesai",
-    "masteryAchieved": "✨ Penguasaan Dicapai! ✨",
+    "masteryAchieved": "Penguasaan Dicapai!",
     "comeBackTomorrow": "Kembali esok untuk cabaran baharu.",
     "close": "Tutup",
     "missions": {
@@ -220,6 +220,13 @@
     "getApp": "AMBIL"
   },
   "home": {
+    "missing": {
+      "title": "Produk untuk diimbas",
+      "noName": "Nama belum diketahui",
+      "add": "Tambah",
+      "more": "Tunjuk lagi",
+      "less": "Tunjuk kurang"
+    },
     "title": "Halal Formosa",
     "scan": "Imbas Bahan",
     "scanDesc": "Analisis bahan untuk status Halal secara segera",
@@ -324,7 +331,7 @@
     "help": "Cara ia berfungsi",
     "tips": {
       "title": "Tips: Cara Imbas dengan Betul",
-      "content": "📸 Sila ambil foto bahan (成分 / 原料 / 內容物) dan nama produk (品名) dengan jelas."
+      "content": "Sila ambil foto bahan (成分 / 原料 / 內容物) dan nama produk (品名) dengan jelas."
     },
     "status": {
       "Halal": "Halal",
@@ -571,14 +578,14 @@
       "gateDesc": "Anda sedang melihat Untuk Anda. Suapan yang diperibadikan ini terbuka dengan Halal Formosa Pro dan menyesuaikan diri mengikut aktiviti anda dari semasa ke semasa.",
       "upgrade": "Naik Taraf ke Pro",
       "infoDesc": "Kami mengesyorkan produk halal dan mesra Muslim berdasarkan interaksi anda sebelum ini, sambil memperkenalkan item baharu yang belum anda lihat.",
-      "reasonMsg": "💡 Anda melihat ini kerana anda sering meneroka {reason}.",
-      "learningMsg": "💡 Kami sedang mempelajari pilihan anda semasa anda meneroka lebih banyak produk.",
-      "nativeOnly": "✨ Untuk Anda hanya tersedia di aplikasi mudah alih."
+      "reasonMsg": "Anda melihat ini kerana anda sering meneroka {reason}.",
+      "learningMsg": "Kami sedang mempelajari pilihan anda semasa anda meneroka lebih banyak produk.",
+      "nativeOnly": "Untuk Anda hanya tersedia di aplikasi mudah alih."
     },
     "gotIt": "Faham",
-    "viewedCount": "👁️ Dilihat {count} kali",
+    "viewedCount": "Dilihat {count} kali",
     "addedDate": "Ditambah {date}",
-    "endOfList": "🙏 Maaf, anda telah sampai ke penghujung",
+    "endOfList": "Maaf, anda telah sampai ke penghujung",
     "scanInstructions": "Selaraskan barkod dalam bingkai"
   },
   "explore": {
@@ -664,9 +671,9 @@
       "gateDesc": "You're viewing For You. This personalized feed unlocks with Halal Formosa Pro and adapts to your explore activity over time.",
       "upgrade": "Upgrade to Pro",
       "infoDesc": "We recommend places based on your activity in explore:",
-      "reasonMsg": "💡 You're seeing this because you often explore {reason}.",
-      "learningMsg": "💡 We're learning your preferences as you explore more places.",
-      "nativeOnly": "✨ For You is available on mobile apps only.",
+      "reasonMsg": "You're seeing this because you often explore {reason}.",
+      "learningMsg": "We're learning your preferences as you explore more places.",
+      "nativeOnly": "For You is available on mobile apps only.",
       "categories": "Categories you filter",
       "searchTerms": "Recent searches",
       "tags": "Places you view"
@@ -679,7 +686,7 @@
   },
   "trip": {
     "title": "Trip Mesra Muslim",
-    "searchPlaceholder": "Cari trip, destinasi, atau tema",
+    "searchPlaceholder": "Cari trip",
     "categories": "Kategori Trip",
     "noTripsFound": "Tiada trip dijumpai. Cuba selaraskan penapis atau carian.",
     "cities": "Bandar",
@@ -750,6 +757,10 @@
     "logout": "Log Keluar",
     "donor": "Status Penderma",
     "noUserLogged": "Tiada pengguna log masuk",
+    "guest": {
+      "title": "Anda belum log masuk",
+      "benefit": "Log masuk untuk {count} imbasan sehari dan menyimpan tempat."
+    },
     "proMember": "⭐ Ahli Pro",
     "noBio": "Belum ada bio",
     "level": "Tahap {level}",
@@ -786,10 +797,10 @@
       "keepNotNow": "Bukan sekarang",
       "title": "Halal Formosa Pro ⭐",
       "upgrade": "Naik Taraf ke Pro ⭐",
-      "active": "✅ Pro aktif",
-      "renew": "🔁 Langganan akan diperbaharui secara automatik",
-      "noRenew": "⚠️ Langganan TIDAK akan diperbaharui",
-      "accessUntil": "⏳ Akses sehingga",
+      "active": "Pro aktif",
+      "renew": "Langganan akan diperbaharui secara automatik",
+      "noRenew": "Langganan TIDAK akan diperbaharui",
+      "accessUntil": "Akses sehingga",
       "manage": "Urus Langganan",
       "nativeOnly": "Langganan hanya tersedia di aplikasi mudah alih.",
       "purchaseSuccess": "🎉 Anda kini pelanggan Halal Formosa Pro!",
@@ -828,7 +839,7 @@
     "support": "Sokong Halal Formosa ❤️",
     "supportDescription": "Jika anda suka aplikasi ini, pertimbangkan untuk menyokong pembangunannya",
     "bobaMe": "Belanja saya Boba!",
-    "supportThank": "Terima kasih atas sokongan anda! 🙏",
+    "supportThank": "Terima kasih atas sokongan anda!",
     "voluntary": "*Sumbangan adalah sukarela dan tidak membuka ciri dalam aplikasi.",
     "followUs": "Ikuti kami",
     "appInfo": "Info Aplikasi",
@@ -837,7 +848,7 @@
     "appVersion": "Versi",
     "editProfile": {
       "title": "Edit Profil",
-      "mustCompleteTitle": "⚠️ Lengkapkan Profil Anda",
+      "mustCompleteTitle": "Lengkapkan Profil Anda",
       "mustCompleteDesc": "Sebelum meneruskan, sila lengkapkan profil anda agar kami dapat memahami anda dengan lebih baik dan menyokong perjalanan anda.",
       "dob": "Tarikh Lahir",
       "nationality": "Kewarganegaraan",
@@ -1030,9 +1041,9 @@
     "processingOcr": "Memproses OCR...",
     "barcode": "Barkod",
     "barcodePlaceholder": "Masukkan digit sahaja",
-    "barcodeValid": "✅ Barkod sah",
-    "barcodeInvalid": "❌ Barkod tidak sah",
-    "barcodeExists": "❌ Barkod ini sudah ada dalam pangkalan data",
+    "barcodeValid": "Barkod sah",
+    "barcodeInvalid": "Barkod tidak sah",
+    "barcodeExists": "Barkod ini sudah ada dalam pangkalan data",
     "productName": "Nama Produk",
     "productNamePlaceholder": "Masukkan teks",
     "status": "Status",
@@ -1043,7 +1054,7 @@
     "haram": "Haram",
     "ingredients": "Bahan-bahan",
     "ingredientsPlaceholder": "Masukkan teks atau gunakan kamera / galeri",
-    "detectedText": "🔎 Teks Dikesan",
+    "detectedText": "Teks Dikesan",
     "category": "Kategori",
     "stores": "Kedai",
     "description": "Penerangan",
@@ -1134,7 +1145,7 @@
       "sun": "Ahad"
     },
     "closed": "Tutup",
-    "reviewNotice": "🕵️ Serahan akan disemak sebelum dipaparkan secara terbuka.",
+    "reviewNotice": "Serahan akan disemak sebelum dipaparkan secara terbuka.",
     "priceLevels": {
       "low": "$ (Rendah)",
       "medium": "$$ (Sederhana)",
@@ -1242,8 +1253,8 @@
     "update": "Kemas Kini Artikel",
     "loginRequired": "Anda mesti log masuk.",
     "requiredFields": "Tajuk dan kandungan diperlukan",
-    "updateSuccess": "✅ Artikel dikemas kini!",
-    "publishSuccess": "✅ Artikel diterbitkan!"
+    "updateSuccess": "Artikel dikemas kini!",
+    "publishSuccess": "Artikel diterbitkan!"
   },
   "qibla": {
     "title": "Cari Kiblat",
@@ -1531,6 +1542,15 @@
     "button": "Kemas Kini Sekarang"
   },
   "store": {
+    "originalPrice": "Harga asal",
+    "originalPriceOptional": "Harga asal (pilihan)",
+    "originalPriceHint": "Untuk diskaun: dipaparkan dipotong di atas harga.",
+    "size": "Saiz",
+    "chooseSize": "Pilih saiz",
+    "sizes": "Saiz",
+    "addSize": "Tambah saiz",
+    "removeSize": "Buang saiz",
+    "sizesHint": "Pilihan. Untuk pakaian dan barang serupa: tambah setiap saiz dengan stoknya sendiri.",
     "underConstructionDesc": "Kami sedang menyediakan sesuatu yang menakjubkan! Kedai akan kembali tidak lama lagi.",
     "title": "Kedai Halal Formosa",
     "searchPlaceholder": "Cari produk...",
@@ -1601,6 +1621,7 @@
     "orderCompleted": "Selesai",
     "orderCancelled": "Dibatalkan",
     "errors": {
+      "originalPriceTooLow": "Harga asal mesti lebih tinggi daripada harga.",
       "nameRequired": "Nama produk diperlukan.",
       "priceRequired": "Harga diperlukan.",
       "categoryRequired": "Kategori diperlukan.",
@@ -1613,7 +1634,7 @@
       "customerChat": "Sembang Pelanggan",
       "storeMessages": "Mesej Kedai",
       "typeMessage": "Taip mesej...",
-      "noMessages": "Tiada mesej lagi. Sapa dulu! 👋",
+      "noMessages": "Tiada mesej lagi. Sapa dulu!",
       "noConversations": "Tiada perbualan lagi.",
       "aboutProduct": "Berbincang tentang produk ini",
       "today": "Hari Ini",
@@ -1830,10 +1851,10 @@
         "ubn": "Nombor Perniagaan Bersepadu (UBN 8-digit)"
       },
       "hints": {
-        "address": "📍 Menyediakan bandar sahaja sudah memadai buat masa ini.",
-        "description": "💡 Sila nyatakan apa yang anda jual (cth. Ayam Goreng, Barangan Runcit Indonesia) untuk membantu kami dengan pengesahan Halal.",
-        "phone": "📞 Pasukan kami akan membuat panggilan pantas kepada anda untuk mengesahkan identiti anda. Tiada dokumen ID sensitif diperlukan!",
-        "lineId": "💬 Pilihan. Sediakan LINE ID anda untuk komunikasi yang lebih mudah.",
+        "address": "Menyediakan bandar sahaja sudah memadai buat masa ini.",
+        "description": "Sila nyatakan apa yang anda jual (cth. Ayam Goreng, Barangan Runcit Indonesia) untuk membantu kami dengan pengesahan Halal.",
+        "phone": "Pasukan kami akan membuat panggilan pantas kepada anda untuk mengesahkan identiti anda. Tiada dokumen ID sensitif diperlukan!",
+        "lineId": "Pilihan. Sediakan LINE ID anda untuk komunikasi yang lebih mudah.",
         "ubn": "Adakah anda mempunyai Nombor Perniagaan Bersepadu (UBN)?",
         "phone_warning": "Mestilah nombor yang sah untuk pasukan kami mengesahkan identiti anda.",
         "contact_note": "Selepas penyerahan, pasukan kami akan menghubungi anda melalui Panggilan, WhatsApp, atau LINE untuk pengesahan identiti terakhir. Perniagaan halal mestilah Mudah dan Dipercayai!",
@@ -1868,7 +1889,7 @@
       "codPaymentHint": "Pay when you receive the package",
       "shipViaTcat": "Ship via Black Cat",
       "trackingNumber": "Tracking Number",
-      "courierTcat": "Black Cat 🐱 黑貓宅急便",
+      "courierTcat": "Black Cat 黑貓宅急便",
       "senderInfo": "Sender / Pickup Address",
       "senderName": "Sender Name",
       "senderPhone": "Sender Phone",
@@ -2381,6 +2402,7 @@
       "needsEcpay": "Memerlukan ECPay, akan datang"
     },
     "errors": {
+      "size_unavailable": "Saiz itu tidak lagi tersedia.",
       "review_needs_received_order": "Anda boleh mengulas produk selepas menerima pesanan.",
       "meet_place_required": "Pilih tempat berjumpa.",
       "generic": "Sesuatu tidak kena. Sila cuba lagi.",
@@ -2661,6 +2683,51 @@
       "places": "{count} lokasi",
       "cta": "Dapatkan kod anda",
       "choose": "Lokasi yang mana?"
+    }
+  },
+  "popularBarcode": {
+    "badge": "Produk popular",
+    "title": "Ramai orang mencari produk ini",
+    "message": "Mahu tambahkannya ke pangkalan data?",
+    "bonus": "Anda dapat +{xp} XP apabila diluluskan.",
+    "action": "Tambah ke pangkalan data",
+    "limitPass": "Produk ini boleh ditambah walaupun selepas 3 sumbangan hari ini."
+  },
+  "learn": {
+    "title": "Belajar tentang Islam",
+    "subtitle": "Kursus, ceramah dan artikel",
+    "courses": "Kursus dan ceramah",
+    "articles": "Artikel terkini",
+    "course": "Kursus",
+    "article": "Artikel",
+    "lessonsCount": "Bilangan pelajaran: {n}",
+    "lessons": "Pelajaran",
+    "by": "Oleh {name}",
+    "sourcedFrom": "Sumber: {name}",
+    "posted": "Disiarkan {time}",
+    "updated": "Dikemas kini {time}",
+    "loadFailed": "Tidak dapat dimuatkan. Semak sambungan anda dan buka semula.",
+    "noVideo": "Pelajaran ini tiada video YouTube.",
+    "lessonResource": "Bahan pelajaran",
+    "openYouTube": "Buka di YouTube",
+    "openLesson": "Buka pelajaran",
+    "original": "Lihat yang asal di IslamTaiwan",
+    "communityTitle": "Kursus dan artikel",
+    "add": "Tambah kursus atau artikel",
+    "inApp": "Dalam aplikasi",
+    "approve": "Luluskan",
+    "apiNote": "Item bertanda \"API\" datang daripada laman web anda. Untuk mengubah atau memadamnya, sunting di sana; aplikasi akan mengikut dalam sehari:",
+    "showAll": "Tunjuk semua ({n})",
+    "showLess": "Tunjuk kurang",
+    "status": {
+      "pending": "Menunggu kelulusan",
+      "published": "Diterbitkan",
+      "hidden": "Disembunyikan oleh Halal Formosa"
+    },
+    "partner": {
+      "filter": "Rakan Komuniti",
+      "also": "Juga tersedia di IslamTaiwan",
+      "visit": "Lihat tempat ini di laman web mereka"
     }
   }
 }

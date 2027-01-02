@@ -44,20 +44,20 @@
               {{ localized(currentStore.name_zh, currentStore.name) }}
             </h3>
             <ion-list lines="none">
-              <ion-item v-for="item in currentItems" :key="item.productId" class="order-item">
+              <ion-item v-for="item in currentItems" :key="cartLineKey(item)" class="order-item">
                 <ion-thumbnail slot="start">
                   <img :src="item.image || '/favicon-32x32.png'" :alt="item.name" />
                 </ion-thumbnail>
                 <ion-label>
-                  <h3>{{ item.name }}</h3>
+                  <h3>{{ item.name }}<template v-if="item.size"> ({{ item.size }})</template></h3>
                   <div class="item-stepper-row">
                     <span class="item-unit-price">{{ $t('store.twd') }}{{ formatPrice(item.price) }}</span>
                     <div class="quantity-stepper">
-                      <ion-button fill="clear" color="medium" @click="updateQty(item.productId, item.quantity - 1)" class="stepper-btn" :aria-label="$t('marketplace.checkout.less')">
+                      <ion-button fill="clear" color="medium" @click="updateQty(item.productId, item.quantity - 1, item.size)" class="stepper-btn" :aria-label="$t('marketplace.checkout.less')">
                         <ion-icon :icon="removeOutline" slot="icon-only" />
                       </ion-button>
                       <span class="quantity-text">{{ item.quantity }}</span>
-                      <ion-button fill="clear" color="medium" @click="updateQty(item.productId, item.quantity + 1)" class="stepper-btn" :aria-label="$t('marketplace.checkout.more')">
+                      <ion-button fill="clear" color="medium" @click="updateQty(item.productId, item.quantity + 1, item.size)" class="stepper-btn" :aria-label="$t('marketplace.checkout.more')">
                         <ion-icon :icon="addOutline" slot="icon-only" />
                       </ion-button>
                     </div>
@@ -65,7 +65,7 @@
                 </ion-label>
                 <div slot="end" class="item-actions">
                   <span class="item-total">{{ $t('store.twd') }}{{ formatPrice(item.price * item.quantity) }}</span>
-                  <ion-button fill="clear" color="danger" @click="removeItem(item.productId)" class="remove-btn" :aria-label="$t('marketplace.checkout.remove')">
+                  <ion-button fill="clear" color="danger" @click="removeItem(item.productId, item.size)" class="remove-btn" :aria-label="$t('marketplace.checkout.remove')">
                     <ion-icon :icon="trashOutline" slot="icon-only" />
                   </ion-button>
                 </div>
@@ -226,7 +226,7 @@ import {
 import AppHeader from '@/components/AppHeader.vue'
 import { supabase } from '@/plugins/supabaseClient'
 import { getMyPrivateProfile } from '@/services/PrivateProfileService'
-import { useStoreCart, type CartItem } from '@/composables/useStoreCart'
+import { useStoreCart, cartLineKey, type CartItem } from '@/composables/useStoreCart'
 import { ActivityLogService } from '@/services/ActivityLogService'
 import { MERCHANT_STORE_PUBLIC_COLUMNS } from '@/utils/merchantStore'
 import {
@@ -397,7 +397,7 @@ async function placeOrder() {
 
   submitting.value = true
   const store = currentStore.value
-  const items = currentItems.value.map(i => ({ productId: i.productId, quantity: i.quantity }))
+  const items = currentItems.value.map(i => ({ productId: i.productId, quantity: i.quantity, size: i.size }))
   try {
     const orderId = await placeMarketplaceOrder({
       storeId: store.id,
@@ -415,7 +415,7 @@ async function placeOrder() {
     })
     ActivityLogService.log('store_order_submit', { order_id: orderId, payment_method: selectedPayment.value, delivery_method: selectedDelivery.value })
     // Only this store's items leave the cart; items from other stores stay for their own checkout.
-    for (const i of items) removeItem(i.productId)
+    for (const i of items) removeItem(i.productId, i.size)
     await toast(t('marketplace.checkout.sent'), 'success')
     // The order was posted into the chat with the seller: open it there.
     const { data: placed } = await supabase.from('store_orders').select('conversation_id').eq('id', orderId).maybeSingle()

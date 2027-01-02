@@ -44,56 +44,18 @@
           </ion-item>
         </div>
 
-        <!-- Aggregate cards: categories with more new items than the threshold -->
-        <div v-if="aggregateBadges.length > 0" class="category-grid">
-          <div
-            v-for="badge in aggregateBadges"
-            :key="badge.category"
-            class="category-card"
-            @click="openCategory(badge)"
-          >
-            <div class="category-count">{{ badge.count }}</div>
-            <div class="category-label">{{ t(`notifications.category.${badge.category}`, badge.label) }}</div>
-          </div>
-        </div>
-
-        <!-- Individual new items: categories with only a few new items get listed by name -->
-        <div v-if="newItemEntries.length > 0" class="feed-section">
-          <div class="feed-header">
-            <h3>{{ t('notifications.whatsNew', "What's new") }}</h3>
-          </div>
-          <ion-list lines="none" class="notif-list">
-            <ion-item
-              v-for="entry in newItemEntries"
-              :key="entry.category + '-' + entry.item.id"
-              button
-              class="notif-item"
-              @click="openNewItem(entry)"
-            >
-              <ion-thumbnail slot="start" v-if="entry.item.image">
-                <img :src="entry.item.image" :alt="entry.item.title" />
-              </ion-thumbnail>
-              <ion-icon v-else slot="start" :icon="iconForCategory(entry.category)" class="notif-icon color-carrot" />
-              <ion-label>
-                <h3 class="notif-title">{{ entry.item.title }}</h3>
-                <p class="notif-body">{{ t(`notifications.category.${entry.category}Single`, entry.categoryLabel) }}</p>
-              </ion-label>
-            </ion-item>
-          </ion-list>
-        </div>
-
         <!-- Personal notification feed -->
         <div v-if="personalNotifications.length > 0" class="feed-section">
           <div class="feed-header">
             <h3>{{ t('notifications.activity', 'Activity') }}</h3>
-            <ion-button v-if="unreadPersonalCount > 0" fill="clear" size="small" @click="markAllPersonalRead">
+            <ion-button v-if="unreadPersonalCount > 0" fill="clear" size="small" class="text-button" @click="markAllPersonalRead">
               {{ t('notifications.markAllRead', 'Mark all read') }}
             </ion-button>
           </div>
 
           <ion-list lines="none" class="notif-list">
             <ion-item
-              v-for="notif in personalNotifications"
+              v-for="notif in shownNotifications"
               :key="notif.id"
               button
               class="notif-item"
@@ -113,6 +75,53 @@
               <div v-if="!notif.is_read" class="unread-dot" slot="end"></div>
             </ion-item>
           </ion-list>
+          <ion-button
+            v-if="personalNotifications.length > ACTIVITY_PREVIEW"
+            fill="clear" expand="block" size="small" class="text-button"
+            :aria-expanded="showAllActivity"
+            data-testid="activity-more"
+            @click="showAllActivity = !showAllActivity"
+          >
+            {{ showAllActivity ? t('home.missing.less') : t('home.missing.more') }}
+          </ion-button>
+        </div>
+
+        <!-- Individual new items: categories with only a few new items get listed by name -->
+        <div v-if="visibleBadges.length > 0" class="feed-section">
+          <div class="feed-header">
+            <h3>{{ t('notifications.whatsNew', "What's new") }}</h3>
+          </div>
+          <!-- Aggregate cards: categories with more new items than the threshold -->
+          <div v-if="aggregateBadges.length > 0" class="category-grid">
+            <div
+              v-for="badge in aggregateBadges"
+              :key="badge.category"
+              class="category-card"
+              @click="openCategory(badge)"
+            >
+              <div class="category-count">{{ badge.count }}</div>
+              <div class="category-label">{{ t(`notifications.category.${badge.category}`, badge.label) }}</div>
+            </div>
+          </div>
+
+          <ion-list v-if="newItemEntries.length > 0" lines="none" class="notif-list">
+            <ion-item
+              v-for="entry in newItemEntries"
+              :key="entry.category + '-' + entry.item.id"
+              button
+              class="notif-item"
+              @click="openNewItem(entry)"
+            >
+              <ion-thumbnail slot="start" v-if="entry.item.image">
+                <img :src="entry.item.image" :alt="entry.item.title" />
+              </ion-thumbnail>
+              <ion-icon v-else slot="start" :icon="iconForCategory(entry.category)" class="notif-icon color-carrot" />
+              <ion-label>
+                <h3 class="notif-title">{{ entry.item.title }}</h3>
+                <p class="notif-body">{{ t(`notifications.category.${entry.category}Single`, entry.categoryLabel) }}</p>
+              </ion-label>
+            </ion-item>
+          </ion-list>
         </div>
 
         <div v-if="!hasAnyContent" class="empty-state">
@@ -126,7 +135,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   IonPage, IonHeader, IonContent, IonSpinner, IonList, IonItem,
@@ -169,6 +178,12 @@ onIonViewWillEnter(() => { refreshUnreviewed(true); });
 function openReviews() {
   router.push(unreviewedIds.value.length === 1 ? '/store/receipt/' + unreviewedIds.value[0] : '/store/my-orders');
 }
+
+// The feed would otherwise push "What's new" screens down.
+const ACTIVITY_PREVIEW = 3;
+const showAllActivity = ref(false);
+const shownNotifications = computed(() =>
+  showAllActivity.value ? personalNotifications.value : personalNotifications.value.slice(0, ACTIVITY_PREVIEW));
 
 const visibleBadges = computed(() => categoryBadges.value.filter(b => b.count > 0));
 // Small counts get listed as individual items instead of a vague "N new X" card.
@@ -277,16 +292,19 @@ onUnmounted(() => {
 <style scoped>
 .category-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-bottom: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .category-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   background: var(--card-bg, #fff);
   border: 1px solid var(--card-border);
-  border-radius: 16px;
-  padding: 14px;
+  border-radius: 14px;
+  padding: 12px 16px;
   cursor: pointer;
   transition: transform 0.15s ease;
 }
@@ -296,28 +314,36 @@ onUnmounted(() => {
 }
 
 .category-count {
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: var(--ion-color-carrot);
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
+  color: var(--hf-carrot-text);
 }
 
 .category-label {
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--hf-text-body);
   color: var(--ion-text-color);
-  margin-top: 2px;
 }
 
 .feed-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 4px;
+  min-height: 32px;
+  margin: 16px 0 8px;
 }
 
 .feed-header h3 {
-  font-weight: 800;
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
   margin: 0;
+}
+
+.text-button {
+  --color: var(--hf-carrot-text);
+  font-size: var(--hf-text-body);
+  font-weight: var(--hf-weight-bold);
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .notif-list {
@@ -364,17 +390,24 @@ onUnmounted(() => {
 .color-carrot { color: var(--ion-color-carrot); }
 
 .notif-title {
-  font-weight: 700;
+  font-size: var(--hf-text-body);
+  font-weight: var(--hf-weight-bold);
 }
 
-.notif-body {
-  font-size: 0.85rem;
+/* ion-item styles its own <p>, so these two need the extra class. */
+.notif-item .notif-body {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-medium);
   margin-top: 2px;
 }
 
-.notif-date {
-  font-size: 0.75rem;
+.notif-item .notif-date {
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-medium);
   margin-top: 4px;
 }

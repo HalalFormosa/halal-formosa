@@ -1,2 +1,6 @@
 /build/*
 !/build/.npmkeep
+
+# Firebase settings with a Google key: kept out of this public repository.
+# Download again from Firebase console > Project settings > Your apps.
+google-services.json

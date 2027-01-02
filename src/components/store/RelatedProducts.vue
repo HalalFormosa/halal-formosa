@@ -9,9 +9,13 @@
       </div>
       <div class="row">
         <button v-for="p in sameShop" :key="p.id" type="button" class="card" @click="open(p.id)">
-          <img :src="p.images?.[0] || '/favicon-32x32.png'" alt="" loading="lazy" />
+          <span class="photo">
+            <img :src="p.images?.[0] || '/favicon-32x32.png'" alt="" loading="lazy" />
+            <StoreLogoBadge :src="p.merchant_stores?.logo_url" :name="p.merchant_stores?.name" />
+          </span>
           <span class="name">{{ name(p) }}</span>
           <HalalProofLabel :product="p" class="proof" />
+          <OriginalPrice :product="p" />
           <span class="price">{{ $t('store.twd') }}{{ Number(p.price).toLocaleString() }}</span>
           <span class="meta">
             <span v-if="p.avg_rating > 0">★ {{ p.avg_rating }}</span>
@@ -27,9 +31,13 @@
       </div>
       <div class="grid">
         <button v-for="p in alsoLike" :key="p.id" type="button" class="card" @click="open(p.id)">
-          <img :src="p.images?.[0] || '/favicon-32x32.png'" alt="" loading="lazy" />
+          <span class="photo">
+            <img :src="p.images?.[0] || '/favicon-32x32.png'" alt="" loading="lazy" />
+            <StoreLogoBadge :src="p.merchant_stores?.logo_url" :name="p.merchant_stores?.name" />
+          </span>
           <span class="name">{{ name(p) }}</span>
           <HalalProofLabel :product="p" class="proof" />
+          <OriginalPrice :product="p" />
           <span class="price">{{ $t('store.twd') }}{{ Number(p.price).toLocaleString() }}</span>
           <span class="meta">
             <span v-if="p.avg_rating > 0">★ {{ p.avg_rating }}</span>
@@ -50,6 +58,8 @@ import { chevronForwardOutline } from 'ionicons/icons'
 import { useI18n } from 'vue-i18n'
 import { supabase } from '@/plugins/supabaseClient'
 import HalalProofLabel from '@/components/store/HalalProofLabel.vue'
+import StoreLogoBadge from '@/components/store/StoreLogoBadge.vue'
+import OriginalPrice from '@/components/store/OriginalPrice.vue'
 
 const props = defineProps<{ productId: string; storeId: string | null; categoryId: number | null }>()
 const router = useRouter()
@@ -65,6 +75,7 @@ interface Related {
   sale_count: number
   category_id: number | null
   has_halal_proof?: boolean | null
+  merchant_stores?: { name: string; logo_url: string | null } | null
 }
 
 const SHOP_LIMIT = 10
@@ -75,15 +86,17 @@ const alsoLike = ref<Related[]>([])
 function name(p: Related) {
   return (locale.value === 'zh' ? p.name_zh || p.name : p.name || p.name_zh) || ''
 }
+// Takes this product's place in the history, so Back leaves the products for the screen they were
+// opened from instead of walking through every one looked at.
 function open(id: string) {
-  router.push('/store/product/' + id)
+  router.replace('/store/product/' + id)
 }
 
 function bestSellers() {
   return supabase
     .from('store_products')
     // Not by name: asking for has_halal_proof fails the whole query on a database without that column.
-    .select('*')
+    .select('*, merchant_stores(name, logo_url)')
     .eq('is_active', true)
     .neq('id', props.productId)
     .order('sale_count', { ascending: false })
@@ -122,6 +135,7 @@ onMounted(async () => {
 .row .card { flex: 0 0 132px; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .card { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 1px solid rgba(128, 128, 128, 0.18); border-radius: 14px; overflow: hidden; background: var(--ion-card-background, #fff); color: var(--ion-text-color); font: inherit; text-align: left; cursor: pointer; }
+.photo { position: relative; display: block; }
 .card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
 .name { margin: 8px 8px 4px; font-size: 13px; line-height: 1.3; min-height: 2.6em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .proof { margin: 0 8px 4px; }

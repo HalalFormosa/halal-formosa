@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.2
+
+### Everyday
+- **Know when a product needs new photos.** If we can't publish a product you added, your phone now tells you why. Tapping the notice opens the product so you can replace the photo.
+- **Products you send again return to review.** Some stayed out of the review queue after you replaced the photos.
+- **The edit form is ready sooner,** and it also opens from the notice on a slow connection.
+- **Failed edits say so.** The form no longer says a product was updated when the change was not saved.
+- **Notifications also show while the app is open.**
+- **Less data shared.** The app no longer sends your email, phone number or name to a separate notification company.
+
 ## 2.2.1
 
 ### Everyday

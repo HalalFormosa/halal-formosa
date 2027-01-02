@@ -155,7 +155,7 @@
 
       <!-- 🛠️ Developer Options -->
       <ion-list v-if="isDev" style="border-radius: 12px; margin-top: 20px;">
-        <ion-list-header style="color: var(--ion-color-tertiary)">🛠️ Developer Tools</ion-list-header>
+        <ion-list-header style="color: var(--ion-color-tertiary)">Developer Tools</ion-list-header>
         <ion-item button lines="full" @click="triggerTestPrompt" style="--border-radius: 12px;">
           <ion-icon :icon="sparkles" slot="start" style="margin-right: 12px; color: var(--ion-color-tertiary)" />
           <ion-label style="font-weight: 500;">Trigger Test Review Prompt Modal</ion-label>
@@ -416,7 +416,7 @@ const triggerTestPush = async () => {
     )
     if (success) {
       const toast = await toastController.create({
-        message: '✅ Test push notification triggered!',
+        message: 'Test push notification triggered!',
         duration: 2000,
         color: 'success'
       })
@@ -426,7 +426,7 @@ const triggerTestPush = async () => {
     }
   } catch (err: any) {
     const toast = await toastController.create({
-      message: `❌ Failed to trigger push: ${err.message || t('ui.settings.error')}`,
+      message: `Failed to trigger push: ${err.message || t('ui.settings.error')}`,
       duration: 3000,
       color: 'danger'
     })

@@ -28,6 +28,7 @@ const state = computed(() => halalProofState(props.product))
 <style scoped>
 .halal-proof { display: flex; align-items: flex-start; gap: 4px; font-size: 0.7rem; font-weight: 600; line-height: 1.3; color: var(--ion-text-color); }
 .halal-proof ion-icon { flex-shrink: 0; margin-top: 1px; font-size: 0.8rem; }
+.halal-proof:not(.detailed) { font-size: var(--hf-text-caption); font-weight: var(--hf-weight-regular); }
 .halal-proof.missing { color: var(--ion-color-medium); }
 .proof-text { display: flex; flex-direction: column; min-width: 0; }
 .halal-proof.detailed { gap: 10px; margin: 0 0 16px; padding: 14px 16px; font-size: 0.88rem; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--card-shadow); color: var(--ion-text-color); }

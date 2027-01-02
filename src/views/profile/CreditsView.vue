@@ -106,7 +106,7 @@
         </ion-card-header>
         <ion-card-content>
           <div class="powered-by-logo-wrapper" @click="openYiQiWebsite">
-            <img src="/social-logo/yiqi-logo.png" alt="YiQi Global Consulting Logo" class="powered-by-logo" />
+            <img src="/social-logo/yiqi-logo.webp" alt="YiQi Global Consulting Logo" class="powered-by-logo" />
           </div>
           <p class="powered-by-name clickable-contributor" @click="openYiQiWebsite">
             YiQi Global Consulting (藝啟文創行銷有限公司) <ion-icon :icon="sparkles" class="link-spark" />

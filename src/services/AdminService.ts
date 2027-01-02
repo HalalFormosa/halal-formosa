@@ -1,4 +1,5 @@
 import { supabase } from '@/plugins/supabaseClient'
+import type { BarcodeLookup } from '@/utils/openFoodFacts'
 import type { LocalizedText } from '@/services/SurveyService'
 
 // Typed wrappers for the admin-only database functions behind the operations pages (app versions, settings,
@@ -130,7 +131,21 @@ export interface EmailQueueRow {
 
 export interface UnknownBarcodes {
     summary: { distinct_barcodes: number; scans: number; repeated_3plus: number; already_added: number; still_missing: number }
-    rows: { barcode: string; scans: number; users: number; first_seen: string; last_seen: string; added: boolean }[]
+    rows: UnknownBarcodeRow[]
+}
+
+export interface UnknownBarcodeRow {
+    barcode: string
+    scans: number
+    users: number
+    first_seen: string
+    last_seen: string
+    added: boolean
+    name?: string | null
+    brand?: string | null
+    quantity?: string | null
+    name_source?: 'open_food_facts' | 'admin' | null
+    name_checked_at?: string | null
 }
 
 export interface ClientErrorGroups {
@@ -237,6 +252,14 @@ export const AdminService = {
 
     // unknown barcodes, app errors, reviews, LINE
     unknownBarcodes: (days: number, limit = 100) => rpc<UnknownBarcodes>('admin_unknown_barcodes', { p_days: days, p_limit: limit }),
+    // Saves lookup results, "not found" included. The server keeps any name an admin typed.
+    saveBarcodeLookups: async (lookups: BarcodeLookup[]) => {
+        await rpc<null>('admin_save_barcode_lookups', { p_rows: lookups })
+    },
+    // An empty name removes what is saved, so the barcode can be looked up again.
+    setBarcodeName: async (v: BarcodeLookup) => {
+        await rpc<null>('admin_set_barcode_name', { p_barcode: v.barcode, p_name: v.name, p_brand: v.brand, p_quantity: v.quantity })
+    },
     clientErrors: (days: number, limit = 50) => rpc<ClientErrorGroups>('admin_client_error_groups', { p_days: days, p_limit: limit }),
     reviews: (limit: number, before: string | null, maxRating: number | null, search: string | null) =>
         rpc<ReviewRow[]>('admin_list_location_reviews', {

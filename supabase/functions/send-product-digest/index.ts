@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { planDigest, type ProductRow, type QueueRow } from './digest.ts'
+import { pushProvider, sendPush } from '../_shared/pushQueue.ts'
 
 // Daily product digest: one push to everyone instead of one push per approved product.
 // notify-event queues new_product / update_product broadcasts in product_push_queue,
@@ -21,6 +22,8 @@ const SECRET_KEY = readSecretKey()
 const ONESIGNAL_API_KEY = Deno.env.get('ONESIGNAL_API_KEY') || Deno.env.get('ONESIGNAL_REST_API_KEY') || ''
 const ONESIGNAL_APP_ID = Deno.env.get('ONESIGNAL_APP_ID') ?? ''
 const CRON_SECRET = Deno.env.get('CRON_SECRET') ?? ''
+// 'onesignal' (default), 'both' or 'own': see _shared/pushQueue.ts
+const PUSH_PROVIDER = pushProvider(Deno.env.get('PUSH_PROVIDER'))
 
 const MAX_ROWS = 500
 
@@ -72,23 +75,27 @@ Deno.serve(async (req: Request) => {
 
   let notificationId = ''
   if (plan.push) {
-    if (!ONESIGNAL_API_KEY || !ONESIGNAL_APP_ID) {
+    if (PUSH_PROVIDER !== 'own' && (!ONESIGNAL_API_KEY || !ONESIGNAL_APP_ID)) {
       // Leave the queue untouched so tomorrow's run can send it once the keys are set.
       return json({ sent: false, reason: 'onesignal_not_configured', queued: rows.length }, 500)
     }
-    const res = await fetch('https://api.onesignal.com/notifications', {
-      method: 'POST',
-      headers: { Authorization: `Key ${ONESIGNAL_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        app_id: ONESIGNAL_APP_ID,
-        included_segments: ['All'],
-        headings: { en: plan.push.heading },
-        contents: { en: plan.push.content },
-        url: plan.push.url,
-        big_picture: plan.push.bigPicture,
-        ios_attachments: plan.push.bigPicture ? { image: plan.push.bigPicture } : undefined,
-        // Expire after 12 hours: yesterday's digest shouldn't arrive tomorrow morning.
-        ttl: 43_200,
+    const payload = {
+      app_id: ONESIGNAL_APP_ID,
+      included_segments: ['All'],
+      headings: { en: plan.push.heading },
+      contents: { en: plan.push.content },
+      url: plan.push.url,
+      big_picture: plan.push.bigPicture,
+      ios_attachments: plan.push.bigPicture ? { image: plan.push.bigPicture } : undefined,
+      // Expire after 12 hours: yesterday's digest shouldn't arrive tomorrow morning.
+      ttl: 43_200,
+    }
+    const res = await sendPush({
+      db: supabase, provider: PUSH_PROVIDER, source: 'product_digest', audience: 'all', payload,
+      oneSignal: () => fetch('https://api.onesignal.com/notifications', {
+        method: 'POST',
+        headers: { Authorization: `Key ${ONESIGNAL_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       }),
     })
     const text = await res.text()

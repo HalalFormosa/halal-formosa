@@ -153,7 +153,7 @@
     "alreadyClaimed": "تمت المطالبة به بالفعل",
     "claimXpBonus": "احصل على 50 XP مكافأة!",
     "notCompleteYet": "لم تكتمل بعد",
-    "masteryAchieved": "✨ تم تحقيق الإتقان! ✨",
+    "masteryAchieved": "تم تحقيق الإتقان!",
     "comeBackTomorrow": "أعود غدا لمواجهة تحديات جديدة جديدة.",
     "close": "يغلق",
     "missions": {
@@ -248,6 +248,13 @@
     "getApp": "يحصل"
   },
   "home": {
+    "missing": {
+      "title": "منتجات بحاجة إلى المسح",
+      "noName": "الاسم غير معروف بعد",
+      "add": "إضافة",
+      "more": "عرض المزيد",
+      "less": "عرض أقل"
+    },
     "title": "حلال فورموزا",
     "scan": "مسح المكونات",
     "scanDesc": "تحليل المكونات للحصول على حالة الحلال على الفور",
@@ -337,7 +344,7 @@
     "help": "كيف يعمل",
     "tips": {
       "title": "نصائح: كيفية المسح بشكل صحيح",
-      "content": "📸 برجاء التقاط صورة واضحة للمكونات واسم المنتج."
+      "content": "برجاء التقاط صورة واضحة للمكونات واسم المنتج."
     },
     "status": {
       "Halal": "حلال",
@@ -564,14 +571,14 @@
       "gateDesc": "أنت تشاهد لأجلك. يتم فتح هذه الخلاصة المخصصة باستخدام Halal Formosa Pro وتتكيف مع نشاطك بمرور الوقت.",
       "upgrade": "الترقية إلى برو",
       "infoDesc": "نوصي بالمنتجات الحلال والصديقة للمسلمين بناءً على ما تفاعلت معه من قبل، بينما نقدم أيضًا عناصر جديدة لم ترها بعد.",
-      "reasonMsg": "💡 أنت ترى هذا لأنك كثيرًا ما تستكشف {reason}.",
-      "learningMsg": "💡 نحن نتعرف على تفضيلاتك بينما تستكشف المزيد من المنتجات.",
-      "nativeOnly": "✨ For You متاح على تطبيقات الهاتف المحمول فقط."
+      "reasonMsg": "أنت ترى هذا لأنك كثيرًا ما تستكشف {reason}.",
+      "learningMsg": "نحن نتعرف على تفضيلاتك بينما تستكشف المزيد من المنتجات.",
+      "nativeOnly": "For You متاح على تطبيقات الهاتف المحمول فقط."
     },
     "gotIt": "فهمتها",
-    "viewedCount": "👁️ تمت المشاهدة {count} مرات",
+    "viewedCount": "تمت المشاهدة {count} مرات",
     "addedDate": "تمت إضافة {date}",
-    "endOfList": "🙏 آسف، لقد وصلت إلى النهاية",
+    "endOfList": "آسف، لقد وصلت إلى النهاية",
     "scanInstructions": "قم بمحاذاة الباركود داخل الإطار"
   },
   "explore": {
@@ -653,9 +660,9 @@
       "gateDesc": "أنت تشاهد لأجلك. يتم فتح هذه الخلاصة المخصصة باستخدام Halal Formosa Pro وتتكيف مع نشاط الاستكشاف الخاص بك بمرور الوقت.",
       "upgrade": "الترقية إلى برو",
       "infoDesc": "نوصي بالأماكن بناءً على نشاطك في الاستكشاف:",
-      "reasonMsg": "💡 أنت ترى هذا لأنك كثيرًا ما تستكشف {reason}.",
-      "learningMsg": "💡 نحن نتعرف على تفضيلاتك بينما تستكشف المزيد من الأماكن.",
-      "nativeOnly": "✨ For You متاح على تطبيقات الهاتف المحمول فقط.",
+      "reasonMsg": "أنت ترى هذا لأنك كثيرًا ما تستكشف {reason}.",
+      "learningMsg": "نحن نتعرف على تفضيلاتك بينما تستكشف المزيد من الأماكن.",
+      "nativeOnly": "For You متاح على تطبيقات الهاتف المحمول فقط.",
       "categories": "الفئات التي تقوم بتصفيتها",
       "searchTerms": "عمليات البحث الأخيرة",
       "tags": "الأماكن التي تشاهدها"
@@ -665,7 +672,7 @@
   },
   "trip": {
     "title": "رحلات صديقة للمسلمين",
-    "searchPlaceholder": "ابحث عن الرحلات أو الوجهات أو المواضيع",
+    "searchPlaceholder": "ابحث عن رحلات",
     "categories": "فئات الرحلة",
     "cities": "المدن",
     "noTripsFound": "لم يتم العثور على رحلات. حاول تعديل عوامل التصفية أو البحث.",
@@ -731,6 +738,10 @@
     "logout": "تسجيل الخروج",
     "donor": "حالة المتبرع",
     "noUserLogged": "لم يسجل أي مستخدم الدخول",
+    "guest": {
+      "title": "لم تسجّل الدخول",
+      "benefit": "سجّل الدخول للحصول على {count} عمليات مسح يوميًا ولحفظ أماكنك."
+    },
     "proMember": "⭐ عضو محترف",
     "noBio": "لم تتم إضافة أي سيرة ذاتية حتى الآن",
     "level": "المستوى {level}",
@@ -767,10 +778,10 @@
       "keepNotNow": "ليس الآن",
       "title": "حلال فورموزا برو ⭐",
       "upgrade": "الترقية إلى برو ⭐",
-      "active": "✅ برو نشط",
-      "renew": "🔁 سيتم تجديد الاشتراك تلقائيا",
-      "noRenew": "⚠️ لن يتم تجديد الاشتراك",
-      "accessUntil": "⏳ الوصول حتى",
+      "active": "برو نشط",
+      "renew": "سيتم تجديد الاشتراك تلقائيا",
+      "noRenew": "لن يتم تجديد الاشتراك",
+      "accessUntil": "الوصول حتى",
       "manage": "إدارة الاشتراك",
       "nativeOnly": "الاشتراكات متاحة على تطبيقات الهاتف المحمول فقط.",
       "purchaseSuccess": "🎉 أنت الآن مشترك في حلال فورموزا برو!",
@@ -809,7 +820,7 @@
     "support": "ادعم حلال فورموزا ❤️",
     "supportDescription": "إذا أعجبك هذا التطبيق، فكر في دعم تطويره",
     "bobaMe": "أعطني بوبا!",
-    "supportThank": "شكرا لدعمكم! 🙏",
+    "supportThank": "شكرا لدعمكم!",
     "voluntary": "* التبرعات طوعية ولا تفتح الميزات داخل التطبيق.",
     "followUs": "تابعنا",
     "appInfo": "معلومات التطبيق",
@@ -818,7 +829,7 @@
     "appVersion": "إصدار",
     "editProfile": {
       "title": "تحرير الملف الشخصي",
-      "mustCompleteTitle": "⚠️ أكمل ملفك الشخصي",
+      "mustCompleteTitle": "أكمل ملفك الشخصي",
       "mustCompleteDesc": "قبل المتابعة، يرجى إكمال ملفك الشخصي حتى نتمكن من فهمك بشكل أفضل ودعم رحلتك.",
       "dob": "تاريخ الميلاد",
       "nationality": "جنسية",
@@ -1007,9 +1018,9 @@
     "processingOcr": "معالجة التعرف الضوئي على الحروف...",
     "barcode": "الباركود",
     "barcodePlaceholder": "أدخل الأرقام فقط",
-    "barcodeValid": "✅ باركود صالح",
-    "barcodeInvalid": "❌الباركود غير صالح",
-    "barcodeExists": "❌ هذا الباركود موجود بالفعل في قاعدة البيانات",
+    "barcodeValid": "باركود صالح",
+    "barcodeInvalid": "الباركود غير صالح",
+    "barcodeExists": "هذا الباركود موجود بالفعل في قاعدة البيانات",
     "productName": "اسم المنتج",
     "productNamePlaceholder": "أدخل النص",
     "status": "حالة",
@@ -1020,7 +1031,7 @@
     "haram": "حرام",
     "ingredients": "مكونات",
     "ingredientsPlaceholder": "أدخل النص أو استخدم الكاميرا / المعرض",
-    "detectedText": "🔎 النص المكتشف",
+    "detectedText": "النص المكتشف",
     "category": "فئة",
     "stores": "محل",
     "description": "وصف",
@@ -1107,7 +1118,7 @@
       "sun": "الأحد"
     },
     "closed": "مغلق",
-    "reviewNotice": "🕵️ ستتم مراجعة المشاركات قبل ظهورها للعامة.",
+    "reviewNotice": "ستتم مراجعة المشاركات قبل ظهورها للعامة.",
     "priceLevels": {
       "low": "$ (منخفض)",
       "medium": "$$ (متوسط)",
@@ -1198,8 +1209,8 @@
     "update": "تحديث المادة",
     "loginRequired": "يجب عليك تسجيل الدخول.",
     "requiredFields": "العنوان والمحتوى مطلوبان",
-    "updateSuccess": "✅ تم تحديث المادة!",
-    "publishSuccess": "✅ تم نشر المقال!"
+    "updateSuccess": "تم تحديث المادة!",
+    "publishSuccess": "تم نشر المقال!"
   },
   "qibla": {
     "title": "ابحث عن القبلة",
@@ -1533,6 +1544,15 @@
     "button": "التحديث الآن"
   },
   "store": {
+    "originalPrice": "السعر الأصلي",
+    "originalPriceOptional": "السعر الأصلي (اختياري)",
+    "originalPriceHint": "للتخفيض: يظهر مشطوبًا فوق السعر.",
+    "size": "المقاس",
+    "chooseSize": "اختر المقاس",
+    "sizes": "المقاسات",
+    "addSize": "إضافة مقاس",
+    "removeSize": "حذف المقاس",
+    "sizesHint": "اختياري. للملابس وما شابهها: أضف كل مقاس بمخزونه.",
     "underConstructionDesc": "نحن نخمر شيئا مذهلا! سوف يعود المتجر قريبا.",
     "title": "متجر حلال فورموزا",
     "searchPlaceholder": "بحث عن المنتجات...",
@@ -1606,6 +1626,7 @@
     "orderCompleted": "مكتمل",
     "orderCancelled": "تم الإلغاء",
     "errors": {
+      "originalPriceTooLow": "يجب أن يكون السعر الأصلي أعلى من السعر.",
       "nameRequired": "اسم المنتج مطلوب.",
       "priceRequired": "السعر مطلوب.",
       "categoryRequired": "الفئة مطلوبة.",
@@ -1624,7 +1645,7 @@
       "online": "متصل",
       "offline": "غير متصل",
       "activePrefix": "نشيط",
-      "noMessages": "لا توجد رسائل حتى الآن. قل مرحبا! 👋",
+      "noMessages": "لا توجد رسائل حتى الآن. قل مرحبا!",
       "noConversations": "لا توجد محادثات بعد.",
       "aboutProduct": "الدردشة حول هذا المنتج",
       "today": "اليوم",
@@ -1787,10 +1808,10 @@
         "ubn": "Unified Business Number (8-digits)"
       },
       "hints": {
-        "address": "📍 Providing just the city is OK for now.",
-        "description": "💡 Please mention what you sell (e.g. Fried Chicken, Indonesian Grocery) to help us with Halal verification.",
-        "phone": "📞 Our team will give you a quick call to verify your identity. No sensitive ID documents required!",
-        "lineId": "💬 Optional. Provide your LINE ID for easier communication.",
+        "address": "Providing just the city is OK for now.",
+        "description": "Please mention what you sell (e.g. Fried Chicken, Indonesian Grocery) to help us with Halal verification.",
+        "phone": "Our team will give you a quick call to verify your identity. No sensitive ID documents required!",
+        "lineId": "Optional. Provide your LINE ID for easier communication.",
         "ubn": "هل لديك رقم تجاري موحد (UBN)؟",
         "phone_warning": "يجب أن يكون رقمًا صالحًا لفريقنا للتحقق من هويتك.",
         "contact_note": "بعد الإرسال، سيتواصل معك فريقنا عبر الاتصال أو WhatsApp أو LINE للتحقق النهائي من هويتك. يجب أن تكون الأعمال الحلال سهلة وموثوقة!",
@@ -1825,7 +1846,7 @@
       "codPaymentHint": "Pay when you receive the package",
       "shipViaTcat": "Ship via Black Cat",
       "trackingNumber": "Tracking Number",
-      "courierTcat": "Black Cat 🐱 黑貓宅急便",
+      "courierTcat": "Black Cat 黑貓宅急便",
       "senderInfo": "Sender / Pickup Address",
       "senderName": "Sender Name",
       "senderPhone": "Sender Phone",
@@ -2125,6 +2146,7 @@
       "needsEcpay": "يتطلب ECPay، قريبًا"
     },
     "errors": {
+      "size_unavailable": "هذا المقاس لم يعد متاحًا.",
       "review_needs_received_order": "يمكنك تقييم المنتج بعد استلام طلبك.",
       "meet_place_required": "اختر مكان اللقاء.",
       "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
@@ -2405,6 +2427,51 @@
       "places": "الفروع: {count}",
       "cta": "احصل على رمزك",
       "choose": "أي فرع؟"
+    }
+  },
+  "popularBarcode": {
+    "badge": "منتج رائج",
+    "title": "يبحث كثير من الناس عن هذا المنتج",
+    "message": "هل تريد إضافته إلى قاعدة البيانات؟",
+    "bonus": "تحصل على ‎+{xp} XP عند الموافقة عليه.",
+    "action": "أضفه إلى قاعدة البيانات",
+    "limitPass": "يمكنك إضافة هذا المنتج حتى بعد 3 مساهمات اليوم."
+  },
+  "learn": {
+    "title": "تعرّف على الإسلام",
+    "subtitle": "دورات ومحاضرات ومقالات",
+    "courses": "الدورات والمحاضرات",
+    "articles": "أحدث المقالات",
+    "course": "دورة",
+    "article": "مقال",
+    "lessonsCount": "عدد الدروس: {n}",
+    "lessons": "الدروس",
+    "by": "بقلم {name}",
+    "sourcedFrom": "المصدر: {name}",
+    "posted": "نُشر {time}",
+    "updated": "حُدّث {time}",
+    "loadFailed": "تعذّر التحميل. تحقق من الاتصال ثم افتحه مجددًا.",
+    "noVideo": "لا يحتوي هذا الدرس على فيديو يوتيوب.",
+    "lessonResource": "مادة الدرس",
+    "openYouTube": "فتح في يوتيوب",
+    "openLesson": "فتح الدرس",
+    "original": "عرض الأصل على IslamTaiwan",
+    "communityTitle": "الدورات والمقالات",
+    "add": "إضافة دورة أو مقال",
+    "inApp": "داخل التطبيق",
+    "approve": "موافقة",
+    "apiNote": "العناصر الموسومة بـ \"API\" مأخوذة من موقعك. لتعديلها أو حذفها عدّلها هناك، وسيتبعها التطبيق خلال يوم:",
+    "showAll": "عرض الكل ({n})",
+    "showLess": "عرض أقل",
+    "status": {
+      "pending": "بانتظار الموافقة",
+      "published": "منشور",
+      "hidden": "أخفته Halal Formosa"
+    },
+    "partner": {
+      "filter": "شركاء المجتمع",
+      "also": "متوفر أيضًا على IslamTaiwan",
+      "visit": "عرض هذا المكان على موقعهم"
     }
   }
 }

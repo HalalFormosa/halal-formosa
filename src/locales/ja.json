@@ -153,7 +153,7 @@
     "alreadyClaimed": "すでに請求済み",
     "claimXpBonus": "50 XP ボーナスを獲得しましょう!",
     "notCompleteYet": "まだ完了していません",
-    "masteryAchieved": "✨マスタリー達成！ ✨",
+    "masteryAchieved": "マスタリー達成！",
     "comeBackTomorrow": "明日また来て、新たな挑戦をしてください。",
     "close": "近い",
     "missions": {
@@ -248,6 +248,13 @@
     "getApp": "得る"
   },
   "home": {
+    "missing": {
+      "title": "スキャンが必要な商品",
+      "noName": "商品名は未登録です",
+      "add": "追加",
+      "more": "もっと見る",
+      "less": "閉じる"
+    },
     "title": "ハラール フォルモサ",
     "scan": "スキャン成分",
     "scanDesc": "成分のハラールステータスを瞬時に分析",
@@ -337,7 +344,7 @@
     "help": "仕組み",
     "tips": {
       "title": "ヒント: 正しくスキャンする方法",
-      "content": "📸 Please take a clear photo of the ingredients (成分 / 原料 / 內容物) and the product name (品名)."
+      "content": "Please take a clear photo of the ingredients (成分 / 原料 / 內容物) and the product name (品名)."
     },
     "status": {
       "Halal": "ハラール",
@@ -564,14 +571,14 @@
       "gateDesc": "あなたは「For You」を視聴しています。 このパーソナライズされたフィードは、Halal Formosa Pro でロック解除され、時間の経過とともにアクティビティに適応します。",
       "upgrade": "プロにアップグレード",
       "infoDesc": "これまでのやり取りを踏まえてハラールやムスリムフレンドリーな商品をおすすめするとともに、まだ見たことのない新しい商品も紹介します。",
-      "reasonMsg": "💡 あなたは、{reason}を頻繁に探求しているため、これが表示されています。",
-      "learningMsg": "💡 より多くの製品を探索するにつれて、私たちはあなたの好みを学習しています。",
-      "nativeOnly": "✨ For You はモバイル アプリでのみ利用可能です。"
+      "reasonMsg": "あなたは、{reason}を頻繁に探求しているため、これが表示されています。",
+      "learningMsg": "より多くの製品を探索するにつれて、私たちはあなたの好みを学習しています。",
+      "nativeOnly": "For You はモバイル アプリでのみ利用可能です。"
     },
     "gotIt": "わかった",
-    "viewedCount": "👁️ {count} 回閲覧されました",
+    "viewedCount": "{count} 回閲覧されました",
     "addedDate": "{date}を追加しました",
-    "endOfList": "🙏 申し訳ありませんが、最後に到達しました",
+    "endOfList": "申し訳ありませんが、最後に到達しました",
     "scanInstructions": "バーコードを枠内に揃える"
   },
   "explore": {
@@ -653,9 +660,9 @@
       "gateDesc": "あなたは「For You」を視聴しています。 このパーソナライズされたフィードは、Halal Formosa Pro でロック解除され、時間の経過とともに探索アクティビティに適応します。",
       "upgrade": "プロにアップグレード",
       "infoDesc": "探索中のアクティビティに基づいて場所をお勧めします。",
-      "reasonMsg": "💡 あなたは、{reason}を頻繁に探求しているため、これが表示されています。",
-      "learningMsg": "💡 より多くの場所を探索するにつれて、私たちはあなたの好みを学習していきます。",
-      "nativeOnly": "✨ For You はモバイル アプリでのみ利用可能です。",
+      "reasonMsg": "あなたは、{reason}を頻繁に探求しているため、これが表示されています。",
+      "learningMsg": "より多くの場所を探索するにつれて、私たちはあなたの好みを学習していきます。",
+      "nativeOnly": "For You はモバイル アプリでのみ利用可能です。",
       "categories": "フィルタリングするカテゴリ",
       "searchTerms": "最近の検索",
       "tags": "閲覧する場所"
@@ -665,7 +672,7 @@
   },
   "trip": {
     "title": "ムスリムフレンドリーな旅行",
-    "searchPlaceholder": "旅行、目的地、テーマを検索する",
+    "searchPlaceholder": "ツアーを検索",
     "categories": "旅行のカテゴリー",
     "cities": "都市",
     "noTripsFound": "旅行が見つかりませんでした。 フィルターを調整するか検索してみてください。",
@@ -731,6 +738,10 @@
     "logout": "ログアウト",
     "donor": "ドナーステータス",
     "noUserLogged": "ユーザーがログインしていません",
+    "guest": {
+      "title": "ログインしていません",
+      "benefit": "ログインすると、1日{count}回スキャンでき、場所も保存できます。"
+    },
     "proMember": "⭐プロ会員",
     "noBio": "バイオはまだ追加されていません",
     "level": "レベル{level}",
@@ -767,10 +778,10 @@
       "keepNotNow": "後で",
       "title": "ハラール フォルモサ プロ ⭐",
       "upgrade": "プロにアップグレード ⭐",
-      "active": "✅ プロがアクティブです",
-      "renew": "🔁 サブスクリプションは自動的に更新されます",
-      "noRenew": "⚠️ サブスクリプションは更新されません",
-      "accessUntil": "⏳ までのアクセス",
+      "active": "プロがアクティブです",
+      "renew": "サブスクリプションは自動的に更新されます",
+      "noRenew": "サブスクリプションは更新されません",
+      "accessUntil": "までのアクセス",
       "manage": "サブスクリプションの管理",
       "nativeOnly": "サブスクリプションはモバイル アプリでのみご利用いただけます。",
       "purchaseSuccess": "🎉 あなたもハラール フォルモサ プロの購読者になりました!",
@@ -809,7 +820,7 @@
     "support": "ハラール・フォルモサをサポート❤️",
     "supportDescription": "このアプリが気に入ったら、開発のサポートを検討してください",
     "bobaMe": "ボバをくれ！",
-    "supportThank": "ご支援ありがとうございます！ 🙏",
+    "supportThank": "ご支援ありがとうございます！",
     "voluntary": "*寄付は任意であり、アプリ内機能のロックが解除されるわけではありません。",
     "followUs": "私たちに従ってください",
     "appInfo": "アプリ情報",
@@ -818,7 +829,7 @@
     "appVersion": "バージョン",
     "editProfile": {
       "title": "プロフィールの編集",
-      "mustCompleteTitle": "⚠️ プロフィールを完成させてください",
+      "mustCompleteTitle": "プロフィールを完成させてください",
       "mustCompleteDesc": "続行する前に、私たちがあなたをより深く理解し、あなたの旅をサポートできるように、プロフィールを完成させてください。",
       "dob": "生年月日",
       "nationality": "国籍",
@@ -1007,9 +1018,9 @@
     "processingOcr": "OCR を処理中...",
     "barcode": "バーコード",
     "barcodePlaceholder": "数字のみを入力してください",
-    "barcodeValid": "✅ 有効なバーコード",
-    "barcodeInvalid": "❌ 無効なバーコード",
-    "barcodeExists": "❌ このバーコードはデータベースにすでに存在します",
+    "barcodeValid": "有効なバーコード",
+    "barcodeInvalid": "無効なバーコード",
+    "barcodeExists": "このバーコードはデータベースにすでに存在します",
     "productName": "製品名",
     "productNamePlaceholder": "テキストを入力してください",
     "status": "状態",
@@ -1020,7 +1031,7 @@
     "haram": "ハラム",
     "ingredients": "材料",
     "ingredientsPlaceholder": "テキストを入力するか、カメラ/ギャラリーを使用します",
-    "detectedText": "🔎 検出されたテキスト",
+    "detectedText": "検出されたテキスト",
     "category": "カテゴリ",
     "stores": "店",
     "description": "説明",
@@ -1107,7 +1118,7 @@
       "sun": "日曜日"
     },
     "closed": "閉店",
-    "reviewNotice": "🕵️ 提出物は公開される前に審査されます。",
+    "reviewNotice": "提出物は公開される前に審査されます。",
     "priceLevels": {
       "low": "$ (低額)",
       "medium": "$$ (中)",
@@ -1198,8 +1209,8 @@
     "update": "記事を更新",
     "loginRequired": "ログインする必要があります。",
     "requiredFields": "タイトルと内容は必須です",
-    "updateSuccess": "✅記事を更新しました！",
-    "publishSuccess": "✅記事が公開されました！"
+    "updateSuccess": "記事を更新しました！",
+    "publishSuccess": "記事が公開されました！"
   },
   "qibla": {
     "title": "キブラを探せ",
@@ -1533,6 +1544,15 @@
     "button": "今すぐアップデート"
   },
   "store": {
+    "originalPrice": "元の価格",
+    "originalPriceOptional": "元の価格（任意）",
+    "originalPriceHint": "割引の場合：価格の上に取り消し線で表示されます。",
+    "size": "サイズ",
+    "chooseSize": "サイズを選んでください",
+    "sizes": "サイズ",
+    "addSize": "サイズを追加",
+    "removeSize": "サイズを削除",
+    "sizesHint": "任意。衣類などの商品向け：サイズごとに在庫を設定します。",
     "underConstructionDesc": "私たちは素晴らしいものを醸造しています! 店はすぐに戻ります。",
     "title": "ハラール フォルモサ ストア",
     "searchPlaceholder": "製品を検索...",
@@ -1606,6 +1626,7 @@
     "orderCompleted": "完了",
     "orderCancelled": "キャンセル",
     "errors": {
+      "originalPriceTooLow": "元の価格は販売価格より高くしてください。",
       "nameRequired": "商品名は必須です。",
       "priceRequired": "価格は必須です。",
       "categoryRequired": "カテゴリは必須です。",
@@ -1624,7 +1645,7 @@
       "online": "オンライン",
       "offline": "オフライン",
       "activePrefix": "アクティブ",
-      "noMessages": "まだメッセージはありません。 こんにちは！ 👋",
+      "noMessages": "まだメッセージはありません。 こんにちは！",
       "noConversations": "まだ会話はありません。",
       "aboutProduct": "この製品についてチャットする",
       "today": "今日",
@@ -1787,10 +1808,10 @@
         "ubn": "統一事業者番号（8桁）"
       },
       "hints": {
-        "address": "📍 今のところは都市のみを提供するだけで大​​丈夫です。",
-        "description": "💡 ハラール認証をサポートするために、販売しているもの (例: フライド チキン、インドネシア食料品店) について言及してください。",
-        "phone": "📞 私たちのチームがあなたの身元を確認するために簡単にお電話させていただきます。 機密性の高い身分証明書は必要ありません。",
-        "lineId": "💬 オプション。 LINE IDを入力するとコミュニケーションが取りやすくなります。",
+        "address": "今のところは都市のみを提供するだけで大​​丈夫です。",
+        "description": "ハラール認証をサポートするために、販売しているもの (例: フライド チキン、インドネシア食料品店) について言及してください。",
+        "phone": "私たちのチームがあなたの身元を確認するために簡単にお電話させていただきます。 機密性の高い身分証明書は必要ありません。",
+        "lineId": "オプション。 LINE IDを入力するとコミュニケーションが取りやすくなります。",
         "ubn": "統一ビジネス番号 (UBN) をお持ちですか?",
         "phone_warning": "私たちのチームがあなたの身元を確認するために有効な番号である必要があります。",
         "contact_note": "送信後、最終的な本人確認のため、弊社チームが電話、WhatsApp、または LINE でご連絡いたします。 ハラールビジネスは簡単で信頼できるものでなければなりません!",
@@ -1825,7 +1846,7 @@
       "codPaymentHint": "Pay when you receive the package",
       "shipViaTcat": "Ship via Black Cat",
       "trackingNumber": "Tracking Number",
-      "courierTcat": "Black Cat 🐱 黑貓宅急便",
+      "courierTcat": "Black Cat 黑貓宅急便",
       "senderInfo": "Sender / Pickup Address",
       "senderName": "Sender Name",
       "senderPhone": "Sender Phone",
@@ -2125,6 +2146,7 @@
       "needsEcpay": "ECPay が必要です。近日対応予定"
     },
     "errors": {
+      "size_unavailable": "そのサイズはもう注文できません。",
       "review_needs_received_order": "レビューは注文の受け取り後に書けます。",
       "meet_place_required": "待ち合わせ場所を選んでください。",
       "generic": "問題が発生しました。もう一度お試しください。",
@@ -2405,6 +2427,51 @@
       "places": "{count}店舗",
       "cta": "コードを取得",
       "choose": "どの店舗ですか？"
+    }
+  },
+  "popularBarcode": {
+    "badge": "人気の商品",
+    "title": "この商品は多くの人が探しています",
+    "message": "データベースに追加しますか？",
+    "bonus": "承認されると +{xp} XP を獲得できます。",
+    "action": "データベースに追加",
+    "limitPass": "今日の投稿が3件に達していても、この商品は追加できます。"
+  },
+  "learn": {
+    "title": "イスラームを学ぶ",
+    "subtitle": "講座、講義、記事",
+    "courses": "講座・講義",
+    "articles": "新着記事",
+    "course": "講座",
+    "article": "記事",
+    "lessonsCount": "レッスン数：{n}",
+    "lessons": "レッスン",
+    "by": "作成：{name}",
+    "sourcedFrom": "出典：{name}",
+    "posted": "{time}に投稿",
+    "updated": "{time}に更新",
+    "loadFailed": "読み込めませんでした。接続を確認して、もう一度開いてください。",
+    "noVideo": "このレッスンには YouTube 動画がありません。",
+    "lessonResource": "レッスン資料",
+    "openYouTube": "YouTube で開く",
+    "openLesson": "レッスンを開く",
+    "original": "IslamTaiwan で原文を見る",
+    "communityTitle": "講座と記事",
+    "add": "講座・記事を追加",
+    "inApp": "アプリ内",
+    "approve": "承認",
+    "apiNote": "「API」の項目はあなたのウェブサイトのものです。変更や削除はサイトで行うと、1日以内にアプリに反映されます：",
+    "showAll": "すべて表示（{n}）",
+    "showLess": "閉じる",
+    "status": {
+      "pending": "承認待ち",
+      "published": "公開中",
+      "hidden": "Halal Formosa が非表示にしました"
+    },
+    "partner": {
+      "filter": "コミュニティパートナー",
+      "also": "IslamTaiwan にも掲載",
+      "visit": "このお店を相手のサイトで見る"
     }
   }
 }

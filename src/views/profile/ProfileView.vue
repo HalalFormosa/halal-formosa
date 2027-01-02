@@ -10,7 +10,7 @@
       <app-header v-else :title="$t('profile.title')" :icon="icons.personCircleOutline" />
     </ion-header>
 
-    <ion-content class="ion-padding">
+    <ion-content class="ion-padding" :class="{ 'is-guest': !userEmail }">
 
       <ion-header v-if="!section" collapse="condense" class="ion-no-border">
         <ion-toolbar>
@@ -414,7 +414,7 @@
         <template v-if="!section">
         <!-- Profile Header Card -->
         <div class="profile-hero-card" :class="{ 'no-user': !userEmail }">
-          <ion-button fill="clear" class="hero-edit-btn hero-settings-btn" :aria-label="$t('profile.settings')" @click="goToSettings">
+          <ion-button v-if="userEmail" fill="clear" class="hero-edit-btn hero-settings-btn" :aria-label="$t('profile.settings')" @click="goToSettings">
             <ion-icon :icon="icons.settingsOutline" slot="icon-only" />
           </ion-button>
           <ion-button
@@ -427,7 +427,7 @@
           </ion-button>
 
           <div class="profile-header-premium">
-            <div class="avatar-container" :class="{ 'default-avatar-border': !hasFrameOrOutline }">
+            <div v-if="userEmail" class="avatar-container" :class="{ 'default-avatar-border': !hasFrameOrOutline }">
               <CosmeticBadge
                 :cosmetics="equippedCosmetics"
                 :avatar-url="userAvatar"
@@ -451,10 +451,10 @@
                   {{ $t('profile.proMember') }}
                 </ion-badge>
                 <ion-badge v-if="!isSubscribed && isBadgeVisible('donor')" :color="donorBadge.color" style="border-radius: 12px; padding: 6px 12px;">
-                  {{ donorBadge.emoji }} {{ $t('profile.donors.' + donorBadge.label) }}
+                  <component :is="MEMBER_GLYPHS[donorBadge.label]" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('profile.donors.' + donorBadge.label) }}
                 </ion-badge>
                 <ion-badge v-if="isSubscribed && isContributor && isBadgeVisible('contributor')" color="primary" style="border-radius: 12px; padding: 6px 12px;">
-                  ⭐️ {{ $t('profile.donors.Contributor') }}
+                  <component :is="MEMBER_GLYPHS.Contributor" :size="16" :stroke-width="1.5" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px" />{{ $t('profile.donors.Contributor') }}
                 </ion-badge>
                 <ion-badge v-if="businessTier !== 'free' && isBadgeVisible('merchant')" class="badge-merchant" :class="'merchant-' + businessTier" style="cursor: pointer;" @click="openBusinessSubModal">
                   <ion-icon :icon="icons.storefrontOutline" style="margin-right: 4px" />
@@ -474,7 +474,7 @@
                   style="border-radius: 12px; padding: 6px 12px; cursor: pointer; opacity: 0.85;"
                   @click="$router.push('/profile/achievements')"
                 >
-                  🏆 {{ $t('achievements.chooseTrophyCta') }}
+                  {{ $t('achievements.chooseTrophyCta') }}
                 </ion-badge>
                 <ion-badge
                   v-if="hiddenBadgeCount > 0"
@@ -489,8 +489,9 @@
             </div>
 
             <div v-else class="login-prompt">
-              <p>{{ $t('profile.noUserLogged') }}</p>
-              <ion-button color="carrot" expand="block" shape="round" @click="goToLogin">
+              <h2 class="login-title">{{ $t('profile.guest.title') }}</h2>
+              <p class="login-benefit">{{ $t('profile.guest.benefit', { count: DAILY_SCAN_LIMIT }) }}</p>
+              <ion-button color="carrot" expand="block" class="login-button" @click="goToLogin">
                 {{ $t('profile.login') }}
               </ion-button>
             </div>
@@ -662,7 +663,8 @@
         </ion-card>
 
         <!-- The things people come here for. The cart is kept on the device, so guests see it too. -->
-        <div class="hub-tiles">
+        <!-- A guest has only the cart, which is a row under More instead -->
+        <div v-if="userEmail" class="hub-tiles">
           <button v-if="userEmail" type="button" class="hub-tile" :disabled="isStoreUnderConstruction" @click="$router.push('/store/my-orders')">
             <ion-icon :icon="icons.bagHandleOutline" />
             <span>{{ $t('profile.hub.orders') }}</span>
@@ -848,6 +850,13 @@
               </div>
               <ion-label>{{ $t('profile.linkedAccounts.title') }}</ion-label>
             </ion-item>
+            <ion-item v-if="!userEmail" button data-testid="profile-cart" @click="$router.push('/store?cart=1')">
+              <div class="icon-box" slot="start">
+                <ion-icon :icon="icons.cartOutline" />
+              </div>
+              <ion-label>{{ $t('store.cart') }}</ion-label>
+              <ion-badge v-if="cartCount > 0" slot="end" color="danger">{{ cartCount }}</ion-badge>
+            </ion-item>
             <ion-item button @click="goToSettings">
               <div class="icon-box" slot="start">
                 <ion-icon :icon="icons.settingsOutline" />
@@ -916,7 +925,6 @@
           
           <ion-content class="ion-padding">
             <div class="ion-text-center ion-padding-bottom">
-              <div style="font-size: 48px; margin-bottom: 12px;">🌟</div>
               <h2 style="font-weight: 700; margin-bottom: 8px;">{{ $t('profile.contributor.heading') }}</h2>
               <p style="color: var(--ion-color-medium); font-size: 14px;">
                 {{ $t('profile.contributor.intro') }}
@@ -1020,6 +1028,8 @@
 </template>
 
 <script setup lang="ts">
+import { MEMBER_GLYPHS } from '@/constants/outlineGlyphs'
+import { DAILY_SCAN_LIMIT } from '@/services/ScanLimitService'
 import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useRoute, useRouter} from "vue-router";
 import {supabase, signOutExplicitly} from "@/plugins/supabaseClient";
@@ -3082,4 +3092,17 @@ ion-card.menu-card ion-item ion-label { font-size: 14px; font-weight: 500; }
 .menu-note { font-size: 13px; color: var(--hf-muted-text); }
 .menu-count { border-radius: 8px; }
 .hero-settings-btn { left: 8px; right: auto; }
+
+/* Signed out: one clear reason and one button, and the rest fits on the screen */
+.is-guest .login-prompt { width: 100%; text-align: left; }
+.is-guest .login-title { margin: 0 0 4px; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.is-guest .login-benefit { margin: 0 0 16px; font-size: 0.9375rem; color: var(--hf-muted-text); }
+.is-guest .login-button { height: 56px; margin: 0; font-size: 1.0625rem; font-weight: 700; text-transform: none; letter-spacing: 0; --color: #000; --border-radius: 16px; }
+.is-guest .menu-section-label { font-size: 1.0625rem; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--ion-text-color); }
+.is-guest .social-grid-premium { display: flex; gap: 0; padding: 8px; }
+.is-guest .social-item-premium { flex: 1; grid-column: auto !important; gap: 4px; padding: 8px 0; min-height: 56px; border: 0; background: transparent; box-shadow: none; }
+.is-guest .social-icon-btn { color: var(--ion-text-color, #000) !important; font-size: 24px; }
+.is-guest .social-img-premium { width: 24px; height: 24px; filter: grayscale(1) brightness(0.7) contrast(3); }
+.is-guest .social-label-premium { font-size: 0.75rem; color: var(--hf-muted-text); }
+:global(.ion-palette-dark .is-guest .social-img-premium) { filter: grayscale(1) brightness(0.7) contrast(3) invert(1); }
 </style>

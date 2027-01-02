@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { pushProvider, sendPush } from '../_shared/pushQueue.ts'
 
 // Daily push: "your discount code expires soon". One reminder per unused code,
 // 3 days before it expires. Called by pg_cron (see the offer_expiry_reminders
@@ -19,6 +20,8 @@ const SECRET_KEY = readSecretKey()
 const ONESIGNAL_REST_API_KEY = Deno.env.get('ONESIGNAL_REST_API_KEY') ?? ''
 const ONESIGNAL_APP_ID = Deno.env.get('ONESIGNAL_APP_ID') ?? ''
 const CRON_SECRET = Deno.env.get('CRON_SECRET') ?? ''
+// 'onesignal' (default), 'both' or 'own': see _shared/pushQueue.ts
+const PUSH_PROVIDER = pushProvider(Deno.env.get('PUSH_PROVIDER'))
 
 interface ReminderRow {
   code_id: string
@@ -65,7 +68,7 @@ Deno.serve(async (req: Request) => {
     )
   }
 
-  if (!ONESIGNAL_REST_API_KEY || !ONESIGNAL_APP_ID) {
+  if (PUSH_PROVIDER !== 'own' && (!ONESIGNAL_REST_API_KEY || !ONESIGNAL_APP_ID)) {
     return new Response(
       JSON.stringify({ skipped: true, reason: 'ONESIGNAL_REST_API_KEY or ONESIGNAL_APP_ID not set', pending_count: rows.length }),
       { headers: { 'Content-Type': 'application/json' } },
@@ -83,7 +86,7 @@ Deno.serve(async (req: Request) => {
       ms: 'Kod diskaun anda hampir tamat',
       zh: '您的優惠碼即將到期',
       'zh-Hant': '您的優惠碼即將到期',
-      'zh-Hans': '您的優惠码即将到期',
+      'zh-Hans': '您的优惠码即将到期',
     }
     const contents = {
       en: `Your "${r.offer_title}" code for ${r.location_name} expires in ${n} day${n === 1 ? '' : 's'}. Show it at the counter before then.`,
@@ -95,18 +98,22 @@ Deno.serve(async (req: Request) => {
     }
 
     try {
-      const res = await fetch('https://onesignal.com/api/v1/notifications', {
-        method: 'POST',
-        headers: {
-          Authorization: `Basic ${ONESIGNAL_REST_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          app_id: ONESIGNAL_APP_ID,
-          filters: [{ field: 'tag', key: 'user_id', relation: '=', value: r.user_id }],
-          headings,
-          contents,
-          data: { link: `myapp://place/${r.location_id}` },
+      const payload = {
+        app_id: ONESIGNAL_APP_ID,
+        filters: [{ field: 'tag', key: 'user_id', relation: '=', value: r.user_id }],
+        headings,
+        contents,
+        data: { link: `myapp://place/${r.location_id}` },
+      }
+      const res = await sendPush({
+        db: supabase, provider: PUSH_PROVIDER, source: 'offer_code_reminder', audience: [r.user_id], payload,
+        oneSignal: () => fetch('https://onesignal.com/api/v1/notifications', {
+          method: 'POST',
+          headers: {
+            Authorization: `Basic ${ONESIGNAL_REST_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
         }),
       })
 

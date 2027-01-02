@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { chunk, deliveryLogRows, planNotifications, USERS_PER_REQUEST, userFilters, type DeliveryLogRow, type NotificationRow } from './messages.ts'
+import { pushProvider, sendPush } from '../_shared/pushQueue.ts'
 
 // Event pushes: day-before and 2-hour reminders, cancellations, and new events from followed communities.
 // pg_cron calls this every 15 minutes (see the event_notifications migrations). The database function
@@ -20,6 +21,8 @@ const SECRET_KEY = readSecretKey()
 const ONESIGNAL_API_KEY = Deno.env.get('ONESIGNAL_API_KEY') || Deno.env.get('ONESIGNAL_REST_API_KEY') || ''
 const ONESIGNAL_APP_ID = Deno.env.get('ONESIGNAL_APP_ID') ?? ''
 const CRON_SECRET = Deno.env.get('CRON_SECRET') ?? ''
+// 'onesignal' (default), 'both' or 'own': see _shared/pushQueue.ts
+const PUSH_PROVIDER = pushProvider(Deno.env.get('PUSH_PROVIDER'))
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -54,7 +57,7 @@ Deno.serve(async (req: Request) => {
     return json({ dry_run: true, rows: rows.length, pushes: pushes.length, per_kind: perKind })
   }
   if (rows.length === 0) return json({ sent: 0, failed: 0, rows: 0 })
-  if (!ONESIGNAL_API_KEY || !ONESIGNAL_APP_ID) {
+  if (PUSH_PROVIDER !== 'own' && (!ONESIGNAL_API_KEY || !ONESIGNAL_APP_ID)) {
     // The rows are already stamped; say so loudly instead of pretending they were sent.
     console.error('[events] OneSignal keys missing, dropped', rows.length, 'notifications')
     await writeLog(supabase, pushes.flatMap((p) => deliveryLogRows(p, p.userIds, { status: 'skipped', error: 'OneSignal keys not set' })))
@@ -67,15 +70,19 @@ Deno.serve(async (req: Request) => {
   for (const push of pushes) {
     for (const users of chunk(push.userIds, USERS_PER_REQUEST)) {
       try {
-        const res = await fetch('https://onesignal.com/api/v1/notifications', {
-          method: 'POST',
-          headers: { Authorization: `Basic ${ONESIGNAL_API_KEY}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            app_id: ONESIGNAL_APP_ID,
-            filters: userFilters(users),
-            headings: push.headings,
-            contents: push.contents,
-            data: { link: push.link },
+        const payload = {
+          app_id: ONESIGNAL_APP_ID,
+          filters: userFilters(users),
+          headings: push.headings,
+          contents: push.contents,
+          data: { link: push.link },
+        }
+        const res = await sendPush({
+          db: supabase, provider: PUSH_PROVIDER, source: `event_${push.kind}`, audience: users, payload,
+          oneSignal: () => fetch('https://onesignal.com/api/v1/notifications', {
+            method: 'POST',
+            headers: { Authorization: `Basic ${ONESIGNAL_API_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
           }),
         })
         if (res.ok) {

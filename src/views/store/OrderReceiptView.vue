@@ -30,7 +30,7 @@
           </div>
           <div v-for="it in order.store_order_items || []" :key="it.id" class="row">
             <span class="c-name">
-              {{ localized(it.store_products?.name_zh, it.store_products?.name) }}
+              {{ localized(it.store_products?.name_zh, it.store_products?.name) }}<template v-if="it.size"> ({{ it.size }})</template>
               <small class="muted">{{ $t('store.twd') }}{{ money(it.unit_price) }} {{ $t('marketplace.receipt.each') }}</small>
             </span>
             <span class="c-qty">{{ it.quantity }}</span>

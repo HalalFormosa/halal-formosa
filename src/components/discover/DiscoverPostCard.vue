@@ -273,10 +273,10 @@ onBeforeUnmount(() => { if (tapTimer) clearTimeout(tapTimer); if (burstTimer) cl
 .verdict-row { display: flex; align-items: center; gap: 8px; }
 .why-chip { pointer-events: auto; border: 1px solid rgba(255, 255, 255, 0.55); background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
 .verdict-pill { pointer-events: auto; border: 0; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28); }
-.verdict-pill.halal { background: var(--ion-color-success); }
-.verdict-pill.muslim-friendly { background: var(--ion-color-primary); }
+.verdict-pill.halal { background: var(--hf-success-fill); }
+.verdict-pill.muslim-friendly { background: var(--hf-primary-fill); }
 .verdict-pill.syubhah { background: var(--ion-color-warning); color: var(--ion-color-warning-contrast, #000); }
-.verdict-pill.haram { background: var(--ion-color-danger); }
+.verdict-pill.haram { background: var(--hf-danger-fill); }
 .tier-badge { position: absolute; right: 12px; top: 56px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff; z-index: 2; }
 .tier-badge.gold { background: linear-gradient(135deg, #facc15, #ca8a04); color: #000; }
 .tier-badge.silver { background: linear-gradient(135deg, #cbd5e1, #64748b); }

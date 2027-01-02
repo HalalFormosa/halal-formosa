@@ -62,7 +62,7 @@ vi.mock('@/composables/useCameraRestore', () => ({
   saveCameraDraft: vi.fn(), clearCameraDraft: vi.fn(), consumeCameraRestore: async () => null,
 }))
 vi.mock('@/composables/useBackgroundRemoval', () => ({
-  useBackgroundRemoval: () => ({ removeAndAddWhiteBg: vi.fn(), preloadAIModel: vi.fn() }),
+  useBackgroundRemoval: () => ({ removeAndAddWhiteBg: vi.fn() }),
 }))
 vi.mock('@ionic/vue', async (original) => ({
   ...(await original<object>()),

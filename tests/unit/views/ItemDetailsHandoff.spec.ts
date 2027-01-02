@@ -28,8 +28,9 @@ vi.mock('swiper/vue', async () => {
   return { Swiper: box('swiper'), SwiperSlide: box('swiper-slide') }
 })
 vi.mock('swiper/modules', () => ({ Pagination: {}, Zoom: {} }))
+const query = vi.hoisted(() => ({ value: {} as Record<string, string> }))
 vi.mock('vue-router', () => ({
-  useRoute: () => ({ params: { barcode: '4710' }, query: {}, path: '/item/4710', fullPath: '/item/4710' }),
+  useRoute: () => ({ params: { barcode: '4710' }, query: query.value, path: '/item/4710', fullPath: '/item/4710' }),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }))
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (k: string) => k }) }))
@@ -82,6 +83,7 @@ describe('ItemDetailsView card hand-off', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     clearHandoffs()
+    query.value = {}
     ;(globalThis as any).IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} }
     tables = []
     const productResult = new Promise(r => { resolveProduct = r })
@@ -130,6 +132,20 @@ describe('ItemDetailsView card hand-off', () => {
     await flushPromises()
     expect(w.find('.skeleton-container').exists()).toBe(false)
     expect(w.find('h2.product-title').text()).toBe('Instant Noodles')
+  })
+
+  it('opens the edit form from a rejection notice even when the account loads after the product', async () => {
+    query.value = { edit: 'true' }
+    let resolveUser!: (v: any) => void
+    vi.mocked(supabase.auth.getUser).mockReturnValue(new Promise(r => { resolveUser = r }) as any)
+    const w = mountPage()
+    resolveProduct({ data: { ...fullRow, added_by: 'u1' }, error: null })
+    await flushPromises()
+    expect(w.findAll('[data-ion="IonModal"][is-open="true"]')).toHaveLength(0)
+
+    resolveUser({ data: { user: { id: 'u1' } }, error: null })
+    await flushPromises()
+    expect(w.findAll('[data-ion="IonModal"][is-open="true"]')).toHaveLength(1)
   })
 
   it('drops the preview when the product is not found', async () => {

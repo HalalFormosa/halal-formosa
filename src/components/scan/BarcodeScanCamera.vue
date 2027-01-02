@@ -93,17 +93,27 @@
 
       <!-- 🟠 Result card: barcode scanned, no matching product -->
       <div v-if="phase === 'not-found'" class="live-result-card">
-        <div class="live-result-badge badge-medium">{{ $t('search.status.Unknown') }}</div>
-        <div class="live-result-name">{{ $t('search.barcodeScan.notFound.title') }}</div>
-        <div class="live-result-highlights">
-          {{ $t('search.barcodeScan.notFound.message', { barcode: scannedBarcode }) }}
-        </div>
+        <template v-if="popular?.popular">
+          <div class="live-result-badge badge-popular">{{ $t('popularBarcode.badge') }}</div>
+          <div class="live-result-name">{{ $t('popularBarcode.title') }}</div>
+          <div class="live-result-highlights">
+            {{ $t('popularBarcode.message') }}
+            <template v-if="popular.bonus"> {{ $t('popularBarcode.bonus', { xp: popular.bonus }) }}</template>
+          </div>
+        </template>
+        <template v-else>
+          <div class="live-result-badge badge-medium">{{ $t('search.status.Unknown') }}</div>
+          <div class="live-result-name">{{ $t('search.barcodeScan.notFound.title') }}</div>
+          <div class="live-result-highlights">
+            {{ $t('search.barcodeScan.notFound.message', { barcode: scannedBarcode }) }}
+          </div>
+        </template>
         <div class="live-result-actions">
           <button class="live-btn secondary" @click="resetScan">
             {{ $t('search.barcodeScan.scanAgain') }}
           </button>
           <button class="live-btn primary" @click="$emit('add-product', scannedBarcode)">
-            {{ $t('search.barcodeScan.notFound.action') }}
+            {{ popular?.popular ? $t('popularBarcode.action') : $t('search.barcodeScan.notFound.action') }}
           </button>
         </div>
       </div>
@@ -123,6 +133,7 @@ import { isNetworkError } from '@/utils/offlineFeedback'
 import { useLiveBarcodeScanner, getBarcodeScanErrorCode } from '@/composables/useLiveBarcodeScanner'
 import type { Product } from '@/types/Product'
 import { OfferService, OfferError, type CodeCheck } from '@/services/OfferService'
+import { checkPopularBarcode, type PopularBarcode } from '@/services/PopularBarcodeService'
 
 const emit = defineEmits<{
   (e: 'view-details', barcode: string): void
@@ -140,6 +151,7 @@ const statusMessage = ref(t('search.barcodeScan.status.init'))
 const scannedBarcode = ref('')
 const product = ref<Product | null>(null)
 const codeInfo = ref<CodeCheck | null>(null)
+const popular = ref<PopularBarcode | null>(null)
 const redeeming = ref(false)
 const redeemResult = ref<{ ok: boolean; text: string } | null>(null)
 
@@ -248,6 +260,10 @@ async function handleDetected(rawValue: string) {
     } else {
       product.value = null
       phase.value = 'not-found'
+      // The card does not wait for this: it changes when the answer is "popular".
+      void checkPopularBarcode(rawValue).then((answer) => {
+        if (scannedBarcode.value === rawValue) popular.value = answer
+      })
       await ActivityLogService.log('barcode_scan_success', { barcode: rawValue, matched: false })
     }
   } catch (err) {
@@ -262,6 +278,7 @@ function resetScan() {
   phase.value = 'scanning'
   product.value = null
   codeInfo.value = null
+  popular.value = null
   redeemResult.value = null
   scannedBarcode.value = ''
   statusMessage.value = t('search.barcodeScan.status.searching')
@@ -532,11 +549,12 @@ onUnmounted(() => {
   margin-bottom: 8px;
 }
 
-.live-result-badge.badge-success { background: var(--ion-color-success); }
-.live-result-badge.badge-primary { background: var(--ion-color-primary); }
+.live-result-badge.badge-success { background: var(--hf-success-fill); }
+.live-result-badge.badge-primary { background: var(--hf-primary-fill); }
 .live-result-badge.badge-warning { background: var(--ion-color-warning); color: #2b2b2b; }
-.live-result-badge.badge-danger { background: var(--ion-color-danger); }
+.live-result-badge.badge-danger { background: var(--hf-danger-fill); }
 .live-result-badge.badge-medium { background: var(--ion-color-medium); }
+.live-result-badge.badge-popular { background: var(--ion-color-carrot); color: var(--ion-color-carrot-contrast, #000); }
 
 .live-result-name {
   color: white;

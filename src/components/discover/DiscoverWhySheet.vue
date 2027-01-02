@@ -84,10 +84,10 @@ watch(() => [props.isOpen, props.post?.id] as const, ([open]) => {
 .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: var(--ion-color-carrot-shade, #c96718); text-transform: uppercase; }
 h2 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.25; }
 .verdict { padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #fff; }
-.verdict.halal { background: var(--ion-color-success); }
-.verdict.muslim-friendly { background: var(--ion-color-primary); }
+.verdict.halal { background: var(--hf-success-fill); }
+.verdict.muslim-friendly { background: var(--hf-primary-fill); }
 .verdict.syubhah { background: var(--ion-color-warning); color: var(--ion-color-warning-contrast, #000); }
-.verdict.haram { background: var(--ion-color-danger); }
+.verdict.haram { background: var(--hf-danger-fill); }
 .note { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ion-color-medium); }
 .flags { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .flags li { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(0, 0, 0, 0.08); }

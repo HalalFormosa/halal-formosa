@@ -53,7 +53,7 @@
               <span v-if="conv.store_unread > 0" class="unread-count-label">{{ conv.store_unread }}</span>
             </div>
             <div v-if="conv.store_products" class="conv-product-tag">
-              📦 {{ localized(conv.store_products.name_zh, conv.store_products.name) }}
+              {{ localized(conv.store_products.name_zh, conv.store_products.name) }}
             </div>
           </div>
         </div>

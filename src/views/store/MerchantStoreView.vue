@@ -134,6 +134,7 @@
             @click="navigateToProduct(product.id)"
           >
             <div class="product-image-wrapper">
+              <StoreLogoBadge :src="store?.logo_url" :name="store?.name" />
               <img
                 v-if="product.images?.length"
                 :src="product.images[0]"
@@ -153,7 +154,10 @@
                 <span class="review-count" v-if="product.review_count > 0">({{ product.review_count }})</span>
               </div>
               <div class="product-price-row">
-                <span class="product-price">{{ $t('store.twd') }}{{ formatPrice(product.price) }}</span>
+                <div class="price-stack">
+                    <OriginalPrice :product="product" />
+                    <span class="product-price">{{ $t('store.twd') }}{{ formatPrice(product.price) }}</span>
+                  </div>
                 <span class="product-sold" v-if="product.sale_count > 0">
                   {{ $t('store.sold', { count: product.sale_count }) }}
                 </span>
@@ -258,6 +262,8 @@ import {
   closeOutline, shareOutline, addOutline
 } from 'ionicons/icons'
 import HalalProofLabel from '@/components/store/HalalProofLabel.vue'
+import StoreLogoBadge from '@/components/store/StoreLogoBadge.vue'
+import OriginalPrice from '@/components/store/OriginalPrice.vue'
 import { shareStore } from '@/utils/shareStoreLink'
 import { supabase } from '@/plugins/supabaseClient'
 import { MERCHANT_STORE_PUBLIC_COLUMNS } from '@/utils/merchantStore'

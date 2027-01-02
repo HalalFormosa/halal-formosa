@@ -86,6 +86,7 @@ Rules:
 - Always show the label text next to the colour. Never rely on colour alone.
 - Don't use green, yellow or red for non-verdict decoration in anything showing a scan result.
 - Yellow chips use black text. The rest use white.
+- Where white text sits on a solid verdict fill in the app, use the darker fills so it stays readable (4.5:1): Halal `#1E7B45`, Muslim-friendly `#1F6FA8`, Haram `#C0392B`. The hex values in the table stay the verdict colours for borders, tints and marks.
 - Show real app screens for verdicts rather than re-drawing them.
 
 ---

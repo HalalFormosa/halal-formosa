@@ -51,41 +51,33 @@
     >
 
       <ion-modal :is-open="showSimpleDisclaimer" backdrop-dismiss="false">
-        <ion-header>
+        <ion-header class="ion-no-border">
           <ion-toolbar>
-            <ion-title>{{ $t('scanIngredients.disclaimer.title') }}</ion-title>
+            <ion-title class="disclaimer-title">{{ $t('scanIngredients.disclaimer.title') }}</ion-title>
           </ion-toolbar>
         </ion-header>
 
         <ion-content class="ion-padding">
-          <p style="margin-bottom: 12px;">
-            {{ $t('scanIngredients.disclaimer.message') }}
-          </p>
+          <p class="disclaimer-message">{{ $t('scanIngredients.disclaimer.message') }}</p>
 
-          <blockquote style="font-size: 14px; color: var(--ion-color-success); border-left: 4px solid var(--ion-color-success); padding-left: 8px;">
-            <em>
-              {{ $t('scanIngredients.disclaimer.verse') }}
-            </em> <br />
+          <blockquote class="disclaimer-verse">
+            <em>{{ $t('scanIngredients.disclaimer.verse') }}</em>
             <small>{{ $t('scanIngredients.disclaimer.verseRef') }}</small>
           </blockquote>
-
-          <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 12px;">
-            <!-- First row: Agree + Learn More -->
-            <div style="display: flex; gap: 8px; width: 100%;">
-              <ion-button style="flex: 1;" color="carrot" @click="acceptDisclaimer">
-                {{ $t('scanIngredients.disclaimer.agree') }}
-              </ion-button>
-              <ion-button style="flex: 1;" fill="outline" color="medium" @click="showDetails">
-                {{ $t('scanIngredients.disclaimer.learnMore') }}
-              </ion-button>
-            </div>
-
-            <!-- Second row: No want to use -->
-            <ion-button expand="block" fill="outline" color="medium" @click="declineDisclaimer">
-              {{ $t('scanIngredients.disclaimer.decline') }}
-            </ion-button>
-          </div>
         </ion-content>
+
+        <!-- Choices sit within thumb reach -->
+        <ion-footer class="ion-no-border disclaimer-actions">
+          <ion-button expand="block" color="carrot" class="disclaimer-agree" @click="acceptDisclaimer">
+            {{ $t('scanIngredients.disclaimer.agree') }}
+          </ion-button>
+          <ion-button expand="block" fill="outline" color="medium" @click="showDetails">
+            {{ $t('scanIngredients.disclaimer.learnMore') }}
+          </ion-button>
+          <ion-button expand="block" fill="clear" color="medium" class="disclaimer-decline" @click="declineDisclaimer">
+            {{ $t('scanIngredients.disclaimer.decline') }}
+          </ion-button>
+        </ion-footer>
       </ion-modal>
 
       <ion-modal :is-open="showDetailedDisclaimer" backdrop-dismiss="false">
@@ -169,25 +161,6 @@
       </ion-modal>
 
 
-      <!-- 🟢 Step Indicator -->
-      <div v-if="!immersiveResults" class="step-container ion-margin-bottom">
-        <div class="step-item" :class="{ active: currentStep >= 0 }">
-           <div class="step-dot">
-              <ion-icon :icon="cameraOutline" v-if="currentStep <= 0" />
-              <ion-icon :icon="checkmarkCircle" v-else />
-           </div>
-           <span class="step-label">{{ $t('scanIngredients.steps.scan') }}</span>
-        </div>
-        <div class="step-line" :class="{ active: currentStep >= 1 }"></div>
-        <div class="step-item" :class="{ active: currentStep >= 1 }">
-           <div class="step-dot">
-              <ion-icon :icon="sparklesOutline" v-if="currentStep <= 1" />
-              <ion-icon :icon="checkmarkCircle" v-else />
-           </div>
-           <span class="step-label">{{ $t('scanIngredients.scan.results') }}</span>
-        </div>
-      </div>
-
       <!-- 🔍 STEP 1: Capture -->
       <div v-show="currentStep === STEP_CAPTURE" class="step-content">
         <!-- Scan came back empty or failed: explain, give tips, offer a retry -->
@@ -245,12 +218,12 @@
               @click="watchAdForExtraScans"
           >
             <ion-spinner v-if="loadingAd" name="crescent" style="zoom: 0.6; margin-right: 8px;"></ion-spinner>
-            <span>🎁 {{ loadingAd ? $t('ui.scanIngredients.loadingAd') : $t('scanIngredients.limit.bonus') }}</span>
+            <span>{{ loadingAd ? $t('ui.scanIngredients.loadingAd') : $t('scanIngredients.limit.bonus') }}</span>
           </ion-button>
 
           <!-- Contribution quota tip -->
           <p v-if="!isDonor" style="font-size: 11px; color: var(--ion-color-medium); text-align: center; margin-top: 8px; margin-bottom: 0; line-height: 1.4;">
-            💡 {{ $t('scanIngredients.limit.contributeTip') }}
+            {{ $t('scanIngredients.limit.contributeTip') }}
           </p>
         </div>
 
@@ -274,7 +247,7 @@
             >
               <swiper-slide v-for="n in 5" :key="n" style="display:flex; align-items:center; justify-content:center; background:var(--ion-color-light);">
                 <img
-                    :src="`/hints/hints${n}.png`"
+                    :src="`/hints/hints${n}.webp`"
                     :alt="$t('ui.scanIngredients.tutorialHint', { n })"
                     style="max-width:100%; max-height:220px; object-fit:contain;"
                 />
@@ -283,32 +256,6 @@
           </div>
 
           <ion-card-content>
-            <ion-button expand="block" color="carrot" style="height: 56px; font-weight: 700;" class="ion-margin-bottom" data-tour="scan-photo" @click="pickMethod('camera')">
-                <ion-icon slot="start" :icon="cameraOutline" />
-                {{ $t('scanIngredients.scan.takePhoto') }}
-            </ion-button>
-
-            <div class="mode-tiles-label">{{ $t('scanIngredients.scan.otherWays') }}</div>
-            <div class="mode-tiles">
-              <button type="button" class="mode-tile" @click="pickMethod('gallery')">
-                <ion-icon :icon="imagesOutline" />
-                <span class="mode-tile-name">{{ $t('scanIngredients.scan.gallery') }}</span>
-                <span class="mode-tile-hint">{{ $t('scanIngredients.scan.galleryHint') }}</span>
-              </button>
-              <!-- A guest only gets the main scanner (camera / gallery). -->
-              <button v-if="!isGuest" type="button" class="mode-tile" @click="pickMethod('auto')">
-                <ion-icon :icon="scanOutline" />
-                <span class="mode-tile-name">{{ $t('scanIngredients.autoScan.label') }}</span>
-                <span class="mode-tile-hint">{{ $t('scanIngredients.scan.autoHint') }}</span>
-              </button>
-              <button v-if="liveVerdictSupported && !isGuest" type="button" class="mode-tile" @click="pickMethod('live')">
-                <span v-if="!isDonor" class="mode-tile-pro"><ion-icon :icon="lockClosedOutline" />PRO</span>
-                <ion-icon :icon="pulseOutline" />
-                <span class="mode-tile-name">{{ $t('scanIngredients.liveVerdict.label') }}</span>
-                <span class="mode-tile-hint">{{ $t('scanIngredients.scan.liveHint') }}</span>
-              </button>
-            </div>
-
             <label class="remember-row">
               <ion-checkbox
                   label-placement="end"
@@ -436,7 +383,7 @@
 
           <!-- AI Summary -->
           <div v-if="isDonor &&(loadingSummary || overallNote || errorSummary)" class="ai-summary-card animate__animated animate__fadeInUp">
-            <h3 class="ai-summary-title">🤖 {{ $t('scanIngredients.aiSummary.title') }}</h3>
+            <h3 class="ai-summary-title">{{ $t('scanIngredients.aiSummary.title') }}</h3>
             
             <!-- Initial Loader -->
             <div v-if="loadingSummary && !overallNote && !errorSummary" class="ai-initial-loader">
@@ -796,6 +743,30 @@
         duration="3500"
       />
     </ion-content>
+
+    <!-- Scan actions docked within thumb reach -->
+    <ion-footer v-if="currentStep === STEP_CAPTURE" class="ion-no-border scan-dock" :class="{ single: isGuest }">
+      <div class="mode-tiles">
+        <button type="button" class="mode-tile" @click="pickMethod('gallery')">
+          <ion-icon :icon="imagesOutline" />
+          <span class="mode-tile-name">{{ $t('scanIngredients.scan.gallery') }}</span>
+        </button>
+        <!-- A guest only gets the main scanner (camera / gallery). -->
+        <button v-if="!isGuest" type="button" class="mode-tile" @click="pickMethod('auto')">
+          <ion-icon :icon="scanOutline" />
+          <span class="mode-tile-name">{{ $t('scanIngredients.autoScan.label') }}</span>
+        </button>
+        <button v-if="liveVerdictSupported && !isGuest" type="button" class="mode-tile" @click="pickMethod('live')">
+          <span v-if="!isDonor" class="mode-tile-pro"><ion-icon :icon="lockClosedOutline" />PRO</span>
+          <ion-icon :icon="pulseOutline" />
+          <span class="mode-tile-name">{{ $t('scanIngredients.liveVerdict.label') }}</span>
+        </button>
+      </div>
+      <ion-button expand="block" color="carrot" class="scan-dock-photo" data-tour="scan-photo" @click="pickMethod('camera')">
+        <ion-icon slot="start" :icon="cameraOutline" />
+        {{ $t('scanIngredients.scan.takePhoto') }}
+      </ion-button>
+    </ion-footer>
   </ion-page>
 </template>
 
@@ -2214,72 +2185,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* 🟢 Stepper UI */
-.step-container {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 16px;
-  background: var(--ion-color-light);
-  border-radius: 12px;
-  margin-top: 8px;
-}
-
-.step-item {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex: 1;
-  opacity: 0.4;
-  transition: all 0.3s ease;
-}
-
-.step-item.active {
-  opacity: 1;
-}
-
-.step-dot {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--ion-color-step-150);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ion-color-step-500);
-  font-size: 12px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
-}
-
-.active .step-dot {
-  background: var(--ion-color-carrot);
-  color: white;
-}
-
-.step-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ion-color-step-600);
-  white-space: nowrap;
-}
-
-.active .step-label {
-  color: var(--ion-color-carrot);
-}
-
-.step-line {
-  flex: 0.5;
-  height: 2px;
-  background: var(--ion-color-step-300);
-}
-
-.step-line.active {
-  background: var(--ion-color-carrot);
-}
-
 /* 🔍 Content Layout */
 /* The immersive result photo starts at the very top of the screen */
 .results-immersive .step-content {
@@ -2296,7 +2201,7 @@ onUnmounted(() => {
   to   { opacity: 1; }
 }
 
-.hero-desc { color: var(--ion-color-step-600); line-height: 1.5; margin-bottom: 16px; }
+.hero-desc { color: var(--ion-text-color); font-size: 1.0625rem; font-weight: 700; line-height: 1.4; margin: 16px 0; }
 
 .scan-failure-card {
   margin-bottom: 14px;
@@ -2583,15 +2488,6 @@ onUnmounted(() => {
   .results-in-enter-active { transition: none; }
 }
 
-.mode-tiles-label {
-  margin: 4px 2px 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ion-color-medium);
-}
-
 .mode-tiles {
   display: grid;
   grid-auto-flow: column;
@@ -2604,9 +2500,11 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 12px 4px 10px;
-  border-radius: 12px;
+  justify-content: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 4px;
+  border-radius: 16px;
   border: 1px solid var(--ion-color-step-150, rgba(128, 128, 128, 0.25));
   background: var(--ion-color-step-50, rgba(128, 128, 128, 0.08));
   color: var(--ion-text-color);
@@ -2624,15 +2522,8 @@ onUnmounted(() => {
 }
 
 .mode-tile-name {
-  margin-top: 4px;
   font-size: 13px;
   font-weight: 600;
-  text-align: center;
-}
-
-.mode-tile-hint {
-  font-size: 11px;
-  color: var(--ion-color-medium);
   text-align: center;
 }
 
@@ -2666,8 +2557,91 @@ onUnmounted(() => {
 
 .remember-note {
   padding-left: 30px;
-  font-size: 12px;
-  color: var(--ion-color-medium);
+  font-size: 13px;
+  color: var(--hf-muted-text);
+}
+
+.action-card :deep(.scan-limits-notice) {
+  font-size: 13px;
+  color: var(--hf-muted-text);
+}
+
+/* Bottom dock: the other ways to scan above, Take a photo nearest the thumb.
+   A guest has only Gallery, so the two share one row. */
+.scan-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--ion-background-color);
+  border-radius: 0;
+}
+.scan-dock.single {
+  flex-direction: row-reverse;
+}
+.scan-dock.single .mode-tiles {
+  width: 80px;
+  flex-shrink: 0;
+}
+.scan-dock.single .scan-dock-photo {
+  flex: 1;
+}
+.scan-dock-photo {
+  margin: 0;
+  min-height: 56px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  --color: #000;
+  --border-radius: 16px;
+}
+
+.disclaimer-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.disclaimer-message {
+  margin: 0 0 24px;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.disclaimer-verse {
+  margin: 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--ion-color-step-50, rgba(128, 128, 128, 0.08));
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.disclaimer-verse small {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  color: var(--hf-muted-text);
+}
+.disclaimer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-radius: 0;
+}
+.disclaimer-actions ion-button {
+  margin: 0;
+  min-height: 52px;
+  font-size: 1.0625rem;
+  text-transform: none;
+  letter-spacing: 0;
+  --border-radius: 16px;
+}
+.disclaimer-agree {
+  font-weight: 700;
+  --color: #000;
+}
+.disclaimer-actions .disclaimer-decline {
+  min-height: 44px;
+  font-size: 0.9375rem;
 }
 
 .mode-help-row {

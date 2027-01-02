@@ -134,7 +134,7 @@
         <template v-else-if="filteredTrips.length === 0">
           <ion-card style="margin: 0; grid-column: 1 / -1;">
             <ion-card-content>
-              🧭 {{ $t('trip.noTripsFound') }}
+              {{ $t('trip.noTripsFound') }}
             </ion-card-content>
           </ion-card>
         </template>
@@ -181,18 +181,10 @@
                 }}
               </h3>
 
-              <!-- Provider + Official tag -->
-              <div class="trip-card-provider-row">
-                <span class="trip-card-provider">
-                  {{ $t('trip.providedBy') }} <strong>{{ trip.provider?.name }}</strong>
-                </span>
-                <span v-if="trip.provider?.partner_tier" class="trip-official-tag">
-                  <ion-icon :icon="shieldCheckmarkOutline" />
-                  {{ $t('search.officialPartner') }}
-                </span>
+              <!-- Provider -->
+              <div class="trip-card-provider">
+                {{ $t('trip.providedBy') }} {{ trip.provider?.name }}
               </div>
-
-              <div class="trip-card-divider"></div>
 
               <!-- Meta Grid -->
               <div class="trip-meta-grid">
@@ -208,14 +200,6 @@
                 <div class="trip-meta-chip">
                   <ion-icon :icon="timeOutline" class="trip-meta-icon" />
                   <span>{{ trip.duration }}</span>
-                </div>
-                <div class="trip-meta-chip">
-                  <ion-icon :icon="eyeOutline" class="trip-meta-icon" />
-                  <span>{{ trip.view_count || 0 }}</span>
-                </div>
-                <div v-if="trip.updated_at" class="trip-meta-chip">
-                  <ion-icon :icon="calendarOutline" class="trip-meta-icon" />
-                  <span>{{ fromNow(trip.updated_at) }}</span>
                 </div>
               </div>
             </div>
@@ -266,7 +250,7 @@ import { scheduleBannerUpdate } from '@/plugins/admob'
 
 import {
   optionsOutline, chevronUpOutline, chevronDownOutline, mapOutline, compassOutline, locationOutline,
-  timeOutline, sparkles, shieldCheckmarkOutline, eyeOutline, calendarOutline, closeOutline,
+  timeOutline, sparkles, closeOutline,
   chevronDownCircleOutline
 } from 'ionicons/icons'
 import AppHeader from '@/components/AppHeader.vue'
@@ -277,16 +261,9 @@ import { ActivityLogService } from '@/services/ActivityLogService'
 import { supabase } from '@/plugins/supabaseClient'
 import { notifyFetchError } from '@/utils/offlineFeedback'
 import { Browser } from '@capacitor/browser'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
-import utc from 'dayjs/plugin/utc'
-import timezone from 'dayjs/plugin/timezone'
 import { delayForHuman } from '@/utils/interactionShield'
 import { useRecaptcha } from '@/composables/useRecaptcha'
 
-dayjs.extend(utc)
-dayjs.extend(timezone)
-dayjs.extend(relativeTime)
 
 // How often a native sponsored card appears in the trip feed (every Nth
 // trip), replacing the old fixed top-banner house-ad fallback on this view.
@@ -578,11 +555,6 @@ function handleSearchInput(ev: Event) {
   }
 }
 
-function fromNow(dateString?: string) {
-  if (!dateString) return ''
-  return dayjs.utc(dateString).tz('Asia/Taipei').fromNow()
-}
-
 
 async function openTrip(trip: any) {
 
@@ -756,8 +728,8 @@ onUnmounted(() => {
   gap: 5px;
   padding: 5px 12px;
   border-radius: 999px;
-  font-size: 0.66rem;
-  font-weight: 800;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   backdrop-filter: blur(10px);
@@ -787,7 +759,7 @@ onUnmounted(() => {
 
 /* Card Body */
 .trip-card-body {
-  padding: 16px 18px 18px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -795,10 +767,9 @@ onUnmounted(() => {
 
 .trip-card-title {
   margin: 0;
-  font-size: 1.1rem;
-  font-weight: 800;
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
   letter-spacing: -0.01em;
-  color: var(--ion-color-dark);
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -807,78 +778,37 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
-/* Provider Row */
-.trip-card-provider-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+/* Beats the shared tier-card gold/silver title colour: the badge on the cover
+   already says which tier this is. */
+.trip-card-v2 .trip-card-title {
+  color: var(--ion-color-dark) !important;
 }
 
+/* Provider */
 .trip-card-provider {
-  font-size: 0.74rem;
-  font-weight: 600;
+  font-size: var(--hf-text-body);
+  font-weight: var(--hf-weight-regular);
   color: var(--ion-color-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.trip-card-provider strong {
-  color: var(--ion-color-dark);
-  font-weight: 700;
-  text-transform: none;
-  letter-spacing: normal;
-}
-
-.trip-official-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.64rem;
-  font-weight: 800;
-  color: var(--ion-color-carrot);
-  background: rgba(var(--ion-color-carrot-rgb), 0.1);
-  padding: 3px 8px;
-  border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.trip-official-tag ion-icon {
-  font-size: 12px;
-}
-
-/* Divider between provider row and meta */
-.trip-card-divider {
-  height: 1px;
-  background: var(--card-border);
-  margin: 2px 0;
 }
 
 /* Meta Grid */
 .trip-meta-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 16px;
 }
 
 .trip-meta-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  background: transparent;
-  border: 1px solid var(--card-border);
-  border-radius: 999px;
-  padding: 5px 10px;
-  font-size: 0.72rem;
-  font-weight: 600;
+  gap: 4px;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-regular);
   color: var(--ion-color-medium);
 }
 
 .trip-meta-icon {
-  font-size: 13px;
-  color: var(--ion-color-carrot);
+  font-size: 16px;
   flex-shrink: 0;
 }
 

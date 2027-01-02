@@ -1,6 +1,6 @@
 <template>
   <ion-page>
-    <ion-content fullscreen class="auth-page">
+    <ion-content fullscreen class="auth-page auth-plain">
       <div class="auth-container">
 
         <!-- Hero -->
@@ -566,6 +566,8 @@ function goHome() {
   router.push('/');
 }
 </script>
+
+<style src="./auth-plain.css"></style>
 
 <style>
 /* =========================

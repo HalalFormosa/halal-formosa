@@ -507,7 +507,7 @@
             style="border-radius: 12px; margin-top: 0;"
         >
           <ion-card-content style="font-size:13px; color: var(--ion-color-medium);">
-            🕵️ {{ $t('addPlace.reviewNotice') }}
+            {{ $t('addPlace.reviewNotice') }}
           </ion-card-content>
         </ion-card>
       </div>

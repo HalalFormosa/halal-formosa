@@ -32,7 +32,7 @@
             class="facility-item"
           >
             <div class="facility-info">
-              <span class="facility-icon">{{ fac.icon }}</span>
+              <span class="facility-icon"><component :is="FACILITY_GLYPHS[fac.code]" :size="20" :stroke-width="1.5" aria-hidden="true" /></span>
               <span class="facility-label">{{ $t(fac.i18nKey) }}</span>
             </div>
             
@@ -119,6 +119,7 @@
 </template>
 
 <script setup lang="ts">
+import { FACILITY_GLYPHS } from '@/constants/outlineGlyphs'
 import { ref, watch } from 'vue'
 import { 
   IonModal, 
@@ -368,7 +369,7 @@ const handleSubmit = async () => {
     )
 
     const toast = await toastController.create({
-      message: isUpdate.value ? `✅ ${t('store.reviewUpdated')}` : `✅ ${t('store.reviewSubmitted')}`,
+      message: isUpdate.value ? `${t('store.reviewUpdated')}` : `${t('store.reviewSubmitted')}`,
       duration: 2000,
       color: 'success'
     })

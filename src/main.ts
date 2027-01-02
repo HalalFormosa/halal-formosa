@@ -49,16 +49,16 @@ import {
     applyGuestProfileState, reloadMemberProfile, profileLoaded, guestUser
 } from "@/composables/userProfile"
 import {
-    authSetupFor, isMemberUser, profileLoadOnMemberSignIn, pushExternalId, redirectToLoginOnSignOut, revenueCatAppUserId
+    authSetupFor, isMemberUser, profileLoadOnMemberSignIn, redirectToLoginOnSignOut, revenueCatAppUserId
 } from '@/utils/guestAwareness'
 import { isGuestUser } from '@/services/GuestScanService'
 
 import { loadCountriesFromCache } from "@/composables/useCountries"
-import OneSignal from 'onesignal-cordova-plugin';
+import { startPush, syncPushDevice } from '@/services/PushService'
 import { installClientErrorReporting } from '@/plugins/clientErrorReporting';
 import { buildScreenView, screenPattern } from '@/utils/screenView';
 import { ActivityLogService } from '@/services/ActivityLogService'
-import { refreshSubscriptionStatus, isDonor } from "@/composables/useSubscriptionStatus";
+import { refreshSubscriptionStatus } from "@/composables/useSubscriptionStatus";
 import { deepLinkToPath } from '@/utils/urlHost';
 import { hideSplash } from '@/utils/splash';
 import { installChunkReload } from '@/utils/chunkReload';
@@ -234,134 +234,6 @@ supabase.auth.getSession().then(({ data }) => {
     }
 });
 
-let isOneSignalInitialized = false;
-
-async function syncOneSignalUser(user: any) {
-    if (!Capacitor.isNativePlatform() || !isOneSignalInitialized) return;
-    // A guest is never logged in to OneSignal (push lists are for members)
-    if (user && !pushExternalId(user)) return;
-    if (user) {
-        try {
-            console.log('🔑 Logging in to OneSignal with External ID:', user.id);
-            OneSignal.login(user.id);
-
-            // 1. Fetch profile and role data in parallel
-            let profile: any = null;
-            let roleData: any = null;
-            try {
-                const [profileResult, roleResult, privateProfile] = await Promise.all([
-                    supabase
-                        .from('user_profiles')
-                        .select('display_name, donor_type')
-                        .eq('id', user.id)
-                        .maybeSingle(),
-                    supabase
-                        .from('user_roles')
-                        .select('role')
-                        .eq('user_id', user.id)
-                        .maybeSingle(),
-                    getMyPrivateProfile()
-                ]);
-                profile = { ...(profileResult.data ?? {}), phone: privateProfile?.phone ?? null };
-                roleData = roleResult.data;
-            } catch (err) {
-                console.warn('⚠️ Failed to fetch profile/role info from database:', err);
-            }
-
-            // 2. Fetch Pro subscriber status from RevenueCat if not already Pro in database
-            let isPro = profile?.donor_type === 'Pro' || profile?.donor_type === 'Developer';
-            if (!isPro) {
-                try {
-                    const { customerInfo } = await Purchases.getCustomerInfo();
-                    isPro = Boolean(customerInfo.entitlements.active["Halal Formosa Pro"]);
-                } catch (err) {
-                    console.warn('Failed to fetch RevenueCat customerInfo for OneSignal:', err);
-                    isPro = isDonor.value; // Fallback to cached state
-                }
-            }
-
-            // 3. Gather all tags into a single unified object
-            const tags: Record<string, string> = {
-                user_id: user.id,
-                role: roleData?.role || 'user',
-                pro_subscriber: isPro ? 'true' : 'false'
-            };
-
-            // Format user phone if available
-            const rawPhone = user.phone || profile?.phone || '';
-            let formattedPhone = '';
-            if (rawPhone && rawPhone.trim()) {
-                let cleanPhone = rawPhone.trim();
-                if (!cleanPhone.startsWith('+')) {
-                    if (cleanPhone.startsWith('09') && cleanPhone.length === 10) {
-                        cleanPhone = '+886' + cleanPhone.slice(1);
-                    } else if (cleanPhone.startsWith('9') && cleanPhone.length === 9) {
-                        cleanPhone = '+886' + cleanPhone;
-                    }
-                }
-                if (cleanPhone.startsWith('+')) {
-                    formattedPhone = cleanPhone;
-                    tags.phone = cleanPhone; // Fallback data tag for phone
-                }
-            }
-
-            // 4. Send all tags in ONE batch call to prevent native SDK race conditions
-            try {
-                console.log('🏷️ Sending unified tags to OneSignal:', tags);
-                OneSignal.User.addTags(tags);
-            } catch (err) {
-                console.error('❌ Failed to send tags to OneSignal:', err);
-            }
-
-            // 5. Sync user email (if valid)
-            try {
-                if (user.email && user.email.trim()) {
-                    console.log('📧 Adding email to OneSignal:', user.email);
-                    OneSignal.User.addEmail(user.email.trim());
-                }
-            } catch (err) {
-                console.error('❌ Failed to add email in OneSignal:', err);
-            }
-
-            // 6. Sync SMS channel subscription
-            if (formattedPhone) {
-                try {
-                    console.log('📱 Adding SMS phone to OneSignal:', formattedPhone);
-                    if (typeof (OneSignal.User as any).addSms === 'function') {
-                        OneSignal.User.addSms(formattedPhone);
-                    } else if (typeof (OneSignal.User as any).addSMS === 'function') {
-                        (OneSignal.User as any).addSMS(formattedPhone);
-                    }
-                } catch (err) {
-                    console.error('❌ Failed to add phone in OneSignal:', err);
-                }
-            }
-
-            // 8. Sync display name alias
-            try {
-                const displayName = profile?.display_name || user.user_metadata?.display_name || user.user_metadata?.full_name || '';
-                if (displayName && displayName.trim()) {
-                    const cleanDisplayName = displayName.trim().slice(0, 128);
-                    console.log('🏷️ Adding alias display_name:', cleanDisplayName);
-                    OneSignal.User.addAlias('display_name', cleanDisplayName);
-                }
-            } catch (err) {
-                console.error('❌ Failed to add display_name alias in OneSignal:', err);
-            }
-
-        } catch (err) {
-            console.error('❌ Failed to sync user details to OneSignal:', err);
-        }
-    } else {
-        try {
-            console.log('🔑 Logging out of OneSignal');
-            OneSignal.logout();
-        } catch (err) {
-            console.warn('⚠️ OneSignal logout failed:', err);
-        }
-    }
-}
-
 async function syncRevenueCatUser(user: any) {
     if (!Capacitor.isNativePlatform()) return;
     // A guest stays an anonymous RevenueCat customer: no attributes, no profile reads
@@ -424,25 +296,7 @@ async function syncRevenueCatUser(user: any) {
             const role = roleData?.role || 'user';
             await Purchases.setAttributes({ role: role });
 
-            // 6. Set OneSignal IDs if OneSignal is initialized
-            if (isOneSignalInitialized) {
-                try {
-                    const onesignalUserID = await OneSignal.User.getOnesignalId();
-                    if (onesignalUserID) {
-                        await Purchases.setOnesignalUserID({ onesignalUserID });
-                        console.log('💎 Linked OneSignal User ID to RevenueCat:', onesignalUserID);
-                    }
-                    const pushSubscriptionId = await OneSignal.User.pushSubscription.getIdAsync();
-                    if (pushSubscriptionId) {
-                        await Purchases.setOnesignalID({ onesignalID: pushSubscriptionId });
-                        console.log('💎 Linked OneSignal Push ID to RevenueCat:', pushSubscriptionId);
-                    }
-                } catch (err) {
-                    console.warn('⚠️ Failed to link OneSignal IDs to RevenueCat:', err);
-                }
-            }
-
-            // 7. Force attributes synchronization to the backend
+            // 6. Force attributes synchronization to the backend
             try {
                 await Purchases.syncAttributesAndOfferingsIfNeeded();
                 console.log('💎 Forced synchronization of RevenueCat attributes');
@@ -482,7 +336,7 @@ async function handleSignedOut() {
     // Read before the reset clears it: a dropped guest session leaves a visitor, not a logged-out member
     const droppedUser = currentUser.value ?? guestUser.value
     try { await Purchases.logOut() } catch { /* empty */ }
-    syncOneSignalUser(null).catch(console.warn)
+    void syncPushDevice() // the phone no longer gets this member's notifications
     resetUserProfileState()
     currentUser.value = null
     syncScanWidget({ loggedIn: false }).catch(() => {})
@@ -516,6 +370,9 @@ supabase.auth.onAuthStateChange(async (event, session) => {
         setTimeout(() => { void handleSignedOut() }, 0)
         return
     }
+
+    // Deferred a tick: no supabase calls from inside this callback (see above)
+    if (session?.user) setTimeout(() => { void syncPushDevice() }, 0)
 
     // Decide before currentUser changes: a guest who links Google/email keeps the same id but is
     // no longer anonymous, which must run the full member setup below.
@@ -586,7 +443,6 @@ supabase.auth.onAuthStateChange(async (event, session) => {
                 .then(() => syncRevenueCatUser(session.user))
                 .catch(console.warn);
             refreshSubscriptionStatus({ syncToServer: true }).catch(console.warn)
-            syncOneSignalUser(session.user).catch(console.warn)
         }
 
         // Report any sign-outs that happened without the user asking (reason + outcome) so we can
@@ -604,55 +460,6 @@ supabase.auth.onAuthStateChange(async (event, session) => {
 
 
 let lastHandledUrl: string | null = null;
-
-/* 🧩 OneSignal v5 Initialization (Capacitor Native + Vue) */
-document.addEventListener('deviceready', async () => {
-    try {
-        // Enable verbose logs (disable in production)
-        OneSignal.Debug.setLogLevel(6);
-
-        // Initialize your OneSignal App ID
-        await OneSignal.initialize(import.meta.env.VITE_ONESIGNAL_APP_ID);
-
-        isOneSignalInitialized = true;
-        console.log('✅ OneSignal v5 initialized');
-
-        // Wait for OneSignal to finish setting up the push service
-        const deviceState = await OneSignal.User.pushSubscription.getIdAsync();
-        console.log('📱 OneSignal Player ID:', deviceState);
-
-        // Prompt for permission if needed
-        const hasPermission = await OneSignal.Notifications.hasPermission();
-        if (!hasPermission) {
-            const accepted = await OneSignal.Notifications.requestPermission(false);
-            console.log('🔔 User accepted notifications:', accepted);
-            ActivityLogService.log('permission_result', { permission: 'push', status: accepted ? 'granted' : 'denied', source: 'app_launch' });
-        }
-
-        // 🧭 Handle incoming push when tapped/opened
-        OneSignal.Notifications.addEventListener('click', (event: any) => {
-            console.log('📬 [OneSignal] Notification opened:', JSON.stringify(event, null, 2));
-
-            const link =
-                event?.notification?.additionalData?.link ||
-                event?.notification?.url ||
-                event?.notification?.launchURL;
-
-            if (link) {
-                handleDeepLink(link);
-            }
-        });
-
-        // 🏷️ Tag the logged-in user for targeting
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-            await syncOneSignalUser(user);
-            await syncRevenueCatUser(user);
-        }
-    } catch (err) {
-        console.warn('⚠️ OneSignal init failed:', err);
-    }
-});
 
 // 🎟️ Referral deep link (e.g. halalformosa.com/signup?ref=HF7K2M or
 // myapp://signup?ref=HF7K2M) — stashed so the onboarding wizard can pre-fill
@@ -714,6 +521,8 @@ CapacitorApp.addListener('appUrlOpen', ({ url }) => {
 
 // 🚀 Start verification and handle Cold Boot
 async function bootstrap() {
+    void startPush(handleDeepLink)
+
     // Widgets placed before 2.1.1 have never been told the remembered scan method.
     syncScanMethodWidget(defaultScanMethod.value).catch(() => {})
 
@@ -769,6 +578,7 @@ async function bootstrap() {
             if (Capacitor.isNativePlatform()) {
                 initRevenueCat(session.user.id)
                     .then(() => refreshSubscriptionStatus({ syncToServer: true }))
+                    .then(() => syncRevenueCatUser(session.user))
                     .catch(e => console.warn('RevenueCat/Sub init failed:', e));
             }
 

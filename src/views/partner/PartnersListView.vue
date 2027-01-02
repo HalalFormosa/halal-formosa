@@ -61,7 +61,6 @@
     <ion-content class="ion-padding">
 
       <div class="list-section-header">
-        <span v-if="!loading" class="results-count">{{ filteredBodies.length }} {{ $t('partner.title') }}</span>
         <ion-button
             v-if="activeCategoryIds.length"
             size="small"
@@ -104,12 +103,6 @@
               button
               @click="openPartner(body)"
           >
-            <!-- Tier Badge -->
-            <div v-if="body.tier" :class="['premium-badge', body.tier]">
-              <ion-icon :icon="checkmarkCircle" v-if="body.tier === 'gold'" />
-              <span>{{ $t('home.partnerTier', { tier: body.tier.toUpperCase() }) }}</span>
-            </div>
-
             <!-- Logo Container -->
             <div class="logo-wrapper">
               <img
@@ -126,7 +119,6 @@
                     v-for="s in body.scopes.slice(0, 2)"
                     :key="s.id"
                     class="scope-tag"
-                    :style="scopeTagStyle(s.color)"
                 >
                   {{ s.name }}
                 </span>
@@ -139,9 +131,9 @@
                 {{ body.name }}
               </h3>
               
-              <div v-if="body.tier === 'gold'" class="verified-label">
-                <ion-icon :icon="shieldCheckmarkOutline" />
-                <span>{{ $t('admin.verifiedPartner') }}</span>
+              <div v-if="body.tier" :class="['premium-badge', body.tier]">
+                <ion-icon :icon="checkmarkCircle" v-if="body.tier === 'gold'" />
+                <span>{{ $t('home.partnerTier', { tier: body.tier.toUpperCase() }) }}</span>
               </div>
             </div>
           </ion-card>
@@ -187,7 +179,6 @@ import {
   funnelOutline,
   pricetagsOutline,
   checkmarkCircle,
-  shieldCheckmarkOutline,
   closeCircleOutline
 } from "ionicons/icons";
 import {ActivityLogService} from "@/services/ActivityLogService";
@@ -314,23 +305,6 @@ const filteredBodies = computed(() => {
 
 
 /* ---------------- Helpers ---------------- */
-function hexToRgb(hex: string): string | null {
-  const match = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
-  if (!match) return null
-  const [r, g, b] = match.slice(1).map(v => parseInt(v, 16))
-  return `${r}, ${g}, ${b}`
-}
-
-function scopeTagStyle(color?: string | null) {
-  const rgb = color ? hexToRgb(color) : null
-  if (!rgb) return {}
-
-  return {
-    background: `rgba(${rgb}, 0.14)`,
-    color: color as string
-  }
-}
-
 /* ---------------- Methods ---------------- */
 function handleSearchInput(ev: Event) {
   const q = (ev.target as HTMLInputElement).value.trim()
@@ -395,199 +369,73 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* =========================
-   Grid & Card
-   ========================= */
-
+/* Cards use the app's own tokens, so they follow the theme picked in the app,
+   not the phone's dark setting. */
 .discover-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  gap: 12px;
   padding: 8px 0;
-}
-
-@media (min-width: 768px) {
-  .discover-grid {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  }
 }
 
 .discover-item {
   position: relative;
   display: flex;
   flex-direction: column;
-  border-radius: var(--radius-lg);
   margin: 0;
   overflow: hidden;
-  border: 1px solid var(--card-border-color, rgba(0,0,0,0.05));
-  box-shadow: 0 4px 12px var(--card-shadow-color, rgba(0,0,0,0.05));
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
-  
-  /* Theme Variables Default (Light) */
-  --card-bg: var(--ion-card-background, #ffffff);
-  --card-border-color: rgba(0,0,0,0.08);
-  --card-shadow-color: rgba(0,0,0,0.05);
-  --partner-text-color: var(--ion-color-dark, #000000);
-  --logo-area-bg: #ffffff;
-  --tag-bg: rgba(var(--ion-color-carrot-rgb), 0.08);
-  --tag-text: var(--ion-color-carrot);
-  
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
   background: var(--card-bg);
+  transition: transform 0.2s ease;
 }
 
-.discover-item:active {
-  transform: scale(0.97);
-}
+.discover-item:active { transform: scale(0.97); }
 
-/* =========================
-   Grid & Card
-   ========================= */
-
-.discover-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  padding: 8px 0;
-}
+.discover-item.gold { grid-column: span 2; background: var(--tier-gold-bg); border-color: rgba(202, 138, 4, 0.4); }
+.discover-item.silver { background: var(--tier-silver-bg); }
+.discover-item.bronze { background: var(--tier-bronze-bg); }
 
 @media (min-width: 768px) {
-  .discover-grid {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  }
+  .discover-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .discover-item.gold { grid-column: span 1; }
 }
 
-.discover-item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--radius-lg);
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--card-border-color);
-  box-shadow: 0 4px 12px var(--card-shadow-color);
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
-  
-  /* Theme Variables Default (Light) */
-  --card-border-color: rgba(0,0,0,0.08);
-  --card-shadow-color: rgba(0,0,0,0.05);
-  
-  /* Area Specific */
-  --logo-bg: #ffffff;
-  --info-bg: #f9fafb;
-  --partner-text-color: #111827;
-  --tag-bg: rgba(var(--ion-color-carrot-rgb), 0.08);
-  --tag-text: var(--ion-color-carrot);
-  
-  background: var(--info-bg);
-}
-
-.discover-item:active {
-  transform: scale(0.97);
-}
-
-/* Tier Specific Styles (Light Mode) */
-.discover-item.gold {
-  grid-column: span 2;
-  --card-border-color: #facc15;
-  --info-bg: linear-gradient(135deg, #fefce8 0%, #fef3c7 100%); /* Light Gold Info Area */
-  --partner-text-color: #854d0e; /* Dark Brown for readability */
-  --tag-bg: rgba(133, 77, 14, 0.1);
-  --tag-text: #854d0e;
-  box-shadow: 0 8px 32px rgba(250, 204, 21, 0.25);
-}
-
-.discover-item.silver {
-  --card-border-color: #d1d5db;
-  --info-bg: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
-}
-
-.discover-item.has-tier:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 28px rgba(0,0,0,0.1);
-}
-
-/* 🌑 Dark Mode Variables Overrides */
-@media (prefers-color-scheme: dark) {
-  .discover-item {
-    --card-border-color: rgba(255, 255, 255, 0.1);
-    --card-shadow-color: rgba(0,0,0,0.4);
-    --info-bg: #1f2937;
-    --partner-text-color: #f3f4f6;
-    --logo-bg: #ffffff; /* Keep white for seamless logo integration as per user request */
-    --tag-bg: rgba(var(--ion-color-carrot-rgb), 0.2);
-    --tag-text: var(--ion-color-carrot-tint);
-  }
-  
-  .discover-item.gold {
-    --info-bg: linear-gradient(135deg, #713f12 0%, #422006 100%); /* Deep Gold Info Area */
-    --partner-text-color: #fef3c7;
-    --card-border-color: #facc15;
-    --tag-bg: rgba(254, 243, 199, 0.15);
-    --tag-text: #fef3c7;
-    box-shadow: 0 8px 24px rgba(250, 204, 21, 0.2);
-  }
-}
-
-/* 🌑 Ionic Palette Dark Class Support */
-.ion-palette-dark .discover-item,
-:host-context(.ion-palette-dark) .discover-item {
-  --card-border-color: rgba(255, 255, 255, 0.1);
-  --card-shadow-color: rgba(0,0,0,0.4);
-  --info-bg: #1f2937;
-  --partner-text-color: #f3f4f6;
-  --logo-bg: #ffffff;
-}
-
-.ion-palette-dark .discover-item.gold,
-:host-context(.ion-palette-dark) .discover-item.gold {
-  --info-bg: linear-gradient(135deg, #713f12 0%, #422006 100%);
-  --partner-text-color: #fef3c7;
-  --card-border-color: #facc15;
-}
-
-@media (min-width: 768px) {
-  .discover-item.gold {
-    grid-column: span 1;
-  }
-}
-
-/* =========================
-   Logo & Info Layout
-   ========================= */
-
+/* Logos are drawn for white, so this area stays white in both themes. */
 .logo-wrapper {
   width: 100%;
-  height: 140px;
-  padding: 24px;
+  height: 104px;
+  padding: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--logo-bg); /* Always White-ish Area */
-  border-bottom: 2px solid var(--card-border-color);
-  transition: background 0.3s ease;
+  background: #ffffff;
+  border-bottom: 1px solid var(--card-border);
 }
 
 .partner-logo {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  /* Remove multiply blend to maintain original logo colors on white */
-  mix-blend-mode: normal;
 }
 
 .partner-info {
-  padding: 20px 16px;
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: var(--info-bg); /* Themed Bottom Area */
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
 }
 
 .partner-name {
-  margin: 10px 0;
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: var(--partner-text-color);
+  order: -1;
+  margin: 0;
+  font-size: var(--hf-text-heading);
+  font-weight: var(--hf-weight-bold);
+  color: var(--ion-color-dark);
   line-height: 1.3;
 }
 
@@ -596,50 +444,19 @@ onMounted(async () => {
    ========================= */
 
 .premium-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 99px;
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  z-index: 10;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
-
-.premium-badge.gold {
-  background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
-  color: #422006;
-}
-
-.premium-badge.silver {
-  background: linear-gradient(135deg, #e5e7eb 0%, #9ca3af 100%);
-  color: #1f2937;
-}
-
-.premium-badge.bronze {
-  background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
-  color: #ffffff;
-}
-
-.verified-label {
+  gap: 4px;
   margin-top: auto;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: #ca8a04;
-  font-size: 0.75rem;
-  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
 }
 
-.verified-label ion-icon {
-  font-size: 14px;
-}
+.premium-badge.gold { background: #facc15; color: #422006; }
+.premium-badge.silver { background: #e5e7eb; color: #1f2937; }
+.premium-badge.bronze { background: #f59e0b; color: #000000; }
 
 /* =========================
    Scope Chips (Custom Tags)
@@ -648,23 +465,18 @@ onMounted(async () => {
 .scope-chips {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
 }
 
+/* Neutral on purpose: green is kept for the Halal verdict. */
 .scope-tag {
-  background: var(--tag-bg);
-  color: var(--tag-text);
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  transition: background 0.3s ease;
-  white-space: nowrap;
-}
-
-.scope-tag.more {
-  background: rgba(var(--ion-color-medium-rgb), 0.1);
-  color: var(--ion-color-medium);
+  background: rgba(128, 128, 128, 0.14);
+  color: var(--ion-text-color);
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: var(--hf-text-caption);
+  line-height: 1.35;
 }
 
 /* =========================
@@ -679,30 +491,24 @@ onMounted(async () => {
   scrollbar-width: none;
 }
 
-.category-bar::-webkit-scrollbar {
-  display: none;
-}
+.category-bar::-webkit-scrollbar { display: none; }
 
 .category-chip {
-  --border-color: rgba(var(--ion-color-medium-rgb), 0.3);
-  
-  border: 1px solid var(--border-color);
-  background: transparent;
-  color: var(--ion-color-medium);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--hf-muted-text);
   padding: 8px 16px;
-  border-radius: 14px;
+  border-radius: 999px;
   font-size: 0.85rem;
   font-weight: 600;
-  transition: all 0.2s ease;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .category-chip.active {
   background: var(--ion-color-carrot);
-  color: #ffffff;
+  color: #000000;
   border-color: var(--ion-color-carrot);
-  box-shadow: 0 4px 12px rgba(230, 126, 34, 0.25);
 }
 
 /* =========================
@@ -736,11 +542,17 @@ ion-searchbar.rounded {
 }
 
 .search-toolbar ion-button[fill="clear"] {
-  --border-radius: var(--radius-lg);
-  --background: var(--card-inner-bg);
+  --border-radius: 999px;
+  border-radius: 999px;
+  min-height: 36px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--hf-text-body);
+  --background: var(--card-bg);
+  --color: var(--ion-color-dark);
   border: 1px solid var(--card-border);
   margin: 0 12px;
-  font-weight: 700;
+  font-weight: var(--hf-weight-bold);
 }
 
 .text-center { text-align: center; }
@@ -754,17 +566,6 @@ ion-searchbar.rounded {
 .list-section-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 32px;
-  margin-bottom: 4px;
-}
-
-.results-count {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--ion-color-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .clear-filters-btn {

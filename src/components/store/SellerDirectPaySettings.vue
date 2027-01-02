@@ -2,7 +2,7 @@
   <!-- Bank account (for bank-transfer orders) -->
   <section class="settings-group">
     <div class="group-header">
-      <h3 class="group-title">🏦 {{ $t('marketplace.bank.title') }}</h3>
+      <h3 class="group-title">{{ $t('marketplace.bank.title') }}</h3>
       <p class="group-subtitle">{{ $t('marketplace.bank.subtitle') }}</p>
     </div>
     <div class="card-item">
@@ -45,7 +45,7 @@
   <!-- Group link (LINE / WhatsApp / Telegram) -->
   <section class="settings-group">
     <div class="group-header">
-      <h3 class="group-title">💬 {{ $t('marketplace.group.title') }}</h3>
+      <h3 class="group-title">{{ $t('marketplace.group.title') }}</h3>
       <p class="group-subtitle">{{ $t('marketplace.group.subtitle') }}</p>
     </div>
     <div class="card-item">

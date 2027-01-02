@@ -2,6 +2,7 @@ import { ref, onMounted } from 'vue';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { supabase } from '@/plugins/supabaseClient';
+import { missingBarcodesAudience } from '@/services/MissingBarcodesService';
 
 export function useAppUpdate() {
     const isUpdateRequired = ref(false);
@@ -51,7 +52,7 @@ export function useAppUpdate() {
             const { data, error } = await supabase
                 .from('app_config')
                 .select('key, value')
-                .in('key', [versionKey, urlKey]);
+                .in('key', [versionKey, urlKey, 'home_missing_barcodes']);
 
             if (error) {
                 console.warn('[useAppUpdate] Supabase query returned an error (Table might not exist yet):', error.message);
@@ -61,6 +62,8 @@ export function useAppUpdate() {
                 console.warn('[useAppUpdate] No configuration data found in app_config table.');
                 return;
             }
+
+            missingBarcodesAudience.value = data.find(item => item.key === 'home_missing_barcodes')?.value ?? 'admin';
 
             const minVersionVal = data.find(item => item.key === versionKey)?.value;
             const storeUrlVal = data.find(item => item.key === urlKey)?.value;

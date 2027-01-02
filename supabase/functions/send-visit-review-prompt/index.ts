@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { pushProvider, sendPush } from '../_shared/pushQueue.ts'
 
 // Edge function to send push notifications to users for facility reviews.
 // Auth: requires `x-cron-secret` header == CRON_SECRET, OR a service-role bearer.
@@ -18,6 +19,8 @@ const SECRET_KEY = readSecretKey()
 const ONESIGNAL_REST_API_KEY = Deno.env.get('ONESIGNAL_REST_API_KEY') ?? ''
 const ONESIGNAL_APP_ID = Deno.env.get('ONESIGNAL_APP_ID') ?? ''
 const CRON_SECRET = Deno.env.get('CRON_SECRET') ?? ''
+// 'onesignal' (default), 'both' or 'own': see _shared/pushQueue.ts
+const PUSH_PROVIDER = pushProvider(Deno.env.get('PUSH_PROVIDER'))
 
 interface PendingPromptRow {
   visit_id: string;
@@ -51,7 +54,7 @@ Deno.serve(async (req: Request) => {
     )
   }
 
-  if (!ONESIGNAL_REST_API_KEY || !ONESIGNAL_APP_ID) {
+  if (PUSH_PROVIDER !== 'own' && (!ONESIGNAL_REST_API_KEY || !ONESIGNAL_APP_ID)) {
     return new Response(
       JSON.stringify({
         skipped: true,
@@ -83,23 +86,27 @@ Deno.serve(async (req: Request) => {
     }
 
     try {
-      const res = await fetch('https://onesignal.com/api/v1/notifications', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Basic ${ONESIGNAL_REST_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          app_id: ONESIGNAL_APP_ID,
-          filters: [
-            { field: 'tag', key: 'user_id', relation: '=', value: r.user_id }
-          ],
-          headings,
-          contents,
-          data: {
-            link: `myapp://place/${r.location_id}?review=1`
-          }
-        })
+      const payload = {
+        app_id: ONESIGNAL_APP_ID,
+        filters: [
+          { field: 'tag', key: 'user_id', relation: '=', value: r.user_id }
+        ],
+        headings,
+        contents,
+        data: {
+          link: `myapp://place/${r.location_id}?review=1`
+        }
+      }
+      const res = await sendPush({
+        db: supabase, provider: PUSH_PROVIDER, source: 'visit_review_prompt', audience: [r.user_id], payload,
+        oneSignal: () => fetch('https://onesignal.com/api/v1/notifications', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Basic ${ONESIGNAL_REST_API_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        }),
       })
 
       if (res.ok) {

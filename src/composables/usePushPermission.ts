@@ -10,11 +10,8 @@ export type PushPermission = 'granted' | 'denied' | 'unavailable'
 export async function ensurePushPermission(): Promise<PushPermission> {
   if (!Capacitor.isNativePlatform()) return 'unavailable'
   try {
-    const { default: OneSignal } = await import('onesignal-cordova-plugin')
-    if (await OneSignal.Notifications.hasPermission()) return 'granted'
-    // true: if the phone already said no once, offer to open the app's notification settings
-    const accepted = await OneSignal.Notifications.requestPermission(true)
-    return accepted ? 'granted' : 'denied'
+    const { allowPush } = await import('@/services/PushService')
+    return (await allowPush()) ? 'granted' : 'denied'
   } catch {
     return 'denied'
   }

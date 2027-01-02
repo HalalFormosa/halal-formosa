@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resources that plugins look up by name at run time, so the resource shrinker cannot see their use. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/levelplay_*,@mipmap/ic_launcher*" />

@@ -297,7 +297,7 @@ onIonViewWillEnter(() => {
 .is-done .mission-icon-container ion-icon:not(.done-badge ion-icon) {
   color: var(--ion-text-color);
 }
-.is-done .discover-name { font-weight: 800; }
+.is-done .discover-name { font-weight: var(--hf-weight-bold); }
 .is-done .mission-icon-container { background: rgba(var(--ion-color-carrot-rgb), 0.16); }
 
 .done-badge {
@@ -318,16 +318,16 @@ onIonViewWillEnter(() => {
   position: absolute;
   top: -4px;
   right: -4px;
-  font-size: 0.6rem;
+  font-size: var(--hf-text-caption);
   --padding-start: 4px;
   --padding-end: 4px;
   border-radius: 4px;
 }
 
 .discover-points {
-  font-size: 0.7rem;
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-carrot);
-  font-weight: 700;
+  font-weight: var(--hf-weight-bold);
   margin-top: 2px;
 }
 
@@ -393,17 +393,17 @@ onIonViewWillEnter(() => {
 }
 
 .v-label {
-  font-weight: 700;
-  font-size: 0.95rem;
+  font-weight: var(--hf-weight-bold);
+  font-size: var(--hf-text-heading);
 }
 
 .v-progress-text {
-  font-size: 0.8rem;
+  font-size: var(--hf-text-caption);
   color: var(--ion-color-medium);
 }
 
 .v-points {
-  font-weight: 800;
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-color-carrot);
 }
 
@@ -420,7 +420,7 @@ onIonViewWillEnter(() => {
 }
 .v-mission-item.completed .v-icon-wrap { background: var(--ion-color-carrot); }
 .v-mission-item.completed .v-icon-wrap ion-icon { color: #000; }
-.v-mission-item.completed .v-label { font-weight: 800; }
+.v-mission-item.completed .v-label { font-weight: var(--hf-weight-bold); }
 
 .pulse-bg {
   animation: pulseBg 2s infinite;
@@ -465,8 +465,8 @@ onIonViewWillEnter(() => {
   justify-content: center;
   background-color: var(--ion-color-danger);
   color: #fff;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--hf-text-caption);
+  font-weight: var(--hf-weight-bold);
   line-height: 1;
   border-radius: 999px;
   border: 2px solid var(--ion-card-background, #fff);
@@ -546,8 +546,8 @@ onIonViewWillEnter(() => {
 
 .completion-message p {
   margin: 0;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: var(--hf-text-body);
+  font-weight: var(--hf-weight-bold);
   color: var(--ion-text-color);
 }
 
@@ -564,8 +564,8 @@ onIonViewWillEnter(() => {
 }
 
 .modal-completion-info p {
-  font-weight: 800;
-  font-size: 1.1rem;
+  font-weight: var(--hf-weight-bold);
+  font-size: var(--hf-text-title);
   color: var(--ion-text-color);
   margin-bottom: 4px;
 }

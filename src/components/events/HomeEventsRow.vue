@@ -57,7 +57,7 @@ onMounted(async () => {
 .scroller { scrollbar-width: none; }
 .scroller::-webkit-scrollbar { display: none; }
 .sponsor-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 12px; border-radius: 16px; border: 1px dashed rgba(var(--ion-color-carrot-rgb), 0.6); background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.sponsor-card .label { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ion-color-carrot); }
+.sponsor-card .label { font-size: var(--hf-text-caption); font-weight: var(--hf-weight-bold); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ion-color-carrot); }
 .sponsor-card img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
 .item { flex: 0 0 min(300px, 82%); scroll-snap-align: start; }
 .item:only-child { flex-basis: 100%; }

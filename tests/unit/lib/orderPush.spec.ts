@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { planChatPush, planOrderPush, MAX_AGE_MS, type ChatMessageRow, type NotificationRow } from '../../../supabase/functions/send-order-push/message'
+import { planChatPush, planOrderPush, planRejectionPush, MAX_AGE_MS, type ChatMessageRow, type NotificationRow } from '../../../supabase/functions/send-order-push/message'
 
 const NOW = Date.parse('2026-12-19T10:00:00Z')
 const CONV = '3f2b8c1e-1111-4222-8333-444455556666'
@@ -49,6 +49,46 @@ describe('planOrderPush', () => {
   it('only links to a chat path, never anything else', () => {
     expect(planOrderPush(row({ action_path: '/admin/users' }), NOW)).toBeNull()
     expect(planOrderPush(row({ action_path: null }), NOW)).toBeNull()
+  })
+})
+
+describe('planRejectionPush', () => {
+  const rejected = (extra: Partial<NotificationRow> = {}): NotificationRow => row({
+    type: 'product_rejected', user_id: 'submitter-1', title: 'Product submission rejected',
+    body: 'Back photo is not clear. Please take a new, flat photo of the ingredient list.',
+    action_path: '/item/4710110231619?edit=true', ...extra,
+  })
+
+  it('tells the submitter why, and opens the edit form', () => {
+    const p = planRejectionPush(rejected(), NOW)!
+    expect(p.userId).toBe('submitter-1')
+    expect(p.headings.en).toBe("Your product isn't published yet")
+    expect(p.headings['zh-Hant']).toBe('您的產品尚未發布')
+    expect(p.contents.en).toBe('Back photo is not clear. Please take a new, flat photo of the ingredient list.')
+    expect(p.link).toBe('myapp://item/4710110231619?edit=true')
+    expect(p.sendAfter).toBeUndefined()
+  })
+
+  it('still says something useful without a reason', () => {
+    expect(planRejectionPush(rejected({ body: ' ' }), NOW)!.contents.en).toBe('Tap to see what to change.')
+  })
+
+  it('waits until 8:00 in Taiwan when the rejection happens at night', () => {
+    const at = (iso: string) => {
+      const now = Date.parse(iso)
+      return planRejectionPush(rejected({ created_at: new Date(now - 5_000).toISOString() }), now)!.sendAfter
+    }
+    expect(at('2026-12-17T21:44:01Z')).toBe('2026-12-18T00:00:00.000Z') // 05:44 in Taipei
+    expect(at('2026-12-17T14:00:00Z')).toBe('2026-12-18T00:00:00.000Z') // 22:00
+    expect(at('2026-12-17T13:59:59Z')).toBeUndefined()                  // 21:59
+    expect(at('2026-12-18T00:00:00Z')).toBeUndefined()                  // 08:00
+  })
+
+  it('ignores other types, stale rows and any other link', () => {
+    expect(planRejectionPush(rejected({ type: 'product_approved' }), NOW)).toBeNull()
+    expect(planRejectionPush(rejected({ created_at: new Date(NOW - MAX_AGE_MS - 1).toISOString() }), NOW)).toBeNull()
+    expect(planRejectionPush(rejected({ action_path: '/admin/users' }), NOW)).toBeNull()
+    expect(planRejectionPush(rejected({ action_path: '/item/../admin?edit=true' }), NOW)).toBeNull()
   })
 })
 

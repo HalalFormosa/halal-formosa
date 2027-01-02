@@ -9,10 +9,13 @@
 //   * Everything else is delivered to Discord only.
 //   * Push content is sanitized: deep links are built/validated server-side, only a small allowlist of data
 //     keys is forwarded (never emails/user ids), titles/messages are length-capped, images must be https.
-//   * Discord: mentions are disabled, an explicit webhook override must be a real Discord webhook URL.
+//   * Discord: mentions are disabled; the channel is chosen here from the type, never by the caller.
+//   * Everyone but admins is capped per hour (notify_take), so the public key cannot be used to flood.
 import { serve } from "https://deno.land/std@0.182.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { bearerToken, tokenClaimsAnonymous, GUEST_NOT_ALLOWED } from "../_shared/guestScan.ts";
+import { noticeAllowed } from "../_shared/noticeLimit.ts";
+import { pushProvider, sendPush } from "../_shared/pushQueue.ts";
 
 /* ---------------------------------------------------
    Environment
@@ -39,6 +42,9 @@ function isInternalCall(req: Request): boolean {
 }
 const ONESIGNAL_APP_ID = Deno.env.get("ONESIGNAL_APP_ID");
 const ONESIGNAL_API_KEY = Deno.env.get("ONESIGNAL_API_KEY");
+// "onesignal" (default), "both" or "own": see _shared/pushQueue.ts
+const PUSH_PROVIDER = pushProvider(Deno.env.get("PUSH_PROVIDER"));
+const PUSH_READY = PUSH_PROVIDER === "own" || !!(ONESIGNAL_APP_ID && ONESIGNAL_API_KEY);
 
 // Default Fallback
 const DISCORD_WEBHOOK_URL = Deno.env.get("DISCORD_WEBHOOK_URL");
@@ -106,7 +112,6 @@ function publicPushText(s: unknown): string {
     .trim();
 }
 const isHttps = (u: unknown) => typeof u === "string" && /^https:\/\/\S+$/.test(u) && u.length <= 1000;
-const DISCORD_HOOK_RE = /^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/;
 const LINK_RE = /^myapp:\/\/(item|place|news)\/[A-Za-z0-9._~-]{1,64}$/;
 
 // Who is calling? Admin / service role are the only callers allowed to push to everyone.
@@ -193,21 +198,25 @@ async function verifyReviewSubmission(
 }
 
 async function sendAdminPush(title: string, body: string, link?: string, extra?: Record<string, string>) {
-  if (!ONESIGNAL_APP_ID || !ONESIGNAL_API_KEY) return { sent: false, why: "onesignal_not_configured" };
+  if (!PUSH_READY) return { sent: false, why: "onesignal_not_configured" };
   const adminIds = await getAdminIds();
   if (adminIds.length === 0) return { sent: false, why: "no_admins" };
-  const res = await fetch("https://api.onesignal.com/notifications", {
-    method: "POST",
-    headers: { Authorization: `Key ${ONESIGNAL_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      app_id: ONESIGNAL_APP_ID,
-      include_aliases: { external_id: adminIds },
-      target_channel: "push",
-      headings: { en: clamp(title, MAX_TITLE) },
-      contents: { en: clamp(body, MAX_PUSH_MESSAGE) },
-      data: extra ?? {},
-      url: link,
-      ttl: 3600,
+  const payload = {
+    app_id: ONESIGNAL_APP_ID,
+    include_aliases: { external_id: adminIds },
+    target_channel: "push",
+    headings: { en: clamp(title, MAX_TITLE) },
+    contents: { en: clamp(body, MAX_PUSH_MESSAGE) },
+    data: extra ?? {},
+    url: link,
+    ttl: 3600,
+  };
+  const res = await sendPush({
+    db: supabase, provider: PUSH_PROVIDER, source: "admin_review", audience: adminIds, payload,
+    oneSignal: () => fetch("https://api.onesignal.com/notifications", {
+      method: "POST",
+      headers: { Authorization: `Key ${ONESIGNAL_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
     }),
   });
   const text = await res.text();
@@ -248,10 +257,17 @@ serve(async (req) => {
     }
 
     const event = JSON.parse(text);
-    const { type, title, message, image, data, channels, discord_webhook } = event;
+    const { type, title, message, image, data, channels } = event;
 
     if (!type || !message || typeof type !== "string" || !/^[A-Za-z0-9_]{1,64}$/.test(type)) {
       return new Response("Invalid payload", { status: 400, headers: corsHeaders });
+    }
+
+    // Before anything is sent or written. Every caller is identified, so the caps cannot be skipped.
+    const caller = await resolveCaller(req);
+    if (!(await noticeAllowed(caller, (userId) => supabase.rpc("notify_take", { caller: userId })))) {
+      console.warn(`🛡️ [${requestId}] notice refused: over the hourly limit`);
+      return new Response("Too many notices", { status: 429, headers: corsHeaders });
     }
 
     const safeTitle = clamp(title ?? "Notification", MAX_TITLE);
@@ -264,7 +280,6 @@ serve(async (req) => {
     const sendDiscord = requested.includes("discord");
     const wantsPush = requested.includes("onesignal");
 
-    const caller = wantsPush ? await resolveCaller(req) : { userId: null, isAdmin: false };
     const pushAllowed = wantsPush && BROADCAST_TYPES.has(type) && caller.isAdmin;
     let sendOneSignal = pushAllowed;
 
@@ -309,42 +324,39 @@ serve(async (req) => {
        1️⃣ Discord (conditional)
     --------------------------------------------------- */
     if (sendDiscord) {
-      // An explicit webhook is honoured only if it is a genuine Discord webhook URL.
-      let webhookUrl = (typeof discord_webhook === "string" && DISCORD_HOOK_RE.test(discord_webhook)) ? discord_webhook : DISCORD_WEBHOOK_URL;
-      const explicit = webhookUrl !== DISCORD_WEBHOOK_URL;
+      let webhookUrl = DISCORD_WEBHOOK_URL;
 
-      if (!explicit) {
-        // 🟢 REGISTRATIONS: Merchant signups, new user activations, onboarding skipped
-        if (
-          type === "new_merchant_application" ||
-          type === "registration" ||
-          type === "user_activated" ||
-          type === "onboarding_skipped"
-        ) {
-          webhookUrl = DISCORD_WEBHOOK_URL_REGISTRATIONS || webhookUrl;
-        }
-        // 🔴 ALERTS: Reports, unknown scans, errors
-        else if (
-          type.includes("report") ||
-          type === "unknown_product_scanned" ||
-          type === "alert" ||
-          type === "error"
-        ) {
-          webhookUrl = DISCORD_WEBHOOK_URL_ALERTS || webhookUrl;
-        }
-        // 💰 GROWTH: Subscriptions/Payments
-        else if (type === "pro_purchase_success") {
-          webhookUrl = DISCORD_WEBHOOK_URL_GROWTH || webhookUrl;
-        }
-        // 🛠️ CONTRIBUTIONS: Adding/Creating products, places, articles
-        else if (
-          type.includes("product") ||
-          type.includes("place") ||
-          type.includes("location") ||
-          type.includes("article")
-        ) {
-          webhookUrl = DISCORD_WEBHOOK_URL_CONTRIBUTIONS || webhookUrl;
-        }
+      // Channel by type
+      // 🟢 REGISTRATIONS: Merchant signups, new user activations, onboarding skipped
+      if (
+        type === "new_merchant_application" ||
+        type === "registration" ||
+        type === "user_activated" ||
+        type === "onboarding_skipped"
+      ) {
+        webhookUrl = DISCORD_WEBHOOK_URL_REGISTRATIONS || webhookUrl;
+      }
+      // 🔴 ALERTS: Reports, unknown scans, errors
+      else if (
+        type.includes("report") ||
+        type === "unknown_product_scanned" ||
+        type === "alert" ||
+        type === "error"
+      ) {
+        webhookUrl = DISCORD_WEBHOOK_URL_ALERTS || webhookUrl;
+      }
+      // 💰 GROWTH: Subscriptions/Payments
+      else if (type === "pro_purchase_success") {
+        webhookUrl = DISCORD_WEBHOOK_URL_GROWTH || webhookUrl;
+      }
+      // 🛠️ CONTRIBUTIONS: Adding/Creating products, places, articles
+      else if (
+        type.includes("product") ||
+        type.includes("place") ||
+        type.includes("location") ||
+        type.includes("article")
+      ) {
+        webhookUrl = DISCORD_WEBHOOK_URL_CONTRIBUTIONS || webhookUrl;
       }
 
       if (webhookUrl) {
@@ -358,7 +370,7 @@ serve(async (req) => {
             embeds: isHttps(image) ? [{ image: { url: image } }] : undefined,
           }),
         });
-        console.log(`💬 Discord notification sent to ${explicit ? "explicit" : (webhookUrl === DISCORD_WEBHOOK_URL ? "default" : "type-specific")} channel`);
+        console.log(`💬 Discord notification sent to ${webhookUrl === DISCORD_WEBHOOK_URL ? "default" : "type-specific"} channel`);
       } else {
         console.warn("⚠️ Discord requested but no webhook URL found");
       }
@@ -425,7 +437,7 @@ serve(async (req) => {
     /* ---------------------------------------------------
        4️⃣ OneSignal push (admin + broadcast type only)
     --------------------------------------------------- */
-    if (sendOneSignal && ONESIGNAL_APP_ID && ONESIGNAL_API_KEY) {
+    if (sendOneSignal && PUSH_READY) {
       const payload = {
         app_id: ONESIGNAL_APP_ID,
         included_segments: ["All"],
@@ -437,10 +449,13 @@ serve(async (req) => {
         ttl: 600,
       };
 
-      const res = await fetch("https://api.onesignal.com/notifications", {
-        method: "POST",
-        headers: { Authorization: `Key ${ONESIGNAL_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+      const res = await sendPush({
+        db: supabase, provider: PUSH_PROVIDER, source: type, audience: "all", payload,
+        oneSignal: () => fetch("https://api.onesignal.com/notifications", {
+          method: "POST",
+          headers: { Authorization: `Key ${ONESIGNAL_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }),
       });
 
       console.log("🔔 OneSignal response:", await res.text());
